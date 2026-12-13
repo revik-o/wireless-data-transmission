@@ -32,7 +32,7 @@ Every device runs the same logical node:
 | `build-logic` | Gradle | Convention plugins: Kotlin JVM module, Android library, flavors, Metro, lint, detekt, ktlint |
 | `core/eventstream` | Kotlin JVM | `EventStream` and state stream helpers (D-11) |
 | `core/protocol` | Kotlin JVM | Wire types, JSON control codec, binary record codec, limits, error codes |
-| `core/crypto` | Kotlin JVM | Noise XX, SAS derivation, fingerprints, identity key generation (BouncyCastle) |
+| `core/crypto` | Kotlin JVM | Noise XX, SAS derivation, fingerprints, identity key generation (BouncyCastle `bcprov-jdk15to18` lightweight API, D-42) |
 | `core/session` | Kotlin JVM | Connection lifecycle, handshake, trust decisions, record routing |
 | `core/discovery` | Kotlin JVM | Beacon codec, peer list state machine, over an abstract datagram channel |
 | `core/transfer` | Kotlin JVM | Transfer state machine without I/O (D-25): sender scheduler, receiver writer decisions, chunking, BLAKE3, entry digests, journal interface, resume, reliability rules of PROTOCOL.md section 7 |
@@ -43,10 +43,10 @@ Every device runs the same logical node:
 | `core/interop-tests` | Kotlin JVM | Interop suite against `wdt-cli` (test-only module) |
 | `data/persistence` | Android library, minSdk 19 | Framework SQLite repositories, SharedPreferences settings, migrations |
 | `platform` | Android library, minSdk 19 | Sockets, multicast lock, network monitor, local network permission, storage (MediaStore, SAF, files) and `FileSelectionCapabilities` (built-in file manager on API 19 to 29 only, D-32), notifications, receiver foreground service, share target, sharing shortcuts, process-text, clipboard access per API level, telephony observer and actions, QR decoding (ZXing core) and camera frame sources (Camera API 1 for legacy, CameraX for modern) |
-| `presentation` | Kotlin, no Android UI | One state holder per screen: Nearby, SendSheet, FileBrowser (API 19 to 29, D-32), ShareTo, Sending, IncomingRequest, Clipboard, Pairing, Devices, Settings, Transfers, Calls. Text leaves this layer as typed `UserText` values, never as strings (D-33) |
+| `presentation` | Kotlin, no Android UI | One state holder per screen: Nearby, SendSheet, FileBrowser (API 19 to 29, D-32), ShareTo, Sending, IncomingRequest, Clipboard, Pairing, Devices, Settings, Transfers, Calls. Text leaves this layer as typed `UserText` values, never as strings (D-33). Owns navigation: `NavigationBackStack`, a state stream of an immutable list of typed destinations that both UIs render (D-41) |
 | `localization` | Android library, minSdk 19 | String and plural resources in English, Russian and Ukrainian, one copy for both UI flavors and for notifications, and `UserTextResolver`, which turns `UserText` values into localized text (D-33) |
-| `ui-modern` | Android library, minSdk 24 | Compose screens, phone and tablet adaptive layouts, Material 3 dark theme from tokens (D-34) |
-| `ui-legacy` | Android library, minSdk 19 | View-based screens for phones, dark theme and styles from tokens (D-34) |
+| `ui-modern` | Android library, minSdk 24 | Compose screens, phone and tablet adaptive layouts, Material 3 dark theme from tokens (D-34), Navigation 3 rendering the presentation back stack (D-41) |
+| `ui-legacy` | Android library, minSdk 19 | View-based screens for phones, dark theme and styles from tokens (D-34); one activity renders the presentation back stack without a navigation library (D-41) |
 | `app` | Android application | Flavors `legacy` and `modern`, Metro application graph, manifest merging per flavor |
 
 Dependency direction: `ui-*` → `localization` → `presentation` → `core/*` ← `platform`, `data/persistence`. `platform` does not depend on `localization` or `presentation`: it receives the texts of its notifications through constructor-injected interfaces that `app` implements with `UserTextResolver`. `app` wires everything. `core/*` never depends on Android.
@@ -68,10 +68,11 @@ Dependency direction: `ui-*` → `localization` → `presentation` → `core/*` 
 | `crates/wdt-shell-integration` | Install and remove Windows and Linux file manager entries, Send To, desktop entries, autostart helpers |
 | `crates/wdt-node` | Composition of the services above into one running node, exposed as async API plus event streams |
 | `crates/wdt-cli` | Reference peer for tests and debugging: discover, pair, send, receive, clipboard, simulate calls, generate vectors, `--trace`, and in test builds `trust import` and `--fault-plan` |
+| `crates/wdt-ipc-contract` | Every type that crosses the Tauri IPC boundary (command arguments and results, event payloads, Channel messages) with serde and specta derives, the 64-bit number newtype, and the tests that regenerate the TypeScript file and guard it against comments. No Tauri dependency (D-43) |
 | `crates/wdt-window-chrome` | Native side of the custom title bar (D-31): Windows hit testing for resize borders and the snap layouts flyout, Linux compositor move, resize and window menu requests, the desktop's window button layout |
 | `crates/wdt-quickshare` | Phase 7: Quick Share receive compatibility |
-| `src-tauri` | Tauri app: commands, channels, events, tray, windows, single instance, deep links and CLI arguments, notifications, sleep prevention during transfers (D-36), Rust-side strings in three languages (D-33) |
-| `frontend` | Angular app: design system (dark theme only, D-34), custom title bar (D-31), shell layout, feature screens, bridge services, translations loaded at startup (D-33) |
+| `src-tauri` | Tauri app: commands, channels, events (all typed by `wdt-ipc-contract`), tray, windows, single instance, deep links and CLI arguments, notifications, sleep prevention during transfers (D-36), Rust-side strings in three languages (D-33) |
+| `frontend` | Angular app: design system (dark theme only, D-34), custom title bar (D-31), shell layout, feature screens, bridge services that call `invoke` and `listen` by hand with the generated TypeScript types (D-43), translations loaded at startup (D-33) |
 
 ## 4. Main flows
 
@@ -133,3 +134,5 @@ Attacker on the same LAN: can see beacons and can try connections and offers. De
 | 2026-12-13 | Added `android/localization` | D-33 |
 | 2026-12-13 | Added `desktop/crates/wdt-window-chrome` | D-31 |
 | 2026-12-13 | Removed `desktop/crates/wdt-relay` | D-30 |
+| 2026-12-13 | Added `desktop/crates/wdt-ipc-contract`; specta derives live only there, not in `wdt-protocol` | D-43 |
+| 2026-12-13 | `presentation` owns the navigation back stack for both UIs | D-41 |

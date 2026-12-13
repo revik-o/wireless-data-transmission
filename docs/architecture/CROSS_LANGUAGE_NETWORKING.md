@@ -40,8 +40,8 @@ Each layer has one responsibility and its own conformance vectors, so a mismatch
 | Offsets | 64-bit arithmetic | `Long`: `chunkIndex * CHUNK_SIZE_BYTES + segmentOffset` | `u64` |
 | Frames | 2-byte length, then the payload; read until complete | `readFully` | `read_exact` |
 | Writes | Header and payload in one buffer, one write, then flush | one `write` of the assembled array | one `write_all` of the assembled buffer |
-| JSON field names | camelCase, unabbreviated | `@SerialName` only where the Kotlin name differs | `#[serde(rename_all = "camelCase")]` |
-| Message type | `type` discriminator | `classDiscriminator = "type"` with `@SerialName` per message | `#[serde(tag = "type", rename_all = "camelCase")]` |
+| JSON field names | camelCase, unabbreviated | `@SerialName` only where the Kotlin name differs | `#[serde(rename_all = "camelCase")]`; an enum with struct variants also needs `rename_all_fields = "camelCase"`, because `rename_all` on an enum renames only the variants (D-43) |
+| Message type | `type` discriminator | `classDiscriminator = "type"` with `@SerialName` per message | `#[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]` |
 | Unknown fields | Ignored | `ignoreUnknownKeys = true` | never use `deny_unknown_fields` on wire types |
 | Optional fields | Omitted, never `null` | `explicitNulls = false` | `skip_serializing_if = "Option::is_none"` |
 | Fields with defaults | Always written | `encodeDefaults = true` | written by default |
@@ -226,6 +226,7 @@ Each step must be green before the next one is trusted.
 9. Blocking I/O on the Android main thread, or blocking file and hashing work inside a tokio task without `spawn_blocking`.
 10. Closing a socket with unread received data, which sends a reset and can destroy the last message. Read to the end first on graceful closes.
 11. On Windows, treating `ConnectionReset` on a UDP socket as fatal.
+12. A Rust enum with struct variants that has `rename_all` but not `rename_all_fields`: the fields inside its variants stay snake_case on the wire. The control message vectors catch it.
 
 ## 10. Spikes that settle this early
 

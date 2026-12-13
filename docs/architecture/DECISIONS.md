@@ -382,3 +382,103 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
 - Android: the file is saved through `ACTION_CREATE_DOCUMENT` (Storage Access Framework), which works the same on API 19 and API 37 and needs no storage permission. Desktop: the system save dialog.
 - Alternatives considered: exporting private keys for backup or migration: a stolen file would let anyone impersonate the device; declined by the owner.
 - Consequences: WP-7.4 follows this format; one format serves export and the lab's pre-pairing.
+
+## D-38 Version policy: latest stable, and the three kinds of pin
+
+- Status: Accepted (2026-12-13). It interprets CLAUDE.md rule 7; the owner is informed and a wording change to the rule is proposed.
+- Context: Rule 7 asks for the latest stable version the target platform allows, with pins only where an old OS forces them. WP-0.2 (`docs/research/VERSION_BASELINE.md`) found other reasons a latest stable cannot be used: a vendor compatibility table ends below it (the Kotlin Gradle plugin 2.5.0 documents AGP up to 9.4.1 and Gradle up to 9.8.1), a framework declares a peer range that excludes it (Angular 22 requires TypeScript below 6.1), and hard requirements that no stable release meets (detekt built on Kotlin 2.5, TypeScript bindings without comments).
+- Decision:
+  - The default is the latest stable release.
+  - Three kinds of deviation are allowed. Each one is a pin with a row in the "Pins" table of VERSION_BASELINE.md: the artifact, the kind, the reason, the exit condition, and the decision that allows it.
+    1. Platform pin: an old operating system needs an older version. Only the legacy flavor has these (AndroidX for API 19, D-03). They are declared with `strictly` constraints so that a transitive dependency cannot raise them.
+    2. Compatibility pin: the vendor of a directly connected tool documents a range that ends below the latest stable, or a framework's declared peer range excludes it. The newest version inside every documented range is used. A newer version outside a documented range is adopted only after the full build and test suite pass with it (both Android flavors including the API 19 and API 37 emulator tests, or both desktop systems), and the result is recorded in VERSION_BASELINE.md.
+    3. Pre-release exception: allowed only when no stable release meets a hard project requirement, only for build and test tools or for code that never runs in the shipped apps, always pinned to an exact version, and moved to the first stable release at the next dependency refresh.
+  - A pin never hides a failure. When the latest stable breaks something, the work package reports it; nobody pins silently.
+  - The dependency refresh work package at each phase exit re-examines every pin.
+- Android: platform pins exist only for the legacy flavor on API 19 to 23. The modern flavor (API 24 to 37) has no platform pin.
+- Alternatives considered: the literal rule (pins only for an old OS): it would force combinations the vendors do not support, such as TypeScript 7 with Angular 22, which does not install, or drop tools such as detekt. Pinning freely: versions drift without reasons.
+- Consequences: Proposed CLAUDE.md rule 7 wording that names the three kinds. VERSION_BASELINE.md gets a "Pins" table. D-39, D-40, D-43 and D-44 are the first pins under this policy.
+
+## D-39 Android and JVM build toolchain
+
+- Status: Accepted (2026-12-13). Source of every version: VERSION_BASELINE.md (WP-0.2).
+- Decision:
+  - Baseline set: Kotlin 2.5.0 (its Compose compiler and serialization plugins at the same version), Metro 1.6.1, Android Gradle Plugin 9.4.1, Gradle 9.8.1, Android SDK Build-Tools 36.0.0, compileSdk and targetSdk 37. Every pair lies inside the ranges the vendors document.
+  - Compatibility pins (D-38): AGP 9.4.1 while 9.5.3 is the latest stable, and Gradle 9.8.1 while 9.9.4 is the latest, because the Kotlin Gradle plugin 2.5.0 documents AGP up to 9.4.1 and Gradle up to 9.8.1.
+  - WP-0.3 builds the skeleton with AGP 9.5.3 and Gradle 9.8.1 first. It adopts 9.5.3 only when the whole WP-0.3 acceptance passes with it: both flavors assemble, unit tests, lint, detekt and ktlint pass, and the instrumented smoke tests pass on the API 19 and API 37 emulators. Otherwise 9.4.1 stays and the failure is recorded in VERSION_BASELINE.md. Newer Gradle versions are tried at a dependency refresh, not in WP-0.3.
+  - JDK 17 everywhere: the JVM that runs Gradle, the Java toolchain that compiles, CI, and the JVM that runs `android/core/jvm-peer`. Reason: AGP 9.4 and 9.5 name 17 as their minimum and default, the only JDK with a vendor statement. One JDK also keeps the F-Droid reproducible build simple (D-29). It is a compatibility pin; exit condition: AGP release notes that name a newer default, or a dependency refresh that proves the full build on a newer LTS.
+  - One JVM bytecode target for every Kotlin module, Android and plain JVM alike, set in one convention plugin, so Gradle never rejects a `core/*` module for an Android consumer. Proposed value: 17. WP-0.3 proves it on the KitKat path: the instrumented smoke test on the API 19 emulator runs code from a `core/*` module that uses lambdas, sealed hierarchies and string templates. If D8 cannot handle that target for minSdk 19, every module drops to the highest target that passes.
+  - Metro moves together with Kotlin (risk R11): a Kotlin upgrade waits for a Metro release that lists it.
+- Android: the legacy APK (API 19) and the modern APK (API 37) come from the same toolchain. The API 19 smoke test is the proof for the KitKat path.
+- Alternatives considered: AGP 9.5.3 without proof (no source says it works with Kotlin 2.5.0); JDK 21 or 25 (inside Gradle's range, but no AGP statement); a different bytecode target per module type (Gradle variant matching would fail between `core/*` and the Android modules).
+- Consequences: WP-0.3 acceptance grows by the AGP 9.5.3 trial and the API 19 bytecode check. VERSION_BASELINE.md records the outcome.
+
+## D-40 Kotlin static analysis: detekt 2.0 alpha and ktlint 2.0
+
+- Status: Accepted (2026-12-13).
+- Decision:
+  - detekt 2.0.0-alpha.8 (group `dev.detekt`), pinned exactly. Pre-release exception (D-38). Reason: detekt analyses the sources with its own embedded Kotlin compiler front end. The newest stable, 1.23.8, embeds Kotlin 2.0.21, five minor language versions behind the Kotlin 2.5 code it would check, so it cannot be trusted with syntax and analysis added since 2.0. 2.0.0-alpha.8 is built on Kotlin 2.5.0. It is a build tool and never enters an APK. Exit condition: detekt 2.0.0 stable.
+  - detekt configuration stays small: the default rules plus the size and complexity rules that back CODING_STYLE.md section 6. No custom rules; comments and names belong to the style gate.
+  - If 2.0.0-alpha.8 does not run with the toolchain of D-39, WP-0.3 reports it, and the architect decides between 1.23.8 and removing detekt. detekt is never switched off silently.
+  - ktlint 2.0.0 under its new group `io.github.ktlint.core`: confirmed. It is the latest stable and is built on Kotlin 2.5.0. WP-0.3 verifies that the Gradle plugin that provides `ktlintCheck` (`org.jlleitschuh.gradle.ktlint` 15.0.1) runs ktlint 2.0.0 from the new group, and the researcher confirms the plugin's license, which its POM does not state. If either check fails, the architect chooses another runner, and the `ktlintCheck` command in CLAUDE.md may change.
+- Android: build tools only; nothing changes on API 19 or API 37.
+- Alternatives considered: detekt 1.23.8 (stable, but analyses with an outdated front end). No detekt (ktlint and Android lint do not check function and class size, which CODING_STYLE.md relies on).
+- Consequences: The detekt row in the "Pins" table. WP-0.3 acceptance includes a detekt and ktlint run on both flavors.
+
+## D-41 Navigation: one back stack in presentation, Navigation 3 in the modern flavor
+
+- Status: Accepted (2026-12-13).
+- Context: VERSION_BASELINE.md lists `androidx.navigation3:navigation3-runtime` 1.2.2 and `navigation-compose` 2.10.2, both stable with minSdk 24. D-03 shares everything below rendering, and the UI modules only render state and forward intents. The legacy flavor cannot use either library.
+- Decision:
+  - `presentation` owns navigation: `NavigationBackStack` exposes a state stream of an immutable list of typed destinations (a sealed `Destination` hierarchy) and offers push, pop and switching the top-level destination. It is pure Kotlin and unit tested like every state holder.
+  - Modern flavor: Navigation 3 renders that list with `NavDisplay`. Tablet two-pane layouts use its scenes together with the Material 3 adaptive library (verify the artifact names, versions and minSdk of at most 24). `navigation-compose` is not used.
+  - Legacy flavor: no navigation library. One activity renders the same back stack, one view tree per destination, and back presses go through `OnBackPressedDispatcher` to the back stack.
+  - Entry points (share sheet, notifications, Quick Settings tile, app shortcuts) start with their own initial back stack.
+  - After the process dies, the app starts at its top-level destination. Everything that must survive (transfers, settings, trust) lives in the node and in persistence, not in navigation.
+- Android: API 19 to 23 (legacy) and API 24 to 37 (modern) follow the same navigation state, so both UIs behave alike. Navigation 3 needs minSdk 24, which the modern flavor has.
+- Alternatives considered: `navigation-compose` 2.10.2: its `NavController` keeps the back stack inside the Compose UI, so navigation would be written twice, once per UI. Fragments in the legacy flavor: more lifecycle complexity than one activity that swaps views.
+- Consequences: ARCHITECTURE.md rows for `presentation`, `ui-modern` and `ui-legacy`. WP-2.4 tests navigation transitions; WP-2.5 and WP-2.7 render them.
+
+## D-42 BouncyCastle artifact: bcprov-jdk15to18
+
+- Status: Accepted (2026-12-13). WP-0.S1 confirms it on the API 19 emulator.
+- Decision:
+  - `org.bouncycastle:bcprov-jdk15to18` 1.87 in `core/crypto`, used by both flavors and by `jvm-peer`. Only the lightweight API (`org.bouncycastle.crypto.*`) is used, never the JCA provider.
+  - Reason: this JAR is Java 5 bytecode built for old runtimes, so it cannot call Java 8 library APIs that API 19 lacks, and it is a single-release JAR without `META-INF/versions` entries to package. Version and classes are the same as `bcprov-jdk18on` 1.87 (VERSION_BASELINE.md), so this is not a rule 7 deviation.
+  - WP-0.S1 checks on the API 19 emulator that X25519, ChaCha20-Poly1305, SHA-256, HMAC and BLAKE3 pass their vectors, and that these classes load from the app, not from a BouncyCastle copy inside the platform (check the class loader of a loaded class). If `bcprov-jdk15to18` fails there, `bcprov-jdk18on` is tried and this decision is superseded.
+  - The modern flavor uses the same artifact, because `core/crypto` is one module shared by both flavors.
+  - R8 removes unused classes from release builds. Debug builds of the legacy flavor rely on multidex; WP-0.3 reports the method count.
+- Android: API 19 gets the most conservative bytecode; API 37 runs the same classes without a difference.
+- Alternatives considered: `bcprov-jdk18on` (the researcher's recommendation): Java 8 multi-release JAR; fine for the modern flavor, but more risk on API 19 for no gain here. A different artifact per flavor: impossible without splitting the shared `core/crypto` module.
+- Consequences: The researcher's recommendation in VERSION_BASELINE.md changes. If BouncyCastle stops publishing the `jdk15to18` line, this decision is revisited.
+
+## D-43 Desktop IPC contract and TypeScript bindings
+
+- Status: Accepted (2026-12-13). Source: `docs/research/binding-generator.md` (WP-0.2).
+- Context: The frontend needs TypeScript types for everything the Rust side sends or receives over Tauri IPC. Only the specta family produces output without comments through an option; `ts-rs` and `tauri-specta` write fixed comments. The specta family has no stable release that supports this API.
+- Decision:
+  - New crate `desktop/crates/wdt-ipc-contract` holds every type that crosses the IPC boundary: command arguments and results, event payloads and Channel messages, with serde and `specta::Type` derives. It has no Tauri dependency, so the export runs on any CI runner without WebKitGTK. `src-tauri` uses these types. Wire types in `wdt-protocol` do not derive `specta::Type` and never cross IPC directly; the UI sees view-level types, not protocol messages.
+  - Generator: `specta` 2.0.0-rc.29, `specta-serde` 0.0.16 and `specta-typescript` 0.0.16, each pinned exactly (`=`). Pre-release exception (D-38). Reasons: no stable generator meets the no-comments rule by an option; the derives only describe types for the export test and run no code in the app; the generated file is committed, and the JSON on the wire and over IPC comes from serde, so replacing the generator later changes no data. Exit condition: specta 2.0.0 stable, with all three crates moved together at a dependency refresh.
+  - Export settings: `framework_prelude("")` and the single-file layout. The module-tree layout cannot recognise its own earlier output without the banner, so it is not used. The generated file lives in the frontend at a path fixed by WP-0.4, and nobody edits it by hand.
+  - No generated wrappers: the Angular bridge services call `invoke` and `listen` by hand and use the generated types on both sides. The IPC contract tests of WP-3.2 cover command and event names.
+  - Every serde enum with struct variants, in `wdt-ipc-contract` and in `wdt-protocol`, carries `rename_all_fields = "camelCase"` next to `rename_all = "camelCase"`. Without it serde keeps snake_case field names inside the variants. CROSS_LANGUAGE_NETWORKING.md section 3 states the same rule for the wire.
+  - 64-bit numbers: specta refuses `u64` and `i64`. Sizes and byte counts above 4 GiB cross IPC through one newtype in `wdt-ipc-contract` that serializes as a JSON number, is typed `number` in TypeScript, and rejects values above 2^53 − 1, the same limit as protocol JSON. WP-0.4 picks the specta override that achieves this.
+  - Two tests in `wdt-ipc-contract`, run by `cargo test --workspace`: one regenerates the file and fails when it differs byte for byte from the committed one, printing the command that regenerates it; one fails when the generated file contains `//` or `/*`, which also catches doc comments and the `/** @deprecated */` that `#[deprecated]` would add.
+  - The generated file needs no style gate exclusion.
+- Android: not affected; Android has no IPC boundary of this kind (API 19 and API 37 unchanged).
+- Alternatives considered: `tauri-specta` (typed command wrappers, but fixed comments that need a style gate exclusion, and also a release candidate). `ts-rs` (stable, but a fixed banner comment in every file). Hand-written TypeScript types (no generator, but Rust and TypeScript drift apart, caught only by contract tests).
+- Consequences: ARCHITECTURE.md gains `wdt-ipc-contract`. WP-0.4 creates the crate, the export and both tests. The "Impact on the plan" in `binding-generator.md`, which put the derives on `wdt-protocol`, is superseded by this decision.
+
+## D-44 Frontend tool versions and the license policy
+
+- Status: Accepted (2026-12-13).
+- Decision:
+  - TypeScript 6.0.x, the newest patch (6.0.3 on 2026-12-13). Compatibility pin (D-38): `@angular/compiler-cli` 22 requires `>=6.0 <6.1`, so the npm `latest` 7.0.2 cannot install with Angular 22. Exit condition: the first Angular release that accepts TypeScript 7 (Angular 23 is expected in June 2027).
+  - Style Dictionary 5.x (5.8.0), the latest stable. The "Style Dictionary 4" in DESIGN_TOKENS.md is outdated and must not become a pin. WP-0.6 checks that 5.x reads `design/tokens.json` (W3C format) as intended and that its outputs carry no generated header comment (D-13). It needs Node 22 or newer; the project uses Node 26 LTS.
+  - ktlint is covered by D-40.
+  - Licenses of shipped code (APKs, desktop installers, the frontend bundle): permissive licenses such as Apache-2.0, MIT, BSD, ISC, Zlib, CC0, Unicode and the Bouncy Castle Licence, plus MPL-2.0 for unmodified third-party packages (file-level copyleft). Fonts under SIL OFL 1.1 are bundled unmodified and complete, without subsetting, which keeps the Cyrillic glyphs (D-33) and respects the Reserved Font Name, with the license texts in the third-party notices. The exact allow lists live in the supply chain checks of WP-0.5 (`cargo deny`, the Gradle license report, an npm license check). Any other license needs an architect decision.
+  - GPL, LGPL and AGPL code is never linked, bundled or vendored. `desugar_jdk_libs` (GPL v2 with the Classpath Exception) is not used; shared code avoids `java.time` (ANDROID_PLATFORM_MATRIX.md).
+  - Copyleft tools may run as unmodified external programs that the products do not contain. Renovate (AGPL-3.0-only) runs as the hosted Renovate GitHub app or as the unmodified official container in CI, in dashboard-only mode (D-24). It is never a `package.json` dependency and is never vendored or modified. Its configuration file is the project's own. Confirmed.
+- Android: the license policy applies to both flavors; nothing differs between API 19 and API 37.
+- Alternatives considered: TypeScript 7 with an Angular override (unsupported by Angular 22). Keeping Style Dictionary 4 (an older major without a reason). Banning every copyleft license including MPL-2.0 (would block common Rust packages in the desktop dependency tree).
+- Consequences: Rows in the VERSION_BASELINE.md "Pins" table for TypeScript. DESIGN_TOKENS.md names Style Dictionary 5. WP-0.5 writes the allow lists.
