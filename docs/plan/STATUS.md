@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-01 blocks the LICENSE file only)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs researcher FU-3
+- In progress by lane: A WP-0.3 (android), B WP-0.4a (rust), E none, docs researcher FU-3
 
 Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
@@ -16,8 +16,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 |---|---|---|---|---|---|---|
 | 0.1 | Repository restructure | devops | | done | e44a4ab | no CI yet (WP-0.5); 1 review round, nits applied |
 | 0.2 | Version baseline | researcher | | done | 1beebb8 | 2 review rounds; toolchain AGP 9.4.1 fallback, 9.5.3 candidate |
-| 0.3 | Android build skeleton | devops, android | 0.2 | todo | | |
-| 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | todo | | D-43 |
+| 0.3 | Android build skeleton | android | 0.2 | in-progress | | |
+| 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | in-progress | | D-43 |
 | 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | todo | | |
 | 0.4c | Desktop skeleton: Tauri app and IPC round trip | rust | 0.4a, 0.4b, Q-29 | todo | | needs WebKitGTK on host, or CI |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
@@ -97,6 +97,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-13: WP-0.3 (lane A) and WP-0.4a (lane B) briefed and delegated.
 - 2026-12-13: D-38 to D-44 committed (47042fd); CLAUDE.md rule 7 widened per D-38 (Q-28); WP-0.4 split into 0.4a, 0.4b, 0.4c. Host gaps: no JDK 17, no API 19 image, no cmdline-tools, no WebKitGTK.
 - 2026-12-13: WP-0.2 committed as 1beebb8 after 2 review rounds.
 - 2026-12-13: architect added D-27 to D-37 from the owner's answers (b75f382); D-35 proposed, waits for the owner (Q-23). MASTER_PLAN amendments and WP-0.S6 added. Follow-ups: test docs (FU-1), design docs (FU-2), researcher tasks R-1 to R-6 (FU-3).
