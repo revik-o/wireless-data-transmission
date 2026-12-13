@@ -54,7 +54,7 @@ Run Claude Code on the Arch Linux workstation if you can. Android emulators need
 4. Optional, stronger: let the agents use a separate GitHub account. Create a bot account, invite it with write access, give it a fine-grained token for this repository only (contents, pull requests, read access to actions), and log in with it in the terminal where you run Claude Code. Set `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` for it in `.claude/settings.local.json` under `env`. Then add a "Restrict updates" rule to the `main` ruleset with yourself as the only bypass actor, so only you can merge into `main`, even if every local guard failed.
 5. Optional but useful: connect Figma (see `docs/design/FIGMA_HANDOFF.md`) and paste your file link there.
 6. Answer what you can in `docs/plan/DECISIONS_NEEDED.md`. Q-01 (license) and Q-03 (Android UI approach) matter first. Unanswered questions run with the proposed default.
-7. For the reliability lab on your workstation: network scenarios run without root in user namespaces. Scenarios that need loop mounts (FAT32 images) or kernel modules (netem) use `sudo -n` and report "skipped" without it. To run them, allow passwordless sudo for the single helper the lab README names, or run the lab in a privileged container. CI runs everything.
+7. For the reliability lab on your workstation: network scenarios run without root in user namespaces. Scenarios that need loop mounts (FAT32 images) or kernel modules (netem) use `sudo -n` and report "skipped" without it. To run them, allow passwordless sudo for the single helper the lab README names, or run the lab in a privileged container. CI runs everything. (I can not do this).
 
 ## Start
 
