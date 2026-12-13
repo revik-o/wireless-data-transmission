@@ -12,8 +12,8 @@ Owner: `wdt-architect`. Decisions referenced as D-xx are in `DECISIONS.md`. Modu
  └──────────┬───────────┘                                           └───────────┬───────────┘
             │ Bluetooth HFP (calls audio, Linux only)                           │
             └────────────────────────────────────────────────────────────────────┘
- Optional: wdt-relay (self-hosted, opt-in) forwards encrypted bytes between two peers over the internet.
  Optional: Quick Share compatibility (desktop receives from phones without WDT).
+ No internet relay in v2.0 (D-30): devices meet only on the local network.
 ```
 
 Every device runs the same logical node:
@@ -42,13 +42,14 @@ Every device runs the same logical node:
 | `core/telephony` | Kotlin JVM | Call event model, command handling, capability negotiation |
 | `core/interop-tests` | Kotlin JVM | Interop suite against `wdt-cli` (test-only module) |
 | `data/persistence` | Android library, minSdk 19 | Framework SQLite repositories, SharedPreferences settings, migrations |
-| `platform` | Android library, minSdk 19 | Sockets, multicast lock, network monitor, local network permission, storage (MediaStore, SAF, files), notifications, receiver foreground service, share target, sharing shortcuts, process-text, clipboard access per API level, telephony observer and actions, QR decoding (ZXing core) and camera frame sources (Camera API 1 for legacy, CameraX for modern) |
-| `presentation` | Kotlin, no Android UI | One state holder per screen: Nearby, SendSheet, FileBrowser, ShareTo, Sending, IncomingRequest, Clipboard, Pairing, Devices, Settings, Transfers, Calls |
-| `ui-modern` | Android library, minSdk 24 | Compose screens, phone and tablet adaptive layouts, Material 3 theme from tokens |
-| `ui-legacy` | Android library, minSdk 19 | View-based screens for phones, themes and styles from tokens |
+| `platform` | Android library, minSdk 19 | Sockets, multicast lock, network monitor, local network permission, storage (MediaStore, SAF, files) and `FileSelectionCapabilities` (built-in file manager on API 19 to 29 only, D-32), notifications, receiver foreground service, share target, sharing shortcuts, process-text, clipboard access per API level, telephony observer and actions, QR decoding (ZXing core) and camera frame sources (Camera API 1 for legacy, CameraX for modern) |
+| `presentation` | Kotlin, no Android UI | One state holder per screen: Nearby, SendSheet, FileBrowser (API 19 to 29, D-32), ShareTo, Sending, IncomingRequest, Clipboard, Pairing, Devices, Settings, Transfers, Calls. Text leaves this layer as typed `UserText` values, never as strings (D-33) |
+| `localization` | Android library, minSdk 19 | String and plural resources in English, Russian and Ukrainian, one copy for both UI flavors and for notifications, and `UserTextResolver`, which turns `UserText` values into localized text (D-33) |
+| `ui-modern` | Android library, minSdk 24 | Compose screens, phone and tablet adaptive layouts, Material 3 dark theme from tokens (D-34) |
+| `ui-legacy` | Android library, minSdk 19 | View-based screens for phones, dark theme and styles from tokens (D-34) |
 | `app` | Android application | Flavors `legacy` and `modern`, Metro application graph, manifest merging per flavor |
 
-Dependency direction: `ui-*` → `presentation` → `core/*` ← `platform`, `data/persistence`. `app` wires everything. `core/*` never depends on Android.
+Dependency direction: `ui-*` → `localization` → `presentation` → `core/*` ← `platform`, `data/persistence`. `platform` does not depend on `localization` or `presentation`: it receives the texts of its notifications through constructor-injected interfaces that `app` implements with `UserTextResolver`. `app` wires everything. `core/*` never depends on Android.
 
 ## 3. Desktop modules (`desktop/`)
 
@@ -67,16 +68,16 @@ Dependency direction: `ui-*` → `presentation` → `core/*` ← `platform`, `da
 | `crates/wdt-shell-integration` | Install and remove Windows and Linux file manager entries, Send To, desktop entries, autostart helpers |
 | `crates/wdt-node` | Composition of the services above into one running node, exposed as async API plus event streams |
 | `crates/wdt-cli` | Reference peer for tests and debugging: discover, pair, send, receive, clipboard, simulate calls, generate vectors, `--trace`, and in test builds `trust import` and `--fault-plan` |
+| `crates/wdt-window-chrome` | Native side of the custom title bar (D-31): Windows hit testing for resize borders and the snap layouts flyout, Linux compositor move, resize and window menu requests, the desktop's window button layout |
 | `crates/wdt-quickshare` | Phase 7: Quick Share receive compatibility |
-| `crates/wdt-relay` | Phase 7: relay server and client |
-| `src-tauri` | Tauri app: commands, channels, events, tray, windows, single instance, deep links and CLI arguments, notifications |
-| `frontend` | Angular app: design system, shell layout, feature screens, bridge services |
+| `src-tauri` | Tauri app: commands, channels, events, tray, windows, single instance, deep links and CLI arguments, notifications, sleep prevention during transfers (D-36), Rust-side strings in three languages (D-33) |
+| `frontend` | Angular app: design system (dark theme only, D-34), custom title bar (D-31), shell layout, feature screens, bridge services, translations loaded at startup (D-33) |
 
 ## 4. Main flows
 
 ### Send (any device to any device)
 
-1. The user selects items (file picker, built-in file manager, share sheet, drag and drop, context menu, Send To).
+1. The user selects items (system pickers, the built-in file manager on Android 10 and earlier (D-32), share sheet, drag and drop, context menu, Send To).
 2. The presentation layer calls `TransferService.send(peer, items)`.
 3. The session layer connects, runs Noise XX, and checks trust. Unknown peers trigger the SAS confirmation on the receiver, with the same code shown on the sender.
 4. Sender sends `TransferOffer`. Receiver answers `TransferDecision` (auto-accept for trusted devices if enabled).
@@ -113,4 +114,22 @@ While both sides run (Android with its foreground service), a trusted phone and 
 
 ## 8. Security model (summary)
 
-Attacker on the same LAN: can see beacons and can try connections and offers. Defenses: Noise XX with trust checks, SAS confirmation for new devices, rate limits, strict input validation, path sanitizing, visibility modes. Details: PROTOCOL.md section 9.
+Attacker on the same LAN: can see beacons and can try connections and offers. Defenses: Noise XX with trust checks, SAS confirmation for new devices, rate limits, strict input validation, path sanitizing, visibility modes. Details: PROTOCOL.md section 10.
+
+## 9. Product-wide user interface rules
+
+| Topic | Rule | Decision |
+|---|---|---|
+| Name | "Wireless Data Transmission" wherever the system or a store shows the app's name; "WDT" in identifiers | D-27 |
+| Languages | English, Russian, Ukrainian; every user-visible string externalized; device names, file names, error codes, logs and traces never translated | D-33 |
+| Theme | Dark only in v2.0; semantic tokens only, never raw colors | D-34 |
+| Desktop window | Custom title bar on Windows and Linux with the native move, resize, tiling, window menu and Windows 11 snap layouts behavior | D-31 |
+| Android file selection | Built-in file manager on API 19 to 29; system pickers on API 30 and later; no All files access | D-32 |
+
+## 10. Module list changes
+
+| Date | Change | Decision |
+|---|---|---|
+| 2026-12-13 | Added `android/localization` | D-33 |
+| 2026-12-13 | Added `desktop/crates/wdt-window-chrome` | D-31 |
+| 2026-12-13 | Removed `desktop/crates/wdt-relay` | D-30 |

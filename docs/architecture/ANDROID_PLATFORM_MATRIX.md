@@ -25,7 +25,7 @@ Flavors: `legacy` runs on API 19-23 in practice, `modern` on API 24-37. The shar
 | Receiver service | Foreground service hosting the node (D-23). API 19-25: `startForeground`. API 26+: `startForegroundService`, then `startForeground` within 5 seconds. API 28+: `FOREGROUND_SERVICE` permission. API 29+: `foregroundServiceType="connectedDevice"`. API 34+: also `FOREGROUND_SERVICE_CONNECTED_DEVICE`, plus one prerequisite permission such as `CHANGE_WIFI_MULTICAST_STATE`. |
 | Starting from background | API 31+: a foreground service cannot be started from the background except in exempted cases. Start it when the user opens the app, from a notification action, or on boot when "receive in background" is enabled (`RECEIVE_BOOT_COMPLETED`). (verify the boot exemption for connectedDevice on 34+) |
 | Time limits | API 35+: `dataSync` and `mediaProcessing` services are limited to 6 hours per 24 hours. We use `connectedDevice` (D-23). (verify that connectedDevice has no limit on 36 and 37) |
-| Doze | API 23+: network access can be suspended in Doze. Test long transfers with the screen off. Ask for a battery optimization exemption only if tests show drops, and explain why in the UI. |
+| Doze | API 23+: network access can be suspended in Doze. Test long transfers with the screen off. If tests show drops, explain why in the UI and open the system battery settings. Do not use `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, which Google Play restricts (D-29, verify the current rule). |
 | Memory | API 37: per-app memory limits based on device RAM. Always stream files. Never load a whole file into memory. |
 
 ## Notifications
@@ -37,17 +37,18 @@ Flavors: `legacy` runs on API 19-23 in practice, `modern` on API 24-37. The shar
 | Full-screen intents | API 34+: limited to calling and alarm apps. Incoming transfer requests use a heads-up notification with Accept and Decline actions. |
 | PendingIntent | API 31+: `FLAG_IMMUTABLE` or `FLAG_MUTABLE` is required on every PendingIntent. |
 
-## Storage (D-22)
+## Storage (D-32)
 
 | Topic | Rule |
 |---|---|
-| API 19-22 | `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` (install-time). Removable SD cards are read-only outside the app's own folders on KitKat. |
-| API 23-28 | Same permissions, requested at runtime. |
+| API 19-22 | Built-in file manager. `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` with `android:maxSdkVersion="29"` (install-time). Removable SD cards are read-only outside the app's own folders on KitKat. |
+| API 23-28 | Built-in file manager. Same permissions, requested at runtime. |
 | API 19+ | Storage Access Framework `ACTION_OPEN_DOCUMENT`. API 21+: `ACTION_OPEN_DOCUMENT_TREE` for folders. |
-| API 29 | Scoped storage. Save through `MediaStore.Downloads` into `Download/WDT`. |
-| API 30+ | `MANAGE_EXTERNAL_STORAGE` ("All files access") for the built-in file manager, with a fallback when declined. The folder picker cannot select the storage root, `Download`, or `Android/data`. |
-| API 33+ | `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO` replace `READ_EXTERNAL_STORAGE` for media. System photo picker available. |
-| API 34+ | Partial media access ("Selected photos"). Handle `READ_MEDIA_VISUAL_USER_SELECTED`. |
+| API 29 | Scoped storage. Built-in file manager with the same runtime permissions and `requestLegacyExternalStorage="true"` in the manifest (verify that API 29 devices honor it when targetSdk is 37). Save through `MediaStore.Downloads` into `Download/WDT`. |
+| API 30+ | No built-in file manager, no `MANAGE_EXTERNAL_STORAGE`, no storage or media permission. `FileSelectionCapabilities` reports the file manager as unavailable, and every entry to it opens the system pickers: `ACTION_OPEN_DOCUMENT` (multiple), `ACTION_OPEN_DOCUMENT_TREE`, the system photo picker. The folder picker cannot select the storage root, `Download`, or `Android/data`. A manifest test asserts that no storage permission applies above API 29. |
+| API 33+ | `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO` and `READ_MEDIA_AUDIO` are not requested: media comes from the system photo picker, which needs no permission. |
+| API 34+ | Partial media access (`READ_MEDIA_VISUAL_USER_SELECTED`) does not apply, because no media permission is requested. |
+| User-facing text | Store listings, README, user guide, release notes and in-app help do not describe the API 30 difference (owner request, D-32). |
 | Sending files | Read through `ContentResolver.openInputStream` for `content://` URIs from shares. Never assume a file path. Read grants from a share may end when the process dies: take a persistable permission where the URI allows it (Storage Access Framework documents), otherwise treat lost access after a restart as `entryUnavailable` and ask the user to share again (TRANSFER_RELIABILITY.md F-P2). |
 | Durable writes | Flush received data with `FileDescriptor.sync()` or `FileChannel.force(true)` before the journal commit (PROTOCOL.md 7.1). Pre-allocate with `Os.posix_fallocate` from API 21, `RandomAccessFile.setLength` on API 19-20. |
 | Free space | `StatFs.getAvailableBytes()` (API 18+) for the destination volume before accepting and while receiving. |
@@ -82,12 +83,12 @@ Flavors: `legacy` runs on API 19-23 in practice, `modern` on API 24-37. The shar
 | Topic | Rule |
 |---|---|
 | Call state | API 19-30: `PhoneStateListener`. API 31+: `TelephonyCallback`. `READ_PHONE_STATE` is a runtime permission from API 23. |
-| Incoming number | API 28+: also needs `READ_CALL_LOG`. |
+| Incoming number | API 28+: also needs `READ_CALL_LOG`. Google Play restricts the call log group to default handlers and listed exceptions (D-29, verify). |
 | Caller name | `READ_CONTACTS` and `PhoneLookup`. API 37 restricts some personal-data columns in the contacts Data view. (verify that PhoneLookup display name still works) |
 | Answer | API 26+: `TelecomManager.acceptRingingCall()` with `ANSWER_PHONE_CALLS`. Deprecated since API 29. (verify it still works on 37) No public API below 26. |
 | Decline or end | API 28+: `TelecomManager.endCall()` with `ANSWER_PHONE_CALLS`. Deprecated since API 29. (verify on 37) |
 | Silence ringer | (verify) Find a method that works without being the default dialer, or drop the feature. |
-| SMS reply | Runtime `SEND_SMS`. Optional, behind a setting. |
+| SMS reply | Runtime `SEND_SMS`. Optional, behind a setting that is off by default (Q-14), requested only when the user turns it on. Google Play restricts the SMS group to default handlers and listed exceptions (D-29, verify). |
 | Emulator | Simulate calls with `adb emu gsm call <number>`, `adb emu gsm accept <number>` and `adb emu gsm cancel <number>`. |
 
 ## Keys and identity
@@ -105,7 +106,30 @@ Flavors: `legacy` runs on API 19-23 in practice, `modern` on API 24-37. The shar
 | Edge to edge | Enforced when targeting API 35+. Both UIs handle window insets. |
 | Predictive back | Supported by both UIs. Compose uses `BackHandler`. Legacy uses `OnBackPressedDispatcher` from the pinned AndroidX version. |
 | Large screens | Targeting API 36+: on screens 600dp and wider the system ignores orientation and resizability restrictions, and API 37 removes the opt-out. Layouts must adapt to any size. The modern UI uses window size classes. |
-| Dark and light | Follow the app setting (Dark, Light, System) on every API level. |
+| Theme | Dark only in v2.0 (D-34) on every API level: a dark parent theme without day and night switching in the legacy flavor, the dark color scheme in the modern flavor, a dark launch window background, light system bar icons. No theme setting. |
+
+## Localization (D-33)
+
+| Topic | Rule |
+|---|---|
+| Resources | One Android library module `localization` with `values`, `values-ru`, `values-uk`, shared by both UI flavors and notifications. Qualifiers work on every level from API 19. |
+| Plurals | `<plurals>` with `getQuantityString`. Russian and Ukrainian use the quantities one, few, many and other. |
+| Language choice | The system language on every level. API 33+: per-app language in system settings through a generated `locales_config` (verify the build support). No in-app picker. |
+| Formats | Dates, times and numbers through `java.text` and `android.text.format` with the current locale. No `java.time` in shared code. File sizes with translated units. |
+| Fonts | Bundled Inter and JetBrains Mono must contain Cyrillic, including ґ, є, і, ї (verify). Roboto on API 19 covers Cyrillic. |
+| Hard-coded text | Lint `HardcodedText` and `SetTextI18n` are errors in both UI modules. |
+
+## Distribution channel constraints (D-29)
+
+| Topic | Rule |
+|---|---|
+| Same APK everywhere | GitHub Releases, F-Droid and Google Play receive the same build per flavor. No Google Play services, Firebase or store SDKs. |
+| Google Play bundles | Play needs app bundles; verify that both flavors can ship in one release and that Play still installs on API 19 to 23. Otherwise Play carries only the modern flavor. |
+| Restricted permission groups | `SEND_SMS` and `READ_CALL_LOG` need a Play declaration or exception (verify). Both stay optional and off until the user enables the feature. |
+| Runtime permissions | Every runtime permission is requested in context after an in-app explanation (Play prominent disclosure). |
+| Foreground service | Declare the `connectedDevice` use in the Play Console (verify the requirement for targetSdk 34+). |
+| Never declared | `MANAGE_EXTERNAL_STORAGE`, `QUERY_ALL_PACKAGES`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `USE_FULL_SCREEN_INTENT`. |
+| KitKat store clients | Verify whether the F-Droid and Play clients still run on API 19; GitHub Releases is the guaranteed KitKat channel. |
 
 ## Build
 

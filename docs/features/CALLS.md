@@ -7,7 +7,7 @@ Owner: `wdt-architect`. Decision D-14. Finalized after spike WP-0.S4. No design 
 - When the phone rings, every trusted computer with WDT shows the caller: name, number, and photo when available.
 - From the computer: answer, decline, silence the ringer, or reply with a text message.
 - On Linux, with the phone paired over Bluetooth, the conversation itself runs through the computer's microphone and speakers, the way a car kit works.
-- On Windows, answering from the computer answers the call on the phone. The audio stays on the phone or on its own headset.
+- On Windows, answering from the computer answers the call on the phone. The audio stays on the phone or on its own headset. The owner accepted this limit (Q-08).
 
 ## Why it works this way
 
@@ -27,7 +27,7 @@ On Windows, the platform API for the hands-free role (`PhoneLineTransportDevice`
 | Answer through WDT command | no public API | yes (`acceptRingingCall`) | yes | yes, deprecated API (verify on 37) |
 | Decline or end through WDT command | no public API | no | yes (`endCall`) | yes, deprecated API (verify on 37) |
 | Silence ringer | verify | verify | verify | verify |
-| Reply by SMS | yes (`SEND_SMS`) | yes | yes | yes |
+| Reply by SMS | yes (`SEND_SMS`, off by default) | yes | yes | yes |
 | Audio on Linux computer through HFP | yes, any version (Bluetooth standard) | yes | yes | yes |
 
 When a command is not supported, the phone answers `callCommandResult` with `outcome: unsupported`, and the computer UI hides or disables that action.
@@ -42,15 +42,29 @@ When a command is not supported, the phone answers `callCommandResult` with `out
 ## Android side
 
 - Observer: `PhoneStateListener` on API 19-30, `TelephonyCallback` on API 31+, running inside the receiver foreground service.
-- Permissions are requested only when the user turns on "Calls on this computer" for a trusted device, each with a short explanation.
+- Permissions are requested only when the user turns on "Calls on this computer" for a trusted device, each with a short explanation shown before the system dialog (Google Play prominent disclosure, D-29).
+- SMS reply has its own setting, off by default (Q-14). `SEND_SMS` is requested only when the user turns it on.
 - Events go only to trusted devices that have calls enabled. Contact photos are scaled to fit 32 KiB.
+
+## Store policy constraints (D-29)
+
+| Permission | Used for | Google Play | Plan |
+|---|---|---|---|
+| `READ_PHONE_STATE` | Call state | Allowed with an in-app explanation | Requested when calls are turned on |
+| `READ_CALL_LOG` | Caller number on API 28+ | Call log group limited to default handlers and listed exceptions (verify whether syncing calls to a computer qualifies) | Requested when calls are turned on; without it, the computer shows "Unknown number" on API 28+ |
+| `READ_CONTACTS` | Caller name and photo | Allowed with an in-app explanation | Requested when calls are turned on; without it, only the number is shown |
+| `ANSWER_PHONE_CALLS` | Answer and decline | Allowed with an in-app explanation (verify) | Requested when "allow answering" is turned on |
+| `SEND_SMS` | SMS reply | SMS group limited to default handlers and listed exceptions (verify) | Requested only when SMS replies are turned on |
+
+If Google Play refuses `READ_CALL_LOG` or `SEND_SMS`, the Play build drops that permission and the feature that needs it through a `distributionChannel` flavor dimension added at that time (D-29). GitHub Releases and F-Droid keep the full feature set. Every feature already handles a missing permission: the phone reports the capability as unsupported, and the computer hides the action.
 
 ## Desktop UX (needs design)
 
 - Incoming call toast with caller, Answer, Decline, Message.
 - Call window during the call: caller, duration, audio route (computer or phone), Hang up when supported.
 - Missed call notification.
-- Settings per device: show calls, allow answering, SMS replies.
+- Settings per device: show calls, allow answering, SMS replies (off by default).
+- All call texts in English, Russian and Ukrainian (D-33). Caller names and numbers are shown as received, never translated.
 
 ## Tests
 

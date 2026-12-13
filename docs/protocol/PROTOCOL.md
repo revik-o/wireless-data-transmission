@@ -309,5 +309,5 @@ Created in Phase 1 by `wdt-test-engineer` from this specification:
 
 ## 12. Later extensions (not version 1)
 
-- Relay rendezvous (D-19). Added to this document in Phase 7.
+- Relay rendezvous: not planned for v2.0 (D-30, which supersedes D-19).
 - Quick Share compatibility is a separate protocol in its own module (D-18).
