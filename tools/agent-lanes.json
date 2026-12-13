@@ -1,0 +1,13 @@
+{
+  "committingAgentTypes": ["wdt-orchestrator"],
+  "writablePathPrefixesByAgentType": {
+    "wdt-android-engineer": ["android/", "spikes/"],
+    "wdt-rust-engineer": ["desktop/", "spikes/"],
+    "wdt-angular-engineer": ["desktop/frontend/"],
+    "wdt-architect": ["docs/architecture/", "docs/protocol/", "docs/features/"],
+    "wdt-researcher": ["docs/research/"],
+    "wdt-code-reviewer": [],
+    "wdt-security-reviewer": [],
+    "wdt-design-reviewer": []
+  }
+}

@@ -1,0 +1,2568 @@
+{
+  "font": {
+    "wdt": {
+      "display": {
+        "description": "Desktop hero, onboarding",
+        "type": "custom-fontStyle",
+        "value": {
+          "fontSize": 40,
+          "textDecoration": "none",
+          "fontFamily": "Inter",
+          "fontWeight": 700,
+          "fontStyle": "normal",
+          "fontStretch": "normal",
+          "letterSpacing": -0.8,
+          "lineHeight": 48,
+          "paragraphIndent": 0,
+          "paragraphSpacing": 0,
+          "textCase": "none"
+        },
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "styleId": "S:f1094e20e109595b9dfcc8764fa05e21b934b984,",
+            "exportKey": "font"
+          }
+        }
+      },
+      "headline": {
+        "description": "Page titles on desktop / tablet",
+        "type": "custom-fontStyle",
+        "value": {
+          "fontSize": 28,
+          "textDecoration": "none",
+          "fontFamily": "Inter",
+          "fontWeight": 600,
+          "fontStyle": "normal",
+          "fontStretch": "normal",
+          "letterSpacing": -0.42,
+          "lineHeight": 36,
+          "paragraphIndent": 0,
+          "paragraphSpacing": 0,
+          "textCase": "none"
+        },
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "styleId": "S:1ab08fe9e0c5f5486466402def44b7bbc5e9241f,",
+            "exportKey": "font"
+          }
+        }
+      },
+      "overline": {
+        "description": "Section headers",
+        "type": "custom-fontStyle",
+        "value": {
+          "fontSize": 11,
+          "textDecoration": "none",
+          "fontFamily": "Inter",
+          "fontWeight": 600,
+          "fontStyle": "normal",
+          "fontStretch": "normal",
+          "letterSpacing": 0.66,
+          "lineHeight": 16,
+          "paragraphIndent": 0,
+          "paragraphSpacing": 0,
+          "textCase": "uppercase"
+        },
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "styleId": "S:cdb3b76fe500cc7027dd5e407f07872e8b2dbf8a,",
+            "exportKey": "font"
+          }
+        }
+      },
+      "title": {
+        "l": {
+          "description": "App bar titles, dialog titles",
+          "type": "custom-fontStyle",
+          "value": {
+            "fontSize": 20,
+            "textDecoration": "none",
+            "fontFamily": "Inter",
+            "fontWeight": 600,
+            "fontStyle": "normal",
+            "fontStretch": "normal",
+            "letterSpacing": -0.2,
+            "lineHeight": 28,
+            "paragraphIndent": 0,
+            "paragraphSpacing": 0,
+            "textCase": "none"
+          },
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:9bd4f69feebf2778bc0510fb9d301ce03ffca64a,",
+              "exportKey": "font"
+            }
+          }
+        },
+        "m": {
+          "description": "Card titles, device names",
+          "type": "custom-fontStyle",
+          "value": {
+            "fontSize": 16,
+            "textDecoration": "none",
+            "fontFamily": "Inter",
+            "fontWeight": 600,
+            "fontStyle": "normal",
+            "fontStretch": "normal",
+            "letterSpacing": -0.08,
+            "lineHeight": 22,
+            "paragraphIndent": 0,
+            "paragraphSpacing": 0,
+            "textCase": "none"
+          },
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:a5387c4106da77613249678fc6537bedf6e6df0c,",
+              "exportKey": "font"
+            }
+          }
+        },
+        "s": {
+          "description": "List titles, small headers",
+          "type": "custom-fontStyle",
+          "value": {
+            "fontSize": 14,
+            "textDecoration": "none",
+            "fontFamily": "Inter",
+            "fontWeight": 600,
+            "fontStyle": "normal",
+            "fontStretch": "normal",
+            "letterSpacing": 0,
+            "lineHeight": 20,
+            "paragraphIndent": 0,
+            "paragraphSpacing": 0,
+            "textCase": "none"
+          },
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:8145be0ef10f3b45335ebb9698a6e70d80183ba2,",
+              "exportKey": "font"
+            }
+          }
+        }
+      },
+      "body": {
+        "l": {
+          "description": "Long text, descriptions",
+          "type": "custom-fontStyle",
+          "value": {
+            "fontSize": 16,
+            "textDecoration": "none",
+            "fontFamily": "Inter",
+            "fontWeight": 400,
+            "fontStyle": "normal",
+            "fontStretch": "normal",
+            "letterSpacing": 0,
+            "lineHeight": 24,
+            "paragraphIndent": 0,
+            "paragraphSpacing": 0,
+            "textCase": "none"
+          },
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:921e01e38989059898764c896b66861a5a9501cd,",
+              "exportKey": "font"
+            }
+          }
+        },
+        "m": {
+          "description": "Default body text",
+          "type": "custom-fontStyle",
+          "value": {
+            "fontSize": 14,
+            "textDecoration": "none",
+            "fontFamily": "Inter",
+            "fontWeight": 400,
+            "fontStyle": "normal",
+            "fontStretch": "normal",
+            "letterSpacing": 0,
+            "lineHeight": 20,
+            "paragraphIndent": 0,
+            "paragraphSpacing": 0,
+            "textCase": "none"
+          },
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:06f5301b7701eb311300f466c3a01b5daeae1e73,",
+              "exportKey": "font"
+            }
+          }
+        },
+        "s": {
+          "description": "Meta, captions, helper text",
+          "type": "custom-fontStyle",
+          "value": {
+            "fontSize": 12,
+            "textDecoration": "none",
+            "fontFamily": "Inter",
+            "fontWeight": 400,
+            "fontStyle": "normal",
+            "fontStretch": "normal",
+            "letterSpacing": 0,
+            "lineHeight": 16,
+            "paragraphIndent": 0,
+            "paragraphSpacing": 0,
+            "textCase": "none"
+          },
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:9e1d069283f01c79ca15ab1f5df0c1aa4f41edfb,",
+              "exportKey": "font"
+            }
+          }
+        }
+      },
+      "label": {
+        "l": {
+          "description": "Large buttons",
+          "type": "custom-fontStyle",
+          "value": {
+            "fontSize": 16,
+            "textDecoration": "none",
+            "fontFamily": "Inter",
+            "fontWeight": 600,
+            "fontStyle": "normal",
+            "fontStretch": "normal",
+            "letterSpacing": 0,
+            "lineHeight": 20,
+            "paragraphIndent": 0,
+            "paragraphSpacing": 0,
+            "textCase": "none"
+          },
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:bae38019ca82a898012c7e62875eb7cd1eaa3b34,",
+              "exportKey": "font"
+            }
+          }
+        },
+        "m": {
+          "description": "Buttons, chips, tabs",
+          "type": "custom-fontStyle",
+          "value": {
+            "fontSize": 14,
+            "textDecoration": "none",
+            "fontFamily": "Inter",
+            "fontWeight": 500,
+            "fontStyle": "normal",
+            "fontStretch": "normal",
+            "letterSpacing": 0,
+            "lineHeight": 18,
+            "paragraphIndent": 0,
+            "paragraphSpacing": 0,
+            "textCase": "none"
+          },
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:cb46160d210c3a06aa4c511f2a5f8a3364f254c5,",
+              "exportKey": "font"
+            }
+          }
+        },
+        "s": {
+          "description": "Small buttons, tags, nav labels",
+          "type": "custom-fontStyle",
+          "value": {
+            "fontSize": 12,
+            "textDecoration": "none",
+            "fontFamily": "Inter",
+            "fontWeight": 500,
+            "fontStyle": "normal",
+            "fontStretch": "normal",
+            "letterSpacing": 0,
+            "lineHeight": 16,
+            "paragraphIndent": 0,
+            "paragraphSpacing": 0,
+            "textCase": "none"
+          },
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:15690c8315e65a21dc16e7cd1c7799951cde2954,",
+              "exportKey": "font"
+            }
+          }
+        }
+      },
+      "mono": {
+        "l": {
+          "description": "Pairing / verification codes",
+          "type": "custom-fontStyle",
+          "value": {
+            "fontSize": 26,
+            "textDecoration": "none",
+            "fontFamily": "JetBrains Mono",
+            "fontWeight": 500,
+            "fontStyle": "normal",
+            "fontStretch": "normal",
+            "letterSpacing": 0,
+            "lineHeight": 32,
+            "paragraphIndent": 0,
+            "paragraphSpacing": 0,
+            "textCase": "none"
+          },
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:670f5cee584bbd39bbf14a74edca3a966a395f5b,",
+              "exportKey": "font"
+            }
+          }
+        },
+        "m": {
+          "description": "Code, paths, hashes",
+          "type": "custom-fontStyle",
+          "value": {
+            "fontSize": 13,
+            "textDecoration": "none",
+            "fontFamily": "JetBrains Mono",
+            "fontWeight": 400,
+            "fontStyle": "normal",
+            "fontStretch": "normal",
+            "letterSpacing": 0,
+            "lineHeight": 20,
+            "paragraphIndent": 0,
+            "paragraphSpacing": 0,
+            "textCase": "none"
+          },
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:36630ac1f5d915b4d6a3576dee8e6d0232d86a5e,",
+              "exportKey": "font"
+            }
+          }
+        },
+        "s": {
+          "description": "Keyboard shortcuts",
+          "type": "custom-fontStyle",
+          "value": {
+            "fontSize": 11,
+            "textDecoration": "none",
+            "fontFamily": "JetBrains Mono",
+            "fontWeight": 500,
+            "fontStyle": "normal",
+            "fontStretch": "normal",
+            "letterSpacing": 0,
+            "lineHeight": 14,
+            "paragraphIndent": 0,
+            "paragraphSpacing": 0,
+            "textCase": "none"
+          },
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:6e5569826eef7c7a9cdcd89556a407e3bff0830c,",
+              "exportKey": "font"
+            }
+          }
+        }
+      }
+    }
+  },
+  "effect": {
+    "wdt": {
+      "shadow": {
+        "popover": {
+          "0": {
+            "type": "custom-shadow",
+            "value": {
+              "shadowType": "dropShadow",
+              "radius": 24,
+              "color": "#00000059",
+              "offsetX": 0,
+              "offsetY": 8,
+              "spread": -4
+            }
+          },
+          "1": {
+            "type": "custom-shadow",
+            "value": {
+              "shadowType": "dropShadow",
+              "radius": 3,
+              "color": "#00000040",
+              "offsetX": 0,
+              "offsetY": 1,
+              "spread": 0
+            }
+          },
+          "description": "Desktop only. Android uses tonal surfaces + 1 dp borders (no elevation on 4.4).",
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:f30c7953551359c7d5f6800af6e08b37e3ee397f,",
+              "exportKey": "effect"
+            }
+          }
+        },
+        "window": {
+          "0": {
+            "type": "custom-shadow",
+            "value": {
+              "shadowType": "dropShadow",
+              "radius": 64,
+              "color": "#00000073",
+              "offsetX": 0,
+              "offsetY": 24,
+              "spread": -8
+            }
+          },
+          "1": {
+            "type": "custom-shadow",
+            "value": {
+              "shadowType": "dropShadow",
+              "radius": 6,
+              "color": "#0000004d",
+              "offsetX": 0,
+              "offsetY": 2,
+              "spread": 0
+            }
+          },
+          "description": "Desktop only. Android uses tonal surfaces + 1 dp borders (no elevation on 4.4).",
+          "extensions": {
+            "org.lukasoppermann.figmaDesignTokens": {
+              "styleId": "S:9ea5ff4b2bf24a2b69b051b7845bc64299ef6256,",
+              "exportKey": "effect"
+            }
+          }
+        }
+      }
+    }
+  },
+  "wdt · primitives": {
+    "gray": {
+      "0": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#ffffffff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:6",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "50": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#f5f5f7ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:7",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "100": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#ebebefff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:8",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "200": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#d9d9e0ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:9",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "300": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#b8b8c2ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:10",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "400": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#8e8e9aff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:11",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "500": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#6b6b76ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:12",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "600": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#4a4a53ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:13",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "700": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#33333aff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:14",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "800": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#26262cff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:15",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "850": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#1c1c21ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:16",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "900": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#141417ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:17",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "950": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#0d0d0fff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:18",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "1000": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#08080aff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:19",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "blue": {
+      "100": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#e3eeffff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:20",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "400": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#7db4ffff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:21",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "500": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#4d94ffff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:22",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "600": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#2f6fdbff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:23",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "900": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#12213aff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:24",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "violet": {
+      "100": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#efe8ffff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:25",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "400": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#b9a0ffff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:26",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "500": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#9775faff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:27",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "600": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#6e4bd8ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:28",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "900": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#221a3dff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:29",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "amber": {
+      "100": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#fff3d6ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:30",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "400": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#ffc75aff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:31",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "500": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#f5ac1fff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:32",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "600": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#b87800ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:33",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "900": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#33270bff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:34",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "red": {
+      "100": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#ffe5e5ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:35",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "400": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#ff7b7bff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:36",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "500": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#f25555ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:37",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "600": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#cc3333ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:38",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "900": {
+        "description": "Primitive. Use a semantic token from “WDT · Theme” instead.",
+        "type": "color",
+        "value": "#3a1515ff",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Primitives",
+            "scopes": [],
+            "variableId": "VariableID:5:39",
+            "exportKey": "variables"
+          }
+        }
+      }
+    }
+  },
+  "wdt · theme": {
+    "bg": {
+      "canvas": {
+        "description": "Window / screen background",
+        "type": "color",
+        "value": "{wdt · primitives.gray.950}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:41",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "surface": {
+        "description": "Cards, lists, bars",
+        "type": "color",
+        "value": "{wdt · primitives.gray.900}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:42",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "raised": {
+        "description": "Dialogs, sheets, secondary buttons",
+        "type": "color",
+        "value": "{wdt · primitives.gray.850}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:43",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "sunken": {
+        "description": "Inputs, code blocks, tracks",
+        "type": "color",
+        "value": "{wdt · primitives.gray.1000}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:44",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "hover": {
+        "description": "Hover, active sidebar item",
+        "type": "color",
+        "value": "{wdt · primitives.gray.800}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:45",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "pressed": {
+        "description": "Pressed state, progress track (state-list drawable on 4.4)",
+        "type": "color",
+        "value": "{wdt · primitives.gray.700}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:46",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "scrim": {
+        "description": "Behind dialogs and sheets",
+        "type": "color",
+        "value": "#000000a8",
+        "blendMode": "normal",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:47",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "border": {
+      "subtle": {
+        "description": "Card outlines, dividers",
+        "type": "color",
+        "value": "{wdt · primitives.gray.800}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:48",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "default": {
+        "description": "Inputs, secondary buttons",
+        "type": "color",
+        "value": "{wdt · primitives.gray.700}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:49",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "strong": {
+        "description": "Checkboxes, drop zones",
+        "type": "color",
+        "value": "{wdt · primitives.gray.600}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:50",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "text": {
+      "primary": {
+        "description": "Headings, body, icons",
+        "type": "color",
+        "value": "{wdt · primitives.gray.50}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:51",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "secondary": {
+        "description": "Meta, descriptions",
+        "type": "color",
+        "value": "{wdt · primitives.gray.400}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:52",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "tertiary": {
+        "description": "Timestamps, placeholders",
+        "type": "color",
+        "value": "{wdt · primitives.gray.500}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:53",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "disabled": {
+        "description": "Disabled content",
+        "type": "color",
+        "value": "{wdt · primitives.gray.600}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:54",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "accent": {
+      "primary": {
+        "description": "Primary buttons, progress, selection",
+        "type": "color",
+        "value": "{wdt · primitives.gray.200}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:55",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "on-primary": {
+        "description": "Content on accent/primary",
+        "type": "color",
+        "value": "{wdt · primitives.gray.950}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:56",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "text": {
+        "description": "Emphasised text & icons on surfaces (links, actions)",
+        "type": "color",
+        "value": "{wdt · primitives.gray.0}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:57",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "soft": {
+        "description": "Selected rows & chips, active nav pill, drop target",
+        "type": "color",
+        "value": "{wdt · primitives.gray.700}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:58",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "border": {
+        "description": "Outline of selected items",
+        "type": "color",
+        "value": "{wdt · primitives.gray.500}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:59",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "status": {
+      "info": {
+        "description": "Links, info, incoming",
+        "type": "color",
+        "value": "{wdt · primitives.blue.400}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:60",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "info-soft": {
+        "description": "Info banners",
+        "type": "color",
+        "value": "{wdt · primitives.blue.900}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:61",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "warning": {
+        "description": "Warnings, paused",
+        "type": "color",
+        "value": "{wdt · primitives.amber.400}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:62",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "warning-soft": {
+        "description": "Warning banners",
+        "type": "color",
+        "value": "{wdt · primitives.amber.900}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:63",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "danger": {
+        "description": "Errors, destructive",
+        "type": "color",
+        "value": "{wdt · primitives.red.400}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:64",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "danger-soft": {
+        "description": "Error banners, danger buttons",
+        "type": "color",
+        "value": "{wdt · primitives.red.900}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:65",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "data": {
+      "folder": {
+        "description": "Folder icon",
+        "type": "color",
+        "value": "{wdt · primitives.gray.100}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:66",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "folder-soft": {
+        "description": "Folder tile",
+        "type": "color",
+        "value": "{wdt · primitives.gray.800}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:67",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "image": {
+        "description": "Image files",
+        "type": "color",
+        "value": "{wdt · primitives.blue.400}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:68",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "image-soft": {
+        "description": "Image tile",
+        "type": "color",
+        "value": "{wdt · primitives.blue.900}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:69",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "video": {
+        "description": "Video files",
+        "type": "color",
+        "value": "{wdt · primitives.violet.400}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:70",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "video-soft": {
+        "description": "Video tile",
+        "type": "color",
+        "value": "{wdt · primitives.violet.900}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:71",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "audio": {
+        "description": "Audio files",
+        "type": "color",
+        "value": "{wdt · primitives.amber.400}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:72",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "audio-soft": {
+        "description": "Audio tile",
+        "type": "color",
+        "value": "{wdt · primitives.amber.900}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:73",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "doc": {
+        "description": "Documents (PDF, DOCX)",
+        "type": "color",
+        "value": "{wdt · primitives.red.400}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:74",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "doc-soft": {
+        "description": "Document tile",
+        "type": "color",
+        "value": "{wdt · primitives.red.900}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:75",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "other": {
+        "description": "Archives, APKs, other",
+        "type": "color",
+        "value": "{wdt · primitives.gray.400}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ],
+            "variableId": "VariableID:5:76",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "other-soft": {
+        "description": "Other tile",
+        "type": "color",
+        "value": "{wdt · primitives.gray.800}",
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Theme",
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "variableId": "VariableID:5:77",
+            "exportKey": "variables"
+          }
+        }
+      }
+    }
+  },
+  "wdt · dimensions": {
+    "space": {
+      "0": {
+        "type": "dimension",
+        "value": 0,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT",
+              "GAP"
+            ],
+            "variableId": "VariableID:5:79",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "2": {
+        "type": "dimension",
+        "value": 2,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT",
+              "GAP"
+            ],
+            "variableId": "VariableID:5:80",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "4": {
+        "type": "dimension",
+        "value": 4,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT",
+              "GAP"
+            ],
+            "variableId": "VariableID:5:81",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "6": {
+        "type": "dimension",
+        "value": 6,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT",
+              "GAP"
+            ],
+            "variableId": "VariableID:5:82",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "8": {
+        "type": "dimension",
+        "value": 8,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT",
+              "GAP"
+            ],
+            "variableId": "VariableID:5:83",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "12": {
+        "type": "dimension",
+        "value": 12,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT",
+              "GAP"
+            ],
+            "variableId": "VariableID:5:84",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "16": {
+        "type": "dimension",
+        "value": 16,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT",
+              "GAP"
+            ],
+            "variableId": "VariableID:5:85",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "20": {
+        "type": "dimension",
+        "value": 20,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT",
+              "GAP"
+            ],
+            "variableId": "VariableID:5:86",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "24": {
+        "type": "dimension",
+        "value": 24,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT",
+              "GAP"
+            ],
+            "variableId": "VariableID:5:87",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "32": {
+        "type": "dimension",
+        "value": 32,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT",
+              "GAP"
+            ],
+            "variableId": "VariableID:5:88",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "40": {
+        "type": "dimension",
+        "value": 40,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT",
+              "GAP"
+            ],
+            "variableId": "VariableID:5:89",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "48": {
+        "type": "dimension",
+        "value": 48,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT",
+              "GAP"
+            ],
+            "variableId": "VariableID:5:90",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "64": {
+        "type": "dimension",
+        "value": 64,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT",
+              "GAP"
+            ],
+            "variableId": "VariableID:5:91",
+            "exportKey": "variables"
+          }
+        }
+      }
+    },
+    "radius": {
+      "xs": {
+        "type": "dimension",
+        "value": 4,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "CORNER_RADIUS"
+            ],
+            "variableId": "VariableID:5:92",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "sm": {
+        "type": "dimension",
+        "value": 8,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "CORNER_RADIUS"
+            ],
+            "variableId": "VariableID:5:93",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "md": {
+        "type": "dimension",
+        "value": 12,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "CORNER_RADIUS"
+            ],
+            "variableId": "VariableID:5:94",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "lg": {
+        "type": "dimension",
+        "value": 16,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "CORNER_RADIUS"
+            ],
+            "variableId": "VariableID:5:95",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "xl": {
+        "type": "dimension",
+        "value": 20,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "CORNER_RADIUS"
+            ],
+            "variableId": "VariableID:5:96",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "2xl": {
+        "type": "dimension",
+        "value": 28,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "CORNER_RADIUS"
+            ],
+            "variableId": "VariableID:5:97",
+            "exportKey": "variables"
+          }
+        }
+      },
+      "full": {
+        "type": "dimension",
+        "value": 999,
+        "extensions": {
+          "org.lukasoppermann.figmaDesignTokens": {
+            "collection": "WDT · Dimensions",
+            "scopes": [
+              "CORNER_RADIUS"
+            ],
+            "variableId": "VariableID:5:98",
+            "exportKey": "variables"
+          }
+        }
+      }
+    }
+  },
+  "typography": {
+    "wdt": {
+      "display": {
+        "description": "Desktop hero, onboarding",
+        "fontSize": {
+          "type": "dimension",
+          "value": 40
+        },
+        "textDecoration": {
+          "type": "string",
+          "value": "none"
+        },
+        "fontFamily": {
+          "type": "string",
+          "value": "Inter"
+        },
+        "fontWeight": {
+          "type": "number",
+          "value": 700
+        },
+        "fontStyle": {
+          "type": "string",
+          "value": "normal"
+        },
+        "fontStretch": {
+          "type": "string",
+          "value": "normal"
+        },
+        "letterSpacing": {
+          "type": "dimension",
+          "value": -0.8
+        },
+        "lineHeight": {
+          "type": "dimension",
+          "value": 48
+        },
+        "paragraphIndent": {
+          "type": "dimension",
+          "value": 0
+        },
+        "paragraphSpacing": {
+          "type": "dimension",
+          "value": 0
+        },
+        "textCase": {
+          "type": "string",
+          "value": "none"
+        }
+      },
+      "headline": {
+        "description": "Page titles on desktop / tablet",
+        "fontSize": {
+          "type": "dimension",
+          "value": 28
+        },
+        "textDecoration": {
+          "type": "string",
+          "value": "none"
+        },
+        "fontFamily": {
+          "type": "string",
+          "value": "Inter"
+        },
+        "fontWeight": {
+          "type": "number",
+          "value": 600
+        },
+        "fontStyle": {
+          "type": "string",
+          "value": "normal"
+        },
+        "fontStretch": {
+          "type": "string",
+          "value": "normal"
+        },
+        "letterSpacing": {
+          "type": "dimension",
+          "value": -0.42
+        },
+        "lineHeight": {
+          "type": "dimension",
+          "value": 36
+        },
+        "paragraphIndent": {
+          "type": "dimension",
+          "value": 0
+        },
+        "paragraphSpacing": {
+          "type": "dimension",
+          "value": 0
+        },
+        "textCase": {
+          "type": "string",
+          "value": "none"
+        }
+      },
+      "overline": {
+        "description": "Section headers",
+        "fontSize": {
+          "type": "dimension",
+          "value": 11
+        },
+        "textDecoration": {
+          "type": "string",
+          "value": "none"
+        },
+        "fontFamily": {
+          "type": "string",
+          "value": "Inter"
+        },
+        "fontWeight": {
+          "type": "number",
+          "value": 600
+        },
+        "fontStyle": {
+          "type": "string",
+          "value": "normal"
+        },
+        "fontStretch": {
+          "type": "string",
+          "value": "normal"
+        },
+        "letterSpacing": {
+          "type": "dimension",
+          "value": 0.66
+        },
+        "lineHeight": {
+          "type": "dimension",
+          "value": 16
+        },
+        "paragraphIndent": {
+          "type": "dimension",
+          "value": 0
+        },
+        "paragraphSpacing": {
+          "type": "dimension",
+          "value": 0
+        },
+        "textCase": {
+          "type": "string",
+          "value": "uppercase"
+        }
+      },
+      "title": {
+        "l": {
+          "description": "App bar titles, dialog titles",
+          "fontSize": {
+            "type": "dimension",
+            "value": 20
+          },
+          "textDecoration": {
+            "type": "string",
+            "value": "none"
+          },
+          "fontFamily": {
+            "type": "string",
+            "value": "Inter"
+          },
+          "fontWeight": {
+            "type": "number",
+            "value": 600
+          },
+          "fontStyle": {
+            "type": "string",
+            "value": "normal"
+          },
+          "fontStretch": {
+            "type": "string",
+            "value": "normal"
+          },
+          "letterSpacing": {
+            "type": "dimension",
+            "value": -0.2
+          },
+          "lineHeight": {
+            "type": "dimension",
+            "value": 28
+          },
+          "paragraphIndent": {
+            "type": "dimension",
+            "value": 0
+          },
+          "paragraphSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "textCase": {
+            "type": "string",
+            "value": "none"
+          }
+        },
+        "m": {
+          "description": "Card titles, device names",
+          "fontSize": {
+            "type": "dimension",
+            "value": 16
+          },
+          "textDecoration": {
+            "type": "string",
+            "value": "none"
+          },
+          "fontFamily": {
+            "type": "string",
+            "value": "Inter"
+          },
+          "fontWeight": {
+            "type": "number",
+            "value": 600
+          },
+          "fontStyle": {
+            "type": "string",
+            "value": "normal"
+          },
+          "fontStretch": {
+            "type": "string",
+            "value": "normal"
+          },
+          "letterSpacing": {
+            "type": "dimension",
+            "value": -0.08
+          },
+          "lineHeight": {
+            "type": "dimension",
+            "value": 22
+          },
+          "paragraphIndent": {
+            "type": "dimension",
+            "value": 0
+          },
+          "paragraphSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "textCase": {
+            "type": "string",
+            "value": "none"
+          }
+        },
+        "s": {
+          "description": "List titles, small headers",
+          "fontSize": {
+            "type": "dimension",
+            "value": 14
+          },
+          "textDecoration": {
+            "type": "string",
+            "value": "none"
+          },
+          "fontFamily": {
+            "type": "string",
+            "value": "Inter"
+          },
+          "fontWeight": {
+            "type": "number",
+            "value": 600
+          },
+          "fontStyle": {
+            "type": "string",
+            "value": "normal"
+          },
+          "fontStretch": {
+            "type": "string",
+            "value": "normal"
+          },
+          "letterSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "lineHeight": {
+            "type": "dimension",
+            "value": 20
+          },
+          "paragraphIndent": {
+            "type": "dimension",
+            "value": 0
+          },
+          "paragraphSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "textCase": {
+            "type": "string",
+            "value": "none"
+          }
+        }
+      },
+      "body": {
+        "l": {
+          "description": "Long text, descriptions",
+          "fontSize": {
+            "type": "dimension",
+            "value": 16
+          },
+          "textDecoration": {
+            "type": "string",
+            "value": "none"
+          },
+          "fontFamily": {
+            "type": "string",
+            "value": "Inter"
+          },
+          "fontWeight": {
+            "type": "number",
+            "value": 400
+          },
+          "fontStyle": {
+            "type": "string",
+            "value": "normal"
+          },
+          "fontStretch": {
+            "type": "string",
+            "value": "normal"
+          },
+          "letterSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "lineHeight": {
+            "type": "dimension",
+            "value": 24
+          },
+          "paragraphIndent": {
+            "type": "dimension",
+            "value": 0
+          },
+          "paragraphSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "textCase": {
+            "type": "string",
+            "value": "none"
+          }
+        },
+        "m": {
+          "description": "Default body text",
+          "fontSize": {
+            "type": "dimension",
+            "value": 14
+          },
+          "textDecoration": {
+            "type": "string",
+            "value": "none"
+          },
+          "fontFamily": {
+            "type": "string",
+            "value": "Inter"
+          },
+          "fontWeight": {
+            "type": "number",
+            "value": 400
+          },
+          "fontStyle": {
+            "type": "string",
+            "value": "normal"
+          },
+          "fontStretch": {
+            "type": "string",
+            "value": "normal"
+          },
+          "letterSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "lineHeight": {
+            "type": "dimension",
+            "value": 20
+          },
+          "paragraphIndent": {
+            "type": "dimension",
+            "value": 0
+          },
+          "paragraphSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "textCase": {
+            "type": "string",
+            "value": "none"
+          }
+        },
+        "s": {
+          "description": "Meta, captions, helper text",
+          "fontSize": {
+            "type": "dimension",
+            "value": 12
+          },
+          "textDecoration": {
+            "type": "string",
+            "value": "none"
+          },
+          "fontFamily": {
+            "type": "string",
+            "value": "Inter"
+          },
+          "fontWeight": {
+            "type": "number",
+            "value": 400
+          },
+          "fontStyle": {
+            "type": "string",
+            "value": "normal"
+          },
+          "fontStretch": {
+            "type": "string",
+            "value": "normal"
+          },
+          "letterSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "lineHeight": {
+            "type": "dimension",
+            "value": 16
+          },
+          "paragraphIndent": {
+            "type": "dimension",
+            "value": 0
+          },
+          "paragraphSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "textCase": {
+            "type": "string",
+            "value": "none"
+          }
+        }
+      },
+      "label": {
+        "l": {
+          "description": "Large buttons",
+          "fontSize": {
+            "type": "dimension",
+            "value": 16
+          },
+          "textDecoration": {
+            "type": "string",
+            "value": "none"
+          },
+          "fontFamily": {
+            "type": "string",
+            "value": "Inter"
+          },
+          "fontWeight": {
+            "type": "number",
+            "value": 600
+          },
+          "fontStyle": {
+            "type": "string",
+            "value": "normal"
+          },
+          "fontStretch": {
+            "type": "string",
+            "value": "normal"
+          },
+          "letterSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "lineHeight": {
+            "type": "dimension",
+            "value": 20
+          },
+          "paragraphIndent": {
+            "type": "dimension",
+            "value": 0
+          },
+          "paragraphSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "textCase": {
+            "type": "string",
+            "value": "none"
+          }
+        },
+        "m": {
+          "description": "Buttons, chips, tabs",
+          "fontSize": {
+            "type": "dimension",
+            "value": 14
+          },
+          "textDecoration": {
+            "type": "string",
+            "value": "none"
+          },
+          "fontFamily": {
+            "type": "string",
+            "value": "Inter"
+          },
+          "fontWeight": {
+            "type": "number",
+            "value": 500
+          },
+          "fontStyle": {
+            "type": "string",
+            "value": "normal"
+          },
+          "fontStretch": {
+            "type": "string",
+            "value": "normal"
+          },
+          "letterSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "lineHeight": {
+            "type": "dimension",
+            "value": 18
+          },
+          "paragraphIndent": {
+            "type": "dimension",
+            "value": 0
+          },
+          "paragraphSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "textCase": {
+            "type": "string",
+            "value": "none"
+          }
+        },
+        "s": {
+          "description": "Small buttons, tags, nav labels",
+          "fontSize": {
+            "type": "dimension",
+            "value": 12
+          },
+          "textDecoration": {
+            "type": "string",
+            "value": "none"
+          },
+          "fontFamily": {
+            "type": "string",
+            "value": "Inter"
+          },
+          "fontWeight": {
+            "type": "number",
+            "value": 500
+          },
+          "fontStyle": {
+            "type": "string",
+            "value": "normal"
+          },
+          "fontStretch": {
+            "type": "string",
+            "value": "normal"
+          },
+          "letterSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "lineHeight": {
+            "type": "dimension",
+            "value": 16
+          },
+          "paragraphIndent": {
+            "type": "dimension",
+            "value": 0
+          },
+          "paragraphSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "textCase": {
+            "type": "string",
+            "value": "none"
+          }
+        }
+      },
+      "mono": {
+        "l": {
+          "description": "Pairing / verification codes",
+          "fontSize": {
+            "type": "dimension",
+            "value": 26
+          },
+          "textDecoration": {
+            "type": "string",
+            "value": "none"
+          },
+          "fontFamily": {
+            "type": "string",
+            "value": "JetBrains Mono"
+          },
+          "fontWeight": {
+            "type": "number",
+            "value": 500
+          },
+          "fontStyle": {
+            "type": "string",
+            "value": "normal"
+          },
+          "fontStretch": {
+            "type": "string",
+            "value": "normal"
+          },
+          "letterSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "lineHeight": {
+            "type": "dimension",
+            "value": 32
+          },
+          "paragraphIndent": {
+            "type": "dimension",
+            "value": 0
+          },
+          "paragraphSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "textCase": {
+            "type": "string",
+            "value": "none"
+          }
+        },
+        "m": {
+          "description": "Code, paths, hashes",
+          "fontSize": {
+            "type": "dimension",
+            "value": 13
+          },
+          "textDecoration": {
+            "type": "string",
+            "value": "none"
+          },
+          "fontFamily": {
+            "type": "string",
+            "value": "JetBrains Mono"
+          },
+          "fontWeight": {
+            "type": "number",
+            "value": 400
+          },
+          "fontStyle": {
+            "type": "string",
+            "value": "normal"
+          },
+          "fontStretch": {
+            "type": "string",
+            "value": "normal"
+          },
+          "letterSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "lineHeight": {
+            "type": "dimension",
+            "value": 20
+          },
+          "paragraphIndent": {
+            "type": "dimension",
+            "value": 0
+          },
+          "paragraphSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "textCase": {
+            "type": "string",
+            "value": "none"
+          }
+        },
+        "s": {
+          "description": "Keyboard shortcuts",
+          "fontSize": {
+            "type": "dimension",
+            "value": 11
+          },
+          "textDecoration": {
+            "type": "string",
+            "value": "none"
+          },
+          "fontFamily": {
+            "type": "string",
+            "value": "JetBrains Mono"
+          },
+          "fontWeight": {
+            "type": "number",
+            "value": 500
+          },
+          "fontStyle": {
+            "type": "string",
+            "value": "normal"
+          },
+          "fontStretch": {
+            "type": "string",
+            "value": "normal"
+          },
+          "letterSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "lineHeight": {
+            "type": "dimension",
+            "value": 14
+          },
+          "paragraphIndent": {
+            "type": "dimension",
+            "value": 0
+          },
+          "paragraphSpacing": {
+            "type": "dimension",
+            "value": 0
+          },
+          "textCase": {
+            "type": "string",
+            "value": "none"
+          }
+        }
+      }
+    }
+  }
+}

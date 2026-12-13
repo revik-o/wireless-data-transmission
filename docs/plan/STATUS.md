@@ -1,0 +1,98 @@
+# Status
+
+Maintained by `wdt-orchestrator` after every commit. A fresh session must be able to resume from this file alone. All work is on `v2.0.0-AI-agents` (D-24).
+
+- Last updated: 2026-12-13 (kit installed, nothing started)
+- Current phase: 0, Foundations and spikes
+- Next ready: WP-0.1 and WP-0.2 (can run in parallel)
+- Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-01 blocks the LICENSE file only)
+- Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
+- Promotion freeze: none
+- In progress by lane: A none, B none, E none, docs none
+
+Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
+
+| WP | Title | Owner | Depends on | Status | Commit SHA | Notes |
+|---|---|---|---|---|---|---|
+| 0.1 | Repository restructure | devops | | todo | | |
+| 0.2 | Version baseline | researcher | | todo | | |
+| 0.3 | Android build skeleton | devops, android | 0.2 | todo | | |
+| 0.4 | Desktop skeleton | rust, angular | 0.2 | todo | | |
+| 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
+| 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
+| 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
+| 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | todo | | |
+| 0.S2 | Spike: discovery and local network | android, rust | 0.3, 0.4 | todo | | |
+| 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | todo | | |
+| 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | todo | | |
+| 0.S5 | Spike: OS integration feasibility | rust, devops | 0.4 | todo | | |
+| 1.1 | Protocol v1 final | architect | Phase 0 | todo | | |
+| 1.2 | Conformance vectors | test | 1.1 | todo | | |
+| 1.3 | Rust protocol, crypto, session | rust | 1.2 | todo | | |
+| 1.4 | Kotlin protocol, crypto, session | android | 1.2 | todo | | |
+| 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
+| 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
+| 1.7 | Kotlin transfer engine | android | 1.4 | todo | | |
+| 1.8 | Clipboard, presence, call messages | rust, android | 1.6, 1.7 | todo | | |
+| 1.9 | wdt-cli reference peer | rust | 1.6, 1.8 | todo | | |
+| 1.10 | Interop suite and jvm-peer | test | 1.7, 1.9 | todo | | |
+| 1.11 | Reliability simulation suites | test | 1.6, 1.7, 0.7 | todo | | |
+| 1.12 | Fault-injection scenarios | test | 1.10, 0.7 | todo | | |
+| G1 | Security gate, reliability gate, protocol freeze | security, architect, test | 1.11, 1.12 | todo | | |
+| 2.1 | Android design system | android | 0.6 | todo | | |
+| 2.2 | Platform networking and receiver | android | 1.5, 1.8 | todo | | |
+| 2.3 | Platform storage and sharing | android | 1.7 | todo | | |
+| 2.4 | Presentation state holders | android | 2.2, 2.3 | todo | | |
+| 2.5 | Modern UI phones | android | 2.1, 2.4 | todo | | |
+| 2.6 | Modern UI tablets | android | 2.5 | todo | | |
+| 2.7 | Legacy UI phones | android | 2.1, 2.4 | todo | | |
+| 2.8 | Built-in file manager | android | 2.5, 2.6, 2.7 | todo | | |
+| 2.9 | QR codes | android | 2.5, 2.7 | todo | | |
+| 2.10 | Android end-to-end tests | test | 2.5, 2.7 | todo | | |
+| 2.11 | Android reliability suites | test | 2.10, 1.12 | todo | | |
+| H1 | Checkpoint: phones (test-only) | owner | 2.11 | todo | | |
+| 3.1 | Angular design system | angular | 0.6 | todo | | |
+| 3.2 | Tauri backend | rust | 1.9 | todo | | |
+| 3.3 | Shell layout and Nearby | angular | 3.1, 3.2 | todo | | |
+| 3.4 | Incoming request | angular | 3.3 | todo | | |
+| 3.5 | Transfers and details | angular | 3.3 | todo | | |
+| 3.6 | Devices and pairing | angular | 3.3 | todo | | |
+| 3.7 | Settings | angular | 3.3 | todo | | |
+| 3.8 | Desktop end-to-end tests | test | 3.4, 3.5 | todo | | |
+| 3.9 | Desktop reliability suites | test | 3.8, 1.12 | todo | | |
+| H2 | Checkpoint: desktop | owner | 3.9, H1 | todo | | starts promotion freeze |
+| P1 | Promotion to main | owner | H2 | todo | | owner merges |
+| 4.1 | Android clipboard | android | Phase 2 | todo | | |
+| 4.2 | Desktop clipboard monitoring | rust | Phase 3, 0.S5 | todo | | |
+| 4.3 | Desktop clipboard screen | angular | 4.2 | todo | | |
+| 4.4 | Clipboard interop tests | test | 4.1, 4.3 | todo | | |
+| 5.1 | Windows shell | rust | 0.S5, Phase 3 | todo | | |
+| 5.2 | Linux desktop integration | rust | 0.S5, Phase 3 | todo | | |
+| 5.3 | Send to device picker | angular | 5.1, 5.2 | todo | | needs design |
+| 5.4 | Android entry points | android | Phase 2 | todo | | |
+| 5.5 | Windows package identity | devops, rust | Q-04 | todo | | optional |
+| 6.1 | Android call observer and actions | android | 0.S4, 1.8 | todo | | |
+| 6.2 | Desktop call UI | angular | 6.1 | todo | | needs design |
+| 6.3 | Linux hands-free audio | rust | 0.S4 | todo | | |
+| 6.4 | Windows remote control | rust | 6.1 | todo | | |
+| H3 | Checkpoint: calls, clipboard, integration | owner | 4.4, 5.2, 6.3, 6.4 | todo | | starts promotion freeze |
+| P2 | Promotion to main | owner | H3 | todo | | owner merges |
+| 7.1 | Android Quick Share chip | android | Phase 2 | todo | | |
+| 7.2 | Desktop Quick Share compatibility | rust | Phase 3 | todo | | experimental |
+| 7.3 | Internet relay | architect, rust, android | Q-07 | todo | | |
+| 7.4 | Export keys | rust, android | Phase 3 | todo | | |
+| 8.1 | Performance | rust, android | Phase 7 | todo | | |
+| 8.2 | Soak and real-device reliability campaign | test | Phase 7 | todo | | |
+| 8.3 | Accessibility and localization | android, angular | Phase 7 | todo | | |
+| 8.4 | Packaging and signing | devops | Phase 7 | todo | | |
+| 8.5 | Documentation | architect | Phase 7 | todo | | |
+| 8.6 | Final security review | security | 8.1 to 8.5 | todo | | |
+| H4 | Checkpoint: release candidate | owner | 8.6 | todo | | starts promotion freeze |
+| P3 | Promotion to main and release | owner | H4 | todo | | owner merges and tags |
+
+## Log
+
+Newest first. One line per event: date, WP, what happened.
+
+- 2026-12-13: Figma tokens, foundations and 75 icons imported into `design/` (DESIGN_TOKENS.md); WP-0.6 starts from real tokens.
+- 2026-12-13: Planning kit installed on `v2.0.0-AI-agents`.

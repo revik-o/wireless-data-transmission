@@ -1,0 +1,15 @@
+{
+  "name": "v2.0.0-AI-agents: no force pushes, no deletion",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/heads/v2.0.0-AI-agents"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {"type": "deletion"},
+    {"type": "non_fast_forward"}
+  ]
+}

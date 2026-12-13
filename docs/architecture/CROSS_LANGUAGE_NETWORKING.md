@@ -1,0 +1,234 @@
+# Kotlin and Rust networking: how the two implementations meet
+
+Owner: `wdt-architect`. Decision D-26. Read together with `docs/protocol/PROTOCOL.md`.
+
+## 1. The short answer
+
+Kotlin sockets and Rust sockets never "mix" inside a program. They meet only on the network, and the network carries bytes, not objects. `java.net.Socket` on Android and `tokio::net::TcpStream` on the desktop are both thin layers over the same operating system sockets. A Kotlin peer and a Rust peer interoperate when both put exactly the bytes PROTOCOL.md defines on the wire, and both accept exactly those bytes.
+
+So there is no FFI, no shared runtime and no language-specific serialization (no Java serialization, no bincode, no Kotlin-only or Rust-only formats). The wire carries only:
+
+- fixed-size big-endian unsigned integers,
+- length-prefixed frames,
+- UTF-8 JSON with an exact schema,
+- raw bytes (ciphertext, file data, digests).
+
+Everything else in this document makes sure both sides produce and parse those bytes identically, behave identically on timeouts and failures, and are proven to do so before any UI exists.
+
+## 2. Layers on both sides
+
+```
+Kotlin (Android and JVM)                          Rust (desktop)
+TransferEngine, sans-IO state machine             TransferEngine, sans-IO state machine
+ControlMessageCodec (kotlinx.serialization)       ControlMessageCodec (serde_json)
+RecordCodec (record types 0x01 to 0x05)           RecordCodec (record types 0x01 to 0x05)
+NoiseTransport (BouncyCastle primitives)          NoiseTransport (snow)
+FrameCodec (2-byte length + payload)              FrameCodec (2-byte length + payload)
+FramedConnection on java.net.Socket               FramedConnection on tokio TcpStream + socket2
+        \                                                  /
+         --------------- TCP and UDP on the LAN -----------
+```
+
+Each layer has one responsibility and its own conformance vectors, so a mismatch is found in the lowest layer where it occurs.
+
+## 3. Wire rules both implementations follow
+
+| Topic | Rule | Kotlin | Rust |
+|---|---|---|---|
+| Byte order | Big-endian everywhere | `DataInputStream.readUnsignedShort`, `readInt`; `ByteBuffer` (big-endian by default) | `u16::from_be_bytes`, `u32::from_be_bytes`, `to_be_bytes` |
+| Unsigned values | u16 and u32 fields are unsigned | `readUnsignedShort()`; u32 as `readInt().toLong() and 0xFFFF_FFFFL`; bytes as `byte.toInt() and 0xFF` | native `u16`, `u32`, `u64` |
+| Offsets | 64-bit arithmetic | `Long`: `chunkIndex * CHUNK_SIZE_BYTES + segmentOffset` | `u64` |
+| Frames | 2-byte length, then the payload; read until complete | `readFully` | `read_exact` |
+| Writes | Header and payload in one buffer, one write, then flush | one `write` of the assembled array | one `write_all` of the assembled buffer |
+| JSON field names | camelCase, unabbreviated | `@SerialName` only where the Kotlin name differs | `#[serde(rename_all = "camelCase")]` |
+| Message type | `type` discriminator | `classDiscriminator = "type"` with `@SerialName` per message | `#[serde(tag = "type", rename_all = "camelCase")]` |
+| Unknown fields | Ignored | `ignoreUnknownKeys = true` | never use `deny_unknown_fields` on wire types |
+| Optional fields | Omitted, never `null` | `explicitNulls = false` | `skip_serializing_if = "Option::is_none"` |
+| Fields with defaults | Always written | `encodeDefaults = true` | written by default |
+| Numbers | Integers only, at most 2^53 - 1 | `Long` with a range check | `u64` with a range check |
+| Text | UTF-8, NFC-normalized; byte limits measured after encoding | `Normalizer.normalize(text, Normalizer.Form.NFC)`, `encodeToByteArray().size` | `unicode-normalization` `nfc()`, `str::len` |
+| Unknown `type` | `error` with `unsupportedMessageType`, not `malformedMessage` | Decode in two steps: read `type` from the JSON object, then decode the known message | Same two steps |
+
+Two decode steps matter because both libraries report an unknown subtype and a broken message as the same kind of error. Reading `type` first keeps the error codes identical across languages.
+
+## 4. Sockets side by side
+
+| Concern | Kotlin (`java.net`, coroutines) | Rust (tokio, `socket2`) |
+|---|---|---|
+| Threading model | Blocking sockets on `Dispatchers.IO`; one reader and one writer coroutine per connection. No NIO. | `TcpStream::into_split()`; one reader and one writer task per connection |
+| Queues | `Channel(capacity = 64)` in both directions; `send` suspends when full | `tokio::sync::mpsc::channel(64)` in both directions |
+| Listen | `ServerSocket` with `reuseAddress = true` before bind | Unix: `SO_REUSEADDR` through `socket2` before bind. Windows: never set `SO_REUSEADDR` on the listener |
+| Connect | `Socket()`, then on API 21+ `network.bindSocket(socket)`, then `connect(address, 5_000)` | `tokio::time::timeout(5 s, TcpStream::connect(address))`; bind to the LAN interface address when several interfaces exist |
+| Silence timeout | `soTimeout` = silence timeout from PROTOCOL.md section 8 | `tokio::time::timeout` around every read |
+| Write stall | `java.net` has no write timeout: a watchdog coroutine closes the socket when a write runs longer than the stall timeout | `tokio::time::timeout` around every `write_all` |
+| Nagle | `tcpNoDelay = true` | `set_nodelay(true)` |
+| Keepalive | `keepAlive = true` (system intervals) | `TcpKeepalive::new().with_time(30 s).with_interval(10 s)` through `SockRef` |
+| Close, graceful | `shutdownOutput()`, read until end of stream for at most 5 s, `close()` | `shutdown()` on the write half, read to end with a 5 s timeout, drop |
+| Close, abort (protocol violation) | `setSoLinger(true, 0)`, then `close()`: sends a reset | `set_linger(Some(Duration::ZERO))` through `SockRef`, then drop |
+| Cancellation | Cancelling the connection scope closes the socket, which unblocks the blocked read | Dropping the halves or aborting the tasks |
+| UDP discovery | `MulticastSocket(47001)`, `joinGroup(InetSocketAddress, NetworkInterface)`, TTL 1, own beacons filtered by fingerprint | `socket2` UDP socket, `join_multicast_v4(group, interface)` per interface, `set_multicast_ttl_v4(1)`, own beacons filtered by fingerprint |
+| Android only | `MulticastLock` while discovering; `ACCESS_LOCAL_NETWORK` on API 37; datagram sockets bound to the Wi-Fi network from API 22, TCP sockets from API 21 | - |
+| Windows only | - | Ignore `ConnectionReset` on UDP receive (Windows reports ICMP port unreachable that way); per-interface multicast sending; firewall rule from the installer |
+| Interfaces | Wi-Fi and Ethernet networks from `ConnectivityManager`; hotspot through `NetworkInterface` enumeration | All up, non-loopback interfaces; skip `docker*`, `veth*`, `br-*`, `vboxnet*`, `vmnet*`, `tun*`, `tap*`, `wg*` by default |
+| Address family | IPv4 in protocol version 1 | IPv4 in protocol version 1 |
+
+### Failure names
+
+Both sides map platform errors to the same `TransportFailure` values, which also appear as `reason` in the `sessionClosed` trace event.
+
+| `TransportFailure` | Kotlin | Rust `io::ErrorKind` |
+|---|---|---|
+| `silenceTimeout` | `SocketTimeoutException` | `TimedOut`, or the read timeout elapsed |
+| `writeStall` | Watchdog fired | Write timeout elapsed |
+| `peerClosed` | `EOFException` | `UnexpectedEof` |
+| `connectionRefused` | `ConnectException` | `ConnectionRefused` |
+| `unreachable` | `NoRouteToHostException` | `HostUnreachable`, `NetworkUnreachable` |
+| `connectionReset` | other `SocketException` | `ConnectionReset`, `ConnectionAborted`, `BrokenPipe` |
+| `networkLost` | Network callback reported the loss | Network change notice reported the loss |
+| `protocolViolation` | Codec rejected the input | Codec rejected the input |
+| `unexpected` | Any other exception; the trace keeps its class name | Any other error kind; the trace keeps its kind |
+
+## 5. Code sketches
+
+Sketches follow `docs/style/CODING_STYLE.md`: no comments, full names, builders and subscriptions. They show the shape; the real code lives in `android/core/session` and `desktop/crates/wdt-session`.
+
+Kotlin:
+
+```kotlin
+const val FRAME_HEADER_LENGTH = 2
+const val MAXIMUM_FRAME_LENGTH = 65_535
+
+class FrameReader(private val inputStream: DataInputStream) {
+    fun readFrame(): ByteArray {
+        val frameLength = inputStream.readUnsignedShort()
+        val framePayload = ByteArray(frameLength)
+        inputStream.readFully(framePayload)
+        return framePayload
+    }
+}
+
+class FrameWriter(private val outputStream: OutputStream) {
+    fun writeFrame(framePayload: ByteArray) {
+        require(framePayload.size <= MAXIMUM_FRAME_LENGTH)
+        val frameBytes = ByteBuffer.allocate(FRAME_HEADER_LENGTH + framePayload.size)
+            .putShort(framePayload.size.toShort())
+            .put(framePayload)
+            .array()
+        outputStream.write(frameBytes)
+        outputStream.flush()
+    }
+}
+
+fun Throwable.toTransportFailure(): TransportFailure = when (this) {
+    is SocketTimeoutException -> TransportFailure.SILENCE_TIMEOUT
+    is EOFException -> TransportFailure.PEER_CLOSED
+    is ConnectException -> TransportFailure.CONNECTION_REFUSED
+    is NoRouteToHostException -> TransportFailure.UNREACHABLE
+    is SocketException -> TransportFailure.CONNECTION_RESET
+    else -> TransportFailure.UNEXPECTED
+}
+
+suspend fun writeWithinDeadline(socket: Socket, frameWriter: FrameWriter, framePayload: ByteArray, writeStallMilliseconds: Long) =
+    coroutineScope {
+        val writeDeadline = launch {
+            delay(writeStallMilliseconds)
+            socket.close()
+        }
+        try {
+            frameWriter.writeFrame(framePayload)
+        } finally {
+            writeDeadline.cancel()
+        }
+    }
+```
+
+Rust:
+
+```rust
+pub const FRAME_HEADER_LENGTH: usize = 2;
+
+pub async fn read_frame<Reader: AsyncRead + Unpin>(
+    reader: &mut Reader,
+    silence_timeout: Duration,
+) -> Result<Vec<u8>, TransportFailure> {
+    let mut length_bytes = [0u8; FRAME_HEADER_LENGTH];
+    timeout(silence_timeout, reader.read_exact(&mut length_bytes)).await??;
+    let frame_length = usize::from(u16::from_be_bytes(length_bytes));
+    let mut frame_payload = vec![0u8; frame_length];
+    timeout(silence_timeout, reader.read_exact(&mut frame_payload)).await??;
+    Ok(frame_payload)
+}
+
+pub async fn write_frame<Writer: AsyncWrite + Unpin>(
+    writer: &mut Writer,
+    frame_payload: &[u8],
+    write_stall_timeout: Duration,
+) -> Result<(), TransportFailure> {
+    let frame_length = u16::try_from(frame_payload.len()).map_err(|_| TransportFailure::ProtocolViolation)?;
+    let mut frame_bytes = Vec::with_capacity(FRAME_HEADER_LENGTH + frame_payload.len());
+    frame_bytes.extend_from_slice(&frame_length.to_be_bytes());
+    frame_bytes.extend_from_slice(frame_payload);
+    timeout(write_stall_timeout, writer.write_all(&frame_bytes)).await??;
+    Ok(())
+}
+
+pub fn configure_session_socket(tcp_stream: &TcpStream) -> std::io::Result<()> {
+    tcp_stream.set_nodelay(true)?;
+    let keepalive = TcpKeepalive::new()
+        .with_time(KEEPALIVE_IDLE_TIME)
+        .with_interval(KEEPALIVE_PROBE_INTERVAL);
+    SockRef::from(tcp_stream).set_tcp_keepalive(&keepalive)
+}
+```
+
+`TransportFailure` implements `From<std::io::Error>` and `From<tokio::time::error::Elapsed>` with the table in section 4.
+
+## 6. The same bytes, worked out
+
+| What | Bytes on the wire |
+|---|---|
+| Frame with the 5-byte payload `hello` | `00 05 68 65 6c 6c 6f` |
+| Initiator version preamble | `57 44 54 32 01 00 00 00` |
+| Responder preamble, version 1 accepted | `57 44 54 32 01 00 00 00` |
+| Discovery datagram header, announce | `57 44 54 44 01 01`, then the JSON payload |
+| DataSegment header: entry 3, chunk 513, segment offset 65,506 | `02 00 00 00 03 00 00 02 01 00 00 ff e2` |
+
+The last row writes at file offset 513 × 8,388,608 + 65,506 = 4,303,421,410, which needs 64-bit arithmetic. In Kotlin, `513 * 8_388_608` as `Int` overflows silently, so the codec reads every u32 into a `Long` first. These rows are also conformance vectors.
+
+## 7. Verification ladder
+
+Each step must be green before the next one is trusted.
+
+1. Codec vectors in both languages: frames, records, every control message (parse, re-encode, compare as structures), discovery datagrams, SAS, BLAKE3, entry digests, name mapping.
+2. Noise: the official vectors for `Noise_XX_25519_ChaChaPoly_SHA256`, then fixed-key handshake vectors. With given static keys, ephemeral keys and payload bytes, both implementations must produce byte-identical handshake messages and first transport records. `snow` supports fixed ephemeral keys for tests; the Kotlin implementation gets a test-only factory for the same.
+3. Loopback interop in CI: `android/core/jvm-peer` and `wdt-cli` over `127.0.0.1` in all four pairings (Kotlin to Rust, Rust to Kotlin, Rust to Rust, Kotlin to Kotlin) on Ubuntu and Windows runners.
+4. Fault lab: the same pairings under the faults of `docs/testing/TRANSFER_RELIABILITY.md`.
+5. Emulators: the Android app on API 19 and API 37 against `wdt-cli` on the host. The emulator reaches the host at `10.0.2.2`; the host reaches the emulator through `adb forward tcp:47001 tcp:47001`. Multicast does not cross the emulator's NAT, so these tests connect by address.
+6. Real devices on the owner's network at the checkpoints.
+
+## 8. Debugging a mismatch
+
+- Run both peers with `--trace <file>` and compare with `tools/transfer-lab/trace_diff.py`. It aligns the event streams and prints the first divergence.
+- Capture with `tcpdump -i <interface> -w capture.pcap port 47001`. The preamble and frame lengths are readable without keys.
+- Debug builds only: when `WDT_KEY_LOG_FILE` is set, both implementations append the Noise transport keys of each session to that file, so a capture can be decrypted offline. Release builds do not contain this code, and the security reviewer checks that.
+- When one side rejects input, its trace records the record type, the length and the codec error, never the plaintext.
+
+## 9. Pitfalls reviewers look for
+
+1. Treating one `InputStream.read` or one `read` call as one frame. TCP is a byte stream; only `readFully` and `read_exact` are allowed for frames.
+2. Signed arithmetic in Kotlin: bytes, shorts and ints read from the wire are unsigned values.
+3. `Int` overflow in offset or size calculations.
+4. Header and payload written in two calls without `tcpNoDelay`, which causes 40 ms stalls.
+5. kotlinx.serialization dropping fields equal to their defaults, or writing `null` for absent optionals.
+6. `deny_unknown_fields` on Rust wire types, which breaks forward compatibility.
+7. UTF-16 lengths in Kotlin used where the protocol counts UTF-8 bytes.
+8. Wall-clock time used for timeouts. Use `TimeSource.Monotonic` or `System.nanoTime()` in Kotlin and `Instant` in Rust.
+9. Blocking I/O on the Android main thread, or blocking file and hashing work inside a tokio task without `spawn_blocking`.
+10. Closing a socket with unread received data, which sends a reset and can destroy the last message. Read to the end first on graceful closes.
+11. On Windows, treating `ConnectionReset` on a UDP socket as fatal.
+
+## 10. Spikes that settle this early
+
+- WP-0.S1: Kotlin Noise on BouncyCastle against `snow` over TCP, on the JVM and the API 19 emulator, with the fixed-key handshake vectors.
+- WP-0.S2: the discovery sockets in section 4 on Linux, Windows and the Android emulators.
+- WP-0.S3: the `FramedConnection` design of both languages under load, including blocking `java.net` with coroutines on API 19. If it cannot reach the throughput target, the architect records the alternative in a superseding decision.

@@ -1,0 +1,7 @@
+{
+  "integrationBranchEnvironmentVariable": "WDT_INTEGRATION_BRANCH",
+  "defaultIntegrationBranch": "v2.0.0-AI-agents",
+  "remoteName": "origin",
+  "promotionTargetBranches": ["main"],
+  "protectedPathPrefixes": [".claude/", ".git/", "tools/branch-guard/", "tools/agent-lanes.json"]
+}
