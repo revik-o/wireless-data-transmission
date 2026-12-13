@@ -2,20 +2,20 @@
 
 Maintained by `wdt-orchestrator` after every commit. A fresh session must be able to resume from this file alone. All work is on `v2.0.0-AI-agents` (D-24).
 
-- Last updated: 2026-12-13 (kit installed, nothing started)
+- Last updated: 2026-12-13 (WP-0.1 and WP-0.2 in progress)
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.1 and WP-0.2 (can run in parallel)
+- Next ready: WP-0.3 and WP-0.4 after WP-0.2 (WP-0.5 also needs the CLI login, Q-21)
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-01 blocks the LICENSE file only)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B none, E WP-0.1 (devops), docs WP-0.2 (researcher)
 
 Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 | WP | Title | Owner | Depends on | Status | Commit SHA | Notes |
 |---|---|---|---|---|---|---|
-| 0.1 | Repository restructure | devops | | todo | | |
-| 0.2 | Version baseline | researcher | | todo | | |
+| 0.1 | Repository restructure | devops | | in-progress | | |
+| 0.2 | Version baseline | researcher | | in-progress | | |
 | 0.3 | Android build skeleton | devops, android | 0.2 | todo | | |
 | 0.4 | Desktop skeleton | rust, angular | 0.2 | todo | | |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
@@ -94,5 +94,6 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-13: WP-0.1 (lane E) and WP-0.2 (docs) briefed and delegated.
 - 2026-12-13: Figma tokens, foundations and 75 icons imported into `design/` (DESIGN_TOKENS.md); WP-0.6 starts from real tokens.
 - 2026-12-13: Planning kit installed on `v2.0.0-AI-agents`.
