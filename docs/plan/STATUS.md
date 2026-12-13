@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-01 blocks the LICENSE file only)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs WP-0.2 (researcher), architect folding owner answers Q-01 to Q-20 into decisions
+- In progress by lane: A none, B none, E none, docs WP-0.2 (researcher, review round 2)
 
 Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
@@ -26,6 +26,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | todo | | |
 | 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | todo | | |
 | 0.S5 | Spike: OS integration feasibility | rust, devops | 0.4 | todo | | |
+| 0.S6 | Spike: desktop window chrome | rust, angular | 0.4 | todo | | D-31, blocks 3.1 |
 | 1.1 | Protocol v1 final | architect | Phase 0 | todo | | |
 | 1.2 | Conformance vectors | test | 1.1 | todo | | |
 | 1.3 | Rust protocol, crypto, session | rust | 1.2 | todo | | |
@@ -70,7 +71,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 5.2 | Linux desktop integration | rust | 0.S5, Phase 3 | todo | | |
 | 5.3 | Send to device picker | angular | 5.1, 5.2 | todo | | needs design |
 | 5.4 | Android entry points | android | Phase 2 | todo | | |
-| 5.5 | Windows package identity | devops, rust | Q-04 | todo | | optional |
+| 5.5 | Windows package identity | devops, rust | code signing (D-29) | todo | | optional |
 | 6.1 | Android call observer and actions | android | 0.S4, 1.8 | todo | | |
 | 6.2 | Desktop call UI | angular | 6.1 | todo | | needs design |
 | 6.3 | Linux hands-free audio | rust | 0.S4 | todo | | |
@@ -79,7 +80,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | P2 | Promotion to main | owner | H3 | todo | | owner merges |
 | 7.1 | Android Quick Share chip | android | Phase 2 | todo | | |
 | 7.2 | Desktop Quick Share compatibility | rust | Phase 3 | todo | | experimental |
-| 7.3 | Internet relay | architect, rust, android | Q-07 | todo | | |
+| 7.3 | Internet relay | architect, rust, android | Q-07 | removed | | D-30 |
 | 7.4 | Export keys | rust, android | Phase 3 | todo | | |
 | 8.1 | Performance | rust, android | Phase 7 | todo | | |
 | 8.2 | Soak and real-device reliability campaign | test | Phase 7 | todo | | |
@@ -94,7 +95,16 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-13: architect added D-27 to D-37 from the owner's answers (b75f382); D-35 proposed, waits for the owner (Q-23). MASTER_PLAN amendments and WP-0.S6 added. Follow-ups: test docs (FU-1), design docs (FU-2), researcher tasks R-1 to R-6 (FU-3).
+- 2026-12-13: WP-0.2 review round 1 REQUEST_CHANGES (toolchain set outside the KGP range, missing rows, unreproducible generator test).
 - 2026-12-13: WP-0.1 committed as e44a4ab; tag WDT-v2.0.0-dev unconfirmed (guard blocks tag commands), asked the owner.
 - 2026-12-13: WP-0.1 (lane E) and WP-0.2 (docs) briefed and delegated.
 - 2026-12-13: Figma tokens, foundations and 75 icons imported into `design/` (DESIGN_TOKENS.md); WP-0.6 starts from real tokens.
 - 2026-12-13: Planning kit installed on `v2.0.0-AI-agents`.
+
+## Follow-ups
+
+- FU-1 (lane E, wdt-test-engineer): TRANSFER_RELIABILITY.md remove "or the relay" from F-N11, F-P4 to the Windows power request and a Linux inhibitor; I3, F-N2, F-P3, F-P4, F-P5 and section 7 copy only after D-35. MANUAL_TEST_CHECKLIST.md: 2.7 language and keep awake, remove 4.5 relay, add mismatched-code pairing step and window chrome checks for H2. TEST_STRATEGY.md: dark-theme screenshots only, Russian and Ukrainian smoke set.
+- FU-2 (docs/design): DESIGN_INVENTORY.md G1 deferred, G6 drop All-files, G14 drop relay, G9 answered by D-31, G15 to PAIRING.md, new gaps (Language and keep awake rows, full-name title bar, navigation without Files on API 30+); DESIGN_TOKENS.md section 3 dark contrast correction and Style Dictionary 5; new translation glossary.
+- FU-3 (wdt-researcher, after WP-0.2): R-1 Google Play policies (SEND_SMS, READ_CALL_LOG, connectedDevice foreground service, battery optimization, two minSdk bundles, Play on API 19 to 23, Play App Signing with the owner's key); R-2 F-Droid reproducible builds and oldest client Android; R-3 requestLegacyExternalStorage on API 29 with targetSdk 37, legacy photo picker on API 19; R-4 Tauri frameless window (snap layouts hit test, resize, shadow, Linux move and resize, XDG button layout); R-5 Linux idle-sleep inhibitor, PowerSetRequest on Modern Standby; R-6 localization tooling (Angular runtime ICU, Fluent, NSIS and WiX ru/uk, generateLocaleConfig, Cyrillic in Inter and JetBrains Mono).
+- FU-4 (architect, after WP-0.2): decide detekt 2.0.0-alpha vs 1.23.8, build JDK, Navigation 3 vs navigation-compose, bcprov-jdk18on vs jdk15to18, binding generator specta (pre-release) and `rename_all_fields = "camelCase"` on wire enums.

@@ -23,12 +23,13 @@ This file is loaded by every agent. Keep it short. Details live in `docs/`.
 - One wire protocol, two native implementations (Kotlin and Rust), kept identical by shared conformance vectors and interop tests. The spec is `docs/protocol/PROTOCOL.md`. How the Kotlin and Rust sockets meet on the wire: `docs/architecture/CROSS_LANGUAGE_NETWORKING.md`.
 - Transfers must survive network loss, crashes, full disks and sleep without corrupting or losing data. Invariants, failure catalog and the test lab: `docs/testing/TRANSFER_RELIABILITY.md`.
 - Secure channel: Noise `XX` handshake (`Noise_XX_25519_ChaChaPoly_SHA256`) over TCP. Pairing by QR code, or by confirming a six-digit short authentication string derived from the handshake hash.
+- Product: display name "Wireless Data Transmission", "WDT" in identifiers (D-27); English, Russian and Ukrainian with every string externalized (D-33); dark theme only in v2.0 (D-34); no relay in v2.0 (D-30).
 - Dependency injection: Metro (compile-time) on Android, an explicit composition root built with builders in Rust, and Angular DI in the frontend.
 
 ## Repository map
 
 ```
-android/            Gradle root: build-logic/, core/*, data/, platform/, presentation/, ui-modern/, ui-legacy/, app/
+android/            Gradle root: build-logic/, core/*, localization/, data/, platform/, presentation/, ui-modern/, ui-legacy/, app/
 desktop/            Cargo workspace: crates/*, src-tauri/ (Tauri app), frontend/ (Angular)
 design/             tokens.json and icons/ from the owner's Figma export (docs/design/DESIGN_TOKENS.md), figma-export/ (raw, never read by code)
 app-refs/           Figma screenshots: the visual source of truth
@@ -101,4 +102,4 @@ Phase 0 work packages create these commands. When a command changes, the enginee
 - Disable a check, test or lint rule to make a build pass.
 - Rerun a failing reliability or interop test until it passes. A flaky transfer test is a bug: keep the seed and the traces, and report it.
 - Copy code from GPL projects (for example rquickshare). Clean-room only, see the Quick Share decision.
-- Add analytics, telemetry or any network call outside the local network, except the opt-in relay and opt-in link previews.
+- Add analytics, telemetry or any network call outside the local network, except opt-in link previews.

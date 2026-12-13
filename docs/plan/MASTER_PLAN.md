@@ -108,6 +108,10 @@ WP-0.1 and WP-0.2 can run in parallel. Spike code lives in `spikes/<id>/`, is ex
 - Linux: action files for Nautilus, Dolphin, Nemo, Thunar and Caja; clipboard monitoring on X11 and on a Wayland compositor with data-control; GNOME Wayland limits.
 - Acceptance: a feasibility matrix in `docs/research/spike-S5-os-integration.md`; the architect updates OS_INTEGRATION.md and CLIPBOARD.md.
 
+**WP-0.S6 Spike: desktop window chrome.** Owner: rust, angular. Depends on: WP-0.4. Blocks: WP-3.1.
+- Custom title bar on Windows and Linux (D-31) with native move, resize, tiling, window menu and the Windows 11 snap layouts flyout on hovering the maximize button.
+- Acceptance: the "Desktop window" table in `docs/features/OS_INTEGRATION.md` filled per platform in `docs/research/spike-S6-window-chrome.md`; the architect confirms or adjusts D-31.
+
 ---
 
 ## Phase 1: Protocol and cores (no UI)
@@ -355,6 +359,30 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 **Promotion P3** (owner): after H4 passes, `/wdt-promote`; the owner merges and tags the release on `main`.
 
 ---
+
+## Amendments from decisions D-27 to D-37 (2026-12-13)
+
+Applied on top of the work package text above; the brief of each listed WP must include them.
+
+- WP-0.3: create `android/localization` with a string parity test across English, Russian and Ukrainian; lint `HardcodedText` is an error.
+- WP-0.4: create the `wdt-window-chrome` crate and the frontend i18n skeleton; no `wdt-relay` crate.
+- WP-0.6: generate the dark theme only (D-34), correct the dark `text.tertiary` contrast, and check Cyrillic coverage in the bundled fonts.
+- WP-1.1: define the pairing confirmation timeout and apply the D-35 outcome.
+- WP-2.3: follow D-32 (system pickers on API 30+, no All-files access, no storage or media permissions) with a manifest test.
+- WP-2.4: FileBrowser state holder only on API 19 to 29; user-visible text through `UserText`.
+- WP-2.5 to WP-2.7: strings in all three languages.
+- WP-2.8: built-in file manager only on API 19 to 29 (D-32).
+- WP-3.1: dark theme only, title bar per D-31 (needs WP-0.S6).
+- WP-3.2: sleep prevention (D-36) and the native window part of D-31.
+- WP-3.6: copy from `docs/features/PAIRING.md` (D-28).
+- WP-3.7: no theme and no relay settings; add Language and Keep awake.
+- WP-7.3: removed (D-30, no relay in v2.0).
+- WP-7.4: export format from PAIRING.md section 5, with vectors (D-37).
+- WP-8.3: becomes a review of the Russian and Ukrainian translations.
+- WP-8.4: add Google Play, F-Droid reproducible builds and winget (D-29).
+- WP-8.5: add a privacy policy; user documentation does not mention the API 30 file manager difference.
+- Feature scope: the file manager covers Android 10 and earlier; Settings drops theme and relay and adds language (desktop) and keep awake; Extras drops the relay.
+- New risks: Google Play refusing the SMS or call-log permissions (only the Play build loses SMS reply and caller number on API 28+); the frameless window not reaching native behavior (WP-0.S6); translation drift (glossary in docs/design).
 
 ## 4. Risks
 
