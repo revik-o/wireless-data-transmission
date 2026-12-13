@@ -62,7 +62,7 @@ The v2 branch holds only the new monorepo layout: the old v1 and v2-dev code in 
 
 ## Outcome (filled by the orchestrator after the commit)
 
-- Commit SHA:
-- CI run:
-- Review rounds:
-- Follow-ups created:
+- Commit SHA: e44a4ab
+- CI run: none (no workflows before WP-0.5)
+- Review rounds: 1 (APPROVE, four nits applied)
+- Follow-ups created: none

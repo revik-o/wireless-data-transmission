@@ -8,13 +8,13 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-01 blocks the LICENSE file only)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E WP-0.1 (devops), docs WP-0.2 (researcher)
+- In progress by lane: A none, B none, E none, docs WP-0.2 (researcher), architect folding owner answers Q-01 to Q-20 into decisions
 
 Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 | WP | Title | Owner | Depends on | Status | Commit SHA | Notes |
 |---|---|---|---|---|---|---|
-| 0.1 | Repository restructure | devops | | in-progress | | |
+| 0.1 | Repository restructure | devops | | done | e44a4ab | no CI yet (WP-0.5); 1 review round, nits applied |
 | 0.2 | Version baseline | researcher | | in-progress | | |
 | 0.3 | Android build skeleton | devops, android | 0.2 | todo | | |
 | 0.4 | Desktop skeleton | rust, angular | 0.2 | todo | | |
@@ -94,6 +94,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-13: WP-0.1 committed as e44a4ab; tag WDT-v2.0.0-dev unconfirmed (guard blocks tag commands), asked the owner.
 - 2026-12-13: WP-0.1 (lane E) and WP-0.2 (docs) briefed and delegated.
 - 2026-12-13: Figma tokens, foundations and 75 icons imported into `design/` (DESIGN_TOKENS.md); WP-0.6 starts from real tokens.
 - 2026-12-13: Planning kit installed on `v2.0.0-AI-agents`.
