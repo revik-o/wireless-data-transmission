@@ -60,7 +60,7 @@ All work happens uncommitted in the main checkout on `v2.0.0-AI-agents`. The res
 
 ## Outcome (filled by the orchestrator after the commit)
 
-- Commit SHA:
-- CI run:
-- Review rounds:
-- Follow-ups created:
+- Commit SHA: 1beebb8
+- CI run: none (no workflows before WP-0.5)
+- Review rounds: 2
+- Follow-ups created: FU-4 (architect version decisions)

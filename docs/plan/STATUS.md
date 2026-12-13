@@ -4,18 +4,18 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-13 (WP-0.1 and WP-0.2 in progress)
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.3 and WP-0.4 after WP-0.2 (WP-0.5 also needs the CLI login, Q-21)
+- Next ready: WP-0.3 and WP-0.4 once FU-4 decisions are committed (WP-0.5 also needs the CLI login, Q-21)
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-01 blocks the LICENSE file only)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs WP-0.2 (researcher, review round 2)
+- In progress by lane: A none, B none, E none, docs architect FU-4 (version decisions)
 
 Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 | WP | Title | Owner | Depends on | Status | Commit SHA | Notes |
 |---|---|---|---|---|---|---|
 | 0.1 | Repository restructure | devops | | done | e44a4ab | no CI yet (WP-0.5); 1 review round, nits applied |
-| 0.2 | Version baseline | researcher | | in-progress | | |
+| 0.2 | Version baseline | researcher | | done | 1beebb8 | 2 review rounds; toolchain AGP 9.4.1 fallback, 9.5.3 candidate |
 | 0.3 | Android build skeleton | devops, android | 0.2 | todo | | |
 | 0.4 | Desktop skeleton | rust, angular | 0.2 | todo | | |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
@@ -95,6 +95,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-13: WP-0.2 committed as 1beebb8 after 2 review rounds.
 - 2026-12-13: architect added D-27 to D-37 from the owner's answers (b75f382); D-35 proposed, waits for the owner (Q-23). MASTER_PLAN amendments and WP-0.S6 added. Follow-ups: test docs (FU-1), design docs (FU-2), researcher tasks R-1 to R-6 (FU-3).
 - 2026-12-13: WP-0.2 review round 1 REQUEST_CHANGES (toolchain set outside the KGP range, missing rows, unreproducible generator test).
 - 2026-12-13: WP-0.1 committed as e44a4ab; tag WDT-v2.0.0-dev unconfirmed (guard blocks tag commands), asked the owner.
