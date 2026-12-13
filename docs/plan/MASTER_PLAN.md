@@ -382,6 +382,14 @@ Applied on top of the work package text above; the brief of each listed WP must 
 - WP-8.4: add Google Play, F-Droid reproducible builds and winget (D-29).
 - WP-8.5: add a privacy policy; user documentation does not mention the API 30 file manager difference.
 - Feature scope: the file manager covers Android 10 and earlier; Settings drops theme and relay and adds language (desktop) and keep awake; Extras drops the relay.
+- WP-0.3 (D-38 to D-42): try AGP 9.5.3 first, fall back to AGP 9.4.1 and Gradle 9.8.1; JDK 17 everywhere with bytecode target 17, proven by `core/*` code with lambdas, sealed classes and string templates running on the API 19 emulator; detekt 2.0.0-alpha.8 and ktlint 2.0 verified on both flavors; `strictly` constraints on legacy pins; Navigation 3 in the modern flavor with the back stack owned by `presentation`.
+- WP-0.4 is split (size and host limits): WP-0.4a Rust workspace and `wdt-ipc-contract` with specta bindings, the regeneration and comment guard tests and the 64-bit newtype (D-43); WP-0.4b Angular skeleton with the bridge on the generated bindings; WP-0.4c Tauri app, IPC round trip, `wdt-window-chrome` skeleton (needs WebKitGTK on the host or CI).
+- WP-0.S1: check on the API 19 emulator that `bcprov-jdk15to18` classes load from the app (D-42).
+- WP-0.5: license allow lists per D-44.
+- WP-0.6: Style Dictionary 5 without file header comments.
+- WP-2.4, WP-2.5, WP-2.7: navigation split per D-41.
+- WP-3.2: contract tests cover command and event names.
+- New risk: pre-release tool APIs (detekt alpha, specta) change before their stable releases.
 - New risks: Google Play refusing the SMS or call-log permissions (only the Play build loses SMS reply and caller number on API 28+); the frameless window not reaching native behavior (WP-0.S6); translation drift (glossary in docs/design).
 
 ## 4. Risks

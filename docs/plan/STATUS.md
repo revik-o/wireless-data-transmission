@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-13 (WP-0.1 and WP-0.2 in progress)
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.3 and WP-0.4 once FU-4 decisions are committed (WP-0.5 also needs the CLI login, Q-21)
+- Next ready: WP-0.3 (lane A) and WP-0.4a (lane B); WP-0.5 needs the CLI login (Q-21); WP-0.4c needs host packages (Q-29)
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-01 blocks the LICENSE file only)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs architect FU-4 (version decisions)
+- In progress by lane: A none, B none, E none, docs researcher FU-3
 
 Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
@@ -17,7 +17,9 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.1 | Repository restructure | devops | | done | e44a4ab | no CI yet (WP-0.5); 1 review round, nits applied |
 | 0.2 | Version baseline | researcher | | done | 1beebb8 | 2 review rounds; toolchain AGP 9.4.1 fallback, 9.5.3 candidate |
 | 0.3 | Android build skeleton | devops, android | 0.2 | todo | | |
-| 0.4 | Desktop skeleton | rust, angular | 0.2 | todo | | |
+| 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | todo | | D-43 |
+| 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | todo | | |
+| 0.4c | Desktop skeleton: Tauri app and IPC round trip | rust | 0.4a, 0.4b, Q-29 | todo | | needs WebKitGTK on host, or CI |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
@@ -95,6 +97,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-13: D-38 to D-44 committed (47042fd); CLAUDE.md rule 7 widened per D-38 (Q-28); WP-0.4 split into 0.4a, 0.4b, 0.4c. Host gaps: no JDK 17, no API 19 image, no cmdline-tools, no WebKitGTK.
 - 2026-12-13: WP-0.2 committed as 1beebb8 after 2 review rounds.
 - 2026-12-13: architect added D-27 to D-37 from the owner's answers (b75f382); D-35 proposed, waits for the owner (Q-23). MASTER_PLAN amendments and WP-0.S6 added. Follow-ups: test docs (FU-1), design docs (FU-2), researcher tasks R-1 to R-6 (FU-3).
 - 2026-12-13: WP-0.2 review round 1 REQUEST_CHANGES (toolchain set outside the KGP range, missing rows, unreproducible generator test).
@@ -108,4 +111,5 @@ Newest first. One line per event: date, WP, what happened.
 - FU-1 (lane E, wdt-test-engineer): TRANSFER_RELIABILITY.md remove "or the relay" from F-N11, F-P4 to the Windows power request and a Linux inhibitor; I3, F-N2, F-P3, F-P4, F-P5 and section 7 copy only after D-35. MANUAL_TEST_CHECKLIST.md: 2.7 language and keep awake, remove 4.5 relay, add mismatched-code pairing step and window chrome checks for H2. TEST_STRATEGY.md: dark-theme screenshots only, Russian and Ukrainian smoke set.
 - FU-2 (docs/design): DESIGN_INVENTORY.md G1 deferred, G6 drop All-files, G14 drop relay, G9 answered by D-31, G15 to PAIRING.md, new gaps (Language and keep awake rows, full-name title bar, navigation without Files on API 30+); DESIGN_TOKENS.md section 3 dark contrast correction and Style Dictionary 5; new translation glossary.
 - FU-3 (wdt-researcher, after WP-0.2): R-1 Google Play policies (SEND_SMS, READ_CALL_LOG, connectedDevice foreground service, battery optimization, two minSdk bundles, Play on API 19 to 23, Play App Signing with the owner's key); R-2 F-Droid reproducible builds and oldest client Android; R-3 requestLegacyExternalStorage on API 29 with targetSdk 37, legacy photo picker on API 19; R-4 Tauri frameless window (snap layouts hit test, resize, shadow, Linux move and resize, XDG button layout); R-5 Linux idle-sleep inhibitor, PowerSetRequest on Modern Standby; R-6 localization tooling (Angular runtime ICU, Fluent, NSIS and WiX ru/uk, generateLocaleConfig, Cyrillic in Inter and JetBrains Mono).
-- FU-4 (architect, after WP-0.2): decide detekt 2.0.0-alpha vs 1.23.8, build JDK, Navigation 3 vs navigation-compose, bcprov-jdk18on vs jdk15to18, binding generator specta (pre-release) and `rename_all_fields = "camelCase"` on wire enums.
+- FU-5 (wdt-researcher, after FU-3): VERSION_BASELINE.md Pins table per D-38 (legacy AndroidX, AGP 9.4.1, Gradle 9.8.1, JDK 17, TypeScript 6.0.x, detekt alpha.8, specta trio); BouncyCastle to jdk15to18 (D-42); rows for navigation3-ui and adaptive Navigation 3; ktlint Gradle plugin license and ktlint 2.0 support; Style Dictionary 5 header option; specta rc.29 override for the 64-bit newtype; binding-generator.md impact moves derives to wdt-ipc-contract; DESIGN_TOKENS.md Style Dictionary 5 goes to FU-2.
+- FU-4 done (D-38 to D-44). Was: (architect, after WP-0.2): decide detekt 2.0.0-alpha vs 1.23.8, build JDK, Navigation 3 vs navigation-compose, bcprov-jdk18on vs jdk15to18, binding generator specta (pre-release) and `rename_all_fields = "camelCase"` on wire enums.

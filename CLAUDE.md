@@ -12,7 +12,7 @@ This file is loaded by every agent. Keep it short. Details live in `docs/`.
 4. DRY, KISS, Single Responsibility: one reason to change per class, file and module. No `Utils`, `Helper`, `Manager` grab-bags.
 5. Observer style for anything that changes over time: `subscribe()` returns a stream, then operators are chained. Kotlin Flow, Rust `Stream`, Angular signals and RxJS.
 6. Builder style for constructing objects with three or more fields: `TransferOffer.builder().transferIdentifier(...).title(...).build()`.
-7. Dependencies at their latest stable version that the target platform allows. Pins exist only where an old OS forces them, and each pin is documented in `docs/research/VERSION_BASELINE.md`.
+7. Dependencies at their latest stable version. A deviation is a pin of one of three kinds (D-38): an old OS needs it, a vendor's documented compatibility range ends below the latest, or no stable release meets a hard requirement (pre-release build and test tools only, exact version). Each pin names its reason and exit condition in `docs/research/VERSION_BASELINE.md`.
 8. Every change ships with tests. No skipped or ignored tests without a linked decision in `docs/plan/DECISIONS_NEEDED.md`.
 
 ## Key architecture decisions (details: `docs/architecture/DECISIONS.md`)
