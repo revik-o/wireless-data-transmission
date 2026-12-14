@@ -14,4 +14,23 @@ Pending.
 
 ## wdt-security-reviewer, round 1
 
-Pending.
+Verdict: APPROVE (no finding makes the spike's conclusions wrong)
+
+Lessons for WP-1.x (non-blocking):
+
+- N1: `snow` 0.10.3 does not reject an all-zero X25519 result (`resolvers/default.rs:261-268`); BouncyCastle 1.87 `X25519PrivateKeyParameters.generateSecret` throws. A hostile low-order `e` or `s` completes against Rust and fails against Kotlin, and Rust can accept a static key with no private key behind it. Breaks D-06 parity; honest-key interop tests cannot show it. Fix: own `snow` resolver rejecting non-contributory results, plus a low-order conformance vector both sides reject.
+- N2: per-read 30 s timeouts restart on each partial read and there is no whole-handshake deadline (PROTOCOL.md 4.2 says 10 s); CROSS_LANGUAGE_NETWORKING.md line 64 has the same flaw (silence must mean no complete record).
+- N3: production handshake must check message 1 is exactly 32 bytes with empty payload, bound messages 2 and 3 before decrypting, compare `get_remote_static()` with the QR fingerprint before sending message 3, and check trust after message 3 before any record.
+- N4: any Noise error ends the session (snow rolls back handshake state on failure, RUSTSEC-2026-0626); test that a tampered frame closes with `protocolViolation`; the Kotlin implementation must not copy the rollback.
+- N5: `cargo deny` floors: snow >= 0.10.2, curve25519-dalek >= 5.1.0, serde_json >= 1.0.157.
+- N6: forbid `fixed_ephemeral_key_for_testing_only` outside tests (clippy `disallowed-methods`); Kotlin equivalent only in test fixtures.
+- N7: zeroize private keys (`Zeroizing`), no `Debug` on key holders, never in errors.
+- N8: reject empty frames and frames shorter than the 16-byte tag; per-message handshake size limits.
+- N9: enforce PROTOCOL.md section 8 limits on message counts.
+- N10: no rate limit on unauthenticated handshakes; spike README should say loopback or `adb reverse` only.
+- N11: broaden tamper tests (messages 2 and 3, tag flip, truncation, prologue mismatch, reordering, through the real connection code).
+- N12: release logs omit handshake hash and SAS. N13: BSD-3-Clause attribution for curve25519-dalek and subtle; keep the noise-c MIT notice with copied vectors. N14: constant-time comparison for the QR pairing token.
+
+Threat model notes for the architect (FU-16): identity leak in XX message 2 (DeviceHello and stable fingerprint to any prober, also in Hidden mode); PROTOCOL.md section 8 rate limit and pending-handshake cap and exact handshake message size limits; one low-order key rule under D-06 with a vector; any Noise failure ends the connection; rule for simultaneous connections in both directions.
+
+Checks: 22 tests, clippy, fmt; vendored vectors identical to upstream; advisory database checked by hand (cargo-deny and cargo-audit not installed); snow 0.10.3 source and BouncyCastle 1.87 bytecode read.
