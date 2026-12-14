@@ -34,6 +34,14 @@ Checks: 78 tests, clippy, fmt, style gate (5 files) pass; `src/` and `ipc-contra
 
 Orchestrator direction: rewrite the two Rust-source guards on `syn` (dev-dependency, version from the lock file, no new crate), covering tuple fields, qualified `Option` paths and `cfg_attr`; keep the TypeScript scanner and add the nullable top-level alias check; remove the support module parts that become unused; builders or direct formatting for violation records. VERSION_BASELINE.md gets a `syn` row in the WP commit.
 
+## Engineer round 1 fixes (summary)
+
+- Optional-field and rename guards rewritten on `syn` 3.0.10 (`full`, `visit`) with `proc-macro2` 1.0.107 (`span-locations`, for line numbers) as dev-dependencies; both already in the lock file, only dependency edges added. Declared in the workspace `desktop/Cargo.toml` (outside the brief's path list; accepted by the orchestrator as the workspace pattern).
+- New rules beyond the request: `Option` nested in another type and `type` aliases hiding an `Option` fail (follow from "never null"; accepted by the orchestrator).
+- TypeScript guard also flags nullable top-level aliases and `null` anywhere in a top-level union.
+- One support file `tests/support/contract_sources.rs`; no `allow(dead_code)`; `AttributeItem` uses a `bon` builder; violations formatted directly.
+- Mutations all fail then pass: `DisplayLabel` newtype, qualified `Option`, `cfg_attr` rename, `f64`, field rename, missing `skip_serializing_if`. 87 workspace tests; clippy, fmt, style gate (7 files) clean; `src/` and `ipc-contract.ts` identical to HEAD.
+
 ## wdt-code-reviewer, round 2
 
 Pending.
