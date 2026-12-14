@@ -10,6 +10,27 @@
 
 ## wdt-code-reviewer, round 1
 
+Verdict: REQUEST_CHANGES
+
+Blocking:
+
+- `src/measurement.rs:124-126`, `:147-148` (through `noise_handshake.rs:11-17,29`): handshake timers include static key generation and state building (about 110 of 421 µs in memory); loopback times only the initiator's setup, which is why it looked faster. Build both states before `Instant::now()`, rerun `s1-benchmark --runs 9`, and report key generation as a separate labelled row if wanted. The Kotlin `HandshakeTiming.kt` has the same issue (told to WP-0.S1b).
+
+Non-blocking:
+
+- `src/contract_script.rs:58`: no test of the responder's bulk-count check (mutation passed 22 tests); add 999 messages plus `done` expecting `UnexpectedBulkMessageCount`.
+- `src/noise_handshake.rs:39`: reject non-empty handshake payloads (mutation passed).
+- `src/contract.rs:3-4`: a wrong prologue passes all Rust tests; use `contract::NOISE_PROTOCOL_NAME` in `tests/noise_vectors.rs:5`; optionally a known-answer test of the contract (fixed keys, prologue, expected handshake hash) shared with S1b.
+- `tests/contract_run.rs:15-25`: assert stdout is exactly the two lines.
+- `src/frame_codec.rs:19-21` frame copy; `src/measurement.rs:58-59` full path; `TransportThroughput` without builder (cosmetic).
+- VERSION_BASELINE.md rows for sha2 0.11.3 and rand 0.10.5 (orchestrator).
+
+Verified: an independent Python Noise XX peer written from the specification interoperates with `s1-peer` in both roles (frame sizes, digest scope, wrong prologue and wrong digest rejected); vectors identical to upstream and mutations of prologue, keys, ciphertexts and hash fail; throughput numbers reproduced within 4 %; hygiene and licenses clean (no GPL; `r-efi` MIT option).
+
+Orchestrator direction: fix the blocking item and all non-blocking code items, including the known-answer test.
+
+## wdt-code-reviewer, round 2
+
 Pending.
 
 ## wdt-security-reviewer, round 1
