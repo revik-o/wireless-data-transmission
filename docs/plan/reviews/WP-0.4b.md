@@ -44,4 +44,22 @@ Orchestrator direction: blocking 1 keeps the stream open until unsubscribe and l
 
 ## wdt-code-reviewer, round 2
 
+Verdict: REQUEST_CHANGES
+
+Round 1 blocking items 2 and 3 fixed; item 1 fixed in code (`tauri-ipc-transport.ts:33-42`).
+
+Blocking:
+
+1. `src/app/bridge/tauri-ipc-transport.spec.ts:106-128`: the test "stream delivers messages sent during the command and after the command resolved" passes against the round 1 code too (reviewer mutation check: all 9 transport tests pass with the round 1 `complete()` restored), because two `await Promise.resolve()` ticks do not let the mocked `invoke` resolve first; counting microtasks also breaks the no-sleeps rule. Fix: restrict the mock handler's channel capture to the stream command and wait with a later command (for example `await tauriIpcTransport.invoke('flush')`) whose reply cannot arrive before the stream command's. Show the test failing against the round 1 implementation (expected `[1, 2]`, received `[1]`).
+
+Non-blocking:
+
+- The "stops delivering after the subscription ends" test would pass without the teardown (RxJS drops `next` after unsubscribe); rename it to what it proves.
+- `src/app/localization/page-reloader.ts:13-15`: the new no-window error has no test.
+- `npm run lint` prints the full `ng extract-i18n` output (noise).
+
+Checks: lint, 89 unit, 5 e2e, isolated plural run, style gate (72 files) pass; mutation check in the scratchpad as above.
+
+## wdt-code-reviewer, round 3
+
 Pending.
