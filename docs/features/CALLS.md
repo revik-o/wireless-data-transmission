@@ -48,6 +48,8 @@ When a command is not supported, the phone answers `callCommandResult` with `out
 
 ## Store policy constraints (D-29, D-45)
 
+Google Play is deferred (D-45 point 10, owner answer Q-32): v2.0 ships the Android app through GitHub Releases and F-Droid, every build keeps every call feature, and no Play declaration is prepared. The table records what a later Play release must declare, so the design needs no change then.
+
 | Permission | Used for | Google Play | Plan |
 |---|---|---|---|
 | `READ_PHONE_STATE` | Call state | Not in a restricted group; allowed with an in-app explanation | Requested when calls are turned on |
@@ -56,7 +58,7 @@ When a command is not supported, the phone answers `callCommandResult` with `out
 | `ANSWER_PHONE_CALLS` | Answer and decline | Not in the SMS or call log groups that the restricted policy covers; allowed with an in-app explanation (confirm at the first Play review) | Requested when "allow answering" is turned on |
 | `SEND_SMS` | SMS reply | SMS group limited to default handlers; the same listed exception, declaration and review as `READ_CALL_LOG` | Requested only when SMS replies are turned on |
 
-The first Play submission declares both permissions under that exception (D-45). If Google Play refuses `READ_CALL_LOG` or `SEND_SMS`, the Play build drops only the refused permission and the feature that needs it (caller number on API 28+, or SMS reply) through a `distributionChannel` flavor dimension added at that time (D-29, D-45). Call state, caller name, answer and decline stay. GitHub Releases and F-Droid keep the full feature set. Every feature already handles a missing permission: the phone reports the capability as unsupported, and the computer hides the action.
+When Play work starts, the first Play submission declares both permissions under that exception (D-45). If Google Play refuses `READ_CALL_LOG` or `SEND_SMS`, the Play build drops only the refused permission and the feature that needs it (caller number on API 28+, or SMS reply) through a `distributionChannel` flavor dimension added at that time (D-29, D-45). Call state, caller name, answer and decline stay. GitHub Releases and F-Droid keep the full feature set. Every feature already handles a missing permission: the phone reports the capability as unsupported, and the computer hides the action.
 
 ## Desktop UX (needs design)
 

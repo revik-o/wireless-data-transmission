@@ -84,12 +84,12 @@ Flavors: `legacy` runs on API 19-23 in practice, `modern` on API 24-37. The shar
 | Topic | Rule |
 |---|---|
 | Call state | API 19-30: `PhoneStateListener`. API 31+: `TelephonyCallback`. `READ_PHONE_STATE` is a runtime permission from API 23. |
-| Incoming number | API 28+: also needs `READ_CALL_LOG`. Google Play restricts the call log group to default handlers; "cross-device synchronization or transfer of SMS or calls" is a listed exception that needs the Permissions Declaration Form and approval in review (D-45). If refused, the Play build omits it and shows "Unknown number" on API 28+. |
+| Incoming number | API 28+: also needs `READ_CALL_LOG`. Google Play restricts the call log group to default handlers; "cross-device synchronization or transfer of SMS or calls" is a listed exception that needs the Permissions Declaration Form and approval in review (D-45). If refused, the Play build omits it and shows "Unknown number" on API 28+. Play is deferred in v2.0 (D-45 point 10), so every v2.0 build has it. |
 | Caller name | `READ_CONTACTS` and `PhoneLookup`. API 37 restricts some personal-data columns in the contacts Data view. (verify that PhoneLookup display name still works) |
 | Answer | API 26+: `TelecomManager.acceptRingingCall()` with `ANSWER_PHONE_CALLS`. Deprecated since API 29. (verify it still works on 37) No public API below 26. |
 | Decline or end | API 28+: `TelecomManager.endCall()` with `ANSWER_PHONE_CALLS`. Deprecated since API 29. (verify on 37) |
 | Silence ringer | (verify) Find a method that works without being the default dialer, or drop the feature. |
-| SMS reply | Runtime `SEND_SMS`. Optional, behind a setting that is off by default (Q-14), requested only when the user turns it on. Google Play restricts the SMS group to default handlers; the same listed exception and declaration apply (D-45). If refused, the Play build omits it. |
+| SMS reply | Runtime `SEND_SMS`. Optional, behind a setting that is off by default (Q-14), requested only when the user turns it on. Google Play restricts the SMS group to default handlers; the same listed exception and declaration apply (D-45). If refused, the Play build omits it. Play is deferred in v2.0 (D-45 point 10), so every v2.0 build has it. |
 | Emulator | Simulate calls with `adb emu gsm call <number>`, `adb emu gsm accept <number>` and `adb emu gsm cancel <number>`. |
 
 ## Keys and identity
@@ -122,15 +122,17 @@ Flavors: `legacy` runs on API 19-23 in practice, `modern` on API 24-37. The shar
 
 ## Distribution channel constraints (D-29)
 
+Google Play is deferred (D-45 point 10, owner answer Q-32). v2.0 ships through GitHub Releases and F-Droid. Rows marked "Play, deferred" describe a later Play release and need no work in v2.0; the other rows apply now.
+
 | Topic | Rule |
 |---|---|
-| Same build everywhere | GitHub Releases, F-Droid and Google Play receive the same build per flavor (an APK, or the bundle on Play). No Google Play services, Firebase or store SDKs, and no Play services module entries in the manifest. |
-| Google Play listing | The modern flavor only, as an app bundle (D-45). The internal testing track checks early whether one release can also carry the legacy flavor. |
-| Restricted permission groups | `SEND_SMS` and `READ_CALL_LOG` need the Permissions Declaration Form under the listed exception for cross-device call and SMS sync, and approval (D-45). Both stay optional and off until the user enables the feature. A refusal adds the `distributionChannel` dimension, and the Play build omits only the refused permission and its feature. |
+| Same build everywhere | GitHub Releases and F-Droid receive the same build per flavor, and so will Google Play when it starts (the bundle there). No Google Play services, Firebase or store SDKs, and no Play services module entries in the manifest. |
+| Google Play listing (Play, deferred) | The modern flavor only, as an app bundle (D-45, confirmed by the owner in Q-33). The internal testing track then checks whether one release can also carry the legacy flavor. |
+| Restricted permission groups (Play, deferred) | `SEND_SMS` and `READ_CALL_LOG` need the Permissions Declaration Form under the listed exception for cross-device call and SMS sync, and approval (D-45). Both stay optional and off until the user enables the feature. A refusal adds the `distributionChannel` dimension, and the Play build omits only the refused permission and its feature. v2.0 adds no such dimension, and every build keeps every feature. |
 | Runtime permissions | Every runtime permission is requested in context after an in-app explanation (Play prominent disclosure). |
-| Foreground service | `connectedDevice` only. Manifest prerequisite `CHANGE_WIFI_MULTICAST_STATE` (no runtime prompt). Play Console declaration with description, user impact, use case and a video of pairing inside the app and sending a file (D-45). |
+| Foreground service | `connectedDevice` only. Manifest prerequisite `CHANGE_WIFI_MULTICAST_STATE` (no runtime prompt). Play, deferred: the Play Console declaration with description, user impact, use case and a video of pairing inside the app and sending a file (D-45). |
 | Never declared | `MANAGE_EXTERNAL_STORAGE`, `QUERY_ALL_PACKAGES`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `USE_FULL_SCREEN_INTENT`. |
-| KitKat store clients | The current F-Droid client needs API 24, and Play carries only the modern flavor, so API 19-23 users install from GitHub Releases (D-45). |
+| KitKat store clients | The current F-Droid client needs API 24, and a later Play listing carries only the modern flavor, so API 19-23 users install from GitHub Releases (D-45). |
 | Reproducible build | F-Droid publishes the owner-signed APK only when its own build from the tagged source matches byte for byte. CI builds the unsigned release APKs twice in different directories and compares them; no timestamps, no absolute paths, no dependency metadata block in APKs, `apksigner` for signing (D-45). |
 | Target API | targetSdk 37 meets Play's rule (API 36 or higher from 2026-08-31). |
 

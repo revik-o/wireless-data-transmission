@@ -52,7 +52,7 @@ Owner: `wdt-architect`. Decision D-16. Goal: WDT appears wherever data is (files
 - Each integration can be turned on and off separately in Settings, under "System integration". Turning it off removes the files or registry entries.
 - Uninstalling removes them: Windows through installer hooks, Linux packages through a documented "Remove integrations" action, because the files live in the user's home folder.
 - Paths are always passed as separate arguments, never through a shell command string. The app validates every path it receives.
-- Flatpak and Snap packaging are out of scope for v2.0, because their sandboxes block file manager integration and the Bluetooth telephony service. The owner wants every reasonable channel (D-29) and is asked to confirm this exclusion.
+- Flatpak and Snap packaging are out of scope for v2.0, because their sandboxes block file manager integration and the Bluetooth telephony service (D-29, confirmed by the owner in Q-26).
 - Labels of context menu entries, desktop entries and file manager actions are translated into Russian and Ukrainian (D-33): `Name[ru]` and `Name[uk]` in Linux files, the active language in Windows registry verbs, rewritten when the language changes. Wording of entries such as "Send with WDT" follows D-27.
 
 ## Desktop window (D-31, D-46)

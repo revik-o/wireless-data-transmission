@@ -2,7 +2,7 @@
 
 Owner: `wdt-architect`. Decisions D-28 (flows and copy) and D-37 (export keys). Wire messages: PROTOCOL.md 4.3 to 4.5 and the `pairing*` messages in section 6. References: `android-legacy-phone/08-pair-a-device.png`, `android-legacy-phone/06-incoming-request-new-device.png`, `desktop-windows/05-devices-and-pairing.png`.
 
-The copy in this file is the English source (D-33). Each UI work package ships it in Russian and Ukrainian as well. Running text uses "WDT" as the short product name, following the proposed default in D-27.
+The copy in this file is the English source (D-33). Each UI work package ships it in Russian and Ukrainian as well. Running text uses "WDT" as the short product name (D-27, confirmed by the owner in Q-24).
 
 ## 1. What changes against the references
 

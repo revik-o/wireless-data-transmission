@@ -23,8 +23,8 @@ Both storage permissions carry `android:maxSdkVersion="29"`. The rule depends on
 | Send sheet, "Folder" card | legacy 02 | API 21 to 29: folder picker (`ACTION_OPEN_DOCUMENT_TREE`). API 19 and 20 have no folder picker: built-in file manager in folder mode | Folder picker |
 | Send sheet, "Photos & videos" card | legacy 02 | The `PickMultipleVisualMedia` contract of `androidx.activity`. Without a system photo picker (always on API 19 to 29, because no build declares the Play services backport, D-45) it opens the document picker (`ACTION_OPEN_DOCUMENT`) filtered to images and videos, with multiple selection | Same contract: the system photo picker on API 33 and later and on API 30 to 32 with the module update, otherwise the same document picker fallback |
 | Send sheet footer "Browse with built-in file manager" | legacy 02 | Shown, opens the file manager | Hidden |
-| Bottom navigation "Files" tab | legacy 01, modern (gap G2) | Shown | Hidden, three tabs remain (proposed default, waiting for the owner) |
-| Tablet navigation rail "Files" and the three-pane Files screen | tablet 02 | Shown (modern flavor on API 24 to 29) | Hidden (proposed default, waiting for the owner) |
+| Bottom navigation "Files" tab | legacy 01, modern (gap G2) | Shown | Hidden, three tabs remain (owner answer Q-25) |
+| Tablet navigation rail "Files" and the three-pane Files screen | tablet 02 | Shown (modern flavor on API 24 to 29) | Hidden (owner answer Q-25) |
 | Tablet drop zone "Choose files", "Choose folder" | tablet 01 | Document and folder pickers (file manager in folder mode on API 19 and 20) | Document and folder pickers |
 | Share sheet from any app or file manager | system | Yes (OS_INTEGRATION.md) | Yes |
 | "Save to" setting | legacy 09 | API 19 and 20: file manager in folder mode. API 21 to 29: folder picker | Folder picker |
