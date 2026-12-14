@@ -34,7 +34,12 @@ Orchestrator direction: fix both blocking items and all non-blocking spike items
 
 ## wdt-code-reviewer, round 2
 
-Pending.
+Verdict: APPROVE
+
+- Both blocking items verified: no unnamed lambdas; handshake median 0.54 to 0.57 ms on a fresh copy with 200 warm-ups.
+- All six non-blocking items done; `:app:lintDebug` 0 errors, 2 warnings (`DataExtractionRules` for WP-1.x).
+- Non-blocking: JVM ChaCha encrypt plus decrypt measured 157 to 158 MiB/s here against the reported 132.7 (host load); the report gives a range.
+- Checks: 18 tests with `--rerun-tasks`; lint; three verification runs on a scratch copy; 67 paths in scope; `.idea/` stays out of the commit.
 
 ## wdt-security-reviewer, round 1
 
