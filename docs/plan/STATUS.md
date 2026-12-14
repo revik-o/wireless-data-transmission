@@ -8,15 +8,13 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.S1b, B WP-0.S1a (then WP-0.4c after D-57), E none, docs architect (FU-21)
+- In progress by lane: A none, B none (WP-0.4c starts after FU-21), E none, docs architect (FU-21)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.S1a | none | APPROVED (code round 2, security round 1) | `spikes/S1/desktop/` (24 paths) | commit together with WP-0.S1b and `docs/research/spike-S1-noise.md`
-- WP-0.S1b | wdt-code-reviewer | code review round 2; security APPROVE | `spikes/S1/android/` (67 paths) | on APPROVE commit with WP-0.S1a and `docs/research/spike-S1-noise.md`
 - FU-21 | wdt-architect | amend D-57 and PERFORMANCE.md with DESKTOP_STARTUP.md and PROFILING_AND_CLOCKS.md facts; decide test-only copyleft tools under D-44 | `docs/architecture/` | commit; then delegate WP-0.4c (brief written meanwhile)
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
@@ -39,9 +37,9 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
-| 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | split | | into 0.S1a and 0.S1b |
-| 0.S1a | Spike S1: Rust snow peer and Rust throughput | rust | 0.4a | in-progress | | lane B |
-| 0.S1b | Spike S1: Kotlin Noise XX on JVM and API 19 | android | 0.3b, 0.S1a peer | in-progress | | lane A |
+| 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | done | b9fa1b3 | report docs/research/spike-S1-noise.md |
+| 0.S1a | Spike S1: Rust snow peer and Rust throughput | rust | 0.4a | done | d187fa7 | 2 code rounds, security approve |
+| 0.S1b | Spike S1: Kotlin Noise XX on JVM and API 19 | android | 0.3b, 0.S1a peer | done | b9fa1b3 | 2 code rounds, security approve; API 19 ChaCha about 2.8 MiB/s (R1) |
 | 0.S2 | Spike: discovery and local network | android, rust | 0.3, 0.4 | todo | | |
 | 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | todo | | |
 | 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | todo | | |
@@ -115,6 +113,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: WP-0.S1a (d187fa7) and WP-0.S1b (b9fa1b3) committed with docs/research/spike-S1-noise.md: own Kotlin Noise XX on BouncyCastle recommended; API 19 emulator ChaCha20-Poly1305 about 2.8 MiB/s combined (R1, H1 measures the Xperia M2). WP-0.S3 (throughput) is now unblocked.
 - 2026-12-14: D-57 research and FU-18 committed (DESKTOP_STARTUP.md, PROFILING_AND_CLOCKS.md): background color covers both layers on Linux; drag region works without scripts; Angular needs `ngCspNonce`; `reportFullyDrawn` crashes on API 19; Macrobenchmark minSdk 24 and no emulators; JMH, flamegraph's inferno and Debian ffmpeg are copyleft tools.
 - 2026-12-14: FU-15 and FU-16 committed (D-44, D-06, D-08, PROTOCOL.md 4.2 to 4.7, hostile-key vectors). Owner answered Q-36 (default splash) and Q-37 (netem locally only, not in GitHub CI). New owner question Q-38 (LGPL libraries in the AppImage).
 - 2026-12-14: usage limit (resets 17:40 Helsinki) stopped all six agents mid-task: WP-0.S1a code review round 2 (reading the diff), WP-0.S1b code review and security review round 1 (mid-reading), the S1b engineer (finished, idle), the researcher on the D-57 Tauri questions (testing a scratch Tauri app with an Angular nonce page), the architect on FU-15 and FU-16 (low-order points verified; starting the D-44 revision). Uncommitted: `spikes/S1/desktop/`, `spikes/S1/android/`, and possibly partial edits in `docs/architecture/`, `docs/protocol/`, `docs/research/`. Resume each by SendMessage after the reset; a fresh session starts them again from the briefs and review files.
