@@ -2,7 +2,7 @@
 
 - Owner agent: wdt-android-engineer
 - Lane: A android
-- Path scope: `android/build-logic/`, `android/gradle/libs.versions.toml`, `android/gradle/legacyLibs.versions.toml` (only if a catalog entry must live there), `android/build.gradle.kts`, `android/settings.gradle.kts`, the `build.gradle.kts` of `android/core/*` and `android/presentation`, and a temporary probe file in one `core/*` module and in `presentation` (removed before reporting)
+- Path scope: `android/build-logic/`, `android/gradle/libs.versions.toml`, `android/gradle/legacyLibs.versions.toml` (only if a catalog entry must live there), `android/build.gradle.kts`, `android/settings.gradle.kts`, the `build.gradle.kts` of `android/core/*` and `android/presentation`, and a temporary probe file in one `core/*` module and in `presentation` (removed before reporting); scope extension 2026-12-14: `android/core/eventstream/src/main/kotlin/com/revik/wdt/eventstream/EventStream.kt` to fix the API 24 `ConcurrentHashMap.computeIfAbsent` call the check found, and `android/app/src/androidTestLegacy/` for an API 19 event stream test
 - Tags: none
 - Depends on: WP-0.3 (Android build skeleton), committed
 - Size estimate: S

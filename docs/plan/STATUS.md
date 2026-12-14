@@ -15,7 +15,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.3b | wdt-android-engineer | implementing (brief docs/plan/work-packages/WP-0.3b.md) | `android/build-logic/`, catalogs, root scripts, `core/*` and `presentation` build files | on report: verify, code review, commit; then CLAUDE.md static checks gain `animalsnifferMain`
+- WP-0.3b | wdt-android-engineer | fixing the API 24 `computeIfAbsent` in `EventStream.kt:32` the new check found (scope extended in the brief), plus an API 19 event stream test | `android/build-logic/`, catalogs, root scripts, JVM module build files, `EventStream.kt`, `app/src/androidTestLegacy/` | on report: verify, code review, commit; then CLAUDE.md static checks gain `animalsnifferMain`
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -109,6 +109,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: WP-0.3b Animal Sniffer found a real API 19 defect in committed code: `EventStream` uses `ConcurrentHashMap.computeIfAbsent` (API 24). Fixed inside WP-0.3b (scope extended).
 - 2026-12-14: WP-0.3 committed (55d5a00) after review round 3 confirmation; no CI workflow exists yet (WP-0.5). WP-0.3b started.
 - 2026-12-14: WP-0.3 review round 2 REQUEST_CHANGES (build-logic ktlint checks nothing; HomeStateHolder snapshot). D-56 committed: Animal Sniffer replaces the D-51 lint guard.
 - 2026-12-14: FU-10 baseline committed; multidex removal version unverified (FU-11).
