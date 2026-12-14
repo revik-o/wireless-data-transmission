@@ -8,13 +8,15 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none (WP-0.4c unblocked; brief waits for D-57), E none, docs architect (FU-14, D-57, OR-1)
+- In progress by lane: A WP-0.S1b, B WP-0.S1a (then WP-0.4c after D-57), E none, docs architect (FU-14, D-57, OR-1)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
+- WP-0.S1a | wdt-rust-engineer | implementing (brief WP-0.S1a.md) | `spikes/S1/desktop/` | on report: code and security review, commit; then WP-0.4c in lane B after D-57
+- WP-0.S1b | wdt-android-engineer | implementing (brief WP-0.S1b.md) | `spikes/S1/android/` | on report: code and security review; commit with `docs/research/spike-S1-noise.md` from both reports
 - FU-14, D-57, OR-1 | wdt-architect | folding owner answers; deciding desktop cold start with in-window splash (D-57); proposing performance budgets (D-58, PERFORMANCE.md) and a profiling and optimisation phase | `docs/architecture/` | commit as docs; apply MASTER_PLAN text; then brief WP-0.4c
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
@@ -35,7 +37,9 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
-| 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | todo | | |
+| 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | split | | into 0.S1a and 0.S1b |
+| 0.S1a | Spike S1: Rust snow peer and Rust throughput | rust | 0.4a | in-progress | | lane B |
+| 0.S1b | Spike S1: Kotlin Noise XX on JVM and API 19 | android | 0.3b, 0.S1a peer | in-progress | | lane A |
 | 0.S2 | Spike: discovery and local network | android, rust | 0.3, 0.4 | todo | | |
 | 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | todo | | |
 | 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | todo | | |
@@ -109,6 +113,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: WP-0.S1 split into 0.S1a (Rust peer, lane B) and 0.S1b (Kotlin, lane A) with one wire contract; both started. Dependency "0.4" read as 0.4a for spikes that need no Tauri app.
 - 2026-12-14: WP-0.3b committed (c07bb75) after review round 2; CLAUDE.md static checks now include animalsnifferMain.
 - 2026-12-14: Owner answered Q-22 to Q-35 in DECISIONS_NEEDED.md and left two requests in TASKS.md (deleted as asked, content recorded under "Owner requests"). Host now has WebKitGTK 2.54.3 (Q-29 done): WP-0.4c unblocked after D-57.
 - 2026-12-14: WP-0.3b Animal Sniffer found a real API 19 defect in committed code: `EventStream` uses `ConcurrentHashMap.computeIfAbsent` (API 24). Fixed inside WP-0.3b (scope extended).
