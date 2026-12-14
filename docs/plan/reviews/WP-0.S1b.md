@@ -11,6 +11,21 @@
 
 ## wdt-code-reviewer, round 1
 
+Verdict: REQUEST_CHANGES
+
+Blocking:
+
+1. Nine unnamed lambda parameters (`repeat`, `map`): `ChaChaPolyThroughput.kt:16,22,25`, `Blake3Throughput.kt:11,22`, `HandshakeTiming.kt:13,14,20`, `ContractInitiator.kt:30`. The brief requires named parameters even in spike code; the style gate excludes `spikes/**`.
+2. `ThroughputSettings.kt:11`: 3 handshake warm-ups leave the JVM unoptimised; the reported JVM handshake 1.2 ms is about 2.2 times the real figure (0.55 ms with 200 warm-ups). Raise the JVM warm-up, keep a device override, rerun, correct the table, state the emulator warm-up counts.
+
+Non-blocking: BLAKE3 output never read (fold it into the returned value); `RustPeerTest.kt:70` reads output before the bounded wait; `run-emulator-cross-language.sh:7` trap uses an unset variable under `set -u`, and line 9 binds `0.0.0.0` (use `127.0.0.1`); `app/build.gradle.kts:30-32` `abortOnError = false` disables a check; unused `DIGEST_BYTES` (check the digest length or delete); bulk data from `kotlin.random.Random` (mention in the report); for WP-1.x: one `split()` only, wipe after, return a copy of the remote static key.
+
+Confirmed: Noise revision 34 steps; 12 of 12 mutations killed by the vectors and the known-answer test; vector files identical to upstream; contract and known-answer equal to Rust; benchmark setup outside the timer; wrapper jar and distribution checksums match Gradle 9.8.1; no GPL; test-only code only in `verification` (test APK). 18 JVM and cross-language tests pass with `--rerun-tasks`.
+
+Orchestrator direction: fix both blocking items and all non-blocking spike items; the WP-1.x lessons go to the report text.
+
+## wdt-code-reviewer, round 2
+
 Pending.
 
 ## wdt-security-reviewer, round 1
