@@ -55,4 +55,28 @@ Orchestrator direction: fix all four blocking items and the in-scope non-blockin
 
 ## wdt-code-reviewer, round 2
 
+Verdict: REQUEST_CHANGES
+
+Seven of eight round 1 findings fixed.
+
+Blocking:
+
+1. `build-logic/build.gradle.kts:23-29`: ktlint on build-logic checks no files (`runKtlintCheckOverMainSourceSet NO-SOURCE`, KotlinScripts NO-SOURCE). Everything in `src/main/kotlin` is `*.gradle.kts`, so `include("**/*.kt")` matches nothing, and `withType<BaseKtLintCheckTask>()` also replaced the KotlinScripts task's sources. Fix: configure only the source-set check and format tasks with `fileTree("src/main/kotlin") { include("**/*.kts") }`, leave the KotlinScripts task alone, and show the main source set task running (not NO-SOURCE) and passing; or remove the setup and correct the summary.
+2. `presentation/.../home/HomeStateHolder.kt:14-22`: reads `currentSessionStatus.status.value` once at construction and exposes a StateFlow that never changes; later `report()` calls never reach the UI. Breaks CLAUDE.md rule 5 and sets the pattern for every state holder. Fix: derive the view state from the stream (`currentSessionStatus.status.map { sessionStatus -> HomeViewState(...) }`, as Flow or StateFlow) and add a test that reporting `Connecting("Laptop")` emits the matching view state.
+
+Non-blocking:
+
+- `EventStream.kt:25`: `@Suppress("UNCHECKED_CAST")` (compiler warning) can be removed with `ConcurrentHashMap<Class<*>, EventChannel<Any>>` and `eventClass.cast(...)` in `subscribeTo`.
+- `ui-modern/build.gradle.kts:27`: `ui-test-manifest` 1.13.1 (debugImplementation) needs a VERSION_BASELINE.md row.
+- `WdtApplicationGraphTest`: consider asserting two injected activities share one `CurrentSessionStatus`.
+- Root `android/build.gradle.kts` and `settings.gradle.kts` are not covered by ktlint (the style gate covers them).
+
+Answers: `CurrentSessionStatus` is a Metro `@SingleIn(AppScope::class)` class injected through constructors, which is the right shape; the EventChannel wake-up redesign has no lost wake-up or harmful race (detailed analysis in the reviewer's report); no implicit `it`, comments, lint suppressions or baselines remain.
+
+Checks: assemble, `./gradlew test` (54), `lint detekt ktlintCheck`, style gate (119 files) pass; instrumented tests not rerun.
+
+Orchestrator direction: fix both blocking items; remove the `UNCHECKED_CAST` suppression with `eventClass.cast`; add the shared-instance assertion; ktlint on the root scripts if the same plugin setup covers them simply. Baseline row is the orchestrator's.
+
+## wdt-code-reviewer, round 3
+
 Pending.

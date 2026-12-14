@@ -15,7 +15,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.3 | wdt-code-reviewer | review round 2 (round 1 fixes in reviews/WP-0.3.md) | `android/**` (119 paths) | on APPROVE commit
+- WP-0.3 | wdt-android-engineer | fixing round 2 (ktlint on build-logic checks nothing; HomeStateHolder reads a snapshot instead of the stream; see reviews/WP-0.3.md) | `android/**` | then review round 3; a third REQUEST_CHANGES escalates to the architect
 - WP-0.3b | wdt-architect, then wdt-android-engineer | architect picks the API 19 API-usage check for `core/*` and `presentation` (D-51's lint approach does not work: JVM modules have no minSdk; proposal animalsniffer with API 19 signatures) | none yet | architect decision, then brief WP-0.3b in lane A
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
