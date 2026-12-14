@@ -130,6 +130,12 @@ Decided in D-42: `org.bouncycastle:bcprov-jdk15to18` 1.87 in `core/crypto`, for 
 
 Both artifacts are published at 1.87 with the same classes (BLAKE3, ChaCha20-Poly1305, X25519 confirmed in both JARs). The difference found in the JARs: `jdk18on` is Java 8 bytecode and is multi-release (`Multi-Release: true`, 235 entries under `META-INF/versions`); `jdk15to18` is Java 5 bytecode with execution environment J2SE-1.5 and no versioned entries. Neither references `java.util.function` or `java.util.stream`. WP-0.S1 runs the vectors on the API 19 emulator and checks that the classes come from the app and not from a copy inside the platform; if `jdk15to18` fails there, `bcprov-jdk18on` is tried and D-42 is superseded. BouncyCastle's own statement about Android support could not be read (the bouncycastle.org download page timed out), so the choice rests on JAR inspection and the emulator test, not on a vendor statement.
 
+## Android resource locales (D-48)
+
+The AGP 9 setting that limits the packaged resource locales is `androidResources.localeFilters`, a `MutableSet<String>` on `ApplicationAndroidResources`, added in AGP 8.8.0 and present in the AGP 9.4 DSL reference. Its description: "Specifies a list of locales that resources will be kept for ... Any resources for locales not specified are not included in the build." It replaces `resourceConfigurations` (`defaultConfig`, `BaseFlavor`; "Deprecated in 8.8.0": "Support for resource configurations will be removed. For language resource configurations in applications, use androidResources.localeFilters") and `resConfig` and `resConfigs` (deprecated since 7.0.0). Example from the reference: `android { androidResources { localeFilters += listOf("en-rGB", "fr") } }`. Locale format: a two-letter ISO 639-1 code with an optional region as `-rUS`, or a BCP-47 tag such as `b+sr+Latn+RS`. For WDT the set is `en`, `ru` and `uk` (WP-0.3 chooses between `en` and `en-rUS` by inspecting the generated list). `generateLocaleConfig` sits on the same object (added 8.1.0). Both settings are in the `app` module and cover both flavors.
+
+Unverified: whether `localeFilters` alone limits the list that `generateLocaleConfig` writes (the reference does not say; D-48 already has a fallback if the generated list contains other locales), and that the setting is unchanged in AGP 9.5.3 (the 9.5 DSL reference page was not available; the 9.0 and 9.4 references contain it).
+
 ## Rust crates
 
 All crate rows were read from the crates.io API (newest non-yanked, non-prerelease version, its publish date, its license field, its `rust-version`). Source [S26] unless noted. Checked 2026-12-13.
@@ -182,27 +188,30 @@ Command-line tools for Rust (not crates linked into the product; cargo-deny is i
 
 ## Dependencies from the research files R-4, R-5 and R-6
 
+Status column: adopted means a decision names it (D-46, D-47, D-48); the other rows are not adopted.
+
 Versions and licenses read from the crates.io API and the npm registry on 2026-12-13 ([S26], [S28]). Details and the reasons are in `docs/research/R-4-tauri-frameless-window.md`, `R-5-sleep-inhibit.md` and `R-6-localization-tooling.md`.
 
 | Item | Version | Released | License | Used for | Notes |
 |---|---|---|---|---|---|
-| @angular/localize | 22.3.3 | 2026-12-09 | MIT | Runtime translation loading (D-33) | Same version as the other `@angular/*` packages |
-| fluent-bundle | 0.16.0 | 2025-05-22 | Apache-2.0 OR MIT | Backend strings (D-33) | |
-| fluent-langneg | 0.14.2 | 2025-10-23 | Apache-2.0 OR MIT | Locale negotiation | 0.13.1 (2025-10-24) is a backport release; 0.14.2 is the newest stable by version |
-| unic-langid | 0.9.6 | 2025-05-09 | MIT OR Apache-2.0 | Language identifiers | |
-| fluent-syntax | 0.12.0 | 2025-05-22 | Apache-2.0 OR MIT | Parsing `.ftl` files | |
-| sys-locale | 0.3.2 | 2024-11-01 | MIT OR Apache-2.0 | System locale on desktop | Newest release is 2 years old |
-| tauri-bundler | 2.11.1 | 2026-12-12 | Apache-2.0 OR MIT | NSIS and WiX installer languages (D-33) | Reached through the Tauri CLI |
-| tauri-runtime-wry | 2.14.0 | 2026-12-12 | Apache-2.0 OR MIT | Window drag, resize and shadow behavior (D-31) | Transitive of `tauri` |
-| tao | 0.38.0 | 2026-11-24 | Apache-2.0 only | Window handling | Not dual-licensed: Apache-2.0 only. Acceptable (the project is Apache-2.0 or MIT), but do not label it "MIT OR Apache-2.0" in notices |
+| @angular/localize | 22.3.3 | 2026-12-09 | MIT | Adopted (D-48): runtime translation loading, same version as `@angular/core` | Same version as the other `@angular/*` packages |
+| fluent-bundle | 0.16.0 | 2025-05-22 | Apache-2.0 OR MIT | Adopted (D-48): backend strings | |
+| fluent-langneg | 0.14.2 | 2025-10-23 | Apache-2.0 OR MIT | Adopted (D-48): locale negotiation | 0.13.1 (2025-10-24) is a backport release; 0.14.2 is the newest stable by version |
+| unic-langid | 0.9.6 | 2025-05-09 | MIT OR Apache-2.0 | Adopted (D-48): language identifiers | |
+| fluent-syntax | 0.12.0 | 2025-05-22 | Apache-2.0 OR MIT | Adopted (D-48): parity test that parses the `.ftl` files | |
+| sys-locale | 0.3.2 | 2024-11-01 | MIT OR Apache-2.0 | Adopted (D-48): system language on desktop | Newest release is 2 years old |
+| tauri-bundler | 2.11.1 | 2026-12-12 | Apache-2.0 OR MIT | NSIS installer languages (D-48; MSI stays English) | Reached through the Tauri CLI |
+| tauri-runtime-wry | 2.14.0 | 2026-12-12 | Apache-2.0 OR MIT | Window drag, resize and shadow behavior (D-46) | Transitive of `tauri` |
+| tao | 0.38.0 | 2026-11-24 | Apache-2.0 only | Window handling, transitive of `tauri` | Apache-2.0 only, not dual-licensed (crates.io license field); allowed by D-44 and stated in D-46. Do not label it "MIT OR Apache-2.0" in notices |
 | wry | 0.58.2 | 2026-11-26 | Apache-2.0 OR MIT | WebView | Transitive of `tauri` |
-| gtk, gdk (gtk3-rs) | 0.19.0 | 2026-09-08 | MIT | Linux window menu through `gdk::Window::show_window_menu` (D-31) | Same series as used by `tao` and `wry` |
+| gdk (gtk3-rs) | 0.19.0 | 2026-09-08 | MIT | Adopted as a direct dependency of `wdt-window-chrome` on Linux (D-46): `gdk::Window::show_window_menu` | Must stay on the same series as the `gtk` that `tauri-runtime-wry` uses (0.19 today), so the app links one copy; move it together with `tauri` |
+| gtk (gtk3-rs) | 0.19.0 | 2026-09-08 | MIT | Transitive of `tao` and `wry` | Not a direct dependency |
 | webkit2gtk | 3.1.0 | 2026-12-02 | MIT | Linux WebView | Transitive |
-| ashpd | 0.14.3 | 2026-11-21 | MIT | XDG portal client: Inhibit (D-36), Settings (button layout, D-31) | Optional; `zbus` 6.6.0 (2026-11-30, MIT, already listed) is the alternative |
-| tauri-plugin-snap-layout | 1.0.9 | 2026-06-14 | MIT | Reference or fallback for the Windows 11 snap-layout hit test (D-31) | Single maintainer; used only if `wdt-window-chrome` cannot do it itself |
-| tauri-plugin-frame | 1.1.8 | 2026-05-17 | MIT | Optional alternative | Injects its own title bar buttons; not wanted |
-| tauri-plugin-window-controls | 0.2.1 | 2026-09-02 | MIT | Optional alternative | Draws native buttons; conflicts with the Angular title bar |
-| tauri-plugin-decorum | 1.1.1 | 2024-09-22 | MIT | Not recommended | Reads the GNOME layout by running `dconf`; last release 2024 |
+| ashpd | 0.14.3 | 2026-11-21 | MIT | Not adopted (D-47: "`ashpd` is not added") | D-47 and D-46 use the XDG portal (Inhibit, Settings) through `zbus` 6.6.0 (2026-11-30, MIT, already listed), on one shared connection. The fallback when no portal answers is a logind `idle` inhibitor in `block` mode on the system bus, held as an open file descriptor |
+| tauri-plugin-snap-layout | 1.0.9 | 2026-06-14 | MIT | Reference implementation; becomes the dependency only if the own implementation fails the Windows 11 checks of WP-0.S6 (D-46) | Single maintainer |
+| tauri-plugin-frame | 1.1.8 | 2026-05-17 | MIT | Not used (D-46) | Draws its own caption buttons |
+| tauri-plugin-window-controls | 0.2.1 | 2026-09-02 | MIT | Not used (D-46) | Draws its own caption buttons |
+| tauri-plugin-decorum | 1.1.1 | 2024-09-22 | MIT | Not used (D-46) | Runs the `dconf` command; last release 2024 |
 | window-vibrancy | 0.8.1 | 2026-09-22 | Apache-2.0 OR MIT | Not needed | Listed to record the decision |
 
 ## Frontend packages
@@ -254,7 +263,7 @@ All rows read from the npm registry. Source [S28]. Checked 2026-12-13.
 | desugar_jdk_libs | GPL v2 with the Classpath Exception (POM) | Only needed if Java 8 library APIs are used on API 19 | Not planned. If it is ever needed, the architect decides; the Classpath Exception normally allows linking, but this is a copyleft family license |
 | BouncyCastle | Bouncy Castle Licence (MIT-style) | Permissive | None |
 | blake3 | CC0 OR Apache-2.0 OR Apache-2.0 with LLVM exception | Permissive | None |
-| specta, specta-typescript, tauri-specta, ts-rs, rusqlite, tokio, zbus, turmoil, ktlint Gradle plugin, gtk and gdk, webkit2gtk, ashpd | MIT | Permissive | None |
+| specta, specta-typescript, tauri-specta, ts-rs, rusqlite, tokio, zbus, turmoil, ktlint Gradle plugin, gtk and gdk, webkit2gtk, ashpd (not adopted) | MIT | Permissive | None |
 | tao | Apache-2.0 only | Permissive; not dual-licensed | None. Record the license correctly in third-party notices |
 | GPL or LGPL in any other row | none found | | rquickshare (GPL-3.0) stays out, as decided in D-18 |
 
@@ -296,6 +305,7 @@ All pages and endpoints below were fetched on 2026-12-13.
 - [S32] Renovate release: https://github.com/renovatebot/renovate/releases/tag/45.32.2
 - [S33] actionlint release: https://github.com/rhysd/actionlint/releases/tag/v1.7.12
 - [S35] ktlint Gradle plugin 15.0.1: sources JAR https://plugins.gradle.org/m2/org/jlleitschuh/gradle/ktlint-gradle/15.0.1/ktlint-gradle-15.0.1-sources.jar (`Configurations.kt`, `KtLintCompatibility.kt`, `KtlintExtension.kt`), change log https://raw.githubusercontent.com/JLLeitschuh/ktlint-gradle/main/CHANGELOG.md, license https://raw.githubusercontent.com/JLLeitschuh/ktlint-gradle/v15.0.1/LICENSE.txt
+- [S37] AGP DSL reference, `ApplicationAndroidResources` and `BaseFlavor` (9.4): https://developer.android.com/reference/tools/gradle-api/9.4/com/android/build/api/dsl/ApplicationAndroidResources and https://developer.android.com/reference/tools/gradle-api/9.4/com/android/build/api/dsl/BaseFlavor (fetched 2026-12-14)
 - [S36] Style Dictionary 5.8.0 package and test: https://registry.npmjs.org/style-dictionary/-/style-dictionary-5.8.0.tgz (`lib/common/formatHelpers/fileHeader.js`)
 - [S34] winapp CLI release: https://github.com/microsoft/winappCli/releases/tag/v0.8.0 and https://registry.npmjs.org/@microsoft/winappcli
 
