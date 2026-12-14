@@ -11,4 +11,24 @@
 
 ## wdt-code-reviewer, round 1
 
+Verdict: REQUEST_CHANGES
+
+Blocking:
+
+- `build-logic/build.gradle.kts:31-37`: the TestKit task receives the version catalog only as a path string, so its contents are not a task input. Mutation `gummyBears = "9.9.9"` left `:build-logic:test` UP-TO-DATE (and could come FROM-CACHE in CI) while `--rerun-tasks` failed 2 tests. A signature or tool bump would skip the guard test. Fix: declare the catalog as an input file with `PathSensitivity.NONE`; optionally pass paths through a `CommandLineArgumentProvider` with the Gradle user home `@Internal`.
+
+Non-blocking:
+
+- `ModuleBoundariesTest.kt:13`: only `implementation` is tested; limiting the plugin to `implementation` survives. Add failing cases for `api`, `testImplementation`, `runtimeOnly` and a passing case for unshipped depending on shipped.
+- `wdt.module-boundaries.gradle.kts:15`: stricter than D-56 (also rejects test-only dependencies from shipped modules on unshipped ones). Defensible; record in D-56 (orchestrator).
+- `EventStream.kt:31-34`: fix is race-correct; add a test racing many first subscriptions of a new type, then one publish reaching all.
+- `ThrowawayBuild.kt:63`: use `invariantSeparatorsPath` for the path in the generated script (Windows).
+- `ThrowawayBuild.kt:21`: two nullable parameters that only work together; use one value or a separate `source(...)` call.
+
+Confirmed: wiring (plain signature, failures not ignored, main source set only, `check` dependency, root task over 9 modules), mutations caught (ignoreFailures, checkTestSources, Instant probe, old computeIfAbsent, app test dependency on jvm-peer), real `invokedynamic` in the passing case, no configuration-time cost, convention split, `core:eventstream` only on the legacy androidTest classpath, style and scope clean.
+
+Orchestrator direction: fix the blocking item and all non-blocking code items. D-56 wording goes to the architect.
+
+## wdt-code-reviewer, round 2
+
 Pending.
