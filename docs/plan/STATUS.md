@@ -15,7 +15,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.3b | wdt-android-engineer | fixing the API 24 `computeIfAbsent` in `EventStream.kt:32` the new check found (scope extended in the brief), plus an API 19 event stream test | `android/build-logic/`, catalogs, root scripts, JVM module build files, `EventStream.kt`, `app/src/androidTestLegacy/` | on report: verify, code review, commit; then CLAUDE.md static checks gain `animalsnifferMain`
+- WP-0.3b | wdt-code-reviewer | code review round 1 (EventStream fixed with putIfAbsent; API 19 device test failed on the old code and passes now) | 17 `android/` paths (build-logic conventions and TestKit tests, catalog, root and module build scripts, EventStream.kt, LegacyEventStreamTest.kt, app/build.gradle.kts) | on APPROVE commit; CLAUDE.md static checks gain `animalsnifferMain`; baseline rows; lesson
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
