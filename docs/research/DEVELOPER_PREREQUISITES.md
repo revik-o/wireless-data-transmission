@@ -11,7 +11,6 @@ Primary source: the official Tauri 2 prerequisites page (S1), which lists the co
 | WebKitGTK 4.1 | `libwebkit2gtk-4.1-dev` 2.54.3-1~deb13u1 | `webkit2gtk-4.1` 2.54.4-1 (extra, headers included) | `webkit2gtk4.1-devel` 2.54.1-2.fc45 |
 | GTK 3 | `libgtk-3-dev` 3.24.49-3 (S1 does not list it; pulled in by the WebKit dev package, kept explicit because the host used it) | `gtk3` 3.24.52-2 (dependency of webkit2gtk-4.1) | `gtk3-devel` 3.24.52-7.fc45 (dependency of the WebKit devel package) |
 | SVG icons | `librsvg2-dev` 2.60.0+dfsg-1+deb13u1 | `librsvg` 2.63.4-1 | `librsvg2-devel` 2.63.2-1.fc45 |
-| Tray icon | `libayatana-appindicator3-dev` 0.5.94-1 | `libappindicator-gtk3` as named by S1 is not a package; it is a provide of `libappindicator` 12.10.1 (extra), so pacman accepts the name. `libayatana-appindicator` 0.6.1 (extra) also exists | `libappindicator-gtk3-devel` 12.10.1-11.fc45. The Ayatana variant `libayatana-appindicator-gtk3-devel` 0.6.0-1.fc45 also exists |
 | OpenSSL | `libssl-dev` 3.5.10-1~deb13u1 | `openssl` 4.1.1-1 (core) | `openssl-devel` 4.0.3-1.fc45 |
 | xdo (global input and window helpers) | `libxdo-dev` 1:3.20160805.1-5.1 | `xdotool` 4.20260303.1-1 (provides `libxdo.so`) | `libxdo-devel` 4.20260303.1-1.fc45 |
 | pkg-config | `pkg-config` 1.8.1-4 | `pkgconf` 3.0.11-1 (dependency of `base-devel`) | `pkgconf-pkg-config` 2.5.1-2.fc45 |
@@ -24,24 +23,24 @@ Install commands (from S1, adjusted to the checked names):
 ```
 Debian 13:
 sudo apt update
-sudo apt install pkg-config build-essential curl wget file libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev libxdo-dev
+sudo apt install pkg-config build-essential curl wget file libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libssl-dev libxdo-dev
 
 Arch Linux:
 sudo pacman -Syu
-sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file openssl appmenu-gtk-module libappindicator-gtk3 librsvg xdotool
+sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file openssl appmenu-gtk-module librsvg xdotool
 
 Fedora:
 sudo dnf check-update
-sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget2-wget file libappindicator-gtk3-devel librsvg2-devel libxdo-devel gtk3-devel pkgconf-pkg-config gcc gcc-c++ make
+sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget2-wget file librsvg2-devel libxdo-devel gtk3-devel pkgconf-pkg-config gcc gcc-c++ make
 ```
 
 Notes:
 
 - Debian command: the host already built with exactly the set the coordinator listed. S1 also lists `curl`, `wget`, `file`. `curl`, `wget` and `file` are installed on this host.
-- The Debian runtime packages that a built `.deb` depends on are `libwebkit2gtk-4.1-0`, `libgtk-3-0` (on trixie the package is `libgtk-3-0t64`) and, with a tray, `libappindicator3-1` (S3). `libayatana-appindicator3-1` 0.5.94-1 is installed on this host. Whether the Tauri deb also accepts the Ayatana runtime is unchecked.
+- The Debian runtime packages that a built `.deb` depends on are `libwebkit2gtk-4.1-0` and `libgtk-3-0` (on trixie the package is `libgtk-3-0t64`), both added by the Tauri CLI. The tray needs no package: D-44 (revised by FU-21 and FU-24) makes the Linux tray the `tray-icon` crate with `default-features = false` and the `ksni` feature, a StatusNotifierItem over D-Bus that loads no AppIndicator library. The AppIndicator development packages (`libayatana-appindicator3-dev`, `libappindicator-gtk3`, `libappindicator-gtk3-devel`) were removed from the install commands and the table on 2026-12-15. A probe with `tray-icon` 0.28.0 in that configuration compiled on this host with no `libappindicator` and no `gtk` crate in the dependency tree.
 - Fedora: for 45, the checks returned some builds from `updates-testing` (webkit2gtk4.1-devel, openssl-devel, librsvg2-devel, libxdo-devel). Names are stable across Fedora releases; the version numbers will move. Fedora 44 also has every name above (webkit2gtk4.1-devel 2.54.3-2.fc44, openssl-devel 3.5.9-1.fc44, libxdo-devel 3.20211022.1-10.fc44).
 - The Tauri Debian bundle page (S3) says to build on the oldest base system that still offers WebKitGTK 4.1 (Ubuntu 22.04 or Debian 12) to avoid glibc errors for released packages. Developers building only to run locally on trixie are not affected.
-- Licence flag: `libayatana-appindicator` is listed by Arch as GPL-3.0-only (S9). It is a system library that the tray crate loads at run time and that is never copied into this repository. Treat as a system dependency, not as a Cargo or npm dependency. The project's own licence check (cargo-deny) covers crates only. This needs an owner decision if the policy is meant to cover system libraries: unresolved, see Open questions.
+- Licence note (FU-23, 2026-12-15): D-44 removes the AppIndicator libraries from every WDT package and from the build host, so no licence question remains for them. For the record: the library code of `libayatana-appindicator` and of Canonical's `libappindicator` is LGPL-2.1 or LGPL-3.0; Arch's `GPL-3.0-only` (S9) labels the whole source tree, which includes GPL-3 build files; the companions that the Tauri AppImage bundler would copy in (`libayatana-indicator3`, `libayatana-ido3`, `libdbusmenu-gtk3`) carry GPL-3 source files. Details: `docs/research/FU-19-tray-crypto-lint.md`, sections 1 and 2, and D-44.
 - Wayland and X11: the packages above are the same for both. `libxdo` needs X11 (or XWayland) at run time. Unchecked beyond that.
 
 ### Packages for optional cross-bundling on Linux (not required for a native build)
@@ -101,7 +100,7 @@ Debian 13 JDK packages were not looked up (Debian 13 ships OpenJDK 21 as `openjd
 
 ## Open questions and unverified items
 
-1. Whether the owner's licence policy covers system libraries. `libayatana-appindicator` is GPL-3.0-only on Arch (S9) and is loaded at run time for the tray. Unresolved.
+1. Whether the owner's licence policy covers system libraries. Closed by D-44: the policy covers what the project fetches, copies and ships, and the Linux tray loads no system library.
 2. Fedora and Arch: package names were checked in the indexes, the build itself was not run on either. Fedora `dnf group install "c-development"` was not checked, so the table lists the compiler packages instead.
 3. Debian: `patchelf` 0.18.0-1.4 and `fuse`/`libfuse2t64` are available. Whether AppImage bundling needs patchelf or FUSE is not stated on S1 or S3. `file` is in S1's list. Nothing on this host failed without patchelf (not installed), but no AppImage was built.
 4. Windows details were taken from documentation only. No Windows machine was used. NSIS and WiX auto-download is unconfirmed.
