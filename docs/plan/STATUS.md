@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.3b (android, in progress), B none (WP-0.4c blocked on Q-29; spikes need the Tauri app), E none, docs none
+- In progress by lane: A WP-0.3b (android, in progress), B none (WP-0.4c unblocked; brief waits for D-57), E none, docs architect (FU-14, D-57, OR-1) and researcher (OR-3)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
@@ -16,6 +16,9 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-0.3b | wdt-android-engineer | fixing review round 1 (TestKit task must track the version catalog; boundary tests for more configurations; race test; ThrowawayBuild cleanups) | 16 `android/` paths | then review round 2, commit; CLAUDE.md static checks gain `animalsnifferMain`; baseline rows; lesson
+- WP-0.3b note | wdt-android-engineer | round 1 items reported fixed (catalog as TestKit input, boundary tests, race test, ThrowawayBuild); now folding the owner's `android/gradle.properties` line (`org.gradle.tooling.parallel=true`, comment removed) | adds `android/gradle.properties` | then review round 2
+- FU-14, D-57, OR-1 | wdt-architect | folding owner answers; deciding desktop cold start with in-window splash (D-57); proposing performance budgets (D-58, PERFORMANCE.md) and a profiling and optimisation phase | `docs/architecture/` | commit as docs; apply MASTER_PLAN text; then brief WP-0.4c
+- OR-3 | wdt-researcher | developer prerequisites for Debian, Arch, Fedora and Windows, plus Android and tool chains | `docs/research/DEVELOPER_PREREQUISITES.md` | commit as docs; WP-0.4c turns it into READMEs
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
