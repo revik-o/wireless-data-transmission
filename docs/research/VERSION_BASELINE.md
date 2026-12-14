@@ -192,7 +192,7 @@ Unverified: whether the `sdkmanager` wrapper reads `~/.androidrc` (the official 
 | ZXing core (`com.google.zxing:core`) | 3.5.4 | 2025-11-11 | Apache-2.0 | Class files major 52 and no `StandardCharsets`, `function` or `stream` references; pure Java, no Android manifest | Yes | 2026-12-13 | [S18] | Newest tag on Maven Central is 3.5.4 |
 | Roborazzi (`io.github.takahirom.roborazzi`) | 1.82.0 | 2026-12-13 (published the day of the check) | Apache-2.0 | JVM tests only | JVM tests only | 2026-12-13 | [S18], [S22] | 1.81.0 was 2026-12-02; consider waiting for 1.82.1 |
 | Robolectric | 4.18.1 | 2026-11-18 | MIT | JVM tests only | JVM tests only | 2026-12-13 | [S18], [S22] | 4.19-beta-1 exists, not stable |
-| detekt | 2.0.0-alpha.8 exact (2026-12-11, coordinates `dev.detekt`, built with Kotlin 2.5.0). Newest stable 1.23.8 (2025-02-21) is built with Kotlin 2.0.21 | see left | Apache-2.0 | Build tool | Build tool | 2026-12-13 | [S12], [S23] | Pre-release exception in the Pins table (D-40) |
+| detekt | 2.0.0-alpha.8 exact (2026-12-11, coordinates `dev.detekt`, built with Kotlin 2.5.0). Newest stable 1.23.8 (2025-02-21) is built with Kotlin 2.0.21 | see left | Apache-2.0 | Build tool | Build tool | 2026-12-13 | [S12], [S23] | Pre-release exception in the Pins table (D-40); rules that need type resolution (`ForbiddenMethodCall`) run only in `detektMain`, `detektTest` and the per-variant Android tasks, not in `detekt` (FU-19, 2026-12-14) |
 | ktlint (`io.github.ktlint.core:ktlint-cli`, group changed from `com.pinterest.ktlint`) | 2.0.0 | 2026-12-07 | MIT | Build tool | Build tool | 2026-12-13 | [S24] | Built on Kotlin 2.5.0. The last release under the old group is 1.8.0 (2025-11-14). Java 8 and 11 dropped |
 | ktlint Gradle plugin (`org.jlleitschuh.gradle.ktlint`) | 15.0.1 | 2026-12-10 | MIT (`LICENSE.txt` in the repository at tag v15.0.1, "Copyright (c) 2023 Jonathan Leitschuh"; GitHub licence API reports MIT; the POM has no license element) | Build tool | Build tool | 2026-12-13 | [S25], [S35] | The `ktlintCheck` task in CLAUDE.md comes from this plugin. It supports ktlint 2.x: `Configurations.kt` in the 15.0.1 sources JAR picks the group `io.github.ktlint.core` for every major version above 1, and the change log of 15.0.0 lists "Ktlint 2.x support" and "target final release of ktlint 2.0.0". The plugin's default is ktlint 1.8.0 (`KtlintExtension.kt`, property `version`), so the build must set `ktlint { version.set("2.0.0") }`. The plugin needs Gradle 8.5 or newer, Kotlin 1.9.25 or newer and a daemon on JDK 17 or newer, which matches D-39 |
 | desugar_jdk_libs (`com.android.tools:desugar_jdk_libs`) | 2.1.5 | 2025-02-25 | GNU GPL v2 with the Classpath Exception (read from the POM) | Needed only if `java.time` or other Java 8 APIs are used on API 19 | Not needed | 2026-12-13 | [S17] | Not named by the plan. Listed as an option; flagged because the license is not Apache-2.0 or MIT |
@@ -251,6 +251,13 @@ All crate rows were read from the crates.io API (newest non-yanked, non-prerelea
 | specta-serde | 0.0.16 exact (Pins table) | 2026-12-08 | MIT | 1.95 | Serde-aware formatter |
 | ts-rs | 12.0.1 | 2026-01-31 | MIT | 1.78 | Rejected, see binding-generator.md |
 | tauri-specta | 2.0.0-rc.30 (stable 1.0.2 is for Tauri 1, 2023-05-18) | 2026-12-09 | MIT | none stated | Rejected, see binding-generator.md |
+| hkdf | 0.13.0 | 2026-03-30 | MIT OR Apache-2.0 | 1.85 | RFC 5869 HKDF for `wdt-crypto` (FU-19). Needs `hmac` 0.13 and `digest` 0.11, the same generation as `sha2` 0.11. Tested on 2026-12-14 with `sha2` 0.11.3: RFC 5869 test case 1 gives the expected 42 bytes |
+| sha2 | 0.11.3 | 2026-11-30 | MIT OR Apache-2.0 | 1.88 | SHA-256 for HKDF and fingerprints; not named in an agent file before FU-19 |
+| subtle | 2.6.1 | 2024-06-24 | BSD-3-Clause | none stated | Constant-time comparison for the D-06 checks. BSD-3-Clause: keep the attribution in the third-party notices (D-06 note N13). No newer release exists; the crate is stable and widely used |
+| zeroize | 1.9.2 | 2026-11-17 | Apache-2.0 OR MIT | 1.85 | Feature `derive` gives `Zeroize` and `ZeroizeOnDrop` (compiled and run in a probe on 2026-12-14) |
+| ksni | 0.3.9 | 2026-12-11 | Unlicense | 1.80 | Optional. Reached only through the Tauri feature `linux-ksni` (`tray-icon` 0.27.0 feature `ksni`): a StatusNotifierItem tray over D-Bus with no AppIndicator library. Unlicense is a public-domain dedication; the policy in D-44 does not list it, so the architect decides before adoption (FU-19) |
+| tray-icon | 0.27.0 (0.28.0, 2026-12-03, exists; Tauri 2.13.1 resolves 0.27.0) | 2026-12 | MIT OR Apache-2.0 | 1.92 | Transitive of `tauri` feature `tray-icon`. Its default Linux backend loads the AppIndicator library at run time (FU-19 findings in `docs/research/FU-19-tray-crypto-lint.md`) |
+| libappindicator, libappindicator-sys | 0.10.0 | 2026-11-19 | Apache-2.0 OR MIT | 1.92 | Transitive of `tray-icon`. Rust bindings that open `libayatana-appindicator3.so.1` or `libappindicator3.so.1` with `libloading` 0.9.1 (ISC) at the first tray use; nothing is linked at build time |
 
 The rows for bon, blake3, clap, futures, rusqlite (feature `bundled`), serde (feature `derive`), serde_json, snow, thiserror, tokio, tokio-stream and the three specta crates match the dependency versions that WP-0.4a wrote into `desktop/Cargo.toml`; on 2026-12-13 each was still the newest stable release (the exact pins for the specta crates are in the Pins table).
 
@@ -348,6 +355,10 @@ All rows read from the npm registry. Source [S28]. Checked 2026-12-13.
 | blake3 | CC0 OR Apache-2.0 OR Apache-2.0 with LLVM exception | Permissive | None |
 | specta, specta-typescript, tauri-specta, ts-rs, rusqlite, tokio, zbus, turmoil, ktlint Gradle plugin, gtk and gdk, webkit2gtk, ashpd (not adopted) | MIT | Permissive | None |
 | tao | Apache-2.0 only | Permissive; not dual-licensed | None. Record the license correctly in third-party notices |
+| libayatana-appindicator (system library, FU-19) | Source files: LGPL-3.0 or LGPL-2.1 (either); build files and packaging: GPL-3.0. Arch lists GPL-3.0-only for the package | Loaded at run time for the Linux tray; also copied into the AppImage by the Tauri CLI. LGPL, not GPL, for the library code | See `docs/research/FU-19-tray-crypto-lint.md`. AppImage rule of D-44 applies (unmodified, replaceable, notices) |
+| libappindicator (Canonical, system library, FU-19) | Library sources `src/app-indicator.*`: LGPL-2.1 (Debian) or LGPL-2.1 and LGPL-3.0 (Fedora); the rest GPL-3.0. Arch lists GPL-3.0-only | Same use as above | Same |
+| JMH (`org.openjdk.jmh`, FU-18) | GPL-2.0 with the Classpath Exception | Test-only benchmark source set, never shipped | Architect decision FU-21 |
+| ksni | Unlicense | Public-domain dedication; permissive in effect, not on the D-44 list | Architect decision before using `linux-ksni` |
 | GPL or LGPL in any other row | none found | | rquickshare (GPL-3.0) stays out, as decided in D-18 |
 
 ## Sources
@@ -393,6 +404,8 @@ All pages and endpoints below were fetched on 2026-12-13.
 - [S39] Plugin README, change log and configuration guide: https://github.com/xvik/gradle-animalsniffer-plugin (`README.md`, `CHANGELOG.md`, `src/doc/docs/guide/configuration.md`, `src/doc/docs/guide/use/java.md`, `src/doc/docs/guide/suppress.md`)
 - [S40] Animal Sniffer: https://repo1.maven.org/maven2/org/codehaus/mojo/animal-sniffer/maven-metadata.xml and the 1.29.2 POM and JAR (MIT, parent `animal-sniffer-parent`)
 - [S41] Signatures: https://repo1.maven.org/maven2/com/toasttab/android/gummy-bears-api-19/ (README https://github.com/open-toast/gummy-bears) and https://repo1.maven.org/maven2/net/sf/androidscents/signature/android-api-level-19/
+- [S42] `snow` 0.10.3 source: https://static.crates.io/crates/snow/snow-0.10.3.crate (`src/resolvers/mod.rs`, `src/types.rs`, `src/resolvers/default.rs`, `src/handshakestate.rs`); crates.io API for `hkdf`, `sha2`, `subtle`, `zeroize`, `ksni`, `tray-icon`: https://crates.io/api/v1/crates/<name>
+- [S43] `tauri-cli` 2.13.1, `tauri-bundler` 2.11.1, `tray-icon` 0.27.0, `libappindicator-sys` 0.10.0 sources from crates.io, read 2026-12-14
 - [S36] Style Dictionary 5.8.0 package and test: https://registry.npmjs.org/style-dictionary/-/style-dictionary-5.8.0.tgz (`lib/common/formatHelpers/fileHeader.js`)
 - [S34] winapp CLI release: https://github.com/microsoft/winappCli/releases/tag/v0.8.0 and https://registry.npmjs.org/@microsoft/winappcli
 
