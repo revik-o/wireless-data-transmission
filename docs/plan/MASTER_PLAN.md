@@ -486,3 +486,17 @@ Applied on top of the work package text above; the brief of each listed WP must 
 - WP-3.3: the Nearby first snapshot ends the splash (D-57).
 - WP-3.7 and the Android settings: no retention setting (D-35).
 - WP-8.3: the owner's own review of Russian and Ukrainian happens when the owner chooses (Q-27) and is not a gate.
+
+## Amendments from FU-15, FU-16 and Q-37 (2026-12-14)
+
+- WP-0.5: `cargo deny` bans `snow` below 0.10.2, `curve25519-dalek` below 5.1.0 and `serde_json` below 1.0.157 (D-06 rule 8). If WP-0.5 builds the AppImage, it adds the AppImage shared-object license check once Q-38 is answered (D-44). No netem scenarios in GitHub CI (Q-37).
+- WP-0.7, WP-1.12 and the reliability lab: the netem (loss and reordering) scenarios run only locally on the owner's workstation, never in GitHub CI (Q-37); the lab reports them as "local only" in CI runs.
+- WP-1.1: review the FU-16 text in PROTOCOL.md 4.2 to 4.7, 5, 8 and 10, and confirm the numbers marked "proposed": 5 s per handshake frame; 10 connections per 10 s per address; 4 and 16 pending handshakes; 1 and 4 unknown sessions.
+- WP-1.2: generate the hostile static-key cases (`es` on the initiator in message 2, `se` on the responder in message 3) and the handshake-limit vectors (PROTOCOL.md section 11 item 15). Copy the official Noise vectors with their MIT notice.
+- WP-1.3: the own `snow` resolver with both key checks at the step given in the vectors; `zeroize` key holders with no derived `Debug`; `fixed_ephemeral_key_for_testing_only` in clippy `disallowed-methods`; one deadline per frame; `deviceHello` after trust; listener per visibility (4.6); duplicate sessions (4.7); the section 8 limits; tamper tests through the real connection code; RFC 5869 HKDF vectors; a nonce vector produced by `snow`.
+- WP-1.4: the same in Kotlin, plus the canonical check before `generateSecret` and an own all-zero check; a constant-time comparison in `core/crypto`; detekt `ForbiddenMethodCall` for `SHA1PRNG`, `setSeed`, `SecureRandom(byte[])` and provider insertion; `HKDFBytesGenerator` with the RFC 5869 vectors; the plaintext check before encrypting; the frame-clock silence watchdog; the injected-counter nonce test; one `split()` only with the handshake state wiped after it; copies of the handshake hash and remote static key; the ephemeral key injection internal to tests.
+- WP-1.10: interop in all four pairings adds hostile public keys, a one-byte-at-a-time sender, and simultaneous connections in both directions.
+- WP-2.2: on Android, the listener closes in Hidden mode except while the pairing screen is open (D-08).
+- WP-3.2: the tray tolerates a missing AppIndicator library (D-44).
+- WP-8.4: the third-party notices carry the D-06 rule 9 attributions. If Q-38 is Yes, it adds the AppImage license check and the attached source archives; if No, the AppImage is dropped.
+- WP-8.6: the final security review checks D-06 rules 1 to 10.

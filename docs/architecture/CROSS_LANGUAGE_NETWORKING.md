@@ -1,6 +1,6 @@
 # Kotlin and Rust networking: how the two implementations meet
 
-Owner: `wdt-architect`. Decision D-26. Read together with `docs/protocol/PROTOCOL.md`.
+Owner: `wdt-architect`. Decision D-26. Read together with `docs/protocol/PROTOCOL.md`. Revised on 2026-12-14 (FU-16, D-06 rules 2 and 3): the silence timeout counts complete frames, frame lengths are checked before the body is read, and handshake failures are final.
 
 ## 1. The short answer
 
@@ -61,7 +61,7 @@ The desktop IPC JSON between Rust and the Angular frontend (`wdt-ipc-contract`) 
 | Queues | `Channel(capacity = 64)` in both directions; `send` suspends when full | `tokio::sync::mpsc::channel(64)` in both directions |
 | Listen | `ServerSocket` with `reuseAddress = true` before bind | Unix: `SO_REUSEADDR` through `socket2` before bind. Windows: never set `SO_REUSEADDR` on the listener |
 | Connect | `Socket()`, then on API 21+ `network.bindSocket(socket)`, then `connect(address, 5_000)` | `tokio::time::timeout(5 s, TcpStream::connect(address))`; bind to the LAN interface address when several interfaces exist |
-| Silence timeout | `soTimeout` = silence timeout from PROTOCOL.md section 8 | `tokio::time::timeout` around every read |
+| Silence timeout | Counts complete frames, never bytes (PROTOCOL.md 4.2 and section 8). The reader records `System.nanoTime()` after each complete frame, and one watchdog coroutine per connection closes the socket when no frame has completed within the timeout; during the handshake it uses the frame and phase deadlines of 4.2. `soTimeout` is set to the same timeout only as a backstop, because it restarts on every partial read | One deadline per frame, fixed when the reader starts waiting: `tokio::time::timeout_at(frame_deadline, ...)` around reading the header and the body together; during the handshake the earlier of the frame and phase deadlines |
 | Write stall | `java.net` has no write timeout: a watchdog coroutine closes the socket when a write runs longer than the stall timeout | `tokio::time::timeout` around every `write_all` |
 | Nagle | `tcpNoDelay = true` | `set_nodelay(true)` |
 | Keepalive | `keepAlive = true` (system intervals) | `TcpKeepalive::new().with_time(30 s).with_interval(10 s)` through `SockRef` |
@@ -80,7 +80,7 @@ Both sides map platform errors to the same `TransportFailure` values, which also
 
 | `TransportFailure` | Kotlin | Rust `io::ErrorKind` |
 |---|---|---|
-| `silenceTimeout` | `SocketTimeoutException` | `TimedOut`, or the read timeout elapsed |
+| `silenceTimeout` | `SocketTimeoutException`, or the socket closed by the silence watchdog, which marks the connection before it closes it | `TimedOut`, or the frame deadline elapsed |
 | `writeStall` | Watchdog fired | Write timeout elapsed |
 | `peerClosed` | `EOFException` | `UnexpectedEof` |
 | `connectionRefused` | `ConnectException` | `ConnectionRefused` |
@@ -99,14 +99,38 @@ Kotlin:
 ```kotlin
 const val FRAME_HEADER_LENGTH = 2
 const val MAXIMUM_FRAME_LENGTH = 65_535
+const val SILENCE_CHECK_INTERVAL_MILLISECONDS = 1_000L
 
-class FrameReader(private val inputStream: DataInputStream) {
-    fun readFrame(): ByteArray {
+class FrameReader(private val inputStream: DataInputStream, private val frameClock: FrameClock) {
+    fun readFrame(allowedFrameLengths: IntRange): ByteArray {
         val frameLength = inputStream.readUnsignedShort()
+        if (frameLength !in allowedFrameLengths) {
+            throw ProtocolViolationException(frameLength)
+        }
         val framePayload = ByteArray(frameLength)
         inputStream.readFully(framePayload)
+        frameClock.recordCompleteFrame()
         return framePayload
     }
+}
+
+class FrameClock {
+    @Volatile
+    private var lastCompleteFrameAtNanoseconds = System.nanoTime()
+
+    fun recordCompleteFrame() {
+        lastCompleteFrameAtNanoseconds = System.nanoTime()
+    }
+
+    fun nanosecondsSinceLastCompleteFrame(): Long = System.nanoTime() - lastCompleteFrameAtNanoseconds
+}
+
+suspend fun closeOnSilence(socket: Socket, frameClock: FrameClock, silenceTimeoutNanoseconds: Long, silenceDetected: AtomicBoolean) {
+    while (frameClock.nanosecondsSinceLastCompleteFrame() < silenceTimeoutNanoseconds) {
+        delay(SILENCE_CHECK_INTERVAL_MILLISECONDS)
+    }
+    silenceDetected.set(true)
+    socket.close()
 }
 
 class FrameWriter(private val outputStream: OutputStream) {
@@ -151,14 +175,21 @@ pub const FRAME_HEADER_LENGTH: usize = 2;
 
 pub async fn read_frame<Reader: AsyncRead + Unpin>(
     reader: &mut Reader,
-    silence_timeout: Duration,
+    allowed_frame_lengths: RangeInclusive<usize>,
+    frame_deadline: Instant,
 ) -> Result<Vec<u8>, TransportFailure> {
-    let mut length_bytes = [0u8; FRAME_HEADER_LENGTH];
-    timeout(silence_timeout, reader.read_exact(&mut length_bytes)).await??;
-    let frame_length = usize::from(u16::from_be_bytes(length_bytes));
-    let mut frame_payload = vec![0u8; frame_length];
-    timeout(silence_timeout, reader.read_exact(&mut frame_payload)).await??;
-    Ok(frame_payload)
+    timeout_at(frame_deadline, async {
+        let mut length_bytes = [0u8; FRAME_HEADER_LENGTH];
+        reader.read_exact(&mut length_bytes).await?;
+        let frame_length = usize::from(u16::from_be_bytes(length_bytes));
+        if !allowed_frame_lengths.contains(&frame_length) {
+            return Err(TransportFailure::ProtocolViolation);
+        }
+        let mut frame_payload = vec![0u8; frame_length];
+        reader.read_exact(&mut frame_payload).await?;
+        Ok(frame_payload)
+    })
+    .await?
 }
 
 pub async fn write_frame<Writer: AsyncWrite + Unpin>(
@@ -185,6 +216,8 @@ pub fn configure_session_socket(tcp_stream: &TcpStream) -> std::io::Result<()> {
 
 `TransportFailure` implements `From<std::io::Error>` and `From<tokio::time::error::Elapsed>` with the table in section 4.
 
+Both readers check the frame length against the range allowed at that point (each handshake message, or 17 to 65,535 bytes for transport frames) before they allocate or read the body. In Kotlin, `toTransportFailure` maps the `SocketException` of a socket closed by `closeOnSilence` to `SILENCE_TIMEOUT` when `silenceDetected` is set. Any failure during the handshake closes the connection with an abort and discards the handshake state (PROTOCOL.md 4.2 rule 5).
+
 ## 6. The same bytes, worked out
 
 | What | Bytes on the wire |
@@ -202,7 +235,7 @@ The last row writes at file offset 513 × 8,388,608 + 65,506 = 4,303,421,410, wh
 Each step must be green before the next one is trusted.
 
 1. Codec vectors in both languages: frames, records, every control message (parse, re-encode, compare as structures), discovery datagrams, SAS, BLAKE3, entry digests, name mapping.
-2. Noise: the official vectors for `Noise_XX_25519_ChaChaPoly_SHA256`, then fixed-key handshake vectors. With given static keys, ephemeral keys and payload bytes, both implementations must produce byte-identical handshake messages and first transport records. `snow` supports fixed ephemeral keys for tests; the Kotlin implementation gets a test-only factory for the same.
+2. Noise: the official vectors for `Noise_XX_25519_ChaChaPoly_SHA256`, the hostile public key vectors (`docs/protocol/vectors/noise/hostile-public-keys.json`, D-06 rule 1: same failure kind at the same step in both languages), the tamper tests of D-06 rule 2, then fixed-key handshake vectors. With given static keys, ephemeral keys and payload bytes, both implementations must produce byte-identical handshake messages and first transport records. `snow` supports fixed ephemeral keys for tests; the Kotlin implementation gets a test-only factory for the same.
 3. Loopback interop in CI: `android/core/jvm-peer` and `wdt-cli` over `127.0.0.1` in all four pairings (Kotlin to Rust, Rust to Kotlin, Rust to Rust, Kotlin to Kotlin) on Ubuntu and Windows runners.
 4. Fault lab: the same pairings under the faults of `docs/testing/TRANSFER_RELIABILITY.md`.
 5. Emulators: the Android app on API 19 and API 37 against `wdt-cli` on the host. The emulator reaches the host at `10.0.2.2`; the host reaches the emulator through `adb forward tcp:47001 tcp:47001`. Multicast does not cross the emulator's NAT, so these tests connect by address.
@@ -229,6 +262,8 @@ Each step must be green before the next one is trusted.
 10. Closing a socket with unread received data, which sends a reset and can destroy the last message. Read to the end first on graceful closes.
 11. On Windows, treating `ConnectionReset` on a UDP socket as fatal.
 12. A Rust enum with struct variants that has `rename_all` but not `rename_all_fields`: the fields inside its variants stay snake_case on the wire. The control message vectors catch it.
+13. A timeout that restarts on every read call, such as a bare `soTimeout` or one `timeout` per `read_exact`. A peer that sends one byte just before each timeout keeps the connection alive forever. Silence means that no complete frame has arrived (PROTOCOL.md 4.2, section 8).
+14. Continuing, or retrying, a Noise handshake on the same connection after a failed message, and reading or decrypting a handshake message before its length has been checked (PROTOCOL.md 4.2).
 
 ## 10. Spikes that settle this early
 

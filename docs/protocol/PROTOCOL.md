@@ -1,6 +1,6 @@
 # WDT wire protocol, version 1
 
-Status: DRAFT. Owner: `wdt-architect`, who finalizes it in WP-1.1 and freezes it at the end of Phase 1. After the freeze, any change needs a new decision entry and updated vectors in the same work package.
+Status: DRAFT. Owner: `wdt-architect`, who finalizes it in WP-1.1 and freezes it at the end of Phase 1. After the freeze, any change needs a new decision entry and updated vectors in the same work package. Revised on 2026-12-14 (FU-16, D-06 rules 1 to 9, D-08): handshake sizes, deadlines and failure handling (4.2), trust checks and `deviceHello` (4.3), listener and visibility (4.6), simultaneous connections (4.7), record layer minimums (5), limits (8), security considerations (10) and the hostile public key vectors (11). D-35 reaches sections 7 and 8 in WP-1.1.
 
 Both implementations (Kotlin in `android/core`, Rust in `desktop/crates`) must follow this document exactly. Where it is unclear, ask the architect and fix the document first.
 
@@ -58,26 +58,53 @@ Timing: announce every 3 seconds for 15 seconds after start or a network change,
 1. The initiator sends 8 bytes: `57 44 54 32` ("WDT2"), the highest supported protocol version (`01`), then 3 zero bytes.
 2. The responder answers with 8 bytes: `57 44 54 32`, the selected version, a status byte (`00` ok, `01` version unsupported, `02` busy, `03` refused), then 2 zero bytes.
 3. On any status other than `00`, both sides close.
+4. The preamble belongs to the handshake phase: its deadlines and its failure handling are those of 4.2.
 
 ### 4.2 Noise handshake
 
+Hardened on 2026-12-14 after the security review of spike S1 (D-06 rules 1 to 6). WP-1.1 reviews this section and confirms the numbers marked "proposed".
+
 - Protocol name: `Noise_XX_25519_ChaChaPoly_SHA256`.
 - Prologue: ASCII `WDT/2 prologue` followed by the 8 initiator preamble bytes and the 8 responder preamble bytes. This binds the version choice into the handshake.
-- Every handshake message is sent as a 2-byte length followed by the message.
+- Every handshake message is sent as a frame: a 2-byte length, then the message.
 
-| Message | Pattern | Payload |
-|---|---|---|
-| 1, initiator to responder | `-> e` | empty |
-| 2, responder to initiator | `<- e, ee, s, es` | responder `DeviceHello` JSON |
-| 3, initiator to responder | `-> s, se` | initiator `DeviceHello` JSON |
+| Message | Pattern | Payload | Message length |
+|---|---|---|---|
+| 1, initiator to responder | `-> e` | empty | exactly 32 bytes |
+| 2, responder to initiator | `<- e, ee, s, es` | empty | exactly 96 bytes |
+| 3, initiator to responder | `-> s, se` | `connectionIntent` JSON, 1 to 256 bytes | 65 to 320 bytes |
 
-Handshake payloads are at most 4,096 bytes. The whole handshake must finish within 10 seconds.
+Message 2 is 32 bytes of `e`, 48 bytes of encrypted `s` and the 16-byte tag of the empty payload. Message 3 is 48 bytes of encrypted `s`, then the payload and its 16-byte tag.
 
-`DeviceHello` fields: `deviceName`, `deviceKind`, `platform`, `operatingSystemVersion`, `applicationVersion`, `protocolVersion`, `capabilities`, `maximumParallelStreams` (1 to 4). The initiator also sends `connectionPurpose`: `control`, `transferData` or `presence`. For `transferData` it adds `transferIdentifier` and `streamIndex` (1 to 3).
+`connectionIntent` fields: `connectionPurpose` = `control`, `transferData` or `presence`. With `transferData` it adds `transferIdentifier` and `streamIndex` (1 to 3). It follows the JSON rules of section 1. The responder needs it for the trust check in 4.3. The device details travel later, in `deviceHello` (4.3, section 6).
 
-### 4.3 Trust check after the handshake
+Rules:
 
-Each side computes the remote `deviceFingerprint` from the remote static key.
+1. Lengths first. Message 1 is exactly 32 bytes: the initiator's `e` and nothing else. A longer message 1 would carry a payload that nothing authenticates yet, so it is rejected. More generally, each side reads the 2-byte frame length and checks it against the table before it reads the body. A wrong length ends the handshake with failure kind `handshakeMessageLength`, without reading or decrypting the body.
+2. Deadlines. The handshake phase lasts from the moment the TCP connection is accepted or established until the side has received the other side's `deviceHello` (4.3). It must finish within 10 seconds. Within that phase, each frame (the preamble and each handshake message) must be complete within 5 seconds (proposed) after the side starts waiting for it. A deadline counts complete frames, never bytes: bytes that arrive slowly do not extend it. A missed deadline is failure kind `handshakeDeadline`.
+3. Hostile public keys. Inside every Diffie-Hellman operation (ee, es, se), each side checks the remote public key first: a key with bit 255 set, or with a value of p = 2^255 - 19 or more, is failure kind `nonCanonicalKey`. It then checks the result: 32 zero bytes, compared in constant time, are failure kind `lowOrderKey`. Both checks run in the first Diffie-Hellman operation that uses the key, before the result is mixed into the handshake state:
+   - a hostile `e` in message 1 fails on the responder at `ee` inside the writing of message 2, before any byte of message 2 is sent;
+   - a hostile `e` in message 2 fails on the initiator at `ee` inside the reading of message 2, before the encrypted static key is decrypted;
+   - a hostile `s` fails at `es` on the initiator (message 2) or at `se` on the responder (message 3), before that message's payload is decrypted.
+   Every case in `vectors/noise/hostile-public-keys.json` must fail with its stated failure kind at its stated step, and the control case must succeed (D-06 rule 1).
+4. Payloads. Message 1 and message 2 carry empty payloads; any other payload is `handshakeMessageLength`. A message 3 payload that is not valid `connectionIntent` JSON is failure kind `handshakePayloadInvalid`. A failed decryption is failure kind `handshakeDecryptionFailed`.
+5. Any failure ends the connection. Every failure in the preamble or the handshake closes the connection with an abort (CROSS_LANGUAGE_NETWORKING.md section 4), and no `error` message is sent, because no secure channel exists yet. The connection retries nothing, and the handshake state is discarded. An implementation never continues from a state rolled back before the failed message. A new attempt is a new connection, and the limits of section 8 count it.
+6. Failure kinds: `preambleInvalid`, `handshakeMessageLength`, `handshakeDeadline`, `nonCanonicalKey`, `lowOrderKey`, `handshakeDecryptionFailed`, `handshakePayloadInvalid` and `remoteKeyMismatch` (4.3). Both implementations use these names in their error types and in the `sessionClosed` trace event, next to the `TransportFailure` value (`protocolViolation`, or `silenceTimeout` for `handshakeDeadline`). The vectors name the expected failure kind.
+
+### 4.3 Trust checks and device details
+
+Two checks run at fixed points of the handshake, and the device details are exchanged only after them.
+
+**Initiator check**, after it has read message 2 and before it writes message 3. It computes the responder's `deviceFingerprint` from the remote static key and compares it with the fingerprint it expects:
+
+- QR pairing: the `fingerprint` of the QR code (4.5);
+- a trusted device: the fingerprint in the trust store;
+- a device chosen from discovery: the fingerprint of its beacon;
+- a manual address without a known fingerprint: no comparison, and only a `control` connection for pairing (SAS) is allowed.
+
+On a mismatch the initiator ends the handshake with failure kind `remoteKeyMismatch` and never sends message 3. The wrong device therefore never learns the initiator's static key or intent.
+
+**Responder check**, after it has read message 3 and before it sends or accepts any application record. It computes the initiator's `deviceFingerprint` and applies this table to the `connectionPurpose` of `connectionIntent`:
 
 | Remote device | `control` | `transferData` | `presence` |
 |---|---|---|---|
@@ -85,7 +112,9 @@ Each side computes the remote `deviceFingerprint` from the remote static key.
 | Unknown, local visibility `everyone` or a pairing screen open | allowed, user confirmation needed (SAS) | refused | refused |
 | Unknown, other cases | refused | refused | refused |
 
-Refusal: send `error` with code `untrustedPeer`, then close.
+Refusal: send `error` with code `untrustedPeer` as the only record, then close.
+
+**Device details.** After its own check has passed, each side sends `deviceHello` (section 6) as its first record: the initiator right after message 3, the responder right after its check. The first record that a side receives must be `deviceHello`, or `error` from the responder. Anything else is `protocolViolation`. No other record is sent or processed before the peer's `deviceHello` has arrived.
 
 ### 4.4 Short authentication string (SAS)
 
@@ -101,11 +130,39 @@ display   = sasNumber as 6 digits with leading zeros, shown as "482 913" or "482
 
 `wdt://pair?version=1&host=<ip>&port=<port>&fingerprint=<64 hex>&token=<base32, 16 random bytes>&name=<url-encoded name>`
 
-The token is valid for 120 seconds and only once. The scanning device connects, checks that the responder fingerprint equals `fingerprint`, then sends `pairingRequest` with the token. The showing device checks the token. Both directions are now authenticated, so no SAS comparison is needed. Without a QR code, both devices show the SAS and both users confirm it.
+The token is valid for 120 seconds and only once. The scanning device connects and checks that the responder fingerprint equals `fingerprint` before it sends handshake message 3 (4.3). After the `deviceHello` exchange it sends `pairingRequest` with the token. The showing device compares the token in constant time (D-06 rule 7). A wrong token ends the attempt with `pairingRejected` and does not use up the valid token. Both directions are now authenticated, so no SAS comparison is needed. Without a QR code, both devices show the SAS and both users confirm it.
+
+### 4.6 Listener and visibility
+
+| Local visibility | TCP listener |
+|---|---|
+| `everyone` | open |
+| `trustedOnly` | open |
+| Hidden | closed; open only while the pairing screen ("Show code") is open |
+
+- An untrusted device that connects to an open listener learns only the fingerprint (from message 2), which the beacons already show. Message 2 carries no payload, and `deviceHello` follows only after the trust check (4.3).
+- Outgoing connections work in every mode. Sessions that are open when the device becomes hidden stay until they end. Connections to a hidden device fail, so the sender of an incoming transfer waits (7.3) until the device becomes visible again.
+- Every accepted connection first passes the limits of section 8: new connections per source address, pending handshakes and sessions from unknown devices. A connection over a limit is closed at once with an abort, before the preamble is read, and the initiator treats that as a transient failure with the backoff of 7.3.
+
+### 4.7 Simultaneous connections
+
+Two sessions between the same two devices are duplicates when they have the same `connectionPurpose` and one of these holds:
+
+- both are `presence` sessions;
+- both are `control` sessions without a transfer yet (pairing or a first offer);
+- both belong to the same transfer: `control` sessions of that transfer, or `transferData` sessions with the same `streamIndex`.
+
+The rule, applied by each side when the `deviceHello` exchange of the newer session completes:
+
+1. Same initiator: the newest session wins, and the older one is closed (7.3 step 7).
+2. Different initiators, because both devices connected to each other at the same moment: the session whose initiator has the smaller `deviceFingerprint` survives. Fingerprints are compared as 32 bytes, unsigned, from the first byte. The other session is closed gracefully with `error` code `duplicateSession`. Both sides compute the same answer, so exactly one session survives.
+3. A request that was waiting on the closed session (a `transferOffer` or a `pairingRequest`) is sent again on the surviving session. Offers are idempotent by `transferIdentifier` (7.5), and a repeated `pairingRequest` within one pairing attempt is ignored.
+
+Sessions count toward "Concurrent sessions per peer" (section 8) only after these rules have run, so duplicates cannot fill the limit. A new session beyond the limit is refused with `error` code `limitExceeded`.
 
 ## 5. Record layer
 
-After the handshake, every Noise transport message is sent as a 2-byte length followed by the ciphertext (at most 65,535 bytes). The plaintext (at most 65,519 bytes) is one record:
+After the handshake, every Noise transport message is sent as a 2-byte length followed by the ciphertext, 17 to 65,535 bytes: at least the record type byte plus the 16-byte tag. The plaintext (1 to 65,519 bytes) is one record:
 
 | Record type (byte 0) | Name | Body |
 |---|---|---|
@@ -115,14 +172,17 @@ After the handshake, every Noise transport message is sent as a 2-byte length fo
 | `0x04` | Ping | empty |
 | `0x05` | Pong | empty |
 
-Keepalive: each side sends Ping when it has sent nothing for the Ping interval in section 8, and answers Ping with Pong. A session that receives nothing for the silence timeout in section 8 is dead (7.4).
+Keepalive: each side sends Ping when it has sent nothing for the Ping interval in section 8, and answers Ping with Pong. A session that receives no complete record for the silence timeout in section 8 is dead (7.4). Bytes of an incomplete frame do not count.
+
+The sender checks the plaintext limit of 65,519 bytes before it encrypts, so an oversized record never uses a nonce; handshake payload limits (4.2) are checked the same way. A frame shorter than 17 bytes, a frame that fails to decrypt, an unknown record type, or a record body that breaks its layout ends the session with `protocolViolation`: the connection closes with an abort, and nothing is retried on it (4.2 rule 5).
 
 ## 6. Control messages
 
 | `type` | Direction | Fields |
 |---|---|---|
 | `error` | either | `code`, `detail` (optional, for logs only) |
-| `pairingRequest` | initiator to responder | `pairingToken` (optional, present for QR pairing) |
+| `deviceHello` | either, the first record of each side (4.3) | `deviceName`, `deviceKind`, `platform`, `operatingSystemVersion`, `applicationVersion`, `protocolVersion`, `capabilities`, `maximumParallelStreams` (1 to 4). At most 4,096 bytes |
+| `pairingRequest` | the device that started pairing | `pairingToken` (optional, present for QR pairing) |
 | `pairingConfirmation` | either | `sasConfirmed` (boolean) |
 | `pairingResult` | either | `trusted` (boolean) |
 | `transferOffer` | sender to receiver | `transferIdentifier`, `title`, `items` (array of `itemIndex`, `displayName`, `itemKind` = `file` or `folder`, optional `sizeBytes`, optional `entryCountEstimate`), optional `totalBytesEstimate`, optional `totalEntryCountEstimate`, `manifestStreaming` (boolean), `clipboardImage` (boolean), `sentAtEpochMilliseconds` |
@@ -250,11 +310,18 @@ A valid name on one system can be invalid on another. The receiver maps each com
 | Top-level items per offer | 10,000 |
 | Entries per transfer | 10,000,000 |
 | Parallel streams per transfer | 4 including the control stream |
-| Concurrent sessions per peer | 8 |
+| Concurrent sessions per peer | 8, counted after the duplicate rules of 4.7 |
 | Offers from unknown devices | 3 per minute per fingerprint, 10 per minute in total |
-| Handshake | 10 seconds |
+| Handshake phase | 10 seconds from the TCP connection until the peer's `deviceHello` (4.2) |
+| Handshake frame | 5 seconds for each complete preamble or handshake frame (proposed) |
+| Handshake message lengths | Message 1 exactly 32 bytes, message 2 exactly 96 bytes, message 3 65 to 320 bytes; `connectionIntent` 1 to 256 bytes |
+| Transport frame | 17 to 65,535 bytes |
+| `deviceHello` | 4,096 bytes |
+| New connections per source address | 10 in any 10 seconds (proposed); more are closed at once (4.6) |
+| Pending handshakes | 4 per source address, 16 in total (proposed); more are closed at once |
+| Sessions from unknown devices | 1 per fingerprint, 4 in total (proposed) |
 | Ping interval | 15 seconds without sending during a transfer, 30 seconds on idle sessions |
-| Silence timeout | 60 seconds without any received record during a transfer, 120 seconds on idle sessions |
+| Silence timeout | 60 seconds without a complete received record during a transfer, 120 seconds on idle sessions; partial frames do not count |
 | Write stall | 60 seconds |
 | Data stream without progress | 30 seconds while other streams of the transfer progress |
 | Connect attempt | 5 seconds |
@@ -274,7 +341,7 @@ A valid name on one system can be invalid on another. The receiver maps each com
 
 ## 9. Error codes
 
-`versionUnsupported`, `untrustedPeer`, `pairingRejected`, `sasMismatch`, `transferDeclined`, `transferNotFound`, `transferExpired`, `insufficientStorage`, `storageUnavailable`, `fileTooLargeForDestination`, `pathRejected`, `digestMismatch`, `entryDigestMismatch`, `partialDataLost`, `sourceChanged`, `sourceDeleted`, `sourceUnreadable`, `limitExceeded`, `rateLimited`, `busy`, `unsupportedMessageType`, `malformedMessage`, `permissionDenied`, `callUnsupported`, `cancelled`, `internalError`.
+`versionUnsupported`, `untrustedPeer`, `duplicateSession`, `pairingRejected`, `sasMismatch`, `transferDeclined`, `transferNotFound`, `transferExpired`, `insufficientStorage`, `storageUnavailable`, `fileTooLargeForDestination`, `pathRejected`, `digestMismatch`, `entryDigestMismatch`, `partialDataLost`, `sourceChanged`, `sourceDeleted`, `sourceUnreadable`, `limitExceeded`, `rateLimited`, `busy`, `unsupportedMessageType`, `malformedMessage`, `permissionDenied`, `callUnsupported`, `cancelled`, `internalError`.
 
 Every code belongs to one recovery class in `docs/testing/TRANSFER_RELIABILITY.md` section 4 (transient, needs the user, per entry, permanent). Both implementations keep that mapping in one place and test it.
 
@@ -283,9 +350,11 @@ Every code belongs to one recovery class in `docs/testing/TRANSFER_RELIABILITY.m
 - Man in the middle: prevented by trust-on-first-use with SAS confirmation, or by QR pairing. The SAS gives a 1 in 1,000,000 chance per attempt for an active attacker, and every attempt needs a user confirmation.
 - Downgrade: the version preamble is bound into the Noise prologue.
 - Replay: Noise transport keys are fresh per session, and nonces are never reused.
-- Hostile input: enforce every limit in section 8 before allocating memory. Reject malformed JSON and unknown record types. Verify digests before data is committed.
+- Hostile input: enforce every limit in section 8, sizes and message counts alike, before allocating memory. Reject malformed JSON and unknown record types. Verify digests before data is committed.
+- Handshake: lengths are checked before decryption, deadlines count complete frames, non-canonical public keys and Diffie-Hellman results of 32 zero bytes are rejected at a fixed step (4.2). A key can still have a few canonical aliases (a public key plus a point of small order), and anyone can create new keys at no cost, so per-fingerprint limits are always backed by per-address and total limits (section 8). Any failure ends the connection without retry or state rollback. Unauthenticated connections are limited per source address and in total (section 8).
+- Keys and secrets: private keys are wiped from memory after use and never appear in errors, logs or traces. Release builds never log the handshake hash, the SAS or the pairing token. The pairing token is compared in constant time (D-06 rule 7).
 - File system: path validation and name mapping in 7.8 and 7.9. Check free space before accepting an offer and again while receiving (7.6). Never replace an existing file (7.2).
-- Privacy: Hidden sends nothing. Trusted only omits the device name. The fingerprint in beacons is stable and can be linked on one network. Rotating identifiers are a later improvement.
+- Privacy: Hidden sends nothing and keeps the listener closed, except while the pairing screen is open (4.6). Trusted only omits the device name. Message 2 carries no device details, so a device that only probes learns the fingerprint and nothing else (4.3). The fingerprint in beacons and in message 2 is stable and can be linked on one network. Rotating identifiers are a later improvement.
 - Clipboard: items marked sensitive by the source OS are never sent.
 - No compression in version 1.
 
@@ -293,7 +362,7 @@ Every code belongs to one recovery class in `docs/testing/TRANSFER_RELIABILITY.m
 
 Created in Phase 1 by `wdt-test-engineer` from this specification:
 
-1. Official Noise test vectors for `Noise_XX_25519_ChaChaPoly_SHA256`.
+1. Official Noise test vectors for `Noise_XX_25519_ChaChaPoly_SHA256`, copied with their license notice (MIT, noise-c).
 2. SAS: handshake hash to six-digit code, including leading zeros.
 3. Records: hex encodings of every record type, plus malformed cases.
 4. Control messages: one valid JSON example per type, plus invalid examples (missing fields, too long, wrong enum values).
@@ -306,6 +375,8 @@ Created in Phase 1 by `wdt-test-engineer` from this specification:
 11. Large offsets: DataSegment records and resume states with chunk indexes of 512 and above.
 12. Reliability scenarios in `reliability/`: event sequences for the transfer state machines and the expected outputs (TRANSFER_RELIABILITY.md, L1).
 13. Frames and handshakes with fixed keys: the exact bytes of all three handshake messages and the first transport records for given static and ephemeral keys and payloads (CROSS_LANGUAGE_NETWORKING.md).
+14. Hostile public keys (`noise/hostile-public-keys.json`, written by the architect on 2026-12-14): five canonical low-order inputs (`lowOrderKey`), seven non-canonical encodings of low-order values and three non-canonical aliases of ordinary values (`nonCanonicalKey`), one accepted control case from RFC 7748, and each input as the `e` of message 1 (responder fails at `ee` while writing message 2) and of message 2 (initiator fails at `ee` while reading message 2). WP-1.2 adds the cases that need encryption: a hostile static key inside message 2 (`es` on the initiator) and inside message 3 (`se` on the responder).
+15. Handshake limits (WP-1.2): message 1 of 31, 33 and 65,535 bytes, message 2 of 95 and 97 bytes, message 3 of 64 and 321 bytes, a transport frame of 16 bytes, a frame that arrives one byte at a time past its deadline, and tampered messages 2 and 3 (tag flip, truncation, reordering, wrong prologue), each with its expected failure kind.
 
 ## 12. Later extensions (not version 1)
 

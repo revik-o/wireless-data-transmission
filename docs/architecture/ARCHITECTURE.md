@@ -32,7 +32,7 @@ Every device runs the same logical node:
 | `build-logic` | Gradle | Convention plugins: `wdt.kotlin-jvm-base` (shared Kotlin JVM setup), `wdt.kotlin-jvm-module` (shipped, with the API 19 signature check), `wdt.kotlin-jvm-unshipped-module` (`jvm-peer`, `interop-tests`, `simulation`), the root plugin `wdt.module-boundaries` (no shipped module depends on an unshipped one, in any configuration) (D-56), Android library, flavors, Metro, lint, detekt, ktlint, legacy pins. Compiled and run on the build JDK 21; every module it configures compiles with the JDK 17 toolchain at target 17 (D-51), against compileSdk 37.1 (D-52) |
 | `core/eventstream` | Kotlin JVM | `EventStream` with one bounded buffer per event type (64 by default), a non-suspending `publish`, and `subscribe` yielding `EventStreamOutcome` (`ReceivedEvent` or `EventStreamLagged(skippedEventCount)`); state stream helpers (D-11, D-50) |
 | `core/protocol` | Kotlin JVM | Wire types, JSON control codec, binary record codec, limits, error codes |
-| `core/crypto` | Kotlin JVM | Noise XX, SAS derivation, fingerprints, identity key generation (BouncyCastle `bcprov-jdk15to18` lightweight API, D-42) |
+| `core/crypto` | Kotlin JVM | Noise XX with the hostile key checks of D-06 rule 1, SAS derivation, fingerprints, identity key generation, constant-time comparison (BouncyCastle `bcprov-jdk15to18` lightweight API, D-42) |
 | `core/session` | Kotlin JVM | Connection lifecycle, handshake, trust decisions, record routing |
 | `core/discovery` | Kotlin JVM | Beacon codec, peer list state machine, over an abstract datagram channel |
 | `core/transfer` | Kotlin JVM | Transfer state machine without I/O (D-25): sender scheduler, receiver writer decisions, chunking, BLAKE3, entry digests, journal interface, resume, reliability rules of PROTOCOL.md section 7 |
@@ -59,7 +59,7 @@ Dependency direction: `ui-*` → `localization` → `presentation` → `core/*` 
 |---|---|
 | `crates/wdt-eventstream` | `EventStream` with one tokio `broadcast` channel per event type, capacity 64 per type, whose `subscribe` yields `Result<Arc<E>, EventStreamLagged { skipped_event_count }>`; `ObservableState` on tokio `watch` (D-11, D-50) |
 | `crates/wdt-protocol` | Wire types, codecs, limits, error codes (serde camelCase) |
-| `crates/wdt-crypto` | Noise XX through `snow`, SAS, fingerprints, identity keys |
+| `crates/wdt-crypto` | Noise XX through `snow` with an own resolver that rejects non-canonical and low-order public keys (D-06 rule 1), SAS, fingerprints, identity keys held in wiping holders |
 | `crates/wdt-session` | Connection lifecycle, handshake, trust decisions, record routing |
 | `crates/wdt-discovery` | Beacons, peer list, multicast and broadcast sockets |
 | `crates/wdt-transfer` | Transfer state machine without I/O (D-25) plus its drivers: folder walker, scheduler, chunking, BLAKE3, entry digests, receiver writer, journal, resume, reliability rules of PROTOCOL.md section 7 |
@@ -122,7 +122,7 @@ While both sides run (Android with its foreground service), a trusted phone and 
 
 ## 8. Security model (summary)
 
-Attacker on the same LAN: can see beacons and can try connections and offers. Defenses: Noise XX with trust checks, SAS confirmation for new devices, rate limits, strict input validation, path sanitizing, visibility modes. Details: PROTOCOL.md section 10.
+Attacker on the same LAN: can see beacons and can try connections and offers. Defenses: Noise XX with trust checks at fixed points, no device details before trust, rejection of non-canonical and low-order keys, final failure on any handshake error, SAS confirmation for new devices, limits on unauthenticated connections, strict input validation, path sanitizing, visibility modes with the listener closed when hidden (D-06, D-08). Details: PROTOCOL.md sections 4 and 10.
 
 ## 9. Product-wide user interface rules
 
