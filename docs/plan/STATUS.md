@@ -114,6 +114,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: usage limit (resets 17:40 Helsinki) stopped all six agents mid-task: WP-0.S1a code review round 2 (reading the diff), WP-0.S1b code review and security review round 1 (mid-reading), the S1b engineer (finished, idle), the researcher on the D-57 Tauri questions (testing a scratch Tauri app with an Angular nonce page), the architect on FU-15 and FU-16 (low-order points verified; starting the D-44 revision). Uncommitted: `spikes/S1/desktop/`, `spikes/S1/android/`, and possibly partial edits in `docs/architecture/`, `docs/protocol/`, `docs/research/`. Resume each by SendMessage after the reset; a fresh session starts them again from the briefs and review files.
 - 2026-12-14: FU-14, D-57 and D-58 committed (6af96e9); MASTER_PLAN gains performance principle 8, WP-0.4e, WP-1.13, WP-2.12, WP-3.10, Phase 8 profiling block WP-8.1a to 8.1g with Gate P, risks R20 to R22 and the D-35, D-45, D-57, D-58 amendments. Owner questions Q-36 (splash artwork), Q-37 (netem).
 - 2026-12-14: WP-0.S1 split into 0.S1a (Rust peer, lane B) and 0.S1b (Kotlin, lane A) with one wire contract; both started. Dependency "0.4" read as 0.4a for spikes that need no Tauri app.
 - 2026-12-14: WP-0.3b committed (c07bb75) after review round 2; CLAUDE.md static checks now include animalsnifferMain.
