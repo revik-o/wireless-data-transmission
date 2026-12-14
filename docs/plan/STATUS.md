@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.S1b, B WP-0.S1a (then WP-0.4c after D-57), E none, docs architect (FU-14, D-57, OR-1)
+- In progress by lane: A WP-0.S1b, B WP-0.S1a (then WP-0.4c after D-57), E none, docs researcher (D-57 questions)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
@@ -17,7 +17,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 
 - WP-0.S1a | wdt-rust-engineer | fixing code review round 1 (handshake timing includes key generation; bulk-count, payload, prologue and stdout tests); security APPROVE | `spikes/S1/desktop/` | then code review round 2, commit; then WP-0.4c after D-57
 - WP-0.S1b | wdt-android-engineer | implementing (brief WP-0.S1b.md) | `spikes/S1/android/` | on report: code and security review; commit with `docs/research/spike-S1-noise.md` from both reports
-- FU-14, D-57, OR-1 | wdt-architect | folding owner answers; deciding desktop cold start with in-window splash (D-57); proposing performance budgets (D-58, PERFORMANCE.md) and a profiling and optimisation phase | `docs/architecture/` | commit as docs; apply MASTER_PLAN text; then brief WP-0.4c
+- D-57 research | wdt-researcher | Tauri 2 window background, visibility, drag region before scripts, CSP hashes, start URL query, WebView paint events (questions in this session's message; list in reviews of FU-14 below) | `docs/research/` | commit; then brief WP-0.4c
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -33,7 +33,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | done | 3f92488 | 2 review rounds; no CI yet |
 | 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | done | f17d721 | 3 review rounds; no CI yet |
 | 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |
-| 0.4c | Desktop skeleton: Tauri app and IPC round trip | rust | 0.4a, 0.4b, Q-29 | todo | | needs WebKitGTK on host, or CI |
+| 0.4c | Desktop skeleton: Tauri app and IPC round trip | rust | 0.4a, 0.4b | todo | | WebKitGTK installed; brief after D-57 research |
+| 0.4e | Desktop startup measurement (D-58) | test | 0.4c | todo | | |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
@@ -113,6 +114,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: FU-14, D-57 and D-58 committed (6af96e9); MASTER_PLAN gains performance principle 8, WP-0.4e, WP-1.13, WP-2.12, WP-3.10, Phase 8 profiling block WP-8.1a to 8.1g with Gate P, risks R20 to R22 and the D-35, D-45, D-57, D-58 amendments. Owner questions Q-36 (splash artwork), Q-37 (netem).
 - 2026-12-14: WP-0.S1 split into 0.S1a (Rust peer, lane B) and 0.S1b (Kotlin, lane A) with one wire contract; both started. Dependency "0.4" read as 0.4a for spikes that need no Tauri app.
 - 2026-12-14: WP-0.3b committed (c07bb75) after review round 2; CLAUDE.md static checks now include animalsnifferMain.
 - 2026-12-14: Owner answered Q-22 to Q-35 in DECISIONS_NEEDED.md and left two requests in TASKS.md (deleted as asked, content recorded under "Owner requests"). Host now has WebKitGTK 2.54.3 (Q-29 done): WP-0.4c unblocked after D-57.
@@ -153,13 +155,15 @@ Newest first. One line per event: date, WP, what happened.
 - WP-0.5 brief additions from FU-10: junit 4.13.2 is EPL-1.0 (test-only, never shipped) for the license allow list; CI installs SDK packages with `--no-metrics` (or `~/.androidrc`) and a pinned cmdline-tools version.
 - FU-12 (WP-2.x brief): state holders expose one StateFlow once they own a scope; collapse HomeStateHolder `initialViewState` plus `viewState` (CODING_STYLE §5). Replace the test-only `WdtApplicationGraph.currentSessionStatus` accessor if WP-1.x adds no production caller.
 - FU-13 done 2026-12-14. Was: record in D-56 that the module-boundaries check rejects any dependency, including test configurations, from a module without the unshipped convention on one with it (stricter than "no Android module"); WP-1.11 must place simulation-based tests accordingly.
-- OR-1 (owner request 2026-12-14, architect then orchestrator): add a profiling and optimisation phase at the end of MASTER_PLAN.md, so the desktop and Android apps run as fast as possible. The architect proposes performance budgets and the measuring tools; the owner calls this really important.
-- OR-2 (owner request 2026-12-14, architect then WP-0.4c): fast desktop cold start with a splash screen drawn inside the main window itself, no separate small splash window; everything else loads behind it until the app is fully ready. Becomes D-57 before the WP-0.4c brief.
+- OR-1 done 2026-12-14 (D-58, PERFORMANCE.md, MASTER_PLAN Phase 8 and WP-0.4e, 1.13, 2.12, 3.10). Was (owner request 2026-12-14, architect then orchestrator): add a profiling and optimisation phase at the end of MASTER_PLAN.md, so the desktop and Android apps run as fast as possible. The architect proposes performance budgets and the measuring tools; the owner calls this really important.
+- OR-2 decided 2026-12-14 (D-57); WP-0.4c implements it. Was (owner request 2026-12-14, architect then WP-0.4c): fast desktop cold start with a splash screen drawn inside the main window itself, no separate small splash window; everything else loads behind it until the app is fully ready. Becomes D-57 before the WP-0.4c brief.
 - OR-3 (owner answer to Q-29, 2026-12-14): document the Linux build prerequisites in the README for Debian, Arch Linux and Fedora. The researcher verifies the package names; WP-0.4c writes `desktop/README.md`.
-- FU-14 (wdt-architect): fold the owner's answers into decisions: Q-23 option B into D-35; Q-35 makes `com.revik.wdt` final in D-53; Q-32 Google Play is deferred (no Play work in v2.0 for now; D-29, D-45); Q-24, Q-25, Q-26, Q-33, Q-34 confirm the defaults; Q-27 the owner reviews ru and uk strings later; Q-22 accepted.
+- FU-14 done 2026-12-14 (6af96e9). Was (wdt-architect): fold the owner's answers into decisions: Q-23 option B into D-35; Q-35 makes `com.revik.wdt` final in D-53; Q-32 Google Play is deferred (no Play work in v2.0 for now; D-29, D-45); Q-24, Q-25, Q-26, Q-33, Q-34 confirm the defaults; Q-27 the owner reviews ru and uk strings later; Q-22 accepted.
 - FU-15 (wdt-architect, after FU-14): license policy for system libraries loaded at run time. The Linux tray uses `libayatana-appindicator` (GPL-3.0-only on Arch) through the distribution, not copied into the repository. Decide whether D-44 covers system libraries, and whether an owner question is needed (DEVELOPER_PREREQUISITES.md).
 - OR-3 research done 2026-12-14 (DEVELOPER_PREREQUISITES.md): Debian 13 built; Arch, Fedora 45 and Windows from package indexes and docs only. WP-0.4c writes the READMEs from it and states which platforms were not built.
 - FU-16 (wdt-architect, before WP-1.1): S1 security findings into PROTOCOL.md and DECISIONS.md: low-order X25519 rule under D-06 with a conformance vector (snow accepts, BouncyCastle rejects); whole-handshake deadline and per-record silence (also CROSS_LANGUAGE_NETWORKING.md line 64); message 1 exact size, handshake message size limits, fingerprint check before message 3; any Noise failure ends the connection; rate limit and cap on unauthenticated handshakes; minimal DeviceHello in message 2 and the listener in Hidden mode; simultaneous connections. Details in reviews/WP-0.S1a.md.
+- FU-17 (lane E, wdt-test-engineer, with FU-1): TRANSFER_RELIABILITY.md per D-35 option B: the I3 bound in section 1, F-N2, F-P3, F-P4, F-P5 wording in section 3, the "after 24 hours" text in section 7.
+- FU-18 (wdt-researcher, after the D-57 questions): D-35 clocks (Linux CLOCK_MONOTONIC in suspend, Windows QueryUnbiasedInterruptTime, Android SystemClock.uptimeMillis; Rust and Kotlin APIs); benchmark and profiling tools (Rust benchmark crate, flame graphs, JMH plugin for Gradle 9.8 and Kotlin 2.5, Macrobenchmark and Perfetto minimum API, Baseline Profiles with reproducible builds, Angular DevTools in WebView2); API 19 tools (dumpsys gfxinfo, Traceview, systrace with androidx.tracing 1.2.0); ffmpeg capture license and runner availability.
 - Q-31 (SessionStart hook) not added: the Claude settings folder is owner-only and protected; the owner may add it.
 - FU-9 done in 2b9671c. Was: VERSION_BASELINE.md add `gdk` 0.19.0 as direct dependency, `@angular/localize` 22.3.3, the Fluent crates and `sys-locale`; correct `tao` to Apache-2.0 only; note `ashpd` not adopted; find the AGP 9 name of the setting that limits packaged locales.
 - WP-0.5 brief additions from WP-0.4b review: npm license allow list must cover `caniuse-lite` (CC-BY-4.0, build-time data; ask the architect to amend D-44); decide an npm install-script allow list (esbuild, `@parcel/watcher`, lmdb, msgpackr-extract); `npm run e2e` downloads Chromium (cache it).

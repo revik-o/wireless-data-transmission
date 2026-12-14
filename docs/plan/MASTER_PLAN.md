@@ -30,8 +30,9 @@ Ship WDT v2.0.0: a fast, private, device-to-device way to move files, folders, c
 5. Real hardware is the owner's job at four short checkpoints (H1 to H4). Automation cannot cover Wi-Fi multicast on real routers, real Bluetooth, or old phone performance.
 6. One branch (D-24). Agents work only on `v2.0.0-AI-agents`; each reviewed work package becomes one commit. `main` receives code only through promotion pull requests P1 to P3, opened after the owner passes H2, H3 and H4, and merged by the owner. H1 is a test-only checkpoint without promotion.
 7. Reliability is built in, not added at the end (D-25). The transfer lab grows with the engine, and its exit criteria (`docs/testing/TRANSFER_RELIABILITY.md` section 9) are part of every phase exit from Phase 0 on.
+8. Performance is measured from the first runnable build, not only at the end (D-58). Budgets live in `docs/architecture/PERFORMANCE.md`; nightly trend checks start with WP-1.13; checkpoints H1, H2 and H4 report the budgets on the owner's devices; Gate P closes the profiling and optimisation work before the soak and the release work.
 
-Critical path: Phase 0, then Phase 1, then Phases 2 and 3 in parallel, then H1 and H2, then Phase 4, then Phases 5 and 6 in parallel, then H3, Phase 7, Phase 8 and H4.
+Critical path: Phase 0, then Phase 1, then Phases 2 and 3 in parallel, then H1 and H2, then Phase 4, then Phases 5 and 6 in parallel, then H3, Phase 7, Phase 8 (profiling and optimisation up to Gate P, then hardening and release) and H4.
 
 Tags on work packages decide the review gates: `security` adds the security reviewer, `ui` adds the design reviewer, `protocol` requires the architect to update the spec first.
 
@@ -63,6 +64,11 @@ WP-0.1 and WP-0.2 can run in parallel. Spike code lives in `spikes/<id>/`, is ex
 **WP-0.4 Desktop skeleton.** Owner: rust, then angular. Depends on: WP-0.2.
 - Cargo workspace with the crates from ARCHITECTURE.md (empty, with smoke tests), Tauri 2 app, Angular app (standalone, zoneless), one IPC command and one Channel round trip, bridge services skeleton, Vitest and Playwright configured, TypeScript bindings generation wired.
 - Acceptance: Rust, frontend unit and e2e tests pass; CI produces Linux and Windows bundles.
+
+**WP-0.4e Desktop startup measurement.** Owner: test. Depends on: WP-0.4c.
+- `tools/performance-lab/` with its first command, `desktop-startup`: starts the release build N times with `WDT_STARTUP_TRACE`, reads the startup marks of D-57, and reports the median and 90th percentile of DS1 to DS4 as JSON and Markdown, with the host's hardware and WebView version. A 60 frames per second screen recording checks DS2 and DS5 on Linux (X11 or Xvfb).
+- The first baseline of the skeleton on the agent host goes to `docs/testing/performance/`; the architect confirms or revises the DS budgets in PERFORMANCE.md.
+- Acceptance: 20 warm runs produce the report; a 300 ms delay injected before window creation fails DS1; a white window background injected in a test build fails DS5.
 
 **WP-0.5 CI pipelines.** Owner: devops. Depends on: WP-0.3, WP-0.4.
 - Workflows: Android (both flavors: build, unit tests, lint), emulator (API 19 and 37, nightly, on pull requests into `main`, and by `workflow_dispatch`), desktop on Linux and Windows (fmt, clippy, tests, frontend lint and tests, bundle), interop (placeholder until WP-1.10), reliability lab (placeholder until WP-0.7), style gate on the pushed commits, supply chain (`cargo deny`, `npm audit`, Gradle license report). Triggers: push to `v2.0.0-AI-agents`, pull requests into `main`, nightly schedule, `workflow_dispatch`. Path filters skip builds for documentation-only pushes.
@@ -167,6 +173,12 @@ Exit: protocol v1 frozen; the Kotlin core on the JVM and `wdt-cli` interoperate 
 - Scenario files for every catalog item Linux can host (TRANSFER_RELIABILITY.md section 3), in all four pairings, with the `ci` and full suites wired into CI and the nightly run.
 - Acceptance: the `ci` suite runs in under 15 minutes; the full suite meets the recovery service level in section 8; every skipped scenario names its reason.
 
+**WP-1.13 Performance harness and trend checks.** Owner: test, with rust and android for the benchmark targets in their crates and modules. Depends on: WP-1.9, WP-1.10, WP-0.4e.
+- `tools/performance-lab/` gains `throughput` (four pairings over loopback; on devices over Wi-Fi, each run after a raw TCP run on the same link), `micro`, `android-startup`, `android-frames` and `android-memory` (adb based, usable on API 19 and API 37), `compare` (median against the committed baseline with the tolerances of PERFORMANCE.md) and `device-report` (the one command the owner runs per device at a checkpoint).
+- Micro-benchmarks for the hot paths in both languages: AEAD seal and open per chunk, BLAKE3 per chunk, record framing, manifest entry coding, path validation and name mapping per entry. Tools as recorded by the researcher in VERSION_BASELINE.md.
+- The nightly performance workflow runs `throughput` (T7, T8), `micro` and `desktop-startup` on Linux and Windows runners and fails on a regression beyond tolerance.
+- Acceptance: the nightly workflow is green on both systems; a deliberate 20% slowdown in the chunk path fails it; the throughput baseline sets the T7 floor in PERFORMANCE.md.
+
 **Gate G1.** The security reviewer reviews crypto, session and transfer code in both languages as a whole. The reliability criteria for G1 in TRANSFER_RELIABILITY.md section 9 are met. The architect freezes protocol v1 (decision entry).
 
 ---
@@ -219,7 +231,12 @@ Exit: both APKs send and receive with `wdt-cli` and with each other on emulators
 - The L3 Android scenarios of TRANSFER_RELIABILITY.md on API 19 and API 37 emulators: force-stop, background kill, Wi-Fi off and on, airplane mode, forced Doze, permission revoked, storage filled, FAT32 SD card image with a 5 GiB file on API 19, app update during a transfer, emulator network delay and speed.
 - Acceptance: every scenario green on both API levels in the nightly job, or listed with its reason in the report.
 
-**Checkpoint H1** (owner, about 45 minutes, test-only, no promotion): Xperia M2 with the legacy APK and a modern phone with the modern APK, against `wdt-cli` or the desktop alpha. Discovery on home Wi-Fi, pairing, files and folders both ways, the H1 reliability steps guided by `device_campaign.py` (Wi-Fi off and on, walking out of range, screen off for 10 minutes), speed check.
+**WP-2.12 Android performance tracking.** Owner: android, then test. Depends on: WP-2.5, WP-2.7, WP-1.13.
+- Both flavors call `reportFullyDrawn` when Nearby shows its first state from the core, use the canvas color as the launch window background (AS4), and enable StrictMode in debug builds (D-58).
+- The nightly emulator job measures AS1 to AS3, AU1 to AU3 and AB1 on `WDT_API_19` and `Medium_Phone_API_37.0` as trends against baselines.
+- Acceptance: the nightly job is green; a 200 ms main-thread delay injected in `Application.onCreate` fails the AS1 trend on both emulators; a wake lock left held after a transfer fails AB1.
+
+**Checkpoint H1** (owner, about 45 minutes, test-only, no promotion): Xperia M2 with the legacy APK and a modern phone with the modern APK, against `wdt-cli` or the desktop alpha. Discovery on home Wi-Fi, pairing, files and folders both ways, the H1 reliability steps guided by `device_campaign.py` (Wi-Fi off and on, walking out of range, screen off for 10 minutes), speed check. Performance: `device-report` on both phones (about 10 minutes, plus one unattended hour for AB3).
 
 ---
 
@@ -263,7 +280,11 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 - The L3 desktop scenarios of TRANSFER_RELIABILITY.md: on Windows, a helper holding handles during the final move, reserved names, invalid characters, case collisions, long paths, sleep prevention; on both systems, UI reload during a transfer, network change notices, the network self-test.
 - Acceptance: green on the Windows and Linux runners; the user-facing states of section 7 covered by Playwright tests with mocked IPC.
 
-**Checkpoint H2** (owner, about 60 minutes): desktop app on the ThinkPad (Windows 11) and the workstation (Arch Linux) with both phones. Full transfer matrix, UI walkthrough, H2 reliability steps (laptop lid closed during a transfer, router restart, Windows on a Public network), first impressions on code readability (owner skims three WP commits).
+**WP-3.10 Desktop performance tracking.** Owner: test. Depends on: WP-3.5, WP-1.13.
+- Nightly on Linux and Windows runners, as trends: DS1 to DS5 with the real shell, DU1 (the 400,000-entry table during a transfer from `wdt-cli`), DU2 to DU6.
+- Acceptance: the nightly job is green on both systems; the H2 brief includes the device report step.
+
+**Checkpoint H2** (owner, about 60 minutes): desktop app on the ThinkPad (Windows 11) and the workstation (Arch Linux) with both phones. Full transfer matrix, UI walkthrough, H2 reliability steps (laptop lid closed during a transfer, router restart, Windows on a Public network), first impressions on code readability (owner skims three WP commits). Performance: `device-report` on the ThinkPad and the Linux workstation, including one cold start after a restart on each.
 
 **Promotion P1** (owner): after H2 passes, `/wdt-promote` opens the pull request from `v2.0.0-AI-agents` into `main`; the owner merges it.
 
@@ -345,16 +366,47 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 
 ---
 
-## Phase 8: Hardening and release
+## Phase 8: Profiling, optimisation, hardening and release
 
-**WP-8.1 Performance.** Throughput harness and tuning. Targets to confirm at H4: desktop to desktop at least 100 MB/s on gigabit or Wi-Fi 6, modern phones limited by Wi-Fi rather than CPU, KitKat limited by the device.
-**WP-8.2 Soak and real-device reliability campaign.** Owner: test. The 12-hour soak on the owner's workstation, `device_campaign.py` with every L4 step of TRANSFER_RELIABILITY.md, one million files in one transfer, and the final service level report. Most failure handling was built and tested since Phase 0 (D-25); this WP proves it at scale on real hardware.
+Profiling and optimisation come first (WP-8.1a to WP-8.1g, then Gate P). Hardening and release (WP-8.2 to WP-8.6) start after Gate P, so the soak, the security review and the packaging cover the optimised code. Every optimisation keeps the reliability suites green and changes no wire behavior; a change that would needs a decision first (D-58).
+
+**WP-8.1a Desktop startup and idle.** Owner: rust, then angular. Depends on: Phase 7.
+- Profile with the D-57 marks, `perf` on Linux, Windows Performance Recorder, and the WebView2 and WebKitGTK inspectors. Shorten the path before the window, defer work behind readiness, cut the initial bundle, check the lazy route splits, measure release profile options (LTO, codegen units, panic strategy) and asset compression, and remove idle timers.
+- Acceptance: DS1 to DS5, DU5 and DU6 met on the agent host and in the CI trend; every change has a before and after measurement in the WP report.
+
+**WP-8.1b Desktop UI responsiveness and memory.** Owner: angular, then rust. Depends on: Phase 7.
+- Signals and change detection, the 400,000-entry table, progress coalescing (D-58), IPC payload sizes, detached DOM and listener leaks across 100 navigation cycles.
+- Acceptance: DU1 to DU4 and DU7 met.
+
+**WP-8.1c Rust engine throughput and CPU.** Owner: rust. Depends on: Phase 7.
+- Flame graphs of sender and receiver: AEAD and hashing, read and write sizes, buffer reuse, the stream scheduler, flush batching (E3), the small-files path and the manifest walk.
+- Acceptance: T1, T2, T5, T6 and the desktop side of T3 and T4 met; T7 and T8 not worse; engine memory within TRANSFER_RELIABILITY.md section 8; L1 and L2 suites green.
+
+**WP-8.1d Kotlin engine throughput, CPU and memory on Android.** Owner: android. Tags: `security` if the cipher provider changes. Depends on: Phase 7.
+- Perfetto on API 37; method tracing and `androidx.tracing` sections on API 19: allocations per chunk (Dalvik GC on API 19), buffer reuse, blocking sockets against coroutines (WP-0.S3 results), hashing on its own thread (E6), the platform ChaCha20-Poly1305 on API 28+ against BouncyCastle.
+- Acceptance: the Android sides of T3, T4 and T6 met in the emulator trends and on the phones at H4; legacy engine memory within 24 MiB; no per-chunk buffer allocation.
+
+**WP-8.1e Android startup and UI, modern flavor.** Owner: android. Tags: `ui`. Depends on: Phase 7.
+- Macrobenchmark startup and frame timing; Baseline Profiles only if the D-45 reproducible-build check still passes; lazy creation in the Metro graph; Compose stability and list keys; R8 configuration.
+- Acceptance: the modern AS1 to AS4 and AU1 to AU3 budgets met in the API 37 trend and on the modern phone at H4.
+
+**WP-8.1f Android startup and UI, legacy flavor on API 19.** Owner: android. Tags: `ui`. Depends on: Phase 7.
+- `am start -W`, `reportFullyDrawn`, `dumpsys gfxinfo` and Traceview on the API 19 emulator: view hierarchy depth, overdraw, class loading, the single dex of D-55, image decoding, the file manager list with 10,000 entries.
+- Acceptance: the legacy AS and AU budgets met in the API 19 trend and on the Xperia M2 at H4; B1 within budget.
+
+**WP-8.1g Android battery and background behavior.** Owner: android, then test. Depends on: Phase 7.
+- Audit wake locks, Wi-Fi locks, the multicast lock and the foreground service against D-23; beacon intervals; no polling; lock release after a terminal state.
+- Acceptance: AB1 and AB2 tests green on API 19 and API 37; AB3 and AB4 measured at H4.
+
+**Gate P (performance).** Owner: test, then architect. The harness runs every budget in CI, on the emulators and on the agent host, and the H4 device steps are prepared. Every budget in PERFORMANCE.md is met, or a decision accepts the miss with its reason and a follow-up. The architect records the final numbers in PERFORMANCE.md section 10.
+
+**WP-8.2 Soak and real-device reliability campaign.** Owner: test. Depends on: Gate P. The 12-hour soak on the owner's workstation, `device_campaign.py` with every L4 step of TRANSFER_RELIABILITY.md, one million files in one transfer, and the final service level report. Most failure handling was built and tested since Phase 0 (D-25); this WP proves it at scale on real hardware.
 **WP-8.3 Accessibility and localization.** TalkBack, keyboard-only use, screen readers on desktop (NVDA, Orca), contrast. All strings externalized; languages per Q-11.
 **WP-8.4 Packaging and signing.** Release workflow, APK signing with the owner's key from CI secrets, Windows installers (signed once SignPath approves), Linux packages, F-Droid metadata, checksums, SBOM, release notes.
 **WP-8.5 Documentation.** User guide, README, CONTRIBUTING (including the style gate), SECURITY.md.
 **WP-8.6 Final security review** of the whole system. Tags: `security`.
 
-**Checkpoint H4** (owner, about 2 hours): full manual campaign from MANUAL_TEST_CHECKLIST.md on every device, including the reliability campaign. Release decision is the owner's.
+**Checkpoint H4** (owner, about 2 hours): full manual campaign from MANUAL_TEST_CHECKLIST.md on every device, including the reliability campaign. Performance: the final `device-report` on every device confirms Gate P on real hardware. Release decision is the owner's.
 
 **Promotion P3** (owner): after H4 passes, `/wdt-promote`; the owner merges and tags the release on `main`.
 
@@ -379,7 +431,7 @@ Applied on top of the work package text above; the brief of each listed WP must 
 - WP-7.3: removed (D-30, no relay in v2.0).
 - WP-7.4: export format from PAIRING.md section 5, with vectors (D-37).
 - WP-8.3: becomes a review of the Russian and Ukrainian translations.
-- WP-8.4: add Google Play, F-Droid reproducible builds and winget (D-29).
+- WP-8.4: add F-Droid reproducible builds and winget (D-29); Google Play is deferred (D-45 point 10).
 - WP-8.5: add a privacy policy; user documentation does not mention the API 30 file manager difference.
 - Feature scope: the file manager covers Android 10 and earlier; Settings drops theme and relay and adds language (desktop) and keep awake; Extras drops the relay.
 - WP-0.3 (D-38 to D-42): try AGP 9.5.3 first, fall back to AGP 9.4.1 and Gradle 9.8.1; JDK 17 everywhere with bytecode target 17, proven by `core/*` code with lambdas, sealed classes and string templates running on the API 19 emulator; detekt 2.0.0-alpha.8 and ktlint 2.0 verified on both flavors; `strictly` constraints on legacy pins; Navigation 3 in the modern flavor with the back stack owned by `presentation`.
@@ -389,9 +441,9 @@ Applied on top of the work package text above; the brief of each listed WP must 
 - WP-0.6: Style Dictionary 5 without file header comments.
 - WP-2.4, WP-2.5, WP-2.7: navigation split per D-41.
 - WP-3.2: contract tests cover command and event names.
-- D-45 to D-50 (2026-12-14): WP-0.3 implements the Kotlin `EventStream` per D-50 and checks the generated locale list (D-48); WP-0.4b follows the optional-field rule (D-49) and the translation startup order (D-48); WP-0.S6 tests the OS_INTEGRATION.md "Desktop window" table (D-46); WP-3.2 adds the `wdt-sleep-prevention` crate (D-47); WP-3.9 adds the GNOME and KDE inhibit flag check, the battery sleep test and the Fluent isolation check; WP-8.4 adds the F-Droid recipe draft, the reproducible-build CI job and the Play declarations (D-45).
+- D-45 to D-50 (2026-12-14): WP-0.3 implements the Kotlin `EventStream` per D-50 and checks the generated locale list (D-48); WP-0.4b follows the optional-field rule (D-49) and the translation startup order (D-48); WP-0.S6 tests the OS_INTEGRATION.md "Desktop window" table (D-46); WP-3.2 adds the `wdt-sleep-prevention` crate (D-47); WP-3.9 adds the GNOME and KDE inhibit flag check, the battery sleep test and the Fluent isolation check; WP-8.4 adds the F-Droid recipe draft, the reproducible-build CI job (D-45).
 - New risk: pre-release tool APIs (detekt alpha, specta) change before their stable releases.
-- New risks: Google Play refusing the SMS or call-log permissions (only the Play build loses SMS reply and caller number on API 28+); the frameless window not reaching native behavior (WP-0.S6); translation drift (glossary in docs/design).
+- New risks: Google Play refusing the SMS or call-log permissions (dormant while Play is deferred, D-45 point 10); the frameless window not reaching native behavior (WP-0.S6); translation drift (glossary in docs/design).
 
 ## 4. Risks
 
@@ -416,3 +468,21 @@ Applied on top of the work package text above; the brief of each listed WP must 
 | R17 | GitHub runners lack `sch_netem` for loss and reordering scenarios | Toxiproxy and namespaces need no extra kernel modules; netem scenarios report "skipped" in CI and run on the owner's workstation before each promotion |
 | R18 | Android share grants end when the process dies, so a restarted sender cannot read the files | Persistable grants where possible; clear "share again" state; covered by F-P2 tests |
 | R19 | Recovery logic differs between Kotlin and Rust | One state machine contract (D-25), shared reliability scenario vectors, identical traces with `trace_diff.py` |
+| R20 | A future AGP drops legacy multidex before the legacy APK fits in one dex file | D-55: single dex as the goal, CI check against two dex files in the legacy release APK, R8 for legacy debug and test builds; if that is not enough the owner chooses between holding AGP and legacy minSdk 21 |
+| R21 | Performance budgets set before measurement are wrong | Baselines from WP-0.4e on; a budget changes only by a status note on D-58 with data (PERFORMANCE.md) |
+| R22 | WebView start dominates desktop cold start and is outside our control | The window and its canvas background appear before the WebView (D-57); the WebView share is measured separately; budgets confirmed on the owner's machines |
+
+## Amendments from D-35, D-45, D-57 and D-58 (2026-12-14)
+
+- WP-0.4c (D-57): create the main window in code with the saved geometry, `decorations: false`, the canvas background and the language in the start URL; before the window only the command line, the single instance check and one settings read; a stand-in node behind the readiness state (`starting`, `ready`, `failed`); the static splash in `index.html` as a sibling of the root (title bar strip as drag region, logo and name); Angular renders the title bar first and removes the splash when readiness is `ready` and the placeholder screen has rendered; failure view, the "Starting…" line after 3 seconds, the frontend failure report and the 20-second native dialog; startup marks with `WDT_STARTUP_TRACE`; tests that compare the canvas color in Rust and `index.html` with `design/tokens.json`; record the first frames per platform and report which visibility order each needs (Windows once a Windows runner exists, or at H2). Acceptance adds: no light frame in a 60 frames per second recording of 10 starts on the agent host; DS1 to DS4 read from the trace of 20 warm starts.
+- WP-0.5: a nightly performance workflow, a placeholder until WP-1.13.
+- WP-1.1: apply D-35 (option B) to PROTOCOL.md 7.3 steps 4 and 5, section 7 step 11, 7.5 step 1 and section 8.
+- WP-1.6, WP-1.7: consumed retention time in the journal; outcome records for 7 days in the history; expiry cleanup at start (D-35).
+- WP-1.9, WP-1.10: the test-only `bench-link` raw TCP command in `wdt-cli` and `jvm-peer` (D-58).
+- WP-1.11: the D-35 expiry boundary scenarios on virtual time, just before and just after the period.
+- WP-2.2: wake lock and Wi-Fi lock released within 5 seconds of a terminal state (AB1).
+- WP-3.1: the title bar renders before backend readiness; search and the visibility pill hidden until ready (D-57).
+- WP-3.2: the node starts behind the readiness state; commands wait for it; the failure dialog and the 20-second watchdog (D-57).
+- WP-3.3: the Nearby first snapshot ends the splash (D-57).
+- WP-3.7 and the Android settings: no retention setting (D-35).
+- WP-8.3: the owner's own review of Russian and Ukrainian happens when the owner chooses (Q-27) and is not a gate.
