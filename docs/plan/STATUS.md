@@ -15,7 +15,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.4d | wdt-rust-engineer | implementing, second step (nullable and rename guards done and demonstrated; adding a scan that every `Option` field carries `default` and `skip_serializing_if`) | `desktop/crates/wdt-ipc-contract/tests/**` | wait for the report, then code review
+- WP-0.4d | wdt-code-reviewer | review round 1 (report in reviews/WP-0.4d.md) | `desktop/crates/wdt-ipc-contract/tests/**` (5 files) | on APPROVE commit
 - D-49 wording | wdt-architect (next docs task) | replace the Option-export sentence: an `Option` field always exports as `field?: T | null` (specta-serde 0.0.16); a required `T | null` only comes from f32/f64 or a type override; omission is enforced by a source scan; any `rename` attribute (field or container) is banned in wdt-ipc-contract | none | run with the next architect task
 - WP-0.3 | wdt-android-engineer | implementing (resumed after a usage limit; told to add D-50 Kotlin EventStream with lag reporting and the D-48 locale list check) | `android/**` | wait for the report, verify scope, then code review
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
