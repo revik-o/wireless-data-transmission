@@ -29,6 +29,12 @@ Verified: an independent Python Noise XX peer written from the specification int
 
 Orchestrator direction: fix the blocking item and all non-blocking code items, including the known-answer test.
 
+## Engineer round 1 fixes (summary)
+
+- Handshake timing: states built before the timer (`perform_handshake` takes a built state; `drive_in_memory_handshake` separate); setup reported as its own row. New numbers (quiet host, median of 9): setup both sides 116 to 118 µs; handshake in memory 297 µs; over loopback (initiator wall time) 326 to 329 µs; throughput unchanged.
+- Tests (28): 999 bulk messages plus `done` rejected; wrong-length bulk; non-empty handshake payload rejected; known-answer test (cacophony keys, prologue `WDT-spike-S1`, hash `57d44ff0…4ce3`, reproduced by an independent Python implementation; Kotlin half asserts the same); prologue mismatch fails; stdout exactly two lines. Mutations of the count check, prologue and payload check each fail a test.
+- `write_frame` without a copy (`BufWriter`, one write per frame, tested); import instead of full path; `TransportThroughput` builder.
+
 ## wdt-code-reviewer, round 2
 
 Pending.
