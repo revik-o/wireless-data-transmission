@@ -10,7 +10,7 @@ This is an internal engineering specification. At the owner's request, user-faci
 |---|---|---|---|
 | 4.4 to 5.1 | 19 to 22 | Yes | `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, install-time |
 | 6 to 9 | 23 to 28 | Yes | Same, runtime |
-| 10 | 29 | Yes, with `requestLegacyExternalStorage="true"` (verify that API 29 devices honor it when targetSdk is 37) | Same, runtime |
+| 10 | 29 | Yes, with `requestLegacyExternalStorage="true"`. Android 10 honors the explicit attribute whatever the targetSdk (R-3, from the AOSP source); the API 29 instrumented test proves it on an emulator | Same, runtime |
 | 11 to 17 | 30 to 37 | No | None. No `MANAGE_EXTERNAL_STORAGE`, no `READ_MEDIA_*` |
 
 Both storage permissions carry `android:maxSdkVersion="29"`. The rule depends on the API level of the device, not on the flavor: the legacy APK installed on a new phone hides the file manager as well. `FileSelectionCapabilities` in `platform` is the only place that reads the API level for this rule; presentation and both UIs ask it.
@@ -21,7 +21,7 @@ Both storage permissions carry `android:maxSdkVersion="29"`. The rule depends on
 |---|---|---|---|
 | Send sheet, "Files" card | legacy 02 | System document picker (`ACTION_OPEN_DOCUMENT`, any type, multiple) | Same |
 | Send sheet, "Folder" card | legacy 02 | API 21 to 29: folder picker (`ACTION_OPEN_DOCUMENT_TREE`). API 19 and 20 have no folder picker: built-in file manager in folder mode | Folder picker |
-| Send sheet, "Photos & videos" card | legacy 02 | Photo picker where the device has one, otherwise the document picker filtered to images and videos (verify the fallback of the pinned AndroidX activity library on API 19) | System photo picker |
+| Send sheet, "Photos & videos" card | legacy 02 | The `PickMultipleVisualMedia` contract of `androidx.activity`. Without a system photo picker (always on API 19 to 29, because no build declares the Play services backport, D-45) it opens the document picker (`ACTION_OPEN_DOCUMENT`) filtered to images and videos, with multiple selection | Same contract: the system photo picker on API 33 and later and on API 30 to 32 with the module update, otherwise the same document picker fallback |
 | Send sheet footer "Browse with built-in file manager" | legacy 02 | Shown, opens the file manager | Hidden |
 | Bottom navigation "Files" tab | legacy 01, modern (gap G2) | Shown | Hidden, three tabs remain (proposed default, waiting for the owner) |
 | Tablet navigation rail "Files" and the three-pane Files screen | tablet 02 | Shown (modern flavor on API 24 to 29) | Hidden (proposed default, waiting for the owner) |
@@ -47,7 +47,7 @@ Unchanged by this decision: API 19 to 28 save to `Download/WDT` by path, API 29 
 
 ## 6. Tests
 
-- Merged manifest test for both flavors: both storage permissions carry `maxSdkVersion="29"`; `MANAGE_EXTERNAL_STORAGE`, `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`, `READ_MEDIA_VISUAL_USER_SELECTED` and `QUERY_ALL_PACKAGES` are absent.
+- Merged manifest test for both flavors: both storage permissions carry `maxSdkVersion="29"`; `MANAGE_EXTERNAL_STORAGE`, `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`, `READ_MEDIA_VISUAL_USER_SELECTED` and `QUERY_ALL_PACKAGES` are absent, and so is any Google Play services module entry (`com.google.android.gms.metadata.ModuleDependencies`).
 - Unit tests of `FileSelectionCapabilities` for API 19, 20, 21, 29, 30 and 37, and presentation tests with a fake for both answers.
-- Instrumented tests: API 19 (file manager, folder mode for the Folder card), API 29 (file manager with legacy storage), API 37 with the modern APK and API 37 with the legacy APK (file manager hidden, pickers launched, checked with intent stubs).
+- Instrumented tests: API 19 (file manager, folder mode for the Folder card, the Photos card opening the document picker), API 29 with the modern flavor and targetSdk 37 (`Environment.isExternalStorageLegacy()` is true and a file in `Download` is listed by path), API 37 with the modern APK and API 37 with the legacy APK (file manager hidden, pickers launched, checked with intent stubs).
 - Screenshots of the send sheet with and without the footer, and of the navigation with and without the Files tab.

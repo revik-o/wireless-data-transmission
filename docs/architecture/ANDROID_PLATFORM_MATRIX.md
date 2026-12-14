@@ -25,7 +25,7 @@ Flavors: `legacy` runs on API 19-23 in practice, `modern` on API 24-37. The shar
 | Receiver service | Foreground service hosting the node (D-23). API 19-25: `startForeground`. API 26+: `startForegroundService`, then `startForeground` within 5 seconds. API 28+: `FOREGROUND_SERVICE` permission. API 29+: `foregroundServiceType="connectedDevice"`. API 34+: also `FOREGROUND_SERVICE_CONNECTED_DEVICE`, plus one prerequisite permission such as `CHANGE_WIFI_MULTICAST_STATE`. |
 | Starting from background | API 31+: a foreground service cannot be started from the background except in exempted cases. Start it when the user opens the app, from a notification action, or on boot when "receive in background" is enabled (`RECEIVE_BOOT_COMPLETED`). (verify the boot exemption for connectedDevice on 34+) |
 | Time limits | API 35+: `dataSync` and `mediaProcessing` services are limited to 6 hours per 24 hours. We use `connectedDevice` (D-23). (verify that connectedDevice has no limit on 36 and 37) |
-| Doze | API 23+: network access can be suspended in Doze. Test long transfers with the screen off. If tests show drops, explain why in the UI and open the system battery settings. Do not use `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, which Google Play restricts (D-29, verify the current rule). |
+| Doze | API 23+: network access can be suspended in Doze. Test long transfers with the screen off. If tests show drops, explain why in the UI and open the system battery settings. Never declare `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` or launch `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`: Google Play forbids the exemption for this use case (D-45). Opening `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` needs no permission. |
 | Memory | API 37: per-app memory limits based on device RAM. Always stream files. Never load a whole file into memory. |
 
 ## Notifications
@@ -44,7 +44,8 @@ Flavors: `legacy` runs on API 19-23 in practice, `modern` on API 24-37. The shar
 | API 19-22 | Built-in file manager. `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` with `android:maxSdkVersion="29"` (install-time). Removable SD cards are read-only outside the app's own folders on KitKat. |
 | API 23-28 | Built-in file manager. Same permissions, requested at runtime. |
 | API 19+ | Storage Access Framework `ACTION_OPEN_DOCUMENT`. API 21+: `ACTION_OPEN_DOCUMENT_TREE` for folders. |
-| API 29 | Scoped storage. Built-in file manager with the same runtime permissions and `requestLegacyExternalStorage="true"` in the manifest (verify that API 29 devices honor it when targetSdk is 37). Save through `MediaStore.Downloads` into `Download/WDT`. |
+| Photos and videos | The `PickVisualMedia` contracts of `androidx.activity` in both flavors. The system photo picker exists on API 33+ and on API 30-32 with the module update; elsewhere the contract falls back to `ACTION_OPEN_DOCUMENT` with image and video types. No Google Play services module entry for the backported picker (D-45). Returned URIs are read-only. |
+| API 29 | Scoped storage. Built-in file manager with the same runtime permissions and `requestLegacyExternalStorage="true"` in the manifest. Android 10 sets the legacy flag from the explicit attribute whatever the targetSdk (R-3, AOSP source); an instrumented test on API 29 with targetSdk 37 asserts `Environment.isExternalStorageLegacy()` and lists a file in `Download` by path. If lint warns about the attribute, the suppression goes into the lint configuration with its reason in this table. Save through `MediaStore.Downloads` into `Download/WDT`. |
 | API 30+ | No built-in file manager, no `MANAGE_EXTERNAL_STORAGE`, no storage or media permission. `FileSelectionCapabilities` reports the file manager as unavailable, and every entry to it opens the system pickers: `ACTION_OPEN_DOCUMENT` (multiple), `ACTION_OPEN_DOCUMENT_TREE`, the system photo picker. The folder picker cannot select the storage root, `Download`, or `Android/data`. A manifest test asserts that no storage permission applies above API 29. |
 | API 33+ | `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO` and `READ_MEDIA_AUDIO` are not requested: media comes from the system photo picker, which needs no permission. |
 | API 34+ | Partial media access (`READ_MEDIA_VISUAL_USER_SELECTED`) does not apply, because no media permission is requested. |
@@ -83,12 +84,12 @@ Flavors: `legacy` runs on API 19-23 in practice, `modern` on API 24-37. The shar
 | Topic | Rule |
 |---|---|
 | Call state | API 19-30: `PhoneStateListener`. API 31+: `TelephonyCallback`. `READ_PHONE_STATE` is a runtime permission from API 23. |
-| Incoming number | API 28+: also needs `READ_CALL_LOG`. Google Play restricts the call log group to default handlers and listed exceptions (D-29, verify). |
+| Incoming number | API 28+: also needs `READ_CALL_LOG`. Google Play restricts the call log group to default handlers; "cross-device synchronization or transfer of SMS or calls" is a listed exception that needs the Permissions Declaration Form and approval in review (D-45). If refused, the Play build omits it and shows "Unknown number" on API 28+. |
 | Caller name | `READ_CONTACTS` and `PhoneLookup`. API 37 restricts some personal-data columns in the contacts Data view. (verify that PhoneLookup display name still works) |
 | Answer | API 26+: `TelecomManager.acceptRingingCall()` with `ANSWER_PHONE_CALLS`. Deprecated since API 29. (verify it still works on 37) No public API below 26. |
 | Decline or end | API 28+: `TelecomManager.endCall()` with `ANSWER_PHONE_CALLS`. Deprecated since API 29. (verify on 37) |
 | Silence ringer | (verify) Find a method that works without being the default dialer, or drop the feature. |
-| SMS reply | Runtime `SEND_SMS`. Optional, behind a setting that is off by default (Q-14), requested only when the user turns it on. Google Play restricts the SMS group to default handlers and listed exceptions (D-29, verify). |
+| SMS reply | Runtime `SEND_SMS`. Optional, behind a setting that is off by default (Q-14), requested only when the user turns it on. Google Play restricts the SMS group to default handlers; the same listed exception and declaration apply (D-45). If refused, the Play build omits it. |
 | Emulator | Simulate calls with `adb emu gsm call <number>`, `adb emu gsm accept <number>` and `adb emu gsm cancel <number>`. |
 
 ## Keys and identity
@@ -114,22 +115,24 @@ Flavors: `legacy` runs on API 19-23 in practice, `modern` on API 24-37. The shar
 |---|---|
 | Resources | One Android library module `localization` with `values`, `values-ru`, `values-uk`, shared by both UI flavors and notifications. Qualifiers work on every level from API 19. |
 | Plurals | `<plurals>` with `getQuantityString`. Russian and Ukrainian use the quantities one, few, many and other. |
-| Language choice | The system language on every level. API 33+: per-app language in system settings through a generated `locales_config` (verify the build support). No in-app picker. |
+| Language choice | The system language on every level. API 33+: per-app language in system settings through `generateLocaleConfig` in the `app` module with `unqualifiedResLocale=en-US`; the generated list must contain exactly `en-US`, `ru` and `uk` (D-48). On API 19-32 the generated `android:localeConfig` attribute has no effect. No in-app picker. |
 | Formats | Dates, times and numbers through `java.text` and `android.text.format` with the current locale. No `java.time` in shared code. File sizes with translated units. |
-| Fonts | Bundled Inter and JetBrains Mono must contain Cyrillic, including ґ, є, і, ї (verify). Roboto on API 19 covers Cyrillic. |
+| Fonts | Inter 4.1 and JetBrains Mono 2.304 contain every Russian and Ukrainian letter, including ґ, є, і, ї, and U+02BC (R-6). Roboto on API 19 covers Cyrillic. |
 | Hard-coded text | Lint `HardcodedText` and `SetTextI18n` are errors in both UI modules. |
 
 ## Distribution channel constraints (D-29)
 
 | Topic | Rule |
 |---|---|
-| Same APK everywhere | GitHub Releases, F-Droid and Google Play receive the same build per flavor. No Google Play services, Firebase or store SDKs. |
-| Google Play bundles | Play needs app bundles; verify that both flavors can ship in one release and that Play still installs on API 19 to 23. Otherwise Play carries only the modern flavor. |
-| Restricted permission groups | `SEND_SMS` and `READ_CALL_LOG` need a Play declaration or exception (verify). Both stay optional and off until the user enables the feature. |
+| Same build everywhere | GitHub Releases, F-Droid and Google Play receive the same build per flavor (an APK, or the bundle on Play). No Google Play services, Firebase or store SDKs, and no Play services module entries in the manifest. |
+| Google Play listing | The modern flavor only, as an app bundle (D-45). The internal testing track checks early whether one release can also carry the legacy flavor. |
+| Restricted permission groups | `SEND_SMS` and `READ_CALL_LOG` need the Permissions Declaration Form under the listed exception for cross-device call and SMS sync, and approval (D-45). Both stay optional and off until the user enables the feature. A refusal adds the `distributionChannel` dimension, and the Play build omits only the refused permission and its feature. |
 | Runtime permissions | Every runtime permission is requested in context after an in-app explanation (Play prominent disclosure). |
-| Foreground service | Declare the `connectedDevice` use in the Play Console (verify the requirement for targetSdk 34+). |
+| Foreground service | `connectedDevice` only. Manifest prerequisite `CHANGE_WIFI_MULTICAST_STATE` (no runtime prompt). Play Console declaration with description, user impact, use case and a video of pairing inside the app and sending a file (D-45). |
 | Never declared | `MANAGE_EXTERNAL_STORAGE`, `QUERY_ALL_PACKAGES`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `USE_FULL_SCREEN_INTENT`. |
-| KitKat store clients | Verify whether the F-Droid and Play clients still run on API 19; GitHub Releases is the guaranteed KitKat channel. |
+| KitKat store clients | The current F-Droid client needs API 24, and Play carries only the modern flavor, so API 19-23 users install from GitHub Releases (D-45). |
+| Reproducible build | F-Droid publishes the owner-signed APK only when its own build from the tagged source matches byte for byte. CI builds the unsigned release APKs twice in different directories and compares them; no timestamps, no absolute paths, no dependency metadata block in APKs, `apksigner` for signing (D-45). |
+| Target API | targetSdk 37 meets Play's rule (API 36 or higher from 2026-08-31). |
 
 ## Build
 

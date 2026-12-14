@@ -25,8 +25,8 @@ Owner: `wdt-architect`. Decision D-16. Goal: WDT appears wherever data is (files
 | Tray icon and menu | Visibility, Send clipboard, Open, Quit | 3 |
 | Global shortcut | "Send clipboard" | 5 |
 | Launch at sign-in | Autostart entry, starts minimized to tray | 3 |
-| Window | Custom title bar with native move, resize, Aero Snap, the system menu and the Windows 11 snap layouts flyout (D-31, section "Desktop window" below) | 3 |
-| Keep awake during transfers | Power request with `PowerRequestSystemRequired` while data moves, setting on by default (D-36) | 3 |
+| Window | Custom title bar with native move, resize, Aero Snap, the system menu and the Windows 11 snap layouts flyout through an overlay over the maximize button (D-31, D-46, section "Desktop window" below) | 3 |
+| Keep awake during transfers | Power request with `PowerRequestSystemRequired` while data moves, setting on by default. On battery with Modern Standby, Windows still sleeps 5 minutes after the sleep timeout; a closed lid always sleeps; the transfer resumes after wake (D-36, D-47) | 3 |
 | Notifications | Toasts, registered through the Start menu shortcut created by the installer | 3 |
 | Firewall | The installer adds an inbound rule for the app on private networks. The app explains public-network blocking | 5 |
 | Windows 11 top-level context menu and Share target | Need package identity: a sparse package plus an `IExplorerCommand` handler, and code signing | 5 (optional) |
@@ -44,8 +44,8 @@ Owner: `wdt-architect`. Decision D-16. Goal: WDT appears wherever data is (files
 | Tray | StatusNotifierItem. GNOME needs the AppIndicator extension, which Ubuntu ships by default |
 | Global shortcut | XDG Desktop Portal GlobalShortcuts where available, X11 key grab otherwise |
 | Launch at sign-in | `~/.config/autostart/` entry |
-| Window | Custom title bar with compositor move and resize, edge tiling, the window menu where offered, and the desktop's button layout (D-31) |
-| Keep awake during transfers | An idle-sleep inhibitor while data moves that never blocks a closed lid or an explicit suspend, setting on by default (D-36, mechanism to verify) |
+| Window | Custom title bar with compositor move and resize, edge tiling, the window menu where the compositor offers it, and the desktop's button layout from the settings portal or `kwinrc` (D-31, D-46) |
+| Keep awake during transfers | XDG portal `Inhibit` while data moves (flag Suspend, or Suspend and Idle if WP-3.9 shows Suspend alone is not enough), with a logind `idle` lock when no portal answers. Never blocks a closed lid or an explicit suspend; setting on by default (D-36, D-47) |
 
 ## Rules for every integration
 
@@ -55,26 +55,34 @@ Owner: `wdt-architect`. Decision D-16. Goal: WDT appears wherever data is (files
 - Flatpak and Snap packaging are out of scope for v2.0, because their sandboxes block file manager integration and the Bluetooth telephony service. The owner wants every reasonable channel (D-29) and is asked to confirm this exclusion.
 - Labels of context menu entries, desktop entries and file manager actions are translated into Russian and Ukrainian (D-33): `Name[ru]` and `Name[uk]` in Linux files, the active language in Windows registry verbs, rewritten when the language changes. Wording of entries such as "Send with WDT" follows D-27.
 
-## Desktop window (D-31)
+## Desktop window (D-31, D-46)
 
-The custom title bar from `app-refs/desktop-windows/01-nearby.png` is used on Windows and Linux. It must behave like a system title bar. Acceptance, proven first by the window chrome spike and then by tests in WP-3.1, WP-3.2 and WP-3.9:
+The custom title bar from `app-refs/desktop-windows/01-nearby.png` is used on Windows and Linux. It must behave like a system title bar. WP-0.S6 runs every check below and records the result per cell in `docs/research/spike-S6-window-chrome.md`; WP-3.1, WP-3.2 and WP-3.9 turn them into tests. Each cell names the expected result and, in brackets, the mechanism under test.
 
 | Check | Windows 10 | Windows 11 | GNOME Wayland | KDE Wayland | X11 desktop |
 |---|---|---|---|---|---|
-| Drag the title bar to the top edge: maximizes | yes | yes | yes | yes | yes |
-| Drag to the left or right edge: tiles to half the screen | yes | yes | yes | yes | where the window manager tiles |
-| Resize from each edge and corner, system cursor shown | yes | yes | yes | yes | yes |
-| Double-click the title bar: maximize and restore | yes | yes | follows the desktop setting (verify) | follows the desktop setting (verify) | yes |
-| Right-click the title bar: system window menu | yes, also Alt+Space | yes, also Alt+Space | if offered (verify) | if offered (verify) | if offered (verify) |
-| Hover the maximize button: snap layouts flyout; Win+Z | none | yes | none | none | none |
-| Win+Arrow or Super+Arrow tiling | yes | yes | yes | yes | where supported |
-| Maximize icon matches the state after a system-driven change | yes | yes | yes | yes | yes |
-| Button side and order | right | right | desktop `button-layout` (verify) | desktop setting (verify) | right |
-| Buttons usable with keyboard and screen reader, translated names | yes | yes | yes | yes | yes |
+| Drag the title bar to the top edge: maximizes | yes [drag region, system move loop] | yes [same] | yes [`startDragging`, compositor move] | yes [same] | yes [same] |
+| Drag to the left or right edge: tiles to half the screen | yes [same] | yes [same] | yes [same] | yes [same] | where the window manager tiles |
+| Move works on the first try, also right after the window opens | yes | yes | yes; if the compositor refuses tao's zero timestamp, the move starts from the captured button press [`wdt-window-chrome`] | yes [same] | yes |
+| Resize from each edge and corner, matching resize cursor shown | yes [Tauri border window] | yes [same] | yes [frontend edge handles, `startResizeDragging`] | yes [same] | yes [same] |
+| Double-click the title bar | maximize and restore | maximize and restore | follows `action-double-click-titlebar` read through the settings portal: toggle maximize, minimize, window menu or nothing | maximize and restore | maximize and restore; GNOME on X11 follows the GNOME setting |
+| Right-click the title bar | system menu at the pointer [`GetSystemMenu`, `TrackPopupMenuEx`] | same | window menu [`gdk` `show_window_menu`]; nothing if the compositor shows none | same | window manager menu if the window manager offers one [`show_window_menu`] |
+| Alt+Space | system menu [system] | same | desktop shortcut, if any | same | same |
+| Hover the maximize button | button hover style only | snap layouts flyout [overlay child window answering `HTMAXBUTTON`]; the HTML button shows hover from the overlay's enter and leave events | hover style only | same | same |
+| Click the maximize button | maximize and restore [HTML button] | maximize and restore [overlay sends `SC_MAXIMIZE` or `SC_RESTORE`] | maximize and restore | same | same |
+| Win+Z | none | snap layouts flyout [system] | none | none | none |
+| Snap into each zone of the flyout at 100%, 150% and 200% scaling, and on a second monitor with another scale; the overlay stays exactly over the button after each move | none | yes | none | none | none |
+| Win+Arrow or Super+Arrow tiling | yes [system] | yes [system] | yes [compositor] | yes [compositor] | where supported |
+| Shadow and corners | shadow, 1 px border, border color checked on the dark theme [`shadow: true`] | shadow, rounded corners [same] | compositor decides; screenshot recorded | same | same |
+| Maximize icon matches the state after Win+Up, a drag to the top or a compositor action | yes [`onResized`, `isMaximized`] | yes | yes | yes | yes |
+| Button side and order | right | right | `button-placement` from the settings portal; changes apply while the app runs [`SettingChanged`] | `ButtonsOnLeft` and `ButtonsOnRight` from `kwinrc`, read at start | portal value if present, otherwise right |
+| Minimum window width 500 effective pixels or less; the narrow layout shows no clipped content | yes | yes | yes | yes | yes |
+| Buttons usable with keyboard and screen reader, translated names | yes | yes; the overlay does not take keyboard focus | yes | yes | yes |
 
-The hit-test logic (pointer position, button rectangles and window state to the system hit-test result) is a pure function in `wdt-window-chrome` with unit tests. The system-level checks run in tauri-driver tests where the runner allows it, and by hand at checkpoint H2.
+The hit-test logic (pointer position, button rectangles and window state to the system hit-test result) is a pure function in `wdt-window-chrome` with unit tests, and so are the parsers for `button-placement`, the `kwinrc` letters and the double-click values. The system-level checks run in tauri-driver tests where the runner allows it, and by hand at checkpoint H2. A cell that fails is reported as a conflict with D-31 and D-46, with the operating system build or the compositor version.
 
 ## Needs design
 
 - The "Send to device" picker window that context menus and Send To open (WP-5.3): selection summary and the list of nearby devices.
 - The "Keep this computer awake during transfers" and "Language" rows in desktop Settings.
+- A narrow layout of the main window at the minimum width of 500 effective pixels or less (D-46), and the resize handles along the window edges on Linux.

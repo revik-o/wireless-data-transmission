@@ -51,6 +51,8 @@ Each layer has one responsibility and its own conformance vectors, so a mismatch
 
 Two decode steps matter because both libraries report an unknown subtype and a broken message as the same kind of error. Reading `type` first keeps the error codes identical across languages.
 
+The desktop IPC JSON between Rust and the Angular frontend (`wdt-ipc-contract`) follows the same rules for names, optional fields and numbers. Its generated TypeScript types show an optional field as `field?: T | null`: Rust never sends `null`, the frontend never writes it and reads optional fields with `??` or `?.` (D-49).
+
 ## 4. Sockets side by side
 
 | Concern | Kotlin (`java.net`, coroutines) | Rust (tokio, `socket2`) |

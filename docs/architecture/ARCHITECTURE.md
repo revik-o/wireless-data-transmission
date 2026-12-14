@@ -30,7 +30,7 @@ Every device runs the same logical node:
 | Module | Kind | Responsibility |
 |---|---|---|
 | `build-logic` | Gradle | Convention plugins: Kotlin JVM module, Android library, flavors, Metro, lint, detekt, ktlint |
-| `core/eventstream` | Kotlin JVM | `EventStream` and state stream helpers (D-11) |
+| `core/eventstream` | Kotlin JVM | `EventStream` with one bounded buffer per event type (64 by default), a non-suspending `publish`, and `subscribe` yielding `EventStreamOutcome` (`ReceivedEvent` or `EventStreamLagged(skippedEventCount)`); state stream helpers (D-11, D-50) |
 | `core/protocol` | Kotlin JVM | Wire types, JSON control codec, binary record codec, limits, error codes |
 | `core/crypto` | Kotlin JVM | Noise XX, SAS derivation, fingerprints, identity key generation (BouncyCastle `bcprov-jdk15to18` lightweight API, D-42) |
 | `core/session` | Kotlin JVM | Connection lifecycle, handshake, trust decisions, record routing |
@@ -55,7 +55,7 @@ Dependency direction: `ui-*` → `localization` → `presentation` → `core/*` 
 
 | Crate or folder | Responsibility |
 |---|---|
-| `crates/wdt-eventstream` | `EventStream` helpers on `tokio` `watch` and `broadcast` (D-11) |
+| `crates/wdt-eventstream` | `EventStream` with one tokio `broadcast` channel per event type, capacity 64 per type, whose `subscribe` yields `Result<Arc<E>, EventStreamLagged { skipped_event_count }>`; `ObservableState` on tokio `watch` (D-11, D-50) |
 | `crates/wdt-protocol` | Wire types, codecs, limits, error codes (serde camelCase) |
 | `crates/wdt-crypto` | Noise XX through `snow`, SAS, fingerprints, identity keys |
 | `crates/wdt-session` | Connection lifecycle, handshake, trust decisions, record routing |
@@ -68,11 +68,14 @@ Dependency direction: `ui-*` → `localization` → `presentation` → `core/*` 
 | `crates/wdt-shell-integration` | Install and remove Windows and Linux file manager entries, Send To, desktop entries, autostart helpers |
 | `crates/wdt-node` | Composition of the services above into one running node, exposed as async API plus event streams |
 | `crates/wdt-cli` | Reference peer for tests and debugging: discover, pair, send, receive, clipboard, simulate calls, generate vectors, `--trace`, and in test builds `trust import` and `--fault-plan` |
-| `crates/wdt-ipc-contract` | Every type that crosses the Tauri IPC boundary (command arguments and results, event payloads, Channel messages) with serde and specta derives, the 64-bit number newtype, and the tests that regenerate the TypeScript file and guard it against comments. No Tauri dependency (D-43) |
-| `crates/wdt-window-chrome` | Native side of the custom title bar (D-31): Windows hit testing for resize borders and the snap layouts flyout, Linux compositor move, resize and window menu requests, the desktop's window button layout |
+| `crates/wdt-ipc-contract` | Every type that crosses the Tauri IPC boundary (command arguments and results, event payloads, Channel messages) with serde and specta derives, the 64-bit number newtype, and the tests that regenerate the TypeScript file and guard it against comments and non-optional `null` types. Depends on `wdt-protocol` only for `SafeJsonInteger`, so IPC and the wire share one limit, `ProtocolLimits::MAXIMUM_JSON_INTEGER` (2^53 − 1). No Tauri dependency (D-43, D-49) |
+| `crates/wdt-window-chrome` | Native side of the custom title bar (D-31, D-46): on Windows 11 the overlay child window over the maximize button that answers `HTMAXBUTTON` for the snap layouts flyout, and the system menu on right click; on Linux the window menu through `gdk`, the button layout from the settings portal or `kwinrc`, and GNOME's double-click action. Resize borders and shadow come from Tauri |
+| `crates/wdt-sleep-prevention` | Keeps the computer from idle sleep while transfers move data (D-36, D-47): a pure policy over active transfers, the setting and the release delay, a Windows power request and a Linux portal inhibitor with a logind fallback. No Tauri dependency |
 | `crates/wdt-quickshare` | Phase 7: Quick Share receive compatibility |
-| `src-tauri` | Tauri app: commands, channels, events (all typed by `wdt-ipc-contract`), tray, windows, single instance, deep links and CLI arguments, notifications, sleep prevention during transfers (D-36), Rust-side strings in three languages (D-33) |
-| `frontend` | Angular app: design system (dark theme only, D-34), custom title bar (D-31), shell layout, feature screens, bridge services that call `invoke` and `listen` by hand with the generated TypeScript types (D-43), translations loaded at startup (D-33) |
+| `src-tauri` | Tauri app: commands, channels, events (all typed by `wdt-ipc-contract`), tray, windows, single instance, deep links and CLI arguments, notifications, wiring of `wdt-sleep-prevention` to transfer state and the setting (D-47), Rust-side strings in three languages through Fluent (D-33, D-48) |
+| `frontend` | Angular app: design system (dark theme only, D-34), custom title bar (D-31), shell layout, feature screens, bridge services that call `invoke` and `listen` by hand with the generated TypeScript types (D-43), translations loaded before bootstrap with `@angular/localize` (D-33, D-48) |
+
+`desktop/Cargo.lock` is generated by Cargo and begins with Cargo's fixed two-line `#` header, which Cargo writes on every run and offers no option to disable; it is not project source, and the style gate does not scan it (VERSION_BASELINE.md).
 
 ## 4. Main flows
 
@@ -124,7 +127,7 @@ Attacker on the same LAN: can see beacons and can try connections and offers. De
 | Name | "Wireless Data Transmission" wherever the system or a store shows the app's name; "WDT" in identifiers | D-27 |
 | Languages | English, Russian, Ukrainian; every user-visible string externalized; device names, file names, error codes, logs and traces never translated | D-33 |
 | Theme | Dark only in v2.0; semantic tokens only, never raw colors | D-34 |
-| Desktop window | Custom title bar on Windows and Linux with the native move, resize, tiling, window menu and Windows 11 snap layouts behavior | D-31 |
+| Desktop window | Custom title bar on Windows and Linux with the native move, resize, tiling, window menu and Windows 11 snap layouts behavior; minimum window width 500 effective pixels or less | D-31, D-46 |
 | Android file selection | Built-in file manager on API 19 to 29; system pickers on API 30 and later; no All files access | D-32 |
 
 ## 10. Module list changes
@@ -136,3 +139,6 @@ Attacker on the same LAN: can see beacons and can try connections and offers. De
 | 2026-12-13 | Removed `desktop/crates/wdt-relay` | D-30 |
 | 2026-12-13 | Added `desktop/crates/wdt-ipc-contract`; specta derives live only there, not in `wdt-protocol` | D-43 |
 | 2026-12-13 | `presentation` owns the navigation back stack for both UIs | D-41 |
+| 2026-12-14 | Added `desktop/crates/wdt-sleep-prevention`; sleep prevention moves out of `src-tauri` | D-47 |
+| 2026-12-14 | `wdt-ipc-contract` depends on `wdt-protocol` for `SafeJsonInteger` | D-49 |
+| 2026-12-14 | Event streams in `core/eventstream` and `wdt-eventstream` report lag per event type | D-50 |

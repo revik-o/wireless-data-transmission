@@ -46,17 +46,17 @@ When a command is not supported, the phone answers `callCommandResult` with `out
 - SMS reply has its own setting, off by default (Q-14). `SEND_SMS` is requested only when the user turns it on.
 - Events go only to trusted devices that have calls enabled. Contact photos are scaled to fit 32 KiB.
 
-## Store policy constraints (D-29)
+## Store policy constraints (D-29, D-45)
 
 | Permission | Used for | Google Play | Plan |
 |---|---|---|---|
-| `READ_PHONE_STATE` | Call state | Allowed with an in-app explanation | Requested when calls are turned on |
-| `READ_CALL_LOG` | Caller number on API 28+ | Call log group limited to default handlers and listed exceptions (verify whether syncing calls to a computer qualifies) | Requested when calls are turned on; without it, the computer shows "Unknown number" on API 28+ |
+| `READ_PHONE_STATE` | Call state | Not in a restricted group; allowed with an in-app explanation | Requested when calls are turned on |
+| `READ_CALL_LOG` | Caller number on API 28+ | Call log group limited to default handlers. "Cross-device synchronization or transfer of SMS or calls" is a listed exception: Permissions Declaration Form, no alternative method, approval in review (R-1). Approval is uncertain | Requested when calls are turned on; without it, the computer shows "Unknown number" on API 28+ |
 | `READ_CONTACTS` | Caller name and photo | Allowed with an in-app explanation | Requested when calls are turned on; without it, only the number is shown |
-| `ANSWER_PHONE_CALLS` | Answer and decline | Allowed with an in-app explanation (verify) | Requested when "allow answering" is turned on |
-| `SEND_SMS` | SMS reply | SMS group limited to default handlers and listed exceptions (verify) | Requested only when SMS replies are turned on |
+| `ANSWER_PHONE_CALLS` | Answer and decline | Not in the SMS or call log groups that the restricted policy covers; allowed with an in-app explanation (confirm at the first Play review) | Requested when "allow answering" is turned on |
+| `SEND_SMS` | SMS reply | SMS group limited to default handlers; the same listed exception, declaration and review as `READ_CALL_LOG` | Requested only when SMS replies are turned on |
 
-If Google Play refuses `READ_CALL_LOG` or `SEND_SMS`, the Play build drops that permission and the feature that needs it through a `distributionChannel` flavor dimension added at that time (D-29). GitHub Releases and F-Droid keep the full feature set. Every feature already handles a missing permission: the phone reports the capability as unsupported, and the computer hides the action.
+The first Play submission declares both permissions under that exception (D-45). If Google Play refuses `READ_CALL_LOG` or `SEND_SMS`, the Play build drops only the refused permission and the feature that needs it (caller number on API 28+, or SMS reply) through a `distributionChannel` flavor dimension added at that time (D-29, D-45). Call state, caller name, answer and decline stay. GitHub Releases and F-Droid keep the full feature set. Every feature already handles a missing permission: the phone reports the capability as unsupported, and the computer hides the action.
 
 ## Desktop UX (needs design)
 
