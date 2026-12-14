@@ -15,7 +15,8 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.3 | wdt-android-engineer | fixing round 1 (UI module tests, UserText for diagnostics, named lambda parameters, detekt config; plus D-51 lint NewApi on core modules with a java.time proof; see reviews/WP-0.3.md) | `android/**` | then review round 2, commit
+- WP-0.3 | wdt-code-reviewer | review round 2 (round 1 fixes in reviews/WP-0.3.md) | `android/**` (119 paths) | on APPROVE commit
+- WP-0.3b | wdt-architect, then wdt-android-engineer | architect picks the API 19 API-usage check for `core/*` and `presentation` (D-51's lint approach does not work: JVM modules have no minSdk; proposal animalsniffer with API 19 signatures) | none yet | architect decision, then brief WP-0.3b in lane A
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -27,6 +28,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.1 | Repository restructure | devops | | done | e44a4ab | no CI yet (WP-0.5); 1 review round, nits applied |
 | 0.2 | Version baseline | researcher | | done | 1beebb8 | 2 review rounds; toolchain AGP 9.4.1 fallback, 9.5.3 candidate |
 | 0.3 | Android build skeleton | android | 0.2 | in-progress | | |
+| 0.3b | API 19 API-usage guard for core modules (D-51) | android | 0.3 | todo | | needs architect choice |
 | 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | done | 3f92488 | 2 review rounds; no CI yet |
 | 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | done | f17d721 | 3 review rounds; no CI yet |
 | 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |

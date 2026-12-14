@@ -43,6 +43,16 @@ Checks: assemble, `./gradlew test`, eventstream rerun (7 tests), `lint detekt kt
 
 Orchestrator direction: fix all four blocking items and the in-scope non-blocking items (EventChannel wake-up or documented expectation, the four EventStream tests and the import, one constant pattern: `const val` with full-word SCREAMING_SNAKE as the reviewer recommends unless the architect rules otherwise, backtick names in JVM tests, single release version, alias rename, declare androidx.core 1.19.1 in modern, ktlint on build-logic if simple). Baseline rows are the orchestrator's.
 
+## Engineer round 1 fixes (summary)
+
+- UI tests: `HomeViewRendererTest` (Robolectric) and `HomeScreenTest` (Compose).
+- `sessionDiagnostics: String` replaced by `sessionStatus: UserText` (`SessionStatusLabel`), strings in en, ru, uk covered by locale parity; new `CurrentSessionStatus` singleton in `core/session` (`StateFlow`, `report()`); `SessionStatusDescriber` kept only for the API 19 proof; smoke tests compare against `R.string.session_status_idle`.
+- All implicit-`it` lambdas named; detekt `LongParameterList` and `MagicNumber` blocks removed.
+- `EventChannel`: per-subscriber conflated wake-up channel signalled outside the lock; four new EventStream tests (cancelled collector, unsubscribed flow, abstract class, 4 x 1000 concurrent publishes).
+- Constants `const val` SCREAMING_SNAKE; JVM unit tests use backtick names; one release version in `gradle.properties`; alias `androidx-test-extension-junit`; androidx.core 1.19.1 declared in `ui-modern`; ktlint now covers `build-logic` scripts (root `build.gradle.kts` forwards the tasks; main source set limited to `*.kt` to skip generated accessors).
+- D-51 `NewApi` guard for `core/*` not achievable with `com.android.lint`: a JVM module has no minSdk, so `java.time.Instant.now()` was not flagged (the same probe in `platform` fails as expected). Plugin, lint.xml and probe reverted. Proposal: animalsniffer or a comparable API 19 signature check (architect decision; split out as WP-0.3b).
+- Results: `assembleLegacyDebug assembleModernDebug test lint detekt ktlintCheck` successful, 54 unit tests; connected tests API 19 (3) and API 37 (2) pass, one emulator at a time; style gate 119 files.
+
 ## wdt-code-reviewer, round 2
 
 Pending.
