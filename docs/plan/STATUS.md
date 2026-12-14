@@ -109,6 +109,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: Owner answered Q-22 to Q-35 in DECISIONS_NEEDED.md and left two requests in TASKS.md (deleted as asked, content recorded under "Owner requests"). Host now has WebKitGTK 2.54.3 (Q-29 done): WP-0.4c unblocked after D-57.
 - 2026-12-14: WP-0.3b Animal Sniffer found a real API 19 defect in committed code: `EventStream` uses `ConcurrentHashMap.computeIfAbsent` (API 24). Fixed inside WP-0.3b (scope extended).
 - 2026-12-14: WP-0.3 committed (55d5a00) after review round 3 confirmation; no CI workflow exists yet (WP-0.5). WP-0.3b started.
 - 2026-12-14: WP-0.3 review round 2 REQUEST_CHANGES (build-logic ktlint checks nothing; HomeStateHolder snapshot). D-56 committed: Animal Sniffer replaces the D-51 lint guard.
@@ -146,6 +147,11 @@ Newest first. One line per event: date, WP, what happened.
 - WP-0.5 brief additions from FU-10: junit 4.13.2 is EPL-1.0 (test-only, never shipped) for the license allow list; CI installs SDK packages with `--no-metrics` (or `~/.androidrc`) and a pinned cmdline-tools version.
 - FU-12 (WP-2.x brief): state holders expose one StateFlow once they own a scope; collapse HomeStateHolder `initialViewState` plus `viewState` (CODING_STYLE §5). Replace the test-only `WdtApplicationGraph.currentSessionStatus` accessor if WP-1.x adds no production caller.
 - FU-13 done 2026-12-14. Was: record in D-56 that the module-boundaries check rejects any dependency, including test configurations, from a module without the unshipped convention on one with it (stricter than "no Android module"); WP-1.11 must place simulation-based tests accordingly.
+- OR-1 (owner request 2026-12-14, architect then orchestrator): add a profiling and optimisation phase at the end of MASTER_PLAN.md, so the desktop and Android apps run as fast as possible. The architect proposes performance budgets and the measuring tools; the owner calls this really important.
+- OR-2 (owner request 2026-12-14, architect then WP-0.4c): fast desktop cold start with a splash screen drawn inside the main window itself, no separate small splash window; everything else loads behind it until the app is fully ready. Becomes D-57 before the WP-0.4c brief.
+- OR-3 (owner answer to Q-29, 2026-12-14): document the Linux build prerequisites in the README for Debian, Arch Linux and Fedora. The researcher verifies the package names; WP-0.4c writes `desktop/README.md`.
+- FU-14 (wdt-architect): fold the owner's answers into decisions: Q-23 option B into D-35; Q-35 makes `com.revik.wdt` final in D-53; Q-32 Google Play is deferred (no Play work in v2.0 for now; D-29, D-45); Q-24, Q-25, Q-26, Q-33, Q-34 confirm the defaults; Q-27 the owner reviews ru and uk strings later; Q-22 accepted.
+- Q-31 (SessionStart hook) not added: the Claude settings folder is owner-only and protected; the owner may add it.
 - FU-9 done in 2b9671c. Was: VERSION_BASELINE.md add `gdk` 0.19.0 as direct dependency, `@angular/localize` 22.3.3, the Fluent crates and `sys-locale`; correct `tao` to Apache-2.0 only; note `ashpd` not adopted; find the AGP 9 name of the setting that limits packaged locales.
 - WP-0.5 brief additions from WP-0.4b review: npm license allow list must cover `caniuse-lite` (CC-BY-4.0, build-time data; ask the architect to amend D-44); decide an npm install-script allow list (esbuild, `@parcel/watcher`, lmdb, msgpackr-extract); `npm run e2e` downloads Chromium (cache it).
 - WP-0.4c brief additions: the effective language comes from Rust (D-48), replacing the `wdt.language` localStorage stand-in; confirm or rename the provisional IPC names `send_files`, `watch_transfer_progress`, `transfer-state-changed`.
