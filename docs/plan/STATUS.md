@@ -8,14 +8,13 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.3b (android, in progress), B none (WP-0.4c unblocked; brief waits for D-57), E none, docs architect (FU-14, D-57, OR-1)
+- In progress by lane: A none, B none (WP-0.4c unblocked; brief waits for D-57), E none, docs architect (FU-14, D-57, OR-1)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.3b | wdt-code-reviewer | review round 2 | 18 `android/` paths including the owner's `gradle.properties` line | on APPROVE commit; CLAUDE.md static checks gain `animalsnifferMain`; baseline rows; lesson
 - FU-14, D-57, OR-1 | wdt-architect | folding owner answers; deciding desktop cold start with in-window splash (D-57); proposing performance budgets (D-58, PERFORMANCE.md) and a profiling and optimisation phase | `docs/architecture/` | commit as docs; apply MASTER_PLAN text; then brief WP-0.4c
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
@@ -28,7 +27,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.1 | Repository restructure | devops | | done | e44a4ab | no CI yet (WP-0.5); 1 review round, nits applied |
 | 0.2 | Version baseline | researcher | | done | 1beebb8 | 2 review rounds; toolchain AGP 9.4.1 fallback, 9.5.3 candidate |
 | 0.3 | Android build skeleton | android | 0.2 | done | 55d5a00 | 4 review rounds; no CI yet (WP-0.5); follow-up FU-12 |
-| 0.3b | API 19 API-usage guard for JVM modules (D-56) | android | 0.3 | in-progress | | lane A |
+| 0.3b | API 19 API-usage guard for JVM modules (D-56) | android | 0.3 | done | c07bb75 | 2 review rounds; found and fixed the API 24 `computeIfAbsent` in EventStream; no CI yet |
 | 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | done | 3f92488 | 2 review rounds; no CI yet |
 | 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | done | f17d721 | 3 review rounds; no CI yet |
 | 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |
@@ -110,6 +109,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: WP-0.3b committed (c07bb75) after review round 2; CLAUDE.md static checks now include animalsnifferMain.
 - 2026-12-14: Owner answered Q-22 to Q-35 in DECISIONS_NEEDED.md and left two requests in TASKS.md (deleted as asked, content recorded under "Owner requests"). Host now has WebKitGTK 2.54.3 (Q-29 done): WP-0.4c unblocked after D-57.
 - 2026-12-14: WP-0.3b Animal Sniffer found a real API 19 defect in committed code: `EventStream` uses `ConcurrentHashMap.computeIfAbsent` (API 24). Fixed inside WP-0.3b (scope extended).
 - 2026-12-14: WP-0.3 committed (55d5a00) after review round 3 confirmation; no CI workflow exists yet (WP-0.5). WP-0.3b started.
