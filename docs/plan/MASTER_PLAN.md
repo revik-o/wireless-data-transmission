@@ -66,9 +66,9 @@ WP-0.1 and WP-0.2 can run in parallel. Spike code lives in `spikes/<id>/`, is ex
 - Acceptance: Rust, frontend unit and e2e tests pass; CI produces Linux and Windows bundles.
 
 **WP-0.4e Desktop startup measurement.** Owner: test. Depends on: WP-0.4c.
-- `tools/performance-lab/` with its first command, `desktop-startup`: starts the release build N times with `WDT_STARTUP_TRACE`, reads the startup marks of D-57, and reports the median and 90th percentile of DS1 to DS4 as JSON and Markdown, with the host's hardware and WebView version. A 60 frames per second screen recording checks DS2 and DS5 on Linux (X11 or Xvfb).
+- `tools/performance-lab/` with its first command, `desktop-startup`: starts the release build N times with `WDT_STARTUP_TRACE`, reads the startup marks of D-57, and reports the median and 90th percentile of DS1 to DS4 as JSON and Markdown, with the host's hardware and WebView version. A 60 frames per second recording with FFmpeg `x11grab` (an external tool, D-44), with the app under `GDK_BACKEND=x11`, checks DS2 and DS5 on Linux. DS2 places the first contentful paint on the monotonic clock as D-57 point 11 describes. A run whose trace has a `contentSecurityPolicyViolation` entry fails.
 - The first baseline of the skeleton on the agent host goes to `docs/testing/performance/`; the architect confirms or revises the DS budgets in PERFORMANCE.md.
-- Acceptance: 20 warm runs produce the report; a 300 ms delay injected before window creation fails DS1; a white window background injected in a test build fails DS5.
+- Acceptance: 20 warm runs produce the report; a 300 ms delay injected before window creation fails DS1; a white window background injected in a test build fails DS5; a `style` attribute placed in a component template of a test build fails the run.
 
 **WP-0.5 CI pipelines.** Owner: devops. Depends on: WP-0.3, WP-0.4.
 - Workflows: Android (both flavors: build, unit tests, lint), emulator (API 19 and 37, nightly, on pull requests into `main`, and by `workflow_dispatch`), desktop on Linux and Windows (fmt, clippy, tests, frontend lint and tests, bundle), interop (placeholder until WP-1.10), reliability lab (placeholder until WP-0.7), style gate on the pushed commits, supply chain (`cargo deny`, `npm audit`, Gradle license report). Triggers: push to `v2.0.0-AI-agents`, pull requests into `main`, nightly schedule, `workflow_dispatch`. Path filters skip builds for documentation-only pushes.
@@ -175,7 +175,7 @@ Exit: protocol v1 frozen; the Kotlin core on the JVM and `wdt-cli` interoperate 
 
 **WP-1.13 Performance harness and trend checks.** Owner: test, with rust and android for the benchmark targets in their crates and modules. Depends on: WP-1.9, WP-1.10, WP-0.4e.
 - `tools/performance-lab/` gains `throughput` (four pairings over loopback; on devices over Wi-Fi, each run after a raw TCP run on the same link), `micro`, `android-startup`, `android-frames` and `android-memory` (adb based, usable on API 19 and API 37), `compare` (median against the committed baseline with the tolerances of PERFORMANCE.md) and `device-report` (the one command the owner runs per device at a checkpoint).
-- Micro-benchmarks for the hot paths in both languages: AEAD seal and open per chunk, BLAKE3 per chunk, record framing, manifest entry coding, path validation and name mapping per entry. Tools as recorded by the researcher in VERSION_BASELINE.md.
+- Micro-benchmarks for the hot paths in both languages: AEAD seal and open per chunk, BLAKE3 per chunk, record framing, manifest entry coding, path validation and name mapping per entry. Rust: `criterion`. The first 5 runs per runner class measure the spread; if the medians differ by more than 5%, the Linux trend uses `gungraun` instruction counts (PERFORMANCE.md section 8). Kotlin: JMH through `me.champeau.jmh` in `jmh` source sets of `core/*` only (D-44). CI uploads results, never benchmark JARs. `android-startup` reads AS2 from the startup marker. `android-frames` on API 19 computes AU1 from the `debug.hwui.profile` table.
 - The nightly performance workflow runs `throughput` (T7, T8), `micro` and `desktop-startup` on Linux and Windows runners and fails on a regression beyond tolerance.
 - Acceptance: the nightly workflow is green on both systems; a deliberate 20% slowdown in the chunk path fails it; the throughput baseline sets the T7 floor in PERFORMANCE.md.
 
@@ -232,9 +232,9 @@ Exit: both APKs send and receive with `wdt-cli` and with each other on emulators
 - Acceptance: every scenario green on both API levels in the nightly job, or listed with its reason in the report.
 
 **WP-2.12 Android performance tracking.** Owner: android, then test. Depends on: WP-2.5, WP-2.7, WP-1.13.
-- Both flavors call `reportFullyDrawn` when Nearby shows its first state from the core, use the canvas color as the launch window background (AS4), and enable StrictMode in debug builds (D-58).
-- The nightly emulator job measures AS1 to AS3, AU1 to AU3 and AB1 on `WDT_API_19` and `Medium_Phone_API_37.0` as trends against baselines.
-- Acceptance: the nightly job is green; a 200 ms main-thread delay injected in `Application.onCreate` fails the AS1 trend on both emulators; a wake lock left held after a transfer fails AB1.
+- When Nearby shows its first state from the core, both flavors write the startup marker (log tag `WdtStartup`, message `fullyDrawn`). They call `reportFullyDrawn()` of `androidx.activity.ComponentActivity`, never the platform method, which throws on API 19 (PERFORMANCE.md section 6). Both use the canvas color as the launch window background (AS4) and enable StrictMode in debug builds (D-58).
+- The nightly emulator job measures AS1 to AS3, AU1 to AU3 and AB1 on `WDT_API_19` and `Medium_Phone_API_37.0` as trends, with the adb commands of the harness (Macrobenchmark refuses emulators). It records how many rows the API 19 frame table keeps and the `START u0` log tag per API level.
+- Acceptance: the nightly job is green. A 200 ms main-thread delay in `Application.onCreate` fails the AS1 trend on both emulators, and a 200 ms delay before the first Nearby state fails the AS2 trend. The legacy flavor reaches the marker on API 19 with no `SecurityException`. A wake lock left held fails AB1.
 
 **Checkpoint H1** (owner, about 45 minutes, test-only, no promotion): Xperia M2 with the legacy APK and a modern phone with the modern APK, against `wdt-cli` or the desktop alpha. Discovery on home Wi-Fi, pairing, files and folders both ways, the H1 reliability steps guided by `device_campaign.py` (Wi-Fi off and on, walking out of range, screen off for 10 minutes), speed check. Performance: `device-report` on both phones (about 10 minutes, plus one unattended hour for AB3).
 
@@ -281,7 +281,7 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 - Acceptance: green on the Windows and Linux runners; the user-facing states of section 7 covered by Playwright tests with mocked IPC.
 
 **WP-3.10 Desktop performance tracking.** Owner: test. Depends on: WP-3.5, WP-1.13.
-- Nightly on Linux and Windows runners, as trends: DS1 to DS5 with the real shell, DU1 (the 400,000-entry table during a transfer from `wdt-cli`), DU2 to DU6.
+- Nightly on Linux and Windows runners, as trends: DS1 to DS5 with the real shell, DU1 (the 400,000-entry table during a transfer from `wdt-cli`), DU2 to DU6. DS5 on Windows runs only once a runner proves that `gdigrab` can capture; until then it is checked on RD-W at H2.
 - Acceptance: the nightly job is green on both systems; the H2 brief includes the device report step.
 
 **Checkpoint H2** (owner, about 60 minutes): desktop app on the ThinkPad (Windows 11) and the workstation (Arch Linux) with both phones. Full transfer matrix, UI walkthrough, H2 reliability steps (laptop lid closed during a transfer, router restart, Windows on a Public network), first impressions on code readability (owner skims three WP commits). Performance: `device-report` on the ThinkPad and the Linux workstation, including one cold start after a restart on each.
@@ -383,15 +383,15 @@ Profiling and optimisation come first (WP-8.1a to WP-8.1g, then Gate P). Hardeni
 - Acceptance: T1, T2, T5, T6 and the desktop side of T3 and T4 met; T7 and T8 not worse; engine memory within TRANSFER_RELIABILITY.md section 8; L1 and L2 suites green.
 
 **WP-8.1d Kotlin engine throughput, CPU and memory on Android.** Owner: android. Tags: `security` if the cipher provider changes. Depends on: Phase 7.
-- Perfetto on API 37; method tracing and `androidx.tracing` sections on API 19: allocations per chunk (Dalvik GC on API 19), buffer reuse, blocking sockets against coroutines (WP-0.S3 results), hashing on its own thread (E6), the platform ChaCha20-Poly1305 on API 28+ against BouncyCastle.
+- Perfetto on API 37; on API 19, Traceview method tracing (instrumented only, so relative timings) and allocation counts (`atrace` captured no app sections on the API 19 emulator): allocations per chunk (Dalvik GC on API 19), buffer reuse, blocking sockets against coroutines (WP-0.S3 results), hashing on its own thread (E6), the platform ChaCha20-Poly1305 on API 28+ against BouncyCastle.
 - Acceptance: the Android sides of T3, T4 and T6 met in the emulator trends and on the phones at H4; legacy engine memory within 24 MiB; no per-chunk buffer allocation.
 
 **WP-8.1e Android startup and UI, modern flavor.** Owner: android. Tags: `ui`. Depends on: Phase 7.
-- Macrobenchmark startup and frame timing; Baseline Profiles only if the D-45 reproducible-build check still passes; lazy creation in the Metro graph; Compose stability and list keys; R8 configuration.
+- Macrobenchmark startup and frame timing, and Baseline Profile generation, on a physical phone with API 24 or later (the library refuses emulators), in a session with the owner's modern phone attached. Otherwise Perfetto and the harness on the API 37 emulator. Baseline Profiles only if the D-45 reproducible-build check still passes, with the committed profile treated as a reviewed source file. Lazy creation in the Metro graph; Compose stability and list keys; R8 configuration.
 - Acceptance: the modern AS1 to AS4 and AU1 to AU3 budgets met in the API 37 trend and on the modern phone at H4.
 
 **WP-8.1f Android startup and UI, legacy flavor on API 19.** Owner: android. Tags: `ui`. Depends on: Phase 7.
-- `am start -W`, `reportFullyDrawn`, `dumpsys gfxinfo` and Traceview on the API 19 emulator: view hierarchy depth, overdraw, class loading, the single dex of D-55, image decoding, the file manager list with 10,000 entries.
+- `am start -W`, the startup marker, `dumpsys gfxinfo` with `debug.hwui.profile`, and Traceview method tracing (relative timings only) on the API 19 emulator: view hierarchy depth, overdraw, class loading, the single dex of D-55, image decoding, the file manager list with 10,000 entries.
 - Acceptance: the legacy AS and AU budgets met in the API 19 trend and on the Xperia M2 at H4; B1 within budget.
 
 **WP-8.1g Android battery and background behavior.** Owner: android, then test. Depends on: Phase 7.
@@ -500,3 +500,10 @@ Applied on top of the work package text above; the brief of each listed WP must 
 - WP-3.2: the tray tolerates a missing AppIndicator library (D-44).
 - WP-8.4: the third-party notices carry the D-06 rule 9 attributions. If Q-38 is Yes, it adds the AppImage license check and the attached source archives; if No, the AppImage is dropped.
 - WP-8.6: the final security review checks D-06 rules 1 to 10.
+
+## Amendments from FU-21 (2026-12-14)
+
+- WP-0.5: two license allow lists per D-44 (shipped, and build and test), which settles JUnit 4 (EPL-1.0) and `caniuse-lite` (CC-BY-4.0); FFmpeg comes from `apt` on the Ubuntu runner as an external tool. KVM on hosted Linux runners is unconfirmed (PROFILING_AND_CLOCKS.md section 7); the emulator jobs may need a larger runner or self-hosted hardware.
+- WP-1.6, WP-1.7: retention time through the `UptimeClock` (D-35 point 2), with platform calls only; the researcher adds the system-interface crate rows when adopted.
+- WP-8.2: the D-35 sleep tests with Modern Standby, `s2idle` and `deep`, and a physical Android phone.
+- FU-17 (test lane): the same L4 sleep-test detail goes into TRANSFER_RELIABILITY.md.

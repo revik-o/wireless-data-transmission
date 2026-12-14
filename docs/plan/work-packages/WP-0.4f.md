@@ -20,9 +20,10 @@ The user sees the WDT splash in the main window from its first frame, and never 
   - A title bar strip with `data-tauri-drag-region="deep"`, at the D-31 height, with no buttons.
   - The logo mark and "Wireless Data Transmission" centered (Q-36). Use the logo from `design/icons/` as inline SVG.
   - Only an inline `<style>` and SVG presentation attributes are allowed. No `style=""` attributes, because the strict content security policy blocks them (DESKTOP_STARTUP.md).
-- **Root element:** `ngCspNonce="__TAURI_STYLE_NONCE__"` on the root element, so Angular's run-time styles pass the policy.
+- **Root element:** `ngCspNonce="__TAURI_STYLE_NONCE__"` on `<wdt-application-root>`, so Angular's run-time styles pass the policy. Do not use Angular `autoCsp`.
+- **Policy violations:** `main.ts` registers a `securitypolicyviolation` listener first, before anything else, and reports every violation to Rust through the WP-0.4c command. A test checks that `index.html` has no `style` attribute.
 - **Language from the start URL** (`?language=en|ru|uk`, D-48 amended by D-57) replaces the `wdt.language` localStorage stand-in. The translation loading order before bootstrap stays as in WP-0.4b.
-- **Title bar first:** Angular renders the real title bar component before anything else, behind the splash content and above it in the stack, so its buttons work during the splash. Wire minimize, maximize and close through the Tauri window API, and keep the drag region. Keep it minimal: no search and no visibility pill (D-57).
+- **Title bar first:** Angular renders the real title bar component before anything else, behind the splash content and above it in the stack, so its buttons work during the splash. Wire minimize, maximize and close through the Tauri window API, and keep the drag region (`data-tauri-drag-region="deep"`). The title bar handles a double click itself (a `mousedown` with `detail` 2, then the event is stopped); in the skeleton it toggles maximize, and WP-3.2 adds GNOME's configured action (D-46). Keep it minimal: no search and no visibility pill (D-57).
 - **Readiness handover:**
   - Subscribe to the WP-0.4c readiness state, observer style with signals or RxJS.
   - When it is `ready` and the placeholder screen has rendered, report "rendered" to Rust and remove the splash with a 150 ms fade.
@@ -30,7 +31,7 @@ The user sees the WDT splash in the main window from its first frame, and never 
   - On `failed`, show a failure view with the reason and a close action.
   - Report frontend errors before ready to Rust through the WP-0.4c command.
   - All texts in en, ru and uk (D-33). New strings go through the existing localization setup.
-- **Startup marks:** report the first splash frame, title bar rendered and splash removed to Rust through the WP-0.4c command, with the names from PERFORMANCE.md.
+- **Startup marks (D-57 point 11):** report `translationsLoaded`, `applicationBootstrapped`, `titleBarRendered` and `mainInterfaceInteractive` to Rust through the WP-0.4c command, and the first contentful paint as two numbers (`startTime` and `performance.now()`).
 - **Lazy routes:** every screen except the placeholder Nearby screen is lazy (D-57). For now that means the route configuration and a test showing that the placeholder is eager.
 - **Canvas color test:** the color in `index.html` equals `bg/canvas` in `design/tokens.json`.
 - **Tests:**

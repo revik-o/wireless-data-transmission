@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.S4a, B none (WP-0.4c starts after FU-21), E none, docs architect (FU-21)
+- In progress by lane: A WP-0.S4a, B WP-0.4c, E none, docs architect (FU-21)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
@@ -16,7 +16,8 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-0.S4a | wdt-android-engineer | implementing (brief WP-0.S4a.md) | `spikes/S4/android/` | on report: code review, commit; the matrix text goes to the architect for CALLS.md
-- FU-21 | wdt-architect | amend D-57 and PERFORMANCE.md with DESKTOP_STARTUP.md and PROFILING_AND_CLOCKS.md facts; decide test-only copyleft tools under D-44 | `docs/architecture/` | commit; then delegate WP-0.4c (brief written meanwhile)
+- FU-21 | wdt-architect | D-57, D-35, D-44, D-58, PERFORMANCE.md done in the working tree; now adding the tray and AppImage decision (FU-19 facts) | `docs/architecture/` | commit when the tray part reports
+- WP-0.4c | wdt-rust-engineer | implementing (brief WP-0.4c.md, updated for FU-21) | `desktop/src-tauri/`, workspace files, `wdt-ipc-contract`, `wdt-window-chrome`, `desktop/README.md` | on report: verify, code review, commit; then WP-0.4f
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -32,7 +33,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | done | 3f92488 | 2 review rounds; no CI yet |
 | 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | done | f17d721 | 3 review rounds; no CI yet |
 | 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |
-| 0.4c | Desktop skeleton: Tauri app, D-57 startup order, IPC round trip | rust | 0.4a, 0.4b, 0.4d | todo | | brief ready; starts after FU-21 |
+| 0.4c | Desktop skeleton: Tauri app, D-57 startup order, IPC round trip | rust | 0.4a, 0.4b, 0.4d | in-progress | | lane B |
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | todo | | brief ready |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c | todo | | |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |

@@ -18,7 +18,7 @@ The desktop app starts as D-57 prescribes. The main window appears at once on th
 - `desktop/src-tauri/`, the Tauri 2 app at the baseline versions (Tauri `=2.13.1`, `tauri-build =2.8.1`; see VERSION_BASELINE.md), as a workspace member that builds the Angular app from `desktop/frontend/`.
 - **Startup order (D-57):**
   - Before the window, only three things run: command-line parsing, the single-instance check (`tauri-plugin-single-instance`, version per the baseline or the researcher), and one settings read. Settings live in a small JSON file in the app config folder, holding window geometry and language and nothing else yet. A missing or corrupt file falls back to defaults.
-  - Then the main window is created in code, not in `tauri.conf.json`, with the saved geometry, `decorations: false`, `background_color` set to the canvas color, and `WebviewUrl::App("index.html?language=<en|ru|uk>")`.
+  - Then the main window is created in code in `setup`, not in `tauri.conf.json` and never inside a synchronous command or event handler (the builder deadlocks there on Windows), with the saved geometry, `decorations: false`, `background_color` set to the canvas color, and `WebviewUrl::App("index.html?language=<en|ru|uk>")`.
   - Everything else runs after the window.
 - **Readiness state:** `starting`, `ready` or `failed`, with a failure reason. It is exposed as an IPC event or Channel, plus a query command for the current state, typed in `wdt-ipc-contract`.
   - A stand-in node task moves to `ready` after its (trivial) start.
@@ -29,16 +29,14 @@ The desktop app starts as D-57 prescribes. The main window appears at once on th
   - one Channel command that streams a few typed progress events and completes, the stand-in for `watch_transfer_progress`.
   - Confirm or rename the provisional IPC names `send_files`, `watch_transfer_progress` and `transfer-state-changed` in your report. Do not implement transfers.
   - Regenerate the bindings. The WP-0.4d guards must stay green.
-- **Capabilities:** a least-privilege capability file. It grants only what the skeleton uses: `core:window:allow-start-dragging` for the title bar drag region, `allow-internal-toggle-maximize`, minimize, maximize, close, the WP-0.4c commands and the event. List every permission in your report with its reason.
-- **Content security policy:** strict, as DESKTOP_STARTUP.md describes. No `unsafe-inline`, so Tauri's style nonce and script hashes apply. No remote origins.
-- **Startup marks (D-57, PERFORMANCE.md DS1 to DS4):** when `WDT_STARTUP_TRACE` is set, write monotonic timestamps on `CLOCK_MONOTONIC` on Linux and `QueryPerformanceCounter` on Windows:
-  - process start;
-  - before window creation;
-  - window created;
-  - page load started;
-  - readiness `ready`;
-  - the frontend-reported marks (first frame of the splash, title bar rendered, splash removed), received through a command.
-  The output is JSON lines in a file whose path is given by the variable. Use the names from PERFORMANCE.md so WP-0.4e can read them.
+- **Capabilities:** a least-privilege capability file. It grants only what the skeleton uses: `core:window:allow-start-dragging` for the drag regions (`data-tauri-drag-region="deep"`), `allow-internal-toggle-maximize`, `allow-toggle-maximize` for the title bar's own double-click handler, minimize, close, the WP-0.4c commands and the event. List every permission in your report with its reason.
+- **Content security policy:** strict, as D-57 point 6 and DESKTOP_STARTUP.md describe. No `unsafe-inline`, so Tauri's style nonce and script hashes apply. No remote origins. A development policy without the nonce for `cargo tauri dev` (D-57).
+- **Startup marks (D-57 point 11, PERFORMANCE.md DS1 to DS4):** when `WDT_STARTUP_TRACE` is set, write monotonic timestamps read through the platform clock call (`clock_gettime(CLOCK_MONOTONIC)` on Linux, `QueryPerformanceCounter` on Windows), never Rust `Instant`.
+  - Rust marks: `processEntered`, `settingsRead`, `windowCreated`, `pageLoadStarted` (content started to arrive) and `nodeReady`.
+  - Frontend marks, received through a command: `translationsLoaded`, `applicationBootstrapped`, `titleBarRendered` and `mainInterfaceInteractive`.
+  - A command takes the first contentful paint report as two numbers (`startTime` and `performance.now()`), and Rust places the paint at its arrival time minus the difference.
+  - A command takes content security policy violations and writes them as `contentSecurityPolicyViolation` entries.
+  - The output is JSON lines in a file whose path is given by the variable.
 - **Canvas color:** one Rust constant, with a test that it equals `bg/canvas` (dark theme) in `design/tokens.json`. WP-0.4f adds the same test for `index.html`.
 - **`desktop/crates/wdt-window-chrome`:** skeleton only. A public type for the title bar button layout, with a unit test. No Windows overlay window and no gdk calls yet; WP-0.S6 and WP-3.1 do those.
 - **`desktop/README.md`:**
