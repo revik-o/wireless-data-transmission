@@ -16,7 +16,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-0.3 | wdt-android-engineer | fixing round 2 (ktlint on build-logic checks nothing; HomeStateHolder reads a snapshot instead of the stream; see reviews/WP-0.3.md) | `android/**` | then review round 3; a third REQUEST_CHANGES escalates to the architect
-- WP-0.3b | wdt-architect, then wdt-android-engineer | architect picks the API 19 API-usage check for `core/*` and `presentation` (D-51's lint approach does not work: JVM modules have no minSdk; proposal animalsniffer with API 19 signatures) | none yet | architect decision, then brief WP-0.3b in lane A
+- WP-0.3b | wdt-researcher | D-56 decided (Animal Sniffer, API 19 signature, TestKit self-test); researcher verifying plugin version, license, Java 17 class support, task names and the signature artifact | none | then brief WP-0.3b in lane A after WP-0.3 commits; on commit, CLAUDE.md static checks become `./gradlew lint detekt ktlintCheck animalsnifferMain` (task name per the researcher)
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -28,7 +28,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.1 | Repository restructure | devops | | done | e44a4ab | no CI yet (WP-0.5); 1 review round, nits applied |
 | 0.2 | Version baseline | researcher | | done | 1beebb8 | 2 review rounds; toolchain AGP 9.4.1 fallback, 9.5.3 candidate |
 | 0.3 | Android build skeleton | android | 0.2 | in-progress | | |
-| 0.3b | API 19 API-usage guard for core modules (D-51) | android | 0.3 | todo | | needs architect choice |
+| 0.3b | API 19 API-usage guard for JVM modules (D-56) | android | 0.3 | todo | | D-56 decided; research pending |
 | 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | done | 3f92488 | 2 review rounds; no CI yet |
 | 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | done | f17d721 | 3 review rounds; no CI yet |
 | 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |
@@ -110,6 +110,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: WP-0.3 review round 2 REQUEST_CHANGES (build-logic ktlint checks nothing; HomeStateHolder snapshot). D-56 committed: Animal Sniffer replaces the D-51 lint guard.
 - 2026-12-14: FU-10 baseline committed; multidex removal version unverified (FU-11).
 - 2026-12-14: D-51 to D-55 committed (4221471). CLAUDE.md rule 2 and Android commands updated; CODING_STYLE.md constants, instrumented test names, D-50 observer examples and the Cargo.lock note applied (FU-8 done). Owner question Q-35 (package base).
 - 2026-12-14: second usage limit stopped the WP-0.3 review and the architect's WP-0.3 conflict decisions; both resumed after the reset.
