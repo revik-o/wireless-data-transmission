@@ -8,14 +8,14 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.3 (android), B none, E none, docs none
+- In progress by lane: A WP-0.3 (android), B none (WP-0.4c blocked on Q-29; spikes need the Tauri app), E none, docs architect D-49 amendment
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- D-49 wording | wdt-architect (next docs task) | also record the nested-Option and alias rules from WP-0.4d; replace the Option-export sentence: an `Option` field always exports as `field?: T | null` (specta-serde 0.0.16); a required `T | null` only comes from f32/f64 or a type override; omission is enforced by a source scan; any `rename` attribute (field or container) is banned in wdt-ipc-contract; Option in a tuple position is banned; container `tag` and `content` values exempt from the identifier rule | none | run with the next architect task
+- D-49 wording | wdt-architect (running) | also record the nested-Option and alias rules from WP-0.4d; replace the Option-export sentence: an `Option` field always exports as `field?: T | null` (specta-serde 0.0.16); a required `T | null` only comes from f32/f64 or a type override; omission is enforced by a source scan; any `rename` attribute (field or container) is banned in wdt-ipc-contract; Option in a tuple position is banned; container `tag` and `content` values exempt from the identifier rule | `docs/architecture/**` | commit as `docs:` when reported
 - WP-0.3 | wdt-android-engineer | implementing (resumed after a usage limit; told to add D-50 Kotlin EventStream with lag reporting and the D-48 locale list check) | `android/**` | wait for the report, verify scope, then code review
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
