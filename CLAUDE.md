@@ -7,7 +7,7 @@ This file is loaded by every agent. Keep it short. Details live in `docs/`.
 ## Non-negotiable code rules (full guide: `docs/style/CODING_STYLE.md`)
 
 1. No comments in source code. None: no line, block, doc, KDoc, rustdoc, TODO, license header or commented-out code. Explanations go to `docs/`. The style gate (`tools/style-gate`) enforces this on every edit.
-2. Full, unabbreviated names for everything we declare: `deviceIdentifier` not `deviceId`, `connection` not `conn`, `maximumParallelStreams` not `MAX_STREAMS`. Allowed acronyms are listed in `tools/style-gate/configuration.json`.
+2. Full, unabbreviated names for everything we declare: `deviceIdentifier` not `deviceId`, `connection` not `conn`, `maximumParallelStreams` not `maxStreams`, and for Kotlin and Rust constants `MAXIMUM_PARALLEL_STREAMS` not `MAX_STREAMS`. Allowed acronyms are listed in `tools/style-gate/configuration.json`.
 3. Kotlin lambdas always name their parameter. Never use the implicit `it`.
 4. DRY, KISS, Single Responsibility: one reason to change per class, file and module. No `Utils`, `Helper`, `Manager` grab-bags.
 5. Observer style for anything that changes over time: `subscribe()` returns a stream, then operators are chained. Kotlin Flow, Rust `Stream`, Angular signals and RxJS.
@@ -56,17 +56,17 @@ Phase 0 work packages create these commands. When a command changes, the enginee
 
 | Purpose | Command |
 |---|---|
-| Android unit tests, both flavors | `cd android && ./gradlew testLegacyDebugUnitTest testModernDebugUnitTest` |
-| Android static checks | `cd android && ./gradlew lint detekt ktlintCheck` |
+| Android unit tests, all modules, both flavors | `cd android && ./gradlew test` |
+| Android static checks | `cd android && ./gradlew lint detekt ktlintCheck` (lint runs all four variants) |
 | Android build, both flavors | `cd android && ./gradlew assembleLegacyDebug assembleModernDebug` |
-| Android instrumented tests | `cd android && ./gradlew connectedLegacyDebugAndroidTest` on an API 19 emulator, `connectedModernDebugAndroidTest` on API 37 |
+| Android instrumented tests | `cd android && ANDROID_SERIAL=<API 19 emulator> ./gradlew connectedLegacyDebugAndroidTest`, then `ANDROID_SERIAL=<API 37 emulator> ./gradlew connectedModernDebugAndroidTest` (`ANDROID_SERIAL` is needed when more than one device is connected; AVDs `WDT_API_19` and `Medium_Phone_API_37.0`) |
 | Android screenshots | `cd android && ./gradlew recordRoborazziModernDebug recordRoborazziLegacyDebug` |
 | Rust tests and checks | `cd desktop && cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check` |
 | Frontend tests and checks | `cd desktop/frontend && npm run lint && npm test && npm run e2e` |
 | Desktop app dev run | `cd desktop && cargo tauri dev` |
 | Interop suite | `cd desktop && cargo build -p wdt-cli`, then `cd android && ./gradlew :core:interop-tests:test` |
 | Reliability lab, CI scenarios | `python3 tools/transfer-lab/transfer_lab.py run --suite ci` (Linux, needs the network namespace setup in `tools/transfer-lab/README.md`) |
-| Style gate | `python3 tools/style-gate/style_gate.py check --changed --scope=<your lane path>` |
+| Style gate | `python3 tools/style-gate/style_gate.py check --changed --scope=<your lane path>` (this host has no pip: install `tools/style-gate/requirements.txt` into the scratchpad and set `PYTHONPATH`, see LESSONS_LEARNED.md) |
 | Branch guard dry run | `python3 tools/branch-guard/branch_guard.py check "<command>"` |
 
 ## Workflow

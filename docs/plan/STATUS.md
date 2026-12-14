@@ -8,15 +8,14 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.3 (android, in review), B none (WP-0.4c blocked on Q-29; spikes need the Tauri app), E none, docs architect on WP-0.3 conflicts
+- In progress by lane: A WP-0.3 (android, in review), B none (WP-0.4c blocked on Q-29; spikes need the Tauri app), E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.3 | wdt-android-engineer | fixing round 1 (UI module tests, UserText for diagnostics, named lambda parameters, detekt config; see reviews/WP-0.3.md) | `android/**` | then review round 2; commit once the architect has settled the conflicts below
-- WP-0.3 conflicts | wdt-architect | docs task: JDK 21 Gradle daemon vs D-39, compileSdk 37.1, package base `com.revik.wdt` vs application ID, ktlint SCREAMING_SNAKE constants vs CODING_STYLE.md, camelCase instrumented test names, legacy multidex end of life in AGP 11, `androidx.tracing` pin | `docs/architecture/**` | commit as `docs:`; then apply style and command changes
+- WP-0.3 | wdt-android-engineer | fixing round 1 (UI module tests, UserText for diagnostics, named lambda parameters, detekt config; plus D-51 lint NewApi on core modules with a java.time proof; see reviews/WP-0.3.md) | `android/**` | then review round 2, commit
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -109,6 +108,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: D-51 to D-55 committed (4221471). CLAUDE.md rule 2 and Android commands updated; CODING_STYLE.md constants, instrumented test names, D-50 observer examples and the Cargo.lock note applied (FU-8 done). Owner question Q-35 (package base).
 - 2026-12-14: second usage limit stopped the WP-0.3 review and the architect's WP-0.3 conflict decisions; both resumed after the reset.
 - 2026-12-14: D-49 revised to the WP-0.4d guard rules (accepted the consequence: no floating-point fields in IPC types).
 - 2026-12-14: WP-0.4d committed as 3ed35c0 after 2 review rounds (tuple-position Option escaped the first text scanner; rewritten on syn).
@@ -135,7 +135,8 @@ Newest first. One line per event: date, WP, what happened.
 - FU-3 (wdt-researcher, after WP-0.2): R-1 Google Play policies (SEND_SMS, READ_CALL_LOG, connectedDevice foreground service, battery optimization, two minSdk bundles, Play on API 19 to 23, Play App Signing with the owner's key); R-2 F-Droid reproducible builds and oldest client Android; R-3 requestLegacyExternalStorage on API 29 with targetSdk 37, legacy photo picker on API 19; R-4 Tauri frameless window (snap layouts hit test, resize, shadow, Linux move and resize, XDG button layout); R-5 Linux idle-sleep inhibitor, PowerSetRequest on Modern Standby; R-6 localization tooling (Angular runtime ICU, Fluent, NSIS and WiX ru/uk, generateLocaleConfig, Cyrillic in Inter and JetBrains Mono).
 - FU-5 (wdt-researcher, after FU-3): VERSION_BASELINE.md Pins table per D-38 (legacy AndroidX, AGP 9.4.1, Gradle 9.8.1, JDK 17, TypeScript 6.0.x, detekt alpha.8, specta trio); BouncyCastle to jdk15to18 (D-42); rows for navigation3-ui and adaptive Navigation 3; ktlint Gradle plugin license and ktlint 2.0 support; Style Dictionary 5 header option; specta rc.29 override for the 64-bit newtype; binding-generator.md impact moves derives to wdt-ipc-contract; DESIGN_TOKENS.md Style Dictionary 5 goes to FU-2.
 - FU-7 became WP-0.4d. Was: (wdt-rust-engineer, lane B): D-49 extends the `wdt-ipc-contract` guard test to fail on a `T | null` property not marked optional, and forbids per-field `rename` attributes there.
-- FU-8 (orchestrator): CODING_STYLE.md section 2 sentence on the `Cargo.lock` header, and section 5 observer examples matching D-50 (texts in the FU-6 report: Kotlin `transform` over `EventStreamOutcome`, Rust `filter_map(|event_outcome| ready(event_outcome.ok()))`). No agent lane covers `docs/style/`; apply after WP-0.3 so the Kotlin example matches the real API.
+- FU-8 done 2026-12-14. Was (orchestrator): CODING_STYLE.md section 2 sentence on the `Cargo.lock` header, and section 5 observer examples matching D-50 (texts in the FU-6 report: Kotlin `transform` over `EventStreamOutcome`, Rust `filter_map(|event_outcome| ready(event_outcome.ok()))`). No agent lane covers `docs/style/`; apply after WP-0.3 so the Kotlin example matches the real API.
+- FU-10 (wdt-researcher): VERSION_BASELINE.md per D-39, D-51, D-52, D-55 and the WP-0.3 review: AGP 9.5.3 adopted (pin ends), JDK split into daemon 21 and toolchain 17, compileSdk 37.1, tracing 1.2.0 platform pin, multidex deprecation with a primary source for the removal version, legacy test pins (runner 1.6.2, core 1.6.1, ext junit 1.2.1), modern test libraries, junit 4.13.2, coroutines-test 1.11.0, activity-compose, lifecycle-runtime-compose, Robolectric 4.18.1, foojay resolver 1.0.0, androidx.core 1.19.1 in modern; note that CI must not install the metrics-collecting Android CLI that sdkmanager downloads.
 - FU-9 done in 2b9671c. Was: VERSION_BASELINE.md add `gdk` 0.19.0 as direct dependency, `@angular/localize` 22.3.3, the Fluent crates and `sys-locale`; correct `tao` to Apache-2.0 only; note `ashpd` not adopted; find the AGP 9 name of the setting that limits packaged locales.
 - WP-0.5 brief additions from WP-0.4b review: npm license allow list must cover `caniuse-lite` (CC-BY-4.0, build-time data; ask the architect to amend D-44); decide an npm install-script allow list (esbuild, `@parcel/watcher`, lmdb, msgpackr-extract); `npm run e2e` downloads Chromium (cache it).
 - WP-0.4c brief additions: the effective language comes from Rust (D-48), replacing the `wdt.language` localStorage stand-in; confirm or rename the provisional IPC names `send_files`, `watch_transfer_progress`, `transfer-state-changed`.

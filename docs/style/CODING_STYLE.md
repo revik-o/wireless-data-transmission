@@ -23,6 +23,7 @@ Instead:
 - Encode rules in types (sealed hierarchies, enums, value classes) and in tests whose names state the rule.
 - Put rationale in `docs/architecture/DECISIONS.md` or the feature specs.
 - Configure generators to emit no comments. If one cannot, exclude its output folder in `tools/style-gate/configuration.json` and say why in VERSION_BASELINE.md.
+- Cargo's lock file is the one generated file with a fixed comment: `desktop/Cargo.lock` begins with Cargo's two-line `#` header, which Cargo writes on every run and cannot turn off. The style gate does not scan it, and VERSION_BASELINE.md records the exception.
 - Lint suppressions use annotations or attributes (`@Suppress("...")`, `#[allow(...)]`), never comment directives. Prefer fixing the cause.
 
 ## 3. Names
@@ -34,9 +35,10 @@ We read "fully qualified names" as complete, unabbreviated, intention-revealing 
 - Not: `id`, `ctx`, `cfg`, `msg`, `btn`, `idx`, `tmp`, `err`, `req`, `res`, `conn`, `dev`, `info`, `util`, `mgr`, `max`, `min`, single letters, or Hungarian prefixes.
 - Allowed acronyms are listed in `tools/style-gate/configuration.json` (`tcp`, `udp`, `url`, `uuid`, `json`, `qr`, `sas`, `ui`, `os`, `api`...). Write them as words in camelCase: `qrCodeScanner`, `tcpPort`, `uuidGenerator`.
 - Units go into the name: `timeoutMilliseconds`, `sizeBytes`, `speedBytesPerSecond`.
+- Constants: Kotlin `const val` and Rust `const` and `static` use SCREAMING_SNAKE_CASE, as ktlint and rustc require, with full words: `MAXIMUM_PARALLEL_STREAMS`, not `MAX_STREAMS`. TypeScript constants use camelCase: `maximumParallelStreams`. Prefer a named constant to an unexplained literal (D-54).
 - Booleans read as statements: `isTrusted`, `hasPendingChunks`, `shouldAutoAccept`.
 - Kotlin lambdas always name their parameter. Never use the implicit `it`.
-- Test names state behavior: Kotlin `` fun `rejects relative path with parent directory component`() ``, Rust `fn rejects_relative_path_with_parent_directory_component()`, TypeScript `test('shows the transfer as paused when the peer pauses', ...)`.
+- Test names state behavior: Kotlin `` fun `rejects relative path with parent directory component`() ``, Rust `fn rejects_relative_path_with_parent_directory_component()`, TypeScript `test('shows the transfer as paused when the peer pauses', ...)`. Android instrumented tests (`src/androidTest*`) use camelCase sentence names without backticks, because DEX files below API 30 forbid spaces in method names: `fun rejectsRelativePathWithParentDirectoryComponent()` (D-54).
 
 ## 4. Builder style
 
@@ -115,20 +117,17 @@ The pattern is `subscribe()` followed by a chain of operators.
 
 ### Kotlin
 
+`EventStream` (D-50) keeps one bounded buffer per event type, `publish` never suspends, and `subscribe<E>()` returns `Flow<EventStreamOutcome<E>>`: either `ReceivedEvent` or `EventStreamLagged(skippedEventCount)`. A consumer that must not miss events resynchronizes from state on a lag notice; a consumer of progress may skip it.
+
 ```kotlin
-class EventStream<BaseEvent : Any> {
-    private val mutableEvents = MutableSharedFlow<BaseEvent>(extraBufferCapacity = 64)
-
-    val events: SharedFlow<BaseEvent> = mutableEvents.asSharedFlow()
-
-    suspend fun publish(event: BaseEvent) = mutableEvents.emit(event)
-
-    inline fun <reified SpecificEvent : BaseEvent> subscribe(): Flow<SpecificEvent> =
-        events.filterIsInstance<SpecificEvent>()
-}
-
 transferEventStream
     .subscribe<TransferProgressChanged>()
+    .transform { eventStreamOutcome ->
+        when (eventStreamOutcome) {
+            is ReceivedEvent -> emit(eventStreamOutcome.event)
+            is EventStreamLagged -> Unit
+        }
+    }
     .filter { transferProgressChanged -> transferProgressChanged.transferIdentifier == transferIdentifier }
     .map { transferProgressChanged -> transferProgressChanged.toSendingViewState() }
     .onEach { sendingViewState -> mutableViewState.value = sendingViewState }
@@ -142,6 +141,7 @@ State is a `StateFlow` and is never mutated from outside its owner.
 ```rust
 let mut progress_views = event_stream
     .subscribe::<TransferProgressChanged>()
+    .filter_map(|event_outcome| ready(event_outcome.ok()))
     .filter(move |transfer_progress_changed| ready(transfer_progress_changed.transfer_identifier == transfer_identifier))
     .map(TransferProgressView::from);
 
