@@ -33,7 +33,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | done | 3f92488 | 2 review rounds; no CI yet |
 | 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | done | f17d721 | 3 review rounds; no CI yet |
 | 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |
-| 0.4c | Desktop skeleton: Tauri app and IPC round trip | rust | 0.4a, 0.4b | todo | | WebKitGTK installed; brief after D-57 research |
+| 0.4c | Desktop skeleton: Tauri app, D-57 startup order, IPC round trip | rust | 0.4a, 0.4b, 0.4d | todo | | brief ready; starts after FU-21 |
+| 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | todo | | brief ready |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c | todo | | |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
@@ -172,6 +173,6 @@ Newest first. One line per event: date, WP, what happened.
 - Q-31 (SessionStart hook) not added: the Claude settings folder is owner-only and protected; the owner may add it.
 - FU-9 done in 2b9671c. Was: VERSION_BASELINE.md add `gdk` 0.19.0 as direct dependency, `@angular/localize` 22.3.3, the Fluent crates and `sys-locale`; correct `tao` to Apache-2.0 only; note `ashpd` not adopted; find the AGP 9 name of the setting that limits packaged locales.
 - WP-0.5 brief additions from WP-0.4b review: npm license allow list must cover `caniuse-lite` (CC-BY-4.0, build-time data; ask the architect to amend D-44); decide an npm install-script allow list (esbuild, `@parcel/watcher`, lmdb, msgpackr-extract); `npm run e2e` downloads Chromium (cache it).
-- WP-0.4c brief additions: the effective language comes from Rust (D-48), replacing the `wdt.language` localStorage stand-in; confirm or rename the provisional IPC names `send_files`, `watch_transfer_progress`, `transfer-state-changed`.
+- WP-0.4c brief additions (applied in the brief 2026-12-14): the effective language comes from Rust (D-48), replacing the `wdt.language` localStorage stand-in; confirm or rename the provisional IPC names `send_files`, `watch_transfer_progress`, `transfer-state-changed`.
 - FU-2 addition: DESIGN_INVENTORY.md gap for the narrow window layout and Linux edge resize handles.
 - FU-4 done (D-38 to D-44). Was: (architect, after WP-0.2): decide detekt 2.0.0-alpha vs 1.23.8, build JDK, Navigation 3 vs navigation-compose, bcprov-jdk18on vs jdk15to18, binding generator specta (pre-release) and `rename_all_fields = "camelCase"` on wire enums.
