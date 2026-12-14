@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.3b (android, in progress), B none (WP-0.4c unblocked; brief waits for D-57), E none, docs architect (FU-14, D-57, OR-1) and researcher (OR-3)
+- In progress by lane: A WP-0.3b (android, in progress), B none (WP-0.4c unblocked; brief waits for D-57), E none, docs architect (FU-14, D-57, OR-1)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
@@ -17,7 +17,6 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 
 - WP-0.3b | wdt-code-reviewer | review round 2 | 18 `android/` paths including the owner's `gradle.properties` line | on APPROVE commit; CLAUDE.md static checks gain `animalsnifferMain`; baseline rows; lesson
 - FU-14, D-57, OR-1 | wdt-architect | folding owner answers; deciding desktop cold start with in-window splash (D-57); proposing performance budgets (D-58, PERFORMANCE.md) and a profiling and optimisation phase | `docs/architecture/` | commit as docs; apply MASTER_PLAN text; then brief WP-0.4c
-- OR-3 | wdt-researcher | developer prerequisites for Debian, Arch, Fedora and Windows, plus Android and tool chains | `docs/research/DEVELOPER_PREREQUISITES.md` | commit as docs; WP-0.4c turns it into READMEs
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -153,6 +152,8 @@ Newest first. One line per event: date, WP, what happened.
 - OR-2 (owner request 2026-12-14, architect then WP-0.4c): fast desktop cold start with a splash screen drawn inside the main window itself, no separate small splash window; everything else loads behind it until the app is fully ready. Becomes D-57 before the WP-0.4c brief.
 - OR-3 (owner answer to Q-29, 2026-12-14): document the Linux build prerequisites in the README for Debian, Arch Linux and Fedora. The researcher verifies the package names; WP-0.4c writes `desktop/README.md`.
 - FU-14 (wdt-architect): fold the owner's answers into decisions: Q-23 option B into D-35; Q-35 makes `com.revik.wdt` final in D-53; Q-32 Google Play is deferred (no Play work in v2.0 for now; D-29, D-45); Q-24, Q-25, Q-26, Q-33, Q-34 confirm the defaults; Q-27 the owner reviews ru and uk strings later; Q-22 accepted.
+- FU-15 (wdt-architect, after FU-14): license policy for system libraries loaded at run time. The Linux tray uses `libayatana-appindicator` (GPL-3.0-only on Arch) through the distribution, not copied into the repository. Decide whether D-44 covers system libraries, and whether an owner question is needed (DEVELOPER_PREREQUISITES.md).
+- OR-3 research done 2026-12-14 (DEVELOPER_PREREQUISITES.md): Debian 13 built; Arch, Fedora 45 and Windows from package indexes and docs only. WP-0.4c writes the READMEs from it and states which platforms were not built.
 - Q-31 (SessionStart hook) not added: the Claude settings folder is owner-only and protected; the owner may add it.
 - FU-9 done in 2b9671c. Was: VERSION_BASELINE.md add `gdk` 0.19.0 as direct dependency, `@angular/localize` 22.3.3, the Fluent crates and `sys-locale`; correct `tao` to Apache-2.0 only; note `ashpd` not adopted; find the AGP 9 name of the setting that limits packaged locales.
 - WP-0.5 brief additions from WP-0.4b review: npm license allow list must cover `caniuse-lite` (CC-BY-4.0, build-time data; ask the architect to amend D-44); decide an npm install-script allow list (esbuild, `@parcel/watcher`, lmdb, msgpackr-extract); `npm run e2e` downloads Chromium (cache it).
