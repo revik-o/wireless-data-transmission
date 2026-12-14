@@ -124,6 +124,7 @@ Checked 2026-12-14. AndroidX rows: manifest minSdk read from the AAR of that exa
 | androidx.test:core | modern 1.7.0; legacy 1.6.1 `strictly` | 1.7.0: 2025-07-30; 1.6.1: 2024-06-26 | Apache-2.0 | 1.7.0: 21; 1.6.1: 19 | Instrumented and Robolectric tests | Same |
 | androidx.test.ext:junit | modern 1.3.0; legacy 1.2.1 `strictly` | 1.3.0: 2025-07-30; 1.2.1: 2024-06-26 | Apache-2.0 | 1.3.0: 21; 1.2.1: 19 | Instrumented tests | Same |
 | androidx.compose.ui:ui-test-junit4 | 1.13.1 | 2026-12-02 | Apache-2.0 | 24 | Modern only | Latest stable; no legacy use |
+| androidx.compose.ui:ui-test-manifest | 1.13.1 | 2026-12-02 | Apache-2.0 | 24 | Modern only, `debugImplementation` in `ui-modern` for Robolectric Compose tests | Same release as the other Compose UI artifacts. Its exported test `ComponentActivity` entry is merged into the modern debug APK only, never into release (WP-0.3 review) |
 | androidx.activity:activity-compose | 1.13.0 | 2026-03-11 | Apache-2.0 | 23 | Modern only | Latest stable; the legacy flavor uses `activity` 1.9.3 |
 | androidx.lifecycle:lifecycle-runtime-compose | 2.11.1 | 2026-11-19 | Apache-2.0 | 23 | Modern only | Latest stable |
 | junit:junit | 4.13.2 | 2021-02-13 | Eclipse Public License 1.0 (POM) | none (plain JAR) | Unit tests of every module | Latest and final 4.x. EPL-1.0 is weak copyleft, not Apache-2.0 or MIT. It is a test-only dependency that never enters an APK or installer, so D-44's rule for shipped code does not apply, but flag it for the supply chain check of WP-0.5 |

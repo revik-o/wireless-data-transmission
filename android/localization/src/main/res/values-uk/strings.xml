@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="placeholder_home">Тут з’являться пристрої поблизу</string>
+    <string name="session_status_idle">Сесія неактивна</string>
+    <string name="session_status_connecting">Підключення до %1$s</string>
+    <string name="session_status_established">Підключено до %1$s за протоколом %2$d</string>
+</resources>

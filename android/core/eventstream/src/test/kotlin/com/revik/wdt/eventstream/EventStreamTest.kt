@@ -1,0 +1,213 @@
+package com.revik.wdt.eventstream
+
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+private sealed interface TestEvent
+
+private data class TextEvent(
+    val text: String,
+) : TestEvent
+
+private data class NumberEvent(
+    val number: Int,
+) : TestEvent
+
+private data class TransferCompleted(
+    val transferIdentifier: Int,
+) : TestEvent
+
+private abstract class AbstractEvent : TestEvent
+
+private data class ProgressChanged(
+    val transferredBytes: Int,
+) : TestEvent
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class EventStreamTest {
+    @Test
+    fun `events reach only subscribers of their type`() =
+        runTest {
+            val eventStream = EventStream<TestEvent>()
+            val receivedTexts = mutableListOf<EventStreamOutcome<TextEvent>>()
+            val receivedNumbers = mutableListOf<EventStreamOutcome<NumberEvent>>()
+            collectIn(this, eventStream.subscribe<TextEvent>(), receivedTexts)
+            collectIn(this, eventStream.subscribe<NumberEvent>(), receivedNumbers)
+
+            eventStream.publish(TextEvent(text = "first"))
+            runCurrent()
+
+            assertEquals(listOf<EventStreamOutcome<TextEvent>>(ReceivedEvent(TextEvent(text = "first"))), receivedTexts)
+            assertEquals(emptyList<EventStreamOutcome<NumberEvent>>(), receivedNumbers)
+        }
+
+    @Test
+    fun `operators chain on the subscribed stream`() =
+        runTest {
+            val eventStream = EventStream<TestEvent>()
+            val evenNumbers = mutableListOf<Int>()
+            eventStream
+                .subscribe<NumberEvent>()
+                .filterIsInstance<ReceivedEvent<NumberEvent>>()
+                .map { receivedEvent -> receivedEvent.event.number }
+                .onEach { number -> if (number % 2 == 0) evenNumbers.add(number) }
+                .launchIn(backgroundScope)
+            runCurrent()
+
+            eventStream.publish(NumberEvent(number = 1))
+            eventStream.publish(NumberEvent(number = 2))
+            runCurrent()
+
+            assertEquals(listOf(2), evenNumbers)
+        }
+
+    @Test
+    fun `publishing without subscribers returns zero`() {
+        val eventStream = EventStream<TestEvent>()
+
+        assertEquals(0, eventStream.publish(TextEvent(text = "nobody listens")))
+    }
+
+    @Test
+    fun `publishing returns the number of subscribers of the type`() =
+        runTest {
+            val eventStream = EventStream<TestEvent>()
+            collectIn(this, eventStream.subscribe<TextEvent>(), mutableListOf())
+            collectIn(this, eventStream.subscribe<TextEvent>(), mutableListOf())
+
+            assertEquals(2, eventStream.publish(TextEvent(text = "two listeners")))
+        }
+
+    @Test
+    fun `slow subscriber learns the exact count of missed events`() =
+        runTest {
+            val eventStream = EventStream<TestEvent>(capacityPerEventType = 4)
+            val outcomes = mutableListOf<EventStreamOutcome<ProgressChanged>>()
+            collectIn(this, eventStream.subscribe<ProgressChanged>(), outcomes)
+
+            repeat(6) { transferredBytes -> eventStream.publish(ProgressChanged(transferredBytes)) }
+            runCurrent()
+
+            val expectedOutcomes =
+                listOf<EventStreamOutcome<ProgressChanged>>(EventStreamLagged(skippedEventCount = 2L)) +
+                    (2..5).map { transferredBytes -> ReceivedEvent(ProgressChanged(transferredBytes)) }
+            assertEquals(expectedOutcomes, outcomes)
+        }
+
+    @Test
+    fun `a burst of one event type does not evict another type`() =
+        runTest {
+            val eventStream = EventStream<TestEvent>(capacityPerEventType = 4)
+            val completions = mutableListOf<EventStreamOutcome<TransferCompleted>>()
+            collectIn(this, eventStream.subscribe<TransferCompleted>(), completions)
+            collectIn(this, eventStream.subscribe<ProgressChanged>(), mutableListOf())
+
+            eventStream.publish(TransferCompleted(transferIdentifier = 5))
+            repeat(64) { transferredBytes -> eventStream.publish(ProgressChanged(transferredBytes)) }
+            runCurrent()
+
+            assertEquals(
+                listOf<EventStreamOutcome<TransferCompleted>>(ReceivedEvent(TransferCompleted(transferIdentifier = 5))),
+                completions,
+            )
+        }
+
+    @Test
+    fun `subscribing to an interface fails immediately`() {
+        val eventStream = EventStream<TestEvent>()
+
+        assertFailsWith<IllegalArgumentException> { eventStream.subscribe<TestEvent>() }
+    }
+
+    @Test
+    fun `publishing returns zero after the only collector is cancelled`() =
+        runTest {
+            val eventStream = EventStream<TestEvent>()
+            val collector = collectIn(this, eventStream.subscribe<TextEvent>(), mutableListOf())
+            assertEquals(1, eventStream.publish(TextEvent(text = "while collecting")))
+
+            collector.cancel()
+            runCurrent()
+
+            assertEquals(0, eventStream.publish(TextEvent(text = "after cancellation")))
+        }
+
+    @Test
+    fun `subscribing without collecting registers nobody`() {
+        val eventStream = EventStream<TestEvent>()
+
+        eventStream.subscribe<TextEvent>()
+
+        assertEquals(0, eventStream.publish(TextEvent(text = "no collector")))
+    }
+
+    @Test
+    fun `subscribing to an abstract class fails immediately`() {
+        val eventStream = EventStream<TestEvent>()
+
+        assertFailsWith<IllegalArgumentException> { eventStream.subscribe<AbstractEvent>() }
+    }
+
+    @Test
+    fun `concurrent publishers deliver every event in publish order per publisher`() =
+        runBlocking {
+            val publisherCount = 4
+            val eventsPerPublisher = 1_000
+            val eventStream = EventStream<TestEvent>(capacityPerEventType = publisherCount * eventsPerPublisher)
+            val received =
+                async(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+                    eventStream.subscribe<ProgressChanged>().take(publisherCount * eventsPerPublisher).toList()
+                }
+
+            val publishers =
+                (0 until publisherCount).map { publisherIndex ->
+                    launch(Dispatchers.Default) {
+                        repeat(eventsPerPublisher) { sequencePosition ->
+                            eventStream.publish(ProgressChanged(publisherIndex * eventsPerPublisher + sequencePosition))
+                        }
+                    }
+                }
+            publishers.joinAll()
+            val outcomes = withTimeout(RECEIVE_TIMEOUT_MILLISECONDS) { received.await() }
+
+            val transferredBytes = outcomes.map { outcome -> (outcome as ReceivedEvent).event.transferredBytes }
+            assertEquals((0 until publisherCount * eventsPerPublisher).toSet(), transferredBytes.toSet())
+            (0 until publisherCount).forEach { publisherIndex ->
+                val publisherBytes = transferredBytes.filter { bytes -> bytes / eventsPerPublisher == publisherIndex }
+                assertEquals(publisherBytes.sorted(), publisherBytes)
+            }
+        }
+
+    private fun <SpecificEvent> collectIn(
+        scope: TestScope,
+        outcomes: Flow<EventStreamOutcome<SpecificEvent>>,
+        destination: MutableList<EventStreamOutcome<SpecificEvent>>,
+    ): Job =
+        scope.backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            outcomes.collect { outcome -> destination.add(outcome) }
+        }
+
+    private companion object {
+        const val RECEIVE_TIMEOUT_MILLISECONDS = 10_000L
+    }
+}

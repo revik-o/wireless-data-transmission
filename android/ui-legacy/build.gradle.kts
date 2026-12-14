@@ -1,0 +1,17 @@
+plugins {
+    id("wdt.android-library")
+    id("wdt.legacy-pins")
+    id("wdt.metro")
+}
+
+android {
+    namespace = "com.revik.wdt.legacy"
+}
+
+dependencies {
+    api(project(":localization"))
+    api(legacyLibs.androidx.appcompat)
+    implementation(legacyLibs.androidx.activity)
+    implementation(legacyLibs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.kotlinx.coroutines.android)
+}

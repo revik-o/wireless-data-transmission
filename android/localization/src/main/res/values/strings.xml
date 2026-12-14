@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Wireless Data Transmission</string>
+    <string name="placeholder_home">Nearby devices will appear here</string>
+    <string name="session_status_idle">Session idle</string>
+    <string name="session_status_connecting">Connecting to %1$s</string>
+    <string name="session_status_established">Connected to %1$s with protocol %2$d</string>
+</resources>
