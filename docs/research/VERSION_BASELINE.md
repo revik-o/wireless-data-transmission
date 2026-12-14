@@ -148,6 +148,8 @@ All crate rows were read from the crates.io API (newest non-yanked, non-prerelea
 | snow | 0.10.3 | 2026-12-01 | Apache-2.0 OR MIT | 1.87 | Noise XX |
 | blake3 | 1.8.9 | 2026-12-01 | CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception | none stated | CC0 is public-domain dedication, acceptable |
 | bon | 3.10.3 | 2026-10-23 | MIT OR Apache-2.0 | 1.88 | Builders |
+| syn | 3.0.10 | from the lock file (WP-0.4d) | MIT OR Apache-2.0 | | Dev-dependency of `wdt-ipc-contract` only, features `full` and `visit`, for the contract guard tests; already locked through `bon-macros`, latest per `cargo search` on 2026-12-14 |
+| proc-macro2 | 1.0.107 | from the lock file (WP-0.4d) | MIT OR Apache-2.0 | | Dev-dependency of `wdt-ipc-contract` only, feature `span-locations` for line numbers in guard messages; never reaches shipped builds |
 | thiserror | 2.0.21 | 2026-09-23 | MIT OR Apache-2.0 | 1.77 | |
 | serde | 1.0.230 | 2026-12-08 | MIT OR Apache-2.0 | 1.71 | |
 | serde_json | 1.0.157 | 2026-12-07 | MIT OR Apache-2.0 | 1.71 | |

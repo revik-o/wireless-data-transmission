@@ -19,6 +19,7 @@ bon = "3.10.3"
 blake3 = "1.8.9"
 clap = { version = "4.6.10", features = ["derive"] }
 futures = "0.3.34"
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
@@ -26,6 +27,7 @@ snow = "0.10.3"
 specta = { version = "=2.0.0-rc.29", features = ["derive"] }
 specta-serde = "=0.0.16"
 specta-typescript = "=0.0.16"
+syn = { version = "3.0.10", features = ["full", "visit"] }
 thiserror = "2.0.21"
 tokio = "1.54.2"
 tokio-stream = { version = "0.1.19", features = ["sync"] }

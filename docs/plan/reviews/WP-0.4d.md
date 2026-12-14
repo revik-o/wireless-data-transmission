@@ -44,4 +44,16 @@ Orchestrator direction: rewrite the two Rust-source guards on `syn` (dev-depende
 
 ## wdt-code-reviewer, round 2
 
-Pending.
+Verdict: APPROVE
+
+- Newtype probe caught by the nullable guard (alias `DisplayLabel = string | null`) and the optional-field guard (tuple field contains Option).
+- Mutation runner: 15 of 15 caught, including the three round 1 misses (tuple variant, qualified `std::option::Option`, `cfg_attr` rename) and the two new rules (nested Option, alias hiding an Option).
+- `Cargo.lock`: no `[[package]]` added or removed; `syn` and `proc-macro2` already locked at their latest versions; `span-locations` only through a dev-dependency.
+- The two extra rules fit D-49's intent ("Option never encodes three states", "Rust never sends null").
+- Checks: 87 workspace tests, clippy, fmt, style gate (7 files) pass; `src/` and `ipc-contract.ts` identical to HEAD.
+
+Non-blocking: long-function suspects `nullable_declarations` (about 44 lines), `check_named_field` (about 45), `collect_nested_items` (about 38); a parse-and-visit skeleton repeated in two guards; the Rust guards cannot see Option fields of types from other crates (D-43 forbids those crossing IPC).
+
+Routed by the orchestrator: VERSION_BASELINE.md rows for `syn` and `proc-macro2` in the WP commit; D-49 amendment (Option always exports as `?: T | null` under specta-serde 0.0.16, nested Option and alias rules, any rename banned, Option in tuple positions banned, container `tag` and `content` values exempt from the identifier rule) to the architect.
+
+Security and design reviews: not required (no tags; test-only change).

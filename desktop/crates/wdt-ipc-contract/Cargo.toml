@@ -19,7 +19,9 @@ thiserror.workspace = true
 wdt-protocol.workspace = true
 
 [dev-dependencies]
+proc-macro2.workspace = true
 serde_json.workspace = true
+syn.workspace = true
 
 [[bin]]
 name = "export-ipc-contract"

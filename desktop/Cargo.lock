@@ -1318,11 +1318,13 @@ name = "wdt-ipc-contract"
 version = "2.0.0"
 dependencies = [
  "bon",
+ "proc-macro2",
  "serde",
  "serde_json",
  "specta",
  "specta-serde",
  "specta-typescript",
+ "syn 3.0.10",
  "thiserror",
  "wdt-protocol",
 ]
