@@ -16,7 +16,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-0.S1a | none | APPROVED (code round 2, security round 1) | `spikes/S1/desktop/` (24 paths) | commit together with WP-0.S1b and `docs/research/spike-S1-noise.md`
-- WP-0.S1b | wdt-android-engineer | fixing code review round 1 (unnamed lambda parameters; JVM handshake warm-up); security APPROVE | `spikes/S1/android/` | then code review round 2; commit with WP-0.S1a and `docs/research/spike-S1-noise.md`
+- WP-0.S1b | wdt-code-reviewer | code review round 2; security APPROVE | `spikes/S1/android/` (67 paths) | on APPROVE commit with WP-0.S1a and `docs/research/spike-S1-noise.md`
 - FU-21 | wdt-architect | amend D-57 and PERFORMANCE.md with DESKTOP_STARTUP.md and PROFILING_AND_CLOCKS.md facts; decide test-only copyleft tools under D-44 | `docs/architecture/` | commit; then delegate WP-0.4c (brief written meanwhile)
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 

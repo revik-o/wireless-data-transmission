@@ -24,6 +24,14 @@ Confirmed: Noise revision 34 steps; 12 of 12 mutations killed by the vectors and
 
 Orchestrator direction: fix both blocking items and all non-blocking spike items; the WP-1.x lessons go to the report text.
 
+## Engineer round 1 fixes (summary)
+
+- All nine lambdas named; grep finds no unnamed lambda.
+- Handshake warm-up 200 on the JVM, 20 on devices; JVM handshake 0.54 ms (was 1.21). Rerun on JVM, API 19 and API 37 (one emulator at a time).
+- BLAKE3 digest returned and printed (identical on all three targets); `RustPeerTest` waits with a bound before reading; script initialises `peerProcess` and binds `127.0.0.1:0`; `abortOnError = false` removed and `:app:lintDebug` passes; digest length checked with `DIGEST_BYTES`; README mentions `kotlin.random.Random` and the public `Builder.secureRandom` setter.
+- Numbers: ChaCha20-Poly1305 combined JVM 132.7, API 19 2.8 to 2.9, API 37 up to 18.8 MiB/s (warming); BLAKE3 JVM 505, API 19 11, API 37 up to 55 MiB/s; handshake JVM 0.54, API 19 8.4, API 37 2.8 ms.
+- Checks: 18 JVM and cross-language tests with `--rerun-tasks`; API 19 and API 37 device tests 3 times each; cross-language from both emulators with matching hashes.
+
 ## wdt-code-reviewer, round 2
 
 Pending.
