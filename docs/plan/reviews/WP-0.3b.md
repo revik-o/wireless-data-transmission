@@ -29,6 +29,15 @@ Confirmed: wiring (plain signature, failures not ignored, main source set only, 
 
 Orchestrator direction: fix the blocking item and all non-blocking code items. D-56 wording goes to the architect.
 
+## Engineer round 1 fixes (summary)
+
+- `build-logic/build.gradle.kts`: `TestKitLocations` `CommandLineArgumentProvider`; catalog `@InputFile @PathSensitive(NONE)`, Gradle user home `@Internal`. Proof: UP-TO-DATE, then `gummyBears = "9.9.9"` executes and fails 2 tests, revert gives FROM-CACHE.
+- `ModuleBoundariesTest`: failing cases for `implementation`, `api`, `testImplementation`, `runtimeOnly`; passing case unshipped on shipped (5 tests).
+- `EventStreamTest`: 50 rounds of 32 concurrent first subscribers on `Dispatchers.Default`, final publish returns 32; a racy `channels[eventClass] = createdChannel` variant times out.
+- `ThrowawayBuild`: `invariantSeparatorsPath`; `module(...)` and `source(...)` split.
+- Owner's `android/gradle.properties` line `org.gradle.tooling.parallel=true` (added by Android Studio) folded in, comment removed. Property present in the Gradle 9.8.1 launcher; Android Studio known-issues page describes it as parallel model fetching during IDE sync on Gradle 9.4+.
+- Results: full chain with `animalsnifferMain` successful twice (configuration cache reused); build-logic 9 tests; eventstream 12 tests; style gate 18 files; `./gradlew help` after the properties change.
+
 ## wdt-code-reviewer, round 2
 
 Pending.
