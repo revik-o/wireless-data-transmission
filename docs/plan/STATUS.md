@@ -109,6 +109,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: second usage limit stopped the WP-0.3 review and the architect's WP-0.3 conflict decisions; both resumed after the reset.
 - 2026-12-14: D-49 revised to the WP-0.4d guard rules (accepted the consequence: no floating-point fields in IPC types).
 - 2026-12-14: WP-0.4d committed as 3ed35c0 after 2 review rounds (tuple-position Option escaped the first text scanner; rewritten on syn).
 - 2026-12-14: WP-0.4b committed as f17d721 after 3 review rounds (stream completion, order-dependent test, unchecked English source, then a test that did not catch the defect).
