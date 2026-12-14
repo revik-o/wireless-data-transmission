@@ -2,7 +2,7 @@
 
 - Owner agent: wdt-rust-engineer
 - Lane: B desktop
-- Path scope: `desktop/src-tauri/` (new), `desktop/Cargo.toml` and `desktop/Cargo.lock` (workspace member), `desktop/crates/wdt-ipc-contract/` (readiness and round-trip types, regenerated bindings in `desktop/frontend/src/app/bridge/generated/ipc-contract.ts`), `desktop/crates/wdt-window-chrome/` (skeleton only), `desktop/README.md`
+- Path scope: `desktop/src-tauri/` (new), `desktop/Cargo.toml` and `desktop/Cargo.lock` (workspace member), `desktop/crates/wdt-ipc-contract/` (readiness and round-trip types, regenerated bindings in `desktop/frontend/src/app/bridge/generated/ipc-contract.ts`), `desktop/crates/wdt-window-chrome/` (skeleton only), `desktop/crates/wdt-platform-clock/` (D-59, added 2026-12-15), `desktop/README.md`
 - Tags: none (the IPC capability file is reviewed for least privilege by the code reviewer)
 - Depends on: WP-0.4a, WP-0.4b, WP-0.4d (committed); D-57 as amended by FU-21
 - Size estimate: M

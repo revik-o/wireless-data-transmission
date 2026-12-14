@@ -16,7 +16,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-0.S4a | wdt-code-reviewer | review round 1 | `spikes/S4/android/` | on APPROVE commit; matrix text to the architect for CALLS.md with the S4b questions
-- WP-0.4c | wdt-code-reviewer, wdt-security-reviewer (IPC capabilities, CSP), wdt-architect (unsafe FFI placement) | review round 1 | `desktop/` except `frontend/` (plus generated bindings) | on APPROVE commit; then WP-0.4f
+- WP-0.4c | wdt-rust-engineer | fixing review round 1 (3 security, 5 code blocking, D-59 to D-62 impact) | `desktop/` except `frontend/`, plus `crates/wdt-platform-clock` | then review round 2
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -116,6 +116,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: D-59 to D-62 committed (platform clock crate as the only `unsafe` crate, desktop identifier `com.revik.wdt`, settings owner and geometry rules, WebView IPC security rules); Q-39 asks the owner to confirm the identifier. WP-0.4c fixes round 1 sent with both reviews and the architect's impact list.
 - 2026-12-15: WP-0.S4b committed: `org.pipewire.Telephony` since PipeWire 1.4.0 works by default (Debian 13 ships 1.4.2), a zbus mock on a private bus exercises it without a phone; BlueZ `Telephony1` stays a later second backend; Windows `PhoneLineTransportDevice` needs a restricted capability and package identity, so v2.0 keeps Windows remote control only.
 - 2026-12-15: FU-21 committed: D-57, D-35, D-44, D-58 and PERFORMANCE.md follow the startup and profiling research; D-44 gains a build-and-test allow list and a Linux tray rule (the `tray-icon` crate with `ksni`, no AppIndicator library in any package); Q-38 reworded.
 - 2026-12-14: FU-19 committed: tray library code LGPL but the Tauri AppImage copies GPL-3 companion libraries and the CLI hard-depends on the tray library; the default tray backend panics without the library; snow resolver wrapper prototype works; detekt type-resolution rules are skipped by the plain `detekt` task (FU-22).
@@ -176,6 +177,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-19 done 2026-12-14 (FU-19-tray-crypto-lint.md). Was (wdt-researcher, after FU-18): tray library licenses (libayatana-appindicator and libappindicator upstream); Tauri bundler deb and rpm recommended-dependency fields and which libraries the AppImage bundler copies; whether the tray crate panics without AppIndicator; snow 0.10.x custom resolver API and `Dh::dh` signature; RFC 5869 HKDF crate, `subtle`, `zeroize` versions and licenses; detekt 2.0.0-alpha.8 `ForbiddenMethodCall` configuration.
 - FU-20 (lane E, with FU-1 and FU-17): TRANSFER_RELIABILITY.md section 6: `sessionClosed` trace gains `handshakeFailureKind`; `duplicateSession` recovery class transient; netem scenarios local only (Q-37).
 - FU-22 (lane A, wdt-android-engineer; before WP-1.4 adds ForbiddenMethodCall): detekt rules that need type resolution are silently skipped by the plain `detekt` task. Wire `detektMain`, `detektTest` and the per-variant tasks into `check`, prove a type-resolution rule fires on a deliberate violation, and update the CLAUDE.md static checks command.
+- FU-25 (wdt-researcher): VERSION_BASELINE rows for `rustix` 1.1.6, `windows-sys` 0.101.0 and `toml` (D-59), and `tracing` 0.1.45, `tracing-subscriber` 0.3.24, `tauri-plugin-single-instance` 2.5.5, `tauri-plugin-dialog` 2.9.0 (pulls `tauri-plugin-fs`), `sys-locale` 0.3.2, `fluent-langneg` 0.14.2 (uses `icu_locid`) from WP-0.4c; `libdbus-1-dev` in DEVELOPER_PREREQUISITES.
 - FU-23 and FU-24 done 2026-12-15. Note: `ksni` 0.3.9 pulls `zbus` 5 while the baseline is `zbus` 6.6.0; two majors are accepted until `ksni` moves (the `cargo deny` duplicate check in WP-0.5 allows this pair, revisit at the phase 3 dependency refresh). Was FU-24 (wdt-researcher, with FU-23): VERSION_BASELINE rows for `tray-icon` and `ksni` 0.3.9; remove the AppIndicator development package from DEVELOPER_PREREQUISITES.md (D-44 tray rule).
 - FU-23 (wdt-researcher): correct the old Arch-based GPL tray flag in DEVELOPER_PREREQUISITES.md and DESKTOP_STARTUP.md per FU-19 (library code LGPL; companion libraries in the AppImage carry GPL-3 files).
 - Q-31 (SessionStart hook) not added: the Claude settings folder is owner-only and protected; the owner may add it.

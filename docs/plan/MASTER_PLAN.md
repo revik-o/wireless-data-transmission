@@ -509,3 +509,15 @@ Applied on top of the work package text above; the brief of each listed WP must 
 - WP-1.6, WP-1.7: retention time through the `UptimeClock` (D-35 point 2), with platform calls only; the researcher adds the system-interface crate rows when adopted.
 - WP-8.2: the D-35 sleep tests with Modern Standby, `s2idle` and `deep`, and a physical Android phone.
 - FU-17 (test lane): the same L4 sleep-test detail goes into TRANSFER_RELIABILITY.md.
+
+## Amendments from D-59 to D-62 (2026-12-15)
+
+- WP-0.4c: platform clock calls live in `desktop/crates/wdt-platform-clock`, the only crate allowed `unsafe` (D-59); settings and geometry per D-61; the D-62 IPC rules (free-text newtype, bounded trace, `compile_error!` for plain release builds, navigation limited to the app origin).
+- WP-0.4f: try `freezePrototype: true` and keep it if every test passes.
+- WP-0.5: a Windows-target clippy check and the Windows clock tests; the release job builds only through `cargo tauri build` (D-62).
+- WP-3.2: the log file, "Open log folder" and "Restart" in the startup dialog, Fluent dialog strings (D-57 point 10 note); every quit path goes through the geometry saver (D-61); single-instance hand-over data is untrusted (D-62); the Windows notification identity uses `com.revik.wdt` (D-60). `wdt-window-chrome` and `wdt-sleep-prevention` need a D-59 status note before any `unsafe`.
+- WP-3.3: the failure view gets the same buttons.
+- WP-3.7: language changes write through the single settings owner (D-61).
+- WP-8.4: the desktop entry name and installer codes follow D-60.
+- The D-35 retention-time WP adds `SystemUptimeClock` to `wdt-platform-clock` with its "Unsafe code" row.
+
