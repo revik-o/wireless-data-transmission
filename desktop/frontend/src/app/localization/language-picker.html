@@ -1,0 +1,10 @@
+<label class="language-picker">
+  <span i18n="@@languagePickerLabel">Language</span>
+  <select #languageSelect (change)="selectLanguage(languageSelect.value)">
+    @for (language of languages; track language) {
+      <option [value]="language" [selected]="language === currentLanguage" [attr.lang]="language">{{
+        nativeNames[language]
+      }}</option>
+    }
+  </select>
+</label>

@@ -1,0 +1,14 @@
+{
+  "locale": "en-US",
+  "translations": {
+    "languagePickerLabel": "Language",
+    "applicationName": "Wireless Data Transmission",
+    "placeholderIntroduction": "The desktop shell is running. Real screens arrive in later work packages.",
+    "fakeTransferHeading": "Fake transfer",
+    "startFakeTransferAction": "Start fake transfer",
+    "transferStateLabel": "{VAR_SELECT, select, queued {Queued} inProgress {In progress} completed {Completed} failed {Failed} other {No transfer yet}}",
+    "transferItemCount": "{VAR_PLURAL, plural, =0 {No files} one {{INTERPOLATION} file} other {{INTERPOLATION} files}}",
+    "sendFailureMessage": "The desktop engine rejected the request.",
+    "stateStreamFailureMessage": "Transfer updates are no longer arriving."
+  }
+}

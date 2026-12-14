@@ -1,0 +1,46 @@
+{
+  "name": "wdt-frontend",
+  "version": "2.0.0",
+  "private": true,
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "extract-i18n": "ng extract-i18n",
+    "lint": "eslint . && prettier --check . && tsc -p tsconfig.end-to-end.json && npm run check:extracted-messages",
+    "format": "prettier --write .",
+    "test": "ng test --watch=false",
+    "pree2e": "playwright install chromium",
+    "e2e": "playwright test",
+    "check:extracted-messages": "ng extract-i18n --progress=false --output-path .angular/extracted-messages > /dev/null && node scripts/compare-extracted-messages.mjs src/locale/messages.en.json .angular/extracted-messages/messages.en.json"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.3",
+    "@angular/compiler": "^22.3.3",
+    "@angular/core": "^22.3.3",
+    "@angular/localize": "^22.3.3",
+    "@angular/platform-browser": "^22.3.3",
+    "@tauri-apps/api": "^2.13.0",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.1",
+    "@angular/cli": "^22.3.1",
+    "@angular/compiler-cli": "^22.3.3",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.17.0",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

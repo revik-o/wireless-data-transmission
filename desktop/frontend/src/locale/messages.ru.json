@@ -1,0 +1,14 @@
+{
+  "locale": "ru",
+  "translations": {
+    "languagePickerLabel": "Язык",
+    "applicationName": "Wireless Data Transmission",
+    "placeholderIntroduction": "Настольное приложение запущено. Настоящие экраны появятся в следующих пакетах работ.",
+    "fakeTransferHeading": "Тестовая передача",
+    "startFakeTransferAction": "Запустить тестовую передачу",
+    "transferStateLabel": "{VAR_SELECT, select, queued {В очереди} inProgress {Выполняется} completed {Завершено} failed {Ошибка} other {Передач пока нет}}",
+    "transferItemCount": "{VAR_PLURAL, plural, =0 {Нет файлов} one {{INTERPOLATION} файл} few {{INTERPOLATION} файла} many {{INTERPOLATION} файлов} other {{INTERPOLATION} файла}}",
+    "sendFailureMessage": "Движок настольного приложения отклонил запрос.",
+    "stateStreamFailureMessage": "Обновления передачи больше не поступают."
+  }
+}

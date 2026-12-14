@@ -1,0 +1,14 @@
+{
+  "locale": "uk",
+  "translations": {
+    "languagePickerLabel": "Мова",
+    "applicationName": "Wireless Data Transmission",
+    "placeholderIntroduction": "Застосунок для комп’ютера запущено. Справжні екрани з’являться в наступних пакетах робіт.",
+    "fakeTransferHeading": "Тестова передача",
+    "startFakeTransferAction": "Запустити тестову передачу",
+    "transferStateLabel": "{VAR_SELECT, select, queued {У черзі} inProgress {Виконується} completed {Завершено} failed {Помилка} other {Передач ще немає}}",
+    "transferItemCount": "{VAR_PLURAL, plural, =0 {Немає файлів} one {{INTERPOLATION} файл} few {{INTERPOLATION} файли} many {{INTERPOLATION} файлів} other {{INTERPOLATION} файлу}}",
+    "sendFailureMessage": "Рушій застосунку для комп’ютера відхилив запит.",
+    "stateStreamFailureMessage": "Оновлення передачі більше не надходять."
+  }
+}

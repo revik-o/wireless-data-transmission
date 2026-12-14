@@ -62,4 +62,13 @@ Checks: lint, 89 unit, 5 e2e, isolated plural run, style gate (72 files) pass; m
 
 ## wdt-code-reviewer, round 3
 
-Pending.
+Verdict: APPROVE
+
+- The stream test waits with a later command; the handler captures the channel only for `watch_transfer_progress`. Reviewer mutation checks: round 1 `complete()` restored gives 2 failures (delivery and detach tests); teardown removed gives 1 failure (detach test); current code passes 9 of 9.
+- Extraction check still fails visibly after quieting: exit 1 with the message for a stale `messages.en.json`, exit 1 with `NG5002` on stderr for a broken template.
+- Checks: `npm ci`, lint, 90 unit tests, 5 e2e tests, isolated plural run, style gate (72 files) all pass.
+- Non-blocking: the detach test asserts that `onmessage` was replaced, an implementation detail accepted because releasing the handler has no other observable effect.
+
+Routed by the orchestrator: baseline rows added to VERSION_BASELINE.md in the WP commit; `caniuse-lite` license and npm install-script approvals to the WP-0.5 brief; the localStorage language stand-in and the provisional IPC names to the WP-0.4c brief; the end condition of `watch_transfer_progress` and Rust-side cancellation to WP-3.2; the third port method `stream()` recorded in the brief outcome.
+
+Security and design reviews: not required (no tags; placeholder screen only).

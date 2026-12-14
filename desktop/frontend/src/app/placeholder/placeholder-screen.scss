@@ -1,0 +1,67 @@
+.placeholder-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-large);
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--space-extra-large);
+}
+
+.placeholder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-large);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin: 0 0 var(--space-medium);
+  font-size: 1.125rem;
+}
+
+.introduction {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.fake-transfer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-medium);
+  padding: var(--space-large);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+}
+
+.primary-action {
+  padding: var(--space-small) var(--space-large);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.transfer-state,
+.transfer-item-count,
+.failure {
+  margin: 0;
+}
+
+.failure {
+  color: var(--color-danger);
+}

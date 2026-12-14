@@ -235,6 +235,14 @@ All rows read from the npm registry. Source [S28]. Checked 2026-12-13.
 | vitest | 5.1.2 | 2026-11-25 | MIT | Node `^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0` | Accepted by `@angular/build` |
 | @playwright/test | 1.66.0 | 2026-12-10 | Apache-2.0 | Node 20 or newer | |
 | jsdom | 31.3.0 | 2026-12-13 | MIT | Node `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0`; optional peer `@napi-rs/canvas` `^1.0.13` | Only if vitest needs it; not named by the plan |
+| tslib | 2.9.1 | from WP-0.4b lock file | 0BSD | none declared | Angular runtime helper; added by the orchestrator from WP-0.4b, release date to be re-checked at the next refresh |
+| eslint | 10.17.0 | from WP-0.4b lock file | MIT | | Lint; release date to be re-checked at the next refresh |
+| @eslint/js | 10.0.1 | from WP-0.4b lock file | MIT | | Listed explicitly next to eslint |
+| typescript-eslint | 8.75.0 | from WP-0.4b lock file | MIT | | |
+| angular-eslint | 22.8.0 | from WP-0.4b lock file | MIT | | |
+| prettier | 3.10.2 | from WP-0.4b lock file | MIT | | `htmlWhitespaceSensitivity: strict` keeps i18n messages intact (WP-0.4b) |
+| @types/node | 26.6.12 | from WP-0.4b lock file | MIT | | |
+| caniuse-lite | transitive (lock file) | | CC-BY-4.0 | | Build-time browser data through the Angular build, not bundled; not on the D-44 license list, WP-0.5 allow list must decide |
 | style-dictionary | 5.8.0 | 2026-11-03 | Apache-2.0 | Node 22 or newer | DESIGN_TOKENS.md says "Style Dictionary 4": the latest is 5.x (D-44). Header comment: the file option `showFileHeader: false` removes it. Tested with 5.8.0 on 2026-12-13 (`css/variables`, `json/nested`, `javascript/es6`, `typescript/es6-declarations`, W3C `$type` and `$value` tokens): all four outputs had no `//` or `/*`; without the option `css/variables` starts with `/** Do not edit directly, this file was auto-generated. */`. Source: `lib/common/formatHelpers/fileHeader.js` ("showFileHeader is true by default"). Reading of the real `design/tokens.json` is for WP-0.6 |
 | lucide (core, `lucide` 1.91.0, ISC) and `@lucide/angular` 1.91.0 (peer `@angular/core >=17`) | not used | 2026-12-12 | ISC | | DESIGN_TOKENS.md section 4 says icons come from the owner's Figma set in `design/icons/`, not from lucide. The old `lucide-angular` 1.0.0 only lists Angular 13 to 21 as peers. No row needed unless the owner confirms lucide |
 

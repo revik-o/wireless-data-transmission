@@ -1,0 +1,64 @@
+<main class="placeholder-screen">
+  <header class="placeholder-header">
+    <h1 i18n="@@applicationName">Wireless Data Transmission</h1>
+    <wdt-language-picker />
+  </header>
+
+  <p class="introduction" i18n="@@placeholderIntroduction"
+    >The desktop shell is running. Real screens arrive in later work packages.</p
+  >
+
+  <section class="fake-transfer" aria-labelledby="fake-transfer-heading">
+    <h2 id="fake-transfer-heading" i18n="@@fakeTransferHeading">Fake transfer</h2>
+
+    <button
+      type="button"
+      class="primary-action"
+      [disabled]="sendFilesState().status === 'sending'"
+      (click)="startFakeTransfer()"
+      i18n="@@startFakeTransferAction"
+      >Start fake transfer</button
+    >
+
+    <p
+      class="transfer-state"
+      role="status"
+      data-testid="transfer-state"
+      i18n="@@transferStateLabel"
+      >{transferStateType(), select,
+        queued {Queued}
+        inProgress {In progress}
+        completed {Completed}
+        failed {Failed}
+        other {No transfer yet}
+      }</p
+    >
+
+    @if (transferSummary(); as summary) {
+      <p
+        class="transfer-item-count"
+        data-testid="transfer-item-count"
+        i18n="@@transferItemCount"
+        >{summary.itemCount, plural,
+          =0 {No files}
+          one {{{ summary.itemCount }} file}
+          other {{{ summary.itemCount }} files}
+        }</p
+      >
+    }
+
+    @if (sendFailureDetail(); as failureDetail) {
+      <p class="failure" role="alert" data-testid="send-failure"
+        ><span i18n="@@sendFailureMessage">The desktop engine rejected the request.</span>
+        <code>{{ failureDetail }}</code></p
+      >
+    }
+
+    @if (transferStatesFailure(); as stateFailure) {
+      <p class="failure" role="alert" data-testid="state-stream-failure"
+        ><span i18n="@@stateStreamFailureMessage">Transfer updates are no longer arriving.</span>
+        <code>{{ stateFailure.detail }}</code></p
+      >
+    }
+  </section>
+</main>
