@@ -16,7 +16,6 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-0.S4a | wdt-android-engineer | implementing (brief WP-0.S4a.md) | `spikes/S4/android/` | on report: code review, commit; the matrix text goes to the architect for CALLS.md
-- FU-21 | wdt-architect | D-57, D-35, D-44, D-58, PERFORMANCE.md done in the working tree; now adding the tray and AppImage decision (FU-19 facts) | `docs/architecture/` | commit when the tray part reports
 - WP-0.4c | wdt-rust-engineer | implementing (brief WP-0.4c.md, updated for FU-21) | `desktop/src-tauri/`, workspace files, `wdt-ipc-contract`, `wdt-window-chrome`, `desktop/README.md` | on report: verify, code review, commit; then WP-0.4f
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
@@ -116,6 +115,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: FU-21 committed: D-57, D-35, D-44, D-58 and PERFORMANCE.md follow the startup and profiling research; D-44 gains a build-and-test allow list and a Linux tray rule (the `tray-icon` crate with `ksni`, no AppIndicator library in any package); Q-38 reworded.
 - 2026-12-14: FU-19 committed: tray library code LGPL but the Tauri AppImage copies GPL-3 companion libraries and the CLI hard-depends on the tray library; the default tray backend panics without the library; snow resolver wrapper prototype works; detekt type-resolution rules are skipped by the plain `detekt` task (FU-22).
 - 2026-12-14: WP-0.S1a (d187fa7) and WP-0.S1b (b9fa1b3) committed with docs/research/spike-S1-noise.md: own Kotlin Noise XX on BouncyCastle recommended; API 19 emulator ChaCha20-Poly1305 about 2.8 MiB/s combined (R1, H1 measures the Xperia M2). WP-0.S3 (throughput) is now unblocked.
 - 2026-12-14: D-57 research and FU-18 committed (DESKTOP_STARTUP.md, PROFILING_AND_CLOCKS.md): background color covers both layers on Linux; drag region works without scripts; Angular needs `ngCspNonce`; `reportFullyDrawn` crashes on API 19; Macrobenchmark minSdk 24 and no emulators; JMH, flamegraph's inferno and Debian ffmpeg are copyleft tools.
@@ -174,6 +174,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-19 done 2026-12-14 (FU-19-tray-crypto-lint.md). Was (wdt-researcher, after FU-18): tray library licenses (libayatana-appindicator and libappindicator upstream); Tauri bundler deb and rpm recommended-dependency fields and which libraries the AppImage bundler copies; whether the tray crate panics without AppIndicator; snow 0.10.x custom resolver API and `Dh::dh` signature; RFC 5869 HKDF crate, `subtle`, `zeroize` versions and licenses; detekt 2.0.0-alpha.8 `ForbiddenMethodCall` configuration.
 - FU-20 (lane E, with FU-1 and FU-17): TRANSFER_RELIABILITY.md section 6: `sessionClosed` trace gains `handshakeFailureKind`; `duplicateSession` recovery class transient; netem scenarios local only (Q-37).
 - FU-22 (lane A, wdt-android-engineer; before WP-1.4 adds ForbiddenMethodCall): detekt rules that need type resolution are silently skipped by the plain `detekt` task. Wire `detektMain`, `detektTest` and the per-variant tasks into `check`, prove a type-resolution rule fires on a deliberate violation, and update the CLAUDE.md static checks command.
+- FU-24 (wdt-researcher, with FU-23): VERSION_BASELINE rows for `tray-icon` and `ksni` 0.3.9; remove the AppIndicator development package from DEVELOPER_PREREQUISITES.md (D-44 tray rule).
 - FU-23 (wdt-researcher): correct the old Arch-based GPL tray flag in DEVELOPER_PREREQUISITES.md and DESKTOP_STARTUP.md per FU-19 (library code LGPL; companion libraries in the AppImage carry GPL-3 files).
 - Q-31 (SessionStart hook) not added: the Claude settings folder is owner-only and protected; the owner may add it.
 - FU-9 done in 2b9671c. Was: VERSION_BASELINE.md add `gdk` 0.19.0 as direct dependency, `@angular/localize` 22.3.3, the Fluent crates and `sys-locale`; correct `tao` to Apache-2.0 only; note `ashpd` not adopted; find the AGP 9 name of the setting that limits packaged locales.

@@ -249,7 +249,7 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 - Acceptance: a component catalog page with Playwright screenshots; design review passed.
 
 **WP-3.2 Tauri backend.** Owner: rust. Tags: `security`. Depends on: WP-1.9.
-- `wdt-node` composition, commands, Channels and events, settings, single instance, tray, launch at sign-in, notifications, window state, `send <paths>` from the command line, least-privilege capabilities and strict CSP, sleep prevention during transfers (Windows `SetThreadExecutionState`, Linux logind inhibitor), network change notices to the engine, network self-test.
+- `wdt-node` composition, commands, Channels and events, settings, single instance, tray (D-44: the `tray-icon` crate with `ksni`, optional on Linux), launch at sign-in, notifications, window state, `send <paths>` from the command line, least-privilege capabilities and strict CSP, sleep prevention during transfers (Windows `SetThreadExecutionState`, Linux logind inhibitor), network change notices to the engine, network self-test.
 - Acceptance: Rust tests; IPC contract tests from the frontend with real bindings.
 
 **WP-3.3 Shell layout and Nearby.** Owner: angular. Tags: `ui`. Depends on: WP-3.1, WP-3.2.
@@ -402,7 +402,7 @@ Profiling and optimisation come first (WP-8.1a to WP-8.1g, then Gate P). Hardeni
 
 **WP-8.2 Soak and real-device reliability campaign.** Owner: test. Depends on: Gate P. The 12-hour soak on the owner's workstation, `device_campaign.py` with every L4 step of TRANSFER_RELIABILITY.md, one million files in one transfer, and the final service level report. Most failure handling was built and tested since Phase 0 (D-25); this WP proves it at scale on real hardware.
 **WP-8.3 Accessibility and localization.** TalkBack, keyboard-only use, screen readers on desktop (NVDA, Orca), contrast. All strings externalized; languages per Q-11.
-**WP-8.4 Packaging and signing.** Release workflow, APK signing with the owner's key from CI secrets, Windows installers (signed once SignPath approves), Linux packages, F-Droid metadata, checksums, SBOM, release notes.
+**WP-8.4 Packaging and signing.** Release workflow, APK signing with the owner's key from CI secrets, Windows installers (signed once SignPath approves), Linux packages with the D-44 package check, F-Droid metadata, checksums, SBOM, release notes.
 **WP-8.5 Documentation.** User guide, README, CONTRIBUTING (including the style gate), SECURITY.md.
 **WP-8.6 Final security review** of the whole system. Tags: `security`.
 
@@ -497,8 +497,10 @@ Applied on top of the work package text above; the brief of each listed WP must 
 - WP-1.4: the same in Kotlin, plus the canonical check before `generateSecret` and an own all-zero check; a constant-time comparison in `core/crypto`; detekt `ForbiddenMethodCall` for `SHA1PRNG`, `setSeed`, `SecureRandom(byte[])` and provider insertion; `HKDFBytesGenerator` with the RFC 5869 vectors; the plaintext check before encrypting; the frame-clock silence watchdog; the injected-counter nonce test; one `split()` only with the handshake state wiped after it; copies of the handshake hash and remote static key; the ephemeral key injection internal to tests.
 - WP-1.10: interop in all four pairings adds hostile public keys, a one-byte-at-a-time sender, and simultaneous connections in both directions.
 - WP-2.2: on Android, the listener closes in Hidden mode except while the pairing screen is open (D-08).
-- WP-3.2: the tray tolerates a missing AppIndicator library (D-44).
-- WP-8.4: the third-party notices carry the D-06 rule 9 attributions. If Q-38 is Yes, it adds the AppImage license check and the attached source archives; if No, the AppImage is dropped.
+- WP-3.2: the tray uses the `tray-icon` crate with `default-features = false` and `ksni` on both systems. No manifest section enables Tauri's `tray-icon` feature, and `tauri.conf.json` has no `trayIcon`. The tray is created inside `catch_unwind`; a failure means no tray. Without a tray, launch at sign-in starts minimized and every tray action stays in the window. First step: check the tray on KDE Plasma (X11 and Wayland), on GNOME with and without the AppIndicator extension, and on Windows on Tauri's main-thread event loop; if Windows fails, use the `--features` fallback of D-44. Acceptance adds: with the AppIndicator library blocked (the FU-19 `LD_PRELOAD` method) the app starts and runs without a tray, and the built deb and rpm name no AppIndicator or dbusmenu package.
+- WP-0.5: the Unlicense joins the `cargo deny` allow list (D-44).
+- WP-8.1a: keep `panic = "unwind"` in release builds while the tray relies on `catch_unwind`.
+- WP-8.4: the third-party notices carry the D-06 rule 9 attributions and the Unlicense text of `ksni`. The D-44 Linux package check fails when deb `Depends` or `Recommends`, or rpm `Requires`, names an AppIndicator or dbusmenu package, or when the AppImage contains `libayatana-*`, `libappindicator*` or `libdbusmenu*`. If Q-38 is Yes, it adds the AppImage shared-object license check and the attached source archives; if No, the AppImage is dropped.
 - WP-8.6: the final security review checks D-06 rules 1 to 10.
 
 ## Amendments from FU-21 (2026-12-14)

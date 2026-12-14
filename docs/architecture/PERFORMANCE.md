@@ -2,6 +2,8 @@
 
 Owner: `wdt-architect`. Decisions: D-58 (budgets, checks and process) and D-57 (desktop cold start). This document does not repeat the reliability service levels. Engine working memory, recovery time and leak limits stay in `docs/testing/TRANSFER_RELIABILITY.md` section 8.
 
+The tool facts in sections 3, 4, 6 and 8 were checked on 2026-12-14 in `docs/research/DESKTOP_STARTUP.md` and `docs/research/PROFILING_AND_CLOCKS.md` (FU-21). Unless a row says otherwise, the Linux desktop facts were measured under X11, the Android facts on the API 19 emulator, and the Windows facts come from documentation only.
+
 ## 1. Rules
 
 - Every number below is an initial budget (D-58). The first baseline confirms or revises it once, by a status note on D-58 that cites the measurements. After that, a budget may be tightened at any time, and is loosened only by a status note on D-58, with data.
@@ -34,18 +36,23 @@ Warm start: the app has run since the last OS start and is not running now. Cold
 | Id | Metric | End event | Warm | Cold |
 |---|---|---|---|---|
 | DS1 | Time to window | `windowCreated` | 200 ms | 600 ms |
-| DS2 | Time to first splash frame | First contentful paint, cross-checked with the screen recording | 400 ms | 1,200 ms |
+| DS2 | Time to first splash frame | First contentful paint, placed on the monotonic clock as D-57 point 11 describes, cross-checked with the screen recording | 400 ms | 1,200 ms |
 | DS3 | Time to window controls | `titleBarRendered` | 700 ms | 1,800 ms |
 | DS4 | Time to interactive main UI | `mainInterfaceInteractive` | 1,000 ms | 2,500 ms |
 | DS5 | Light frames during startup | Recording from the window's first frame until DS4 plus the fade | 0 frames | 0 frames |
 
-A light frame is one in which more than 2% of the window's pixels have a relative luminance above 50%. The splash logo, the product name and the title bar lockup together stay well below that share, and a white WebView frame fills nearly all of it. The recording runs at 60 frames per second: on Linux with `ffmpeg` on X11 or Xvfb, and on Windows with `ffmpeg` desktop capture (verify the license terms of the build used and its availability on the CI runners). The measured window has the default first-run size.
+A light frame is one in which more than 2% of the window's pixels have a relative luminance above 50%. The splash logo, the product name and the title bar lockup together stay well below that share, and a white WebView frame fills nearly all of it. The recording runs at 60 frames per second with FFmpeg, an external program that no artifact contains (D-44):
+
+- Linux: `x11grab` on X11 or Xvfb. It cannot capture a native Wayland window, so the app runs with `GDK_BACKEND=x11` while it is recorded. The Ubuntu runner image has Xvfb, and FFmpeg is installed with `apt`.
+- Windows: `gdigrab` with the window title. FFmpeg is not on the Windows runner image, and whether a hosted Windows runner has a desktop session that `gdigrab` can capture is unverified. Until a runner proves it, DS5 on Windows is checked on RD-W at H2.
+
+The harness crops a small rectangle of the window area and compares its pixel colors frame by frame, which resolves steps of 16.7 ms. The measured window has the default first-run size. A startup run whose trace contains a `contentSecurityPolicyViolation` entry fails, whatever its times (D-57 point 11).
 
 ## 4. Desktop UI, memory and idle
 
 | Id | Metric | Budget | How |
 |---|---|---|---|
-| DU1 | Frame interval while scrolling the 400,000-entry transfer table during a transfer at full speed | 95th percentile at most 16.7 ms; no frame over 50 ms | `requestAnimationFrame` intervals in a test build on both WebViews; on WebView2, also long animation frame entries (verify) |
+| DU1 | Frame interval while scrolling the 400,000-entry transfer table during a transfer at full speed | 95th percentile at most 16.7 ms; no frame over 50 ms | `requestAnimationFrame` intervals in a test build on both WebViews. On WebView2 also long animation frame entries (Chromium 123 and later). WebKitGTK 2.54 has neither long animation frame nor long task entries, so the code checks `PerformanceObserver.supportedEntryTypes` first |
 | DU2 | Click on a sidebar item until the next frame shows that route | At most 100 ms | Event to frame, in a test build |
 | DU3 | Memory 60 seconds after DS4, no transfer | At most 300 MiB for the whole process tree (Rust and WebView processes); at most 50 MiB for the Rust process | Linux: PSS from `smaps_rollup`; Windows: private working set |
 | DU4 | Frontend memory after 100 navigation cycles through every screen | JS heap within 5% of its size after the first cycle | WebView2 DevTools heap snapshot; WebKitGTK inspector |
@@ -70,7 +77,11 @@ A light frame is one in which more than 2% of the window's pixels have a relativ
 
 ## 6. Android
 
-Cold start: the process is not running (`am force-stop` before each run). Warm start: the process is alive and the activity is created again. Time to initial display is the `TotalTime` of `am start -W`. Time to full display is the logcat line of `Activity.reportFullyDrawn`, which the app calls when Nearby shows its first state from the core. Both tools exist on API 19 and API 37.
+Cold start: the process is not running (`am force-stop` before each run). Warm start: the process is alive and the activity is created again.
+
+- Time to initial display is the `TotalTime` of `am start -W` on both API levels. API 19 prints no `WaitTime` line, which is not used.
+- Time to full display ends at the startup marker. When Nearby shows its first state from the core, the host activity of each flavor writes one info line to the log with the tag `WdtStartup` and the message `fullyDrawn`. It then calls `reportFullyDrawn()` of `androidx.activity.ComponentActivity`. AS2 is the log time of the marker minus the log time of the system's `START u0` line for the launch intent, read with `logcat -v threadtime`, on both flavors and both API levels. The tag of the `START u0` line differs between API levels; WP-2.12 records both.
+- The platform method `Activity.reportFullyDrawn()` throws `SecurityException` on API 19, because it needs `UPDATE_DEVICE_STATS`, which no app holds. The app crashes. The `androidx.activity` method calls the platform method only above API 19, or on API 19 when that permission is granted. So the app never calls the platform method directly. On the modern flavor, Macrobenchmark's time to full display comes from the same call.
 
 | Id | Metric | Modern (RD-AM) | Legacy (RD-A19) |
 |---|---|---|---|
@@ -88,7 +99,12 @@ Cold start: the process is not running (`am force-stop` before each run). Warm s
 
 AS4 works in both flavors from API 19 on: the launch theme's window background is the canvas color. On API 31 and later the system splash screen takes the same color. An instrumented test checks the theme attribute on both API levels.
 
-AU1 uses `dumpsys gfxinfo` frame data on both levels: on API 19 with `debug.hwui.profile` set, and on API 23 and later with `framestats` (verify the API 19 output). On the modern flavor, Macrobenchmark's frame timing metric adds detail. AB1 and AB2 are instrumented tests on both emulators. AB3 and AB4 need the owner's phones, because emulators have no real battery. They use `dumpsys batterystats`, which exists on API 19 with less detail than on API 21 and later.
+AU1 counts frames longer than 16.7 ms. The harness computes the share from `dumpsys gfxinfo` on both levels:
+
+- API 23 and later: the `framestats` rows, from the intended vsync to the completed frame.
+- API 19: `setprop debug.hwui.profile true`, then an app restart. The output has a table `Profile data in ms` with three columns per frame, Draw, Process and Execute. It has no frame stats and no janky-frame counter. A frame counts as janky when its three values add up to more than 16.7 ms. These columns cover drawing and rendering only, so an API 19 figure is not comparable with an API 23 one; baselines and budgets are kept per API level. WP-2.12 finds how many rows the table keeps, so that the harness reads it often enough during an interaction. The H1 device report checks that `setprop` works without root on RD-A19, because the emulator shell runs as root. Without the table the report says "AU1 not measurable" instead of a number.
+
+On the modern flavor, Macrobenchmark's frame timing adds detail on a physical phone (section 8). AB1 and AB2 are instrumented tests on both emulators. AB3 and AB4 need the owner's phones, because emulators have no real battery. They use `dumpsys batterystats`, which exists on API 19 with less detail than on API 21 and later: it has no `--charged` option and no full wake history.
 
 ## 7. Build sizes
 
@@ -99,17 +115,17 @@ AU1 uses `dumpsys gfxinfo` frame data on both levels: on API 19 with `debug.hwui
 
 ## 8. Profiling tools
 
-| Area | Tools | Research needed |
+| Area | Tools | Facts and limits |
 |---|---|---|
-| Desktop startup | Startup marks (D-57), `performance-lab desktop-startup`, screen recording | `ffmpeg` capture on the CI runners |
-| Rust CPU | `perf` with flame graphs on Linux, Windows Performance Recorder and Analyzer, `tracing` spans | Flame graph tools: version and license |
-| Rust micro-benchmarks | A benchmark crate | Which crate, version, license |
-| Desktop frontend | WebView2 DevTools (performance and memory), the WebKitGTK Web Inspector in debug builds, the Angular DevTools profiler | Whether Angular DevTools works inside WebView2 |
-| Kotlin micro-benchmarks on the JVM | JMH through a Gradle plugin | Plugin, version, license, Gradle 9 support |
-| Android modern | Macrobenchmark, Perfetto, Android Studio profilers, Baseline Profiles | Minimum API levels; whether Baseline Profiles keep the reproducible build of D-45 point 7 |
-| Android legacy (API 19) | `am start -W`, `reportFullyDrawn`, `dumpsys gfxinfo`, `dumpsys meminfo`, `dumpsys batterystats`, Traceview method tracing, systrace with `androidx.tracing` sections | Each tool's behavior on API 19 |
+| Desktop startup | Startup marks (D-57), `performance-lab desktop-startup`, FFmpeg screen recording (section 3) | FFmpeg is an external program (D-44). The Debian build is a GPL build. Recording on Windows runners is unverified |
+| Rust CPU | `cargo flamegraph` 0.6.15: `perf` on Linux, `blondie` on Windows. Windows Performance Recorder and Analyzer. `tracing` spans written as Chrome trace JSON by `tracing-chrome` in a profiling build, opened in the Perfetto UI. `samply` as a second sampling profiler | `cargo flamegraph` contains `inferno` (CDDL-1.0) and `perf` is GPL-2.0. Both are external tools installed outside the workspace lock file (D-44). The profiled release build needs debug info (`CARGO_PROFILE_RELEASE_DEBUG=true`), and `--no-rosegment` when it links with lld or mold. `tracing-flame` has had no release since 2021 and is not used. `samply`, `blondie` and the Windows tools were not run |
+| Rust micro-benchmarks | `criterion` 0.8.2, already in the baseline | Its dependency tree has only permissive licenses. WP-1.13 first runs the suite 5 times on each runner class. If the medians of those runs differ by more than 5%, half the tolerance, the Linux trend uses `gungraun` 0.20.1 instruction counts instead, which start Valgrind (GPL-2.0) as an external program (D-44). Valgrind does not run on Windows; if the Windows spread is too wide as well, WP-1.13 reports it to the architect before that trend check is turned on. `divan` has had no release for 20 months and is not used |
+| Kotlin micro-benchmarks on the JVM | JMH 1.37 through the Gradle plugin `me.champeau.jmh` 0.7.4 (Apache-2.0), in `jmh` source sets of the `core/*` modules | Probe: Gradle 9.8.1, Kotlin 2.5.0, the JDK 17 toolchain and the configuration cache all work. Benchmark classes need a named package. JMH is GPL-2.0 with the Classpath exception and stays in `jmh` configurations (D-44). It runs on the JVM, not on Android; API 19 behavior comes from the emulator runs. `kotlinx-benchmark` runs JMH underneath and is not used |
+| Android modern | Macrobenchmark 1.5.0 (startup, frame timing, time to full display), Perfetto, Android Studio profilers, Baseline Profiles with `profileinstaller` 1.4.1 | Macrobenchmark needs minSdk 24, a separate `com.android.test` module and a profileable or non-debuggable target. It refuses emulators, so it runs on physical phones only; the emulator trends use the adb commands of the harness. Perfetto system tracing needs API 28. Baseline Profiles act from API 24; on API 24 to 27 `profileinstaller` installs them. A committed text profile kept the release APK byte for byte identical in the probe, so the profile is a reviewed source file. The D-45 point 7 check stays the final authority. Generating a profile is a measurement on a device and is not deterministic |
+| Android legacy (API 19) | `am start -W`, the startup marker (section 6), `dumpsys gfxinfo` with `debug.hwui.profile`, `dumpsys meminfo`, `dumpsys batterystats`, Traceview method tracing with `am profile start` and `am profile stop` | The platform `reportFullyDrawn` crashes the app (section 6). `gfxinfo` gives Draw, Process and Execute per frame only. Method tracing has no sampling mode on API 19 and a large overhead, so its timings are only good for comparisons. `atrace` has no `app` category, and on the emulator it captured no `androidx.tracing` section. The section calls are harmless; whether a real phone shows them is unverified. `systrace` is no longer in Platform-Tools. Baseline Profiles change nothing on API 19 to 23 |
+| Desktop frontend | WebView2 DevTools and the WebKitGTK Web Inspector, opened with `open_devtools()` in debug builds or with Tauri's `devtools` feature. The Angular DevTools profiler on the development build (`ng serve`) in Chrome or Firefox | Angular DevTools is a Chrome and Firefox extension and supports development builds only. Loading it into WebView2 needs an unpacked extension and is not a supported path, so it is not used inside the app. For long tasks and long animation frames see DU1 |
 
-A work package adds a tool only after the researcher has recorded it in `docs/research/VERSION_BASELINE.md`.
+A work package adds a tool only after the researcher has recorded its version row in `docs/research/VERSION_BASELINE.md`. The work package brief asks for that row.
 
 ## 9. Where results live
 

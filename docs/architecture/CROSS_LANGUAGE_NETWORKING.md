@@ -257,7 +257,7 @@ Each step must be green before the next one is trusted.
 5. kotlinx.serialization dropping fields equal to their defaults, or writing `null` for absent optionals.
 6. `deny_unknown_fields` on Rust wire types, which breaks forward compatibility.
 7. UTF-16 lengths in Kotlin used where the protocol counts UTF-8 bytes.
-8. Wall-clock time used for timeouts. Use `TimeSource.Monotonic` or `System.nanoTime()` in Kotlin and `Instant` in Rust.
+8. Wall-clock time used for timeouts. Use `TimeSource.Monotonic` or `System.nanoTime()` in Kotlin and `Instant` in Rust. Retention time is the exception: it must stop during sleep, so it uses the `UptimeClock` of D-35, never `Instant`.
 9. Blocking I/O on the Android main thread, or blocking file and hashing work inside a tokio task without `spawn_blocking`.
 10. Closing a socket with unread received data, which sends a reset and can destroy the last message. Read to the end first on graceful closes.
 11. On Windows, treating `ConnectionReset` on a UDP socket as fatal.

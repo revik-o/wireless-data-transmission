@@ -41,7 +41,7 @@ Owner: `wdt-architect`. Decision D-16. Goal: WDT appears wherever data is (files
 | Thunar (Xfce) | A `.desktop` file in `~/.local/share/Thunar/sendto/` (Send To menu). Never edit the user's `uca.xml` |
 | Caja (MATE) | A script in `~/.config/caja/scripts/` |
 | Open With | Desktop entry with MIME types for files and folders. Never registered as the default handler |
-| Tray | StatusNotifierItem. GNOME needs the AppIndicator extension, which Ubuntu ships by default |
+| Tray | StatusNotifierItem over D-Bus, through the `ksni` backend of the `tray-icon` crate; no AppIndicator library (D-44). GNOME needs the AppIndicator extension, which Ubuntu ships by default. Desktops with only the older XEmbed tray show none. Without a tray, every tray action stays in the window, and launch at sign-in starts with the window minimized (D-44) |
 | Global shortcut | XDG Desktop Portal GlobalShortcuts where available, X11 key grab otherwise |
 | Launch at sign-in | `~/.config/autostart/` entry |
 | Window | Custom title bar with compositor move and resize, edge tiling, the window menu where the compositor offers it, and the desktop's button layout from the settings portal or `kwinrc` (D-31, D-46) |
