@@ -77,6 +77,7 @@ Phase 0 work packages create these commands. When a command changes, the enginee
 - Definition of done: acceptance criteria met, tests added and passing, reliability suites green where the brief names them, style gate clean, reviewers approved, committed and pushed, CI green, `docs/plan/STATUS.md` updated.
 - Unclear requirement: write the question in `docs/plan/DECISIONS_NEEDED.md` with a proposed default, then continue with the default unless the decision cannot be undone.
 - Lessons that would save the next agent time go to `docs/knowledge/LESSONS_LEARNED.md`, one line each.
+- Session state never lives only in a conversation. A fresh orchestrator session resumes from `docs/plan/STATUS.md` "Resume point" by following `docs/plan/RESUME.md`.
 
 ## Agent roster
 

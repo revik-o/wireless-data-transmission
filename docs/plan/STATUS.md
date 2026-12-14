@@ -2,13 +2,25 @@
 
 Maintained by `wdt-orchestrator` after every commit. A fresh session must be able to resume from this file alone. All work is on `v2.0.0-AI-agents` (D-24).
 
-- Last updated: 2026-12-13 (WP-0.1 and WP-0.2 in progress)
+- Last updated: 2026-12-14
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.3 (lane A) and WP-0.4a (lane B); WP-0.5 needs the CLI login (Q-21); WP-0.4c needs host packages (Q-29)
-- Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-01 blocks the LICENSE file only)
+- Next ready: WP-0.S5 after WP-0.4c; WP-0.S1, 0.S2, 0.S4 after WP-0.3 and WP-0.4c; WP-0.5 needs the CLI login (Q-21); WP-0.4c needs host packages (Q-29)
+- Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.3 (android), B WP-0.4a (rust, review round 2), E none, docs researcher FU-5, architect FU-6
+- In progress by lane: A WP-0.3 (android), B WP-0.4b (angular), E none, docs architect FU-6
+- Lost session? Follow `RESUME.md`, starting from "Resume point" below.
+
+## Resume point
+
+Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
+
+- WP-0.3 | wdt-android-engineer | implementing (resumed after a usage limit; ktlint 2.0 runs, fixing its violations) | `android/**` | wait for the report, verify scope, then code review
+- WP-0.4b | wdt-angular-engineer | implementing | `desktop/frontend/**` except `bridge/generated/` | wait for the report, verify scope, then code review
+- FU-6 | wdt-architect | docs task: fold R-1 to R-6 into D-29, D-31, D-33, D-36, D-32 and ANDROID_FILE_SELECTION.md; decide IPC optional fields (`T | null` vs omitted), the `**/generated/**` style gate exclusion vs D-43, and the EventStream lag contract in D-11 with Kotlin parity; record `wdt-ipc-contract` depending on `wdt-protocol` | `docs/architecture/**`, `docs/features/**` | commit as `docs:`, add owner questions to DECISIONS_NEEDED.md, apply proposed shared changes
+- Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
+
+## Work packages
 
 Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
@@ -17,8 +29,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.1 | Repository restructure | devops | | done | e44a4ab | no CI yet (WP-0.5); 1 review round, nits applied |
 | 0.2 | Version baseline | researcher | | done | 1beebb8 | 2 review rounds; toolchain AGP 9.4.1 fallback, 9.5.3 candidate |
 | 0.3 | Android build skeleton | android | 0.2 | in-progress | | |
-| 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | in-progress | | D-43 |
-| 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | todo | | |
+| 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | done | 3f92488 | 2 review rounds; no CI yet |
+| 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | in-progress | | |
 | 0.4c | Desktop skeleton: Tauri app and IPC round trip | rust | 0.4a, 0.4b, Q-29 | todo | | needs WebKitGTK on host, or CI |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
@@ -97,6 +109,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: WP-0.4a committed as 3f92488 after 2 review rounds. FU-5 committed (36bd3da). WP-0.4b briefed and delegated. Owner asked (TASKS.md) for session-independent context: added RESUME.md and the Resume point section; review files are now committed per round.
+- 2026-12-14: usage limit hit at night; WP-0.3, the WP-0.4a review and FU-6 resumed after the reset.
 - 2026-12-13: research R-1 to R-6 committed (0170188). WP-0.4a review round 1 REQUEST_CHANGES: EventStream dropped lagged events silently. FU-5 (baseline pins) and FU-6 (research into decisions) started. WP-0.5 brief must add a root .gitattributes with eol=lf (generated bindings are compared byte for byte on Windows runners).
 - 2026-12-13: WP-0.3 (lane A) and WP-0.4a (lane B) briefed and delegated.
 - 2026-12-13: D-38 to D-44 committed (47042fd); CLAUDE.md rule 7 widened per D-38 (Q-28); WP-0.4 split into 0.4a, 0.4b, 0.4c. Host gaps: no JDK 17, no API 19 image, no cmdline-tools, no WebKitGTK.
@@ -110,6 +124,7 @@ Newest first. One line per event: date, WP, what happened.
 
 ## Follow-ups
 
+- WP-0.5 brief must also: add a root `.gitattributes` with `eol=lf` (at least for `desktop/frontend/src/app/bridge/generated/ipc-contract.ts`), add `.idea/` to `.gitignore`.
 - FU-1 (lane E, wdt-test-engineer): TRANSFER_RELIABILITY.md remove "or the relay" from F-N11, F-P4 to the Windows power request and a Linux inhibitor; I3, F-N2, F-P3, F-P4, F-P5 and section 7 copy only after D-35. MANUAL_TEST_CHECKLIST.md: 2.7 language and keep awake, remove 4.5 relay, add mismatched-code pairing step and window chrome checks for H2. TEST_STRATEGY.md: dark-theme screenshots only, Russian and Ukrainian smoke set.
 - FU-2 (docs/design): DESIGN_INVENTORY.md G1 deferred, G6 drop All-files, G14 drop relay, G9 answered by D-31, G15 to PAIRING.md, new gaps (Language and keep awake rows, full-name title bar, navigation without Files on API 30+); DESIGN_TOKENS.md section 3 dark contrast correction and Style Dictionary 5; new translation glossary.
 - FU-3 (wdt-researcher, after WP-0.2): R-1 Google Play policies (SEND_SMS, READ_CALL_LOG, connectedDevice foreground service, battery optimization, two minSdk bundles, Play on API 19 to 23, Play App Signing with the owner's key); R-2 F-Droid reproducible builds and oldest client Android; R-3 requestLegacyExternalStorage on API 29 with targetSdk 37, legacy photo picker on API 19; R-4 Tauri frameless window (snap layouts hit test, resize, shadow, Linux move and resize, XDG button layout); R-5 Linux idle-sleep inhibitor, PowerSetRequest on Modern Standby; R-6 localization tooling (Angular runtime ICU, Fluent, NSIS and WiX ru/uk, generateLocaleConfig, Cyrillic in Inter and JetBrains Mono).
