@@ -16,7 +16,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-0.S4a | wdt-android-engineer | implementing (brief WP-0.S4a.md) | `spikes/S4/android/` | on report: code review, commit; the matrix text goes to the architect for CALLS.md
-- WP-0.4c | wdt-rust-engineer | implementing (brief WP-0.4c.md, updated for FU-21) | `desktop/src-tauri/`, workspace files, `wdt-ipc-contract`, `wdt-window-chrome`, `desktop/README.md` | on report: verify, code review, commit; then WP-0.4f
+- WP-0.4c | wdt-code-reviewer, wdt-security-reviewer (IPC capabilities, CSP), wdt-architect (unsafe FFI placement) | review round 1 | `desktop/` except `frontend/` (plus generated bindings) | on APPROVE commit; then WP-0.4f
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
