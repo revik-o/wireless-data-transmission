@@ -1,6 +1,6 @@
 # Version baseline
 
-Owner: `wdt-researcher`. Completed in WP-0.2 on 2026-12-13, extended in FU-5 on 2026-12-13 (pins table, decisions D-38 to D-44, research files R-1 to R-6), then kept current by a dependency refresh work package at each phase exit. Renovate runs in dashboard-only mode and opens no branches or pull requests (D-24); its dashboard issue lists the available updates.
+Owner: `wdt-researcher`. Completed in WP-0.2 on 2026-12-13, extended in FU-5 on 2026-12-13 (pins table, decisions D-38 to D-44, research files R-1 to R-6) and in FU-10 on 2026-12-14 (WP-0.3 build, decisions D-39, D-51, D-52 and D-55), then kept current by a dependency refresh work package at each phase exit. Renovate runs in dashboard-only mode and opens no branches or pull requests (D-24); its dashboard issue lists the available updates.
 
 Rules for reading this file:
 
@@ -23,10 +23,14 @@ Every deviation from the latest stable version, under D-38. The kinds are: platf
 | androidx.recyclerview | 1.3.2 (latest 1.4.0) | Platform, legacy only | Newest with minSdk 14; 1.4.0 needs 21 | Same | D-03 | [S17] |
 | androidx.fragment | 1.7.1 (latest 1.9.1) | Platform, legacy only | Newest with minSdk 19; 1.8.0 needs 21 | Same | D-03 | [S17] |
 | androidx.lifecycle (runtime, viewmodel) | 2.8.7 (latest 2.11.1) | Platform, legacy only | Newest with minSdk 19; 2.9.0 needs 21 | Same | D-03 | [S17] |
-| androidx.multidex | 2.0.1 (latest 2.0.1) | none | Not a pin: it is the latest stable; listed because only the legacy flavor uses it | n/a | D-03 | [S17] |
-| Android Gradle Plugin | 9.4.1 (latest stable 9.5.3) | Compatibility | Kotlin Gradle plugin 2.5.0 documents AGP 8.8.2 to 9.4.1 | WP-0.3 adopts 9.5.3 when the full acceptance passes with it (D-39); otherwise a Kotlin release that documents AGP 9.5 | D-39 | [S4], [S5], [S6] |
-| Gradle | 9.8.1 (latest 9.9.4) | Compatibility | Kotlin Gradle plugin 2.5.0 documents Gradle 8.14 to 9.8.1; AGP 9.4 needs 9.6.0 or newer | Tried at a dependency refresh, after the AGP step | D-39 | [S6], [S7] |
-| JDK (Gradle, toolchain, CI, `jvm-peer`) | 17 (JDK 21 and 25 are inside Gradle's range) | Compatibility | AGP 9.4 and 9.5 name 17 as minimum and default, the only JDK with a vendor statement; one JDK keeps the F-Droid reproducible build simple | AGP release notes that name a newer default, or a refresh that proves the full build on a newer LTS | D-39 | [S4], [S5], [S8] |
+| androidx.multidex | 2.0.1 (latest 2.0.1) | none | Not a pin: it is the latest stable; only the legacy flavor uses it, and only while AGP supports legacy multidex. Exit plan D-55: single dex through R8, then remove `multiDexEnabled`, the keep file and the library | Single dex through R8 for every legacy build (D-55) | D-03, D-55 | [S17] |
+| Gradle | 9.8.1 (latest 9.9.4) | Compatibility | Kotlin Gradle plugin 2.5.0 documents Gradle 8.14 to 9.8.1; AGP 9.5 needs 9.6.0 or newer. WP-0.3 passed on 9.8.1 | Tried at a dependency refresh | D-39 | [S6], [S7] |
+| JDK for the Gradle daemon and `build-logic` | 21 (fixed in `android/gradle/gradle-daemon-jvm.properties`) | Compatibility | The Metro Gradle plugin 1.6.1 is compiled to Java 21 bytecode, so a daemon on JDK 17 cannot load it; Metro moves with Kotlin (D-39, R11). 21 is the lowest JDK that loads every build plugin and lies inside Gradle 9.8.1's range | A build plugin needs a newer JDK, or AGP names a newer default | D-51 | [S8]; Metro class files per the WP-0.3 review |
+| JDK toolchain for all modules, unit tests and `jvm-peer` | 17 (Java source and target 17, Kotlin `jvmTarget` 17) | Compatibility | AGP 9.4 and 9.5 name 17 as minimum and default, the only JDK with a vendor statement; target 17 is proven on the API 19 emulator (WP-0.3) | AGP names a newer default, or a refresh proves the full build on a newer LTS | D-39, D-51 | [S4], [S5] |
+| androidx.tracing:tracing | 1.2.0 `strictly` (latest stable 2.0.5; 1.3.0 is the newest 1.x) | Platform, legacy flavor only | Manifest minSdk is 14 for 1.2.0, 21 for 1.3.0 and 23 for 2.0.0 and later; on API 19 the test runner crashed without the pin (WP-0.3) | Legacy minSdk above 19 | D-03, D-38 | [S17] |
+| androidx.test:runner | 1.6.2 `strictly` for legacy instrumented tests (latest 1.7.0) | Platform, legacy flavor only | Newest with manifest minSdk 19; 1.7.0 needs 21 | Legacy minSdk above 19 | D-03 | [S17] |
+| androidx.test:core | 1.6.1 `strictly` (latest 1.7.0) | Platform, legacy flavor only | Newest with minSdk 19; 1.7.0 needs 21 | Same | D-03 | [S17] |
+| androidx.test.ext:junit | 1.2.1 `strictly` (latest 1.3.0) | Platform, legacy flavor only | Newest with minSdk 19; 1.3.0 needs 21 | Same | D-03 | [S17] |
 | Android SDK Build-Tools | 36.0.0 | Compatibility | AGP 9.4 and 9.5 minimum and default. Whether a newer Build-Tools release exists was not checked | AGP release notes that raise the minimum | D-39 | [S4], [S5] |
 | typescript (npm) | 6.0.3, newest 6.0.x patch (npm `latest` is 7.0.2) | Compatibility | `@angular/compiler-cli` 22.3.3 requires `>=6.0 <6.1` | First Angular release that accepts TypeScript 7 (Angular 23, expected June 2027) | D-44 | [S15], [S28] |
 | detekt (`dev.detekt`) | 2.0.0-alpha.8 exact (newest stable 1.23.8 embeds Kotlin 2.0.21) | Pre-release exception, build tool | The stable line analyses with a Kotlin 2.0 front end, five minor versions behind the Kotlin 2.5 code; alpha.8 is built on Kotlin 2.5.0 | detekt 2.0.0 stable | D-40 | [S12], [S23] |
@@ -34,11 +38,13 @@ Every deviation from the latest stable version, under D-38. The kinds are: platf
 | specta-serde | `=0.0.16` | Pre-release exception | Same | Same | D-43 | binding-generator.md |
 | specta-typescript | `=0.0.16` | Pre-release exception | Same | Same | D-43 | binding-generator.md |
 
+Ended pin: the Android Gradle Plugin was a compatibility pin at 9.4.1 until WP-0.3 passed the full acceptance with AGP 9.5.3 (both flavors build, unit tests, lint, detekt and ktlint pass, instrumented smoke tests pass on API 19 and API 37, target 17 proven on API 19); 9.5.3 is adopted (D-39) although the Kotlin Gradle plugin 2.5.0 table lists AGP only up to 9.4.1. Under D-38 a version outside a documented range is adopted after the full suite passes, and this is that record. AGP 9.5 documents "maximum API level supported is 37" and the build still passes with compileSdk 37.1 and Build-Tools 36.0.0 (D-52).
+
 Not pins: `bcprov-jdk15to18` 1.87 is the same version and classes as `bcprov-jdk18on` 1.87 (D-42); ktlint 2.0.0 and the other rows are the latest stable.
 
 ## Compatible toolchain set
 
-This is the sourced fallback set: WP-0.3 first tries the AGP 9.5.3 candidate below and falls back to this set if that build fails. Every version in it lies inside the ranges the vendors document for each other, and each claim has its own source. It was not built on the research host (no Android SDK); WP-0.3 proves it by building the empty skeleton.
+This was the sourced fallback set before WP-0.3. WP-0.3 passed with the AGP 9.5.3 candidate below, so AGP 9.5.3 is adopted and this set is kept only as the fallback if a later refresh breaks (the AGP row here is 9.4.1; the JDK row is superseded by D-51). Every version in it lies inside the ranges the vendors document for each other, and each claim has its own source. It was not built on the research host (no Android SDK); WP-0.3 proves it by building the empty skeleton.
 
 | Component | Version | Why this version | Source |
 |---|---|---|---|
@@ -49,24 +55,24 @@ This is the sourced fallback set: WP-0.3 first tries the AGP 9.5.3 candidate bel
 | JDK to run the build | 17 | AGP 9.4 minimum and default. Gradle 9.8 runs on JDK 17 | [S5], [S8] |
 | SDK Build-Tools | 36.0.0 | AGP 9.4 minimum and default | [S5] |
 
-### Latest-stable candidate (tried first by WP-0.3, dropped if the build fails)
+### Latest-stable candidate: adopted after WP-0.3 (D-39)
 
 | Component | Version | Status |
 |---|---|---|
-| Android Gradle Plugin | 9.5.3 (2026-11-25; 9.6.0 exists only as alpha) | Latest stable AGP. Supports API 37, needs Gradle 9.6.0 or newer, JDK 17, Build-Tools 36.0.0 [S4]. Not listed in the KGP 2.5.0 compatibility table (its AGP maximum is 9.4.1) [S6], so there is no source saying it works with Kotlin 2.5.0 |
+| Android Gradle Plugin | 9.5.3 (2026-11-25; 9.6.0 exists only as alpha) | Latest stable AGP. Supports API 37, needs Gradle 9.6.0 or newer, JDK 17, Build-Tools 36.0.0 [S4]. Adopted: WP-0.3 passed the full acceptance with it (D-39). It is not listed in the KGP 2.5.0 compatibility table (its AGP maximum is 9.4.1) [S6]; the proof is the WP-0.3 build, not a vendor statement |
 | Gradle | 9.8.2 (2026-10-19) | Needed only if a patch fix is wanted. It is above the documented KGP maximum of 9.8.1 [S6], and no source gives a reason to prefer it over 9.8.1 for this project. The newest Gradle is 9.9.4 (2026-12-10), also outside the documented range [S7] |
 
-Rule 7 (latest stable) favors this candidate. WP-0.3 builds the skeleton with AGP 9.5.3 and Gradle 9.8.1 first. If that build succeeds, the baseline moves to 9.5.3. If it fails, the sourced set above stays and the failure is recorded here. Trying Gradle 9.8.2 or 9.9.4 is a separate step after that. JDK 21 or 25 are inside Gradle's range [S8] but no source says AGP 9.4 or 9.5 was tested on them, so JDK 17 stays until a build proves otherwise. Open question OQ-1 is closed: JDK 17 everywhere (D-39).
+WP-0.3 built the skeleton with AGP 9.5.3 and Gradle 9.8.1 and it passed, so the baseline is AGP 9.5.3 with Gradle 9.8.1. Trying Gradle 9.8.2 or 9.9.4 is a separate step at a dependency refresh. JDK roles (D-51): 21 runs the Gradle daemon and `build-logic`, 17 is the toolchain of every module; AGP names only 17, JDK 25 is inside Gradle's range [S8] but needed by nothing. Open question OQ-1 is closed (D-39), and its answer is amended by D-51.
 
 ## Toolchain
 
 | Tool | Version | Date released | Checked | Source | Notes |
 |---|---|---|---|---|---|
 | Kotlin | 2.5.0 | 2026-12-02 | 2026-12-13 | [S1] | 2.4.21 (2026-10-08) is the last 2.4 patch. Support for 2.5 ends 2028-06-02 |
-| Android Gradle Plugin | 9.4.1 in the compatible set; 9.5.3 is the latest stable and the candidate | 9.4.1: 2026-09-18, 9.5.3: 2026-11-25 (POM Last-Modified) | 2026-12-13 | [S4], [S5], [S10] | 9.5.0 was October 2026. The earlier planning value 9.5.0 is superseded. compileSdk 37 is the "maximum API level supported" by 9.4 and 9.5 |
+| Android Gradle Plugin | 9.5.3 (adopted, D-39; no longer a pin). 9.4.1 was the compatible-set value | 9.4.1: 2026-09-18, 9.5.3: 2026-11-25 (POM Last-Modified) | 2026-12-13 | [S4], [S5], [S10] | 9.5.0 was October 2026. The earlier planning value 9.5.0 is superseded. AGP 9.4 and 9.5 document "maximum API level supported is 37"; compileSdk 37.1 builds with 9.5.3 (D-52) |
 | Gradle | 9.8.1 in the compatible set; 9.8.2 and 9.9.4 (newest) outside the documented Kotlin range | 9.8.1: 2026-10-07, 9.8.2: 2026-10-19, 9.9.4: 2026-12-10 | 2026-12-13 | [S7] | See the compatible set above |
-| JDK for builds | 17 | n/a | 2026-12-13 | [S4], [S5], [S8] | AGP 9.4 and 9.5 minimum and default is 17 |
-| compileSdk and targetSdk | 37 | n/a | 2026-12-13 | [S4], [S5] | AGP 9.4 and 9.5 both state "maximum API level supported is 37". The local network permission applies when targeting 37 (PLANNING_RESEARCH.md) |
+| JDK for builds | Gradle daemon and `build-logic`: 21; toolchain of all modules, tests and `jvm-peer`: 17 (D-51) | n/a | 2026-12-14 | [S4], [S5], [S8] | AGP 9.4 and 9.5 minimum and default is 17; Metro 1.6.1 needs a JDK 21 daemon. CI installs both and turns toolchain auto-download off |
+| compileSdk and targetSdk | compileSdk 37.1 (`release(37) { minorApiLevel = 1 }` in `wdt.android-common`), targetSdk 37 (D-52) | n/a | 2026-12-14 | [S4], [S5] | Compose UI 1.13.1 requires compileSdk 37.1; AGP 9.5.3 with Build-Tools 36.0.0 builds it (WP-0.3). Every build machine, CI and the F-Droid build server need the SDK platform `android-37.1`. The local network permission applies when targeting 37 (PLANNING_RESEARCH.md) |
 | Android SDK Build-Tools | 36.0.0 | n/a | 2026-12-13 | [S4] | |
 | Rust | 1.100.1 (stable channel) | 2026-11-27 (channel manifest date; the version string carries the build date 2026-11-25) | 2026-12-13 | [S13] | Edition 2024. The highest minimum Rust version among the crates below is 1.95 (specta-typescript, cargo-deny), so 1.100.1 satisfies all of them |
 | Tauri (crate `tauri`) | 2.13.1 | 2026-12-12 | 2026-12-13 | [S14] | The earlier planning value 2.12.x is superseded. Minimum Rust 1.92. `@tauri-apps/cli` 2.13.1 and `@tauri-apps/api` 2.13.0 |
@@ -75,11 +81,11 @@ Rule 7 (latest stable) favors this candidate. WP-0.3 builds the skeleton with AG
 
 ## Android libraries
 
-"Modern" is the latest stable and must have minSdk of 24 or lower (the modern flavor is minSdk 24, compileSdk 37). "Legacy pin" is the newest stable version whose manifest minSdk is at most 19. All AndroidX rows: license Apache-2.0, source [S17] for the scan method and the Google Maven URLs in the Sources section.
+"Modern" is the latest stable and must have minSdk of 24 or lower (the modern flavor is minSdk 24, compileSdk 37.1). "Legacy pin" is the newest stable version whose manifest minSdk is at most 19. All AndroidX rows: license Apache-2.0, source [S17] for the scan method and the Google Maven URLs in the Sources section.
 
 | Library | Modern version (minSdk) | Date | Legacy pin (minSdk 19) | Date | minSdk history from the manifest scan | Checked |
 |---|---|---|---|---|---|---|
-| androidx.core (core, core-ktx) | 1.19.1 (23) | 2026-09-23 | 1.13.1 (19) | 2024-05-01 | 14 until 1.12; 19 from 1.13.0; 21 from 1.15.0; 23 from 1.18.0 | 2026-12-13 |
+| androidx.core (core, core-ktx) | 1.19.1 (23); the modern flavor declares it directly (the WP-0.3 build resolved 1.18.0 transitively) | 2026-09-23 | 1.13.1 (19) | 2024-05-01 | 14 until 1.12; 19 from 1.13.0; 21 from 1.15.0; 23 from 1.18.0 | 2026-12-14 |
 | androidx.activity (activity, activity-ktx) | 1.13.0 (23) | 2026-03-11 | 1.9.3 (19) | 2024-10-16 | 19 from 1.9.0; 21 from 1.10.0; 23 from 1.12.0 | 2026-12-13 |
 | androidx.appcompat | not used in modern (Compose) | n/a | 1.6.1 (19) | 2023-02-08 | 21 from 1.7.0; 23 from 1.8.0 (latest 1.8.0, 2026-08-12) | 2026-12-13 |
 | com.google.android.material | not used in modern | n/a | 1.12.0 (19) | 2024-05-02 | 21 from 1.13.0; 23 from 1.14.0 (latest 1.14.0, 2026-05-13) | 2026-12-13 |
@@ -96,15 +102,47 @@ Rule 7 (latest stable) favors this candidate. WP-0.3 builds the skeleton with AG
 | androidx.navigation3:navigation3-ui (`NavDisplay`, D-41) | 1.2.2 (24) | 2026-11-19 | none | n/a | Manifest of 1.2.2 read; 1.3.0 exists only as alpha | 2026-12-13 |
 | androidx.compose.material3.adaptive:adaptive-navigation3 (tablet scenes, D-41) | 1.3.0 (23) | 2026-08-12 | none | n/a | 1.4.0 exists only as alpha | 2026-12-13 |
 | androidx.camera (camera-core, camera2, lifecycle, view) | 1.7.0 (24) | 2026-11-18 | none: use Camera API 1 on legacy. The newest CameraX with a manifest minSdk of at most 19 is 1.3.4 (2024-06-12), but CameraX documents API 21 as its floor, so it is not used | n/a | Manifests read 14 for 1.1 to 1.3 (declared lower than the library actually works on), 21 from 1.4.0, 23 from 1.5.0, 24 from 1.7.0 | 2026-12-13 |
-| androidx.multidex | not needed (minSdk 24) | n/a | 2.0.1 (4) | 2019-09-21 | unchanged since 2.0.0 | 2026-12-13 |
+| androidx.multidex | not needed (minSdk 24) | n/a | 2.0.1 (4) | 2019-09-21 | unchanged since 2.0.0. Legacy only; exit plan D-55 (see the multidex note below) | 2026-12-14 |
 
 Navigation is decided (D-41): the modern flavor renders the `presentation` back stack with Navigation 3 (`navigation3-ui` `NavDisplay`) and uses the Material 3 adaptive Navigation 3 artifact for tablet two-pane scenes. `navigation-compose` is not used. Artifact names, versions and minSdk were read from the AARs and POMs on 2026-12-13: `androidx.navigation3:navigation3-ui` 1.2.2 (minSdk 24, 2026-11-19), `androidx.navigation3:navigation3-runtime` 1.2.2 (minSdk 24), and `androidx.compose.material3.adaptive:adaptive-navigation3` 1.3.0 (minSdk 23, 2026-08-12). The POM of `adaptive-navigation3` 1.3.0 declares `navigation3-ui` 1.0.0 as a runtime dependency; declaring `navigation3-ui` 1.2.2 directly lets Gradle resolve the higher version (no source states that the pair was tested together, WP-2.5 proves it). All three satisfy the modern minSdk of 24 or lower.
+
+Multidex (D-55). Official statements found on 2026-12-14: native multidex is the default for minSdk 21 and higher, and the multidex library is required only for minSdk 20 or lower ([Configure multidex](https://developer.android.com/build/multidex)); AGP issue 347732357, "Warn users trying to use legacy multidex library with minSdkVersion >=21", is listed as fixed in the AGP 9.0 notes (a warning for apps that do not need the library, which does not concern the legacy flavor). No primary source for "legacy multidex is deprecated in AGP 9.4" or "removed in AGP 11" was found: the AGP 9.4 and 9.5 release notes do not mention multidex, the AGP 9.4 DSL reference marks `multiDexEnabled` as not deprecated (only `multiDexKeepFile` is, since 7.0.0), and the AGP 9.5.3 jar still contains the legacy multidex tasks (`LEGACY_MULTIDEX_MAIN_DEX_LIST`, `D8BundleMainDexListTask`) and no deprecation or removal text. The AGP 10 items the release notes do state are the mandatory new Variant API and strict dynamic-feature variant parity ([AGP 9.4 notes](https://developer.android.com/build/releases/past-releases/agp-9-4-0-release-notes)). Treat the AGP 11 removal as the WP-0.3 engineer's report only; D-55's exit plan stays correct whatever version removes it.
 
 Notes on the legacy flavor:
 
 - Pinning only the direct dependency is not enough. Gradle raises a transitive dependency when another library asks for a higher version. The manifest merger fails the build when any library's minSdk is above 19, which is the guard; WP-0.3 should additionally use `strictly` constraints in `legacyLibs` for core, activity, fragment and lifecycle.
 - AppCompat 1.6.1 was compiled against older compileSdk values; building with compileSdk 37 is allowed.
 - Roborazzi and Robolectric run on the JVM (they do not run on an API 19 device), so their own minSdk does not bind the legacy flavor.
+
+## Libraries added by WP-0.3
+
+Checked 2026-12-14. AndroidX rows: manifest minSdk read from the AAR of that exact version, license Apache-2.0 (POM), dates are the POM `Last-Modified` (source [S17]).
+
+| Library | Version used | Date | License | minSdk of that version | Flavor and use | Notes |
+|---|---|---|---|---|---|---|
+| androidx.test:runner | modern 1.7.0; legacy 1.6.2 `strictly` | 1.7.0: 2025-07-30; 1.6.2: 2024-08-14 | Apache-2.0 | 1.7.0: 21; 1.6.2: 19 | Instrumented tests | Latest stable is 1.7.0; the legacy pin is in the Pins table |
+| androidx.test:core | modern 1.7.0; legacy 1.6.1 `strictly` | 1.7.0: 2025-07-30; 1.6.1: 2024-06-26 | Apache-2.0 | 1.7.0: 21; 1.6.1: 19 | Instrumented and Robolectric tests | Same |
+| androidx.test.ext:junit | modern 1.3.0; legacy 1.2.1 `strictly` | 1.3.0: 2025-07-30; 1.2.1: 2024-06-26 | Apache-2.0 | 1.3.0: 21; 1.2.1: 19 | Instrumented tests | Same |
+| androidx.compose.ui:ui-test-junit4 | 1.13.1 | 2026-12-02 | Apache-2.0 | 24 | Modern only | Latest stable; no legacy use |
+| androidx.activity:activity-compose | 1.13.0 | 2026-03-11 | Apache-2.0 | 23 | Modern only | Latest stable; the legacy flavor uses `activity` 1.9.3 |
+| androidx.lifecycle:lifecycle-runtime-compose | 2.11.1 | 2026-11-19 | Apache-2.0 | 23 | Modern only | Latest stable |
+| junit:junit | 4.13.2 | 2021-02-13 | Eclipse Public License 1.0 (POM) | none (plain JAR) | Unit tests of every module | Latest and final 4.x. EPL-1.0 is weak copyleft, not Apache-2.0 or MIT. It is a test-only dependency that never enters an APK or installer, so D-44's rule for shipped code does not apply, but flag it for the supply chain check of WP-0.5 |
+| org.jetbrains.kotlinx:kotlinx-coroutines-test | 1.11.0 | 2026-05-07 | Apache-2.0 | none (JAR) | Unit tests | Same version as `kotlinx-coroutines-core` (1.11.0); the JVM toolchain runs it |
+| org.robolectric:robolectric | 4.18.1 | 2026-11-18 | MIT | JVM tests only | Unit tests of Android modules | Already listed above; used by WP-0.3 |
+| org.gradle.toolchains.foojay-resolver-convention (Gradle plugin) | 1.0.0 | 2025-05-19 | Apache-2.0 (the `foojay-resolver` POM and the repository `LICENSE`) | build tool | Provisions JDK 17 and 21 on developer machines (D-51) | Newest release; CI turns auto-download off |
+
+Tracing: `androidx.tracing:tracing` is not declared by WDT; it arrives through the AndroidX test and Compose libraries. 1.2.0 (minSdk 14, 2023-11-29) is held with `strictly` for the legacy flavor (Pins table). The newest stable is 2.0.5 (minSdk 23); 1.3.0 (minSdk 21, 2025-04-23) is the last 1.x release. The coordinator's note called 1.3.0 the latest; the stable list on Google Maven shows the 2.0 line after it.
+
+## Android SDK command-line tools and the Android CLI
+
+The WP-0.3 host setup found that `sdkmanager` also downloaded an "Android CLI" that says it collects usage metrics. Official sources, read 2026-12-14:
+
+- The `sdkmanager` page marks the tool as deprecated in favor of `android sdk [install|list|update|remove]` of the Android CLI ([sdkmanager](https://developer.android.com/tools/sdkmanager)).
+- The Android CLI page states what it collects (invocations of `android` and sub-commands, option names, a fixed set of system option values such as emulator template names and agent names, and anonymized stack traces) and what it does not (command responses, Maven coordinates, file paths, project names). It states: "To disable data collection, use the `--no-metrics` flag when running a command with Android CLI." A file `~/.androidrc` (Windows `%USERPROFILE%\.androidrc`) holds flags that are applied on every invocation, one per line ([Android CLI](https://developer.android.com/tools/agents/android-cli)).
+- Record for CI and developer machines: create `~/.androidrc` containing `--no-metrics` before any `sdkmanager` or `android` call. Scripts should call `android sdk install ... --no-metrics` directly rather than pass the flag to `sdkmanager`.
+- For scripts the `sdkmanager` page advises choosing a specific cmdline-tools version instead of `latest` (`sdkmanager --install "cmdline-tools;<version>"`).
+
+Unverified: whether the `sdkmanager` wrapper reads `~/.androidrc` (the official pages do not say; a third-party issue report says the wrapper rejects `--no-metrics` as an unknown option), whether an older pinned cmdline-tools version avoids the Android CLI download (not stated in any page read), whether anything is sent before the first `--no-metrics` takes effect (not documented), and any environment variable switch (none documented). The project's rule against network calls outside the local network applies to the shipped apps, not to build machines, but the owner may want the CI image to carry `~/.androidrc` and to cache the SDK.
 
 ## Other Android and JVM libraries
 
@@ -321,5 +359,6 @@ All pages and endpoints below were fetched on 2026-12-13.
 
 ## Open items inside this file
 
-- OQ-1 is closed: JDK 17 everywhere (D-39).
+- OQ-1 is closed (D-39) and amended by D-51: JDK 21 runs the Gradle daemon, JDK 17 is the toolchain.
+- No primary source found for the AGP version that removes legacy multidex (see the multidex note); D-55 does not depend on it.
 - Items that could not be checked from a primary source: kotlinx.coroutines and kotlinx.serialization API 19 support (bytecode checks only), BouncyCastle's Android statement, whether a newer Android SDK Build-Tools than 36.0.0 exists, and whether `adaptive-navigation3` 1.3.0 works with `navigation3-ui` 1.2.2 (its POM asks for 1.0.0; WP-2.5 proves the pair).
