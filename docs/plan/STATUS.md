@@ -4,19 +4,18 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-14
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.S5 after WP-0.4c; WP-0.S1, 0.S2, 0.S4 after WP-0.3 and WP-0.4c; WP-0.5 needs the CLI login (Q-21); WP-0.4c needs host packages (Q-29)
+- Next ready: WP-0.S5 after WP-0.4c; WP-0.S1, 0.S2, 0.S4 after WP-0.4c (WP-0.3 done); WP-0.5 needs the CLI login (Q-21); WP-0.4c needs host packages (Q-29)
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.3 (android, in review), B none (WP-0.4c blocked on Q-29; spikes need the Tauri app), E none, docs none
+- In progress by lane: A WP-0.3b (android, in progress), B none (WP-0.4c blocked on Q-29; spikes need the Tauri app), E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.3 | wdt-android-engineer | round 3 one-item fix (named lambda parameter in LegacyLauncherSmokeTest.kt:45); escalation not used, reason in reviews/WP-0.3.md | `android/**` (121 paths) | reviewer confirms the item, then commit
-- WP-0.3b | none | brief written (Animal Sniffer 2.0.1, engine 1.29.2, gummy-bears-api-19 0.16.0; baseline cbaf53a) | none | delegate to wdt-android-engineer once WP-0.3 is committed; on commit, CLAUDE.md static checks become `./gradlew lint detekt ktlintCheck animalsnifferMain` (task name per the researcher)
+- WP-0.3b | wdt-android-engineer | implementing (brief docs/plan/work-packages/WP-0.3b.md) | `android/build-logic/`, catalogs, root scripts, `core/*` and `presentation` build files | on report: verify, code review, commit; then CLAUDE.md static checks gain `animalsnifferMain`
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -27,8 +26,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 |---|---|---|---|---|---|---|
 | 0.1 | Repository restructure | devops | | done | e44a4ab | no CI yet (WP-0.5); 1 review round, nits applied |
 | 0.2 | Version baseline | researcher | | done | 1beebb8 | 2 review rounds; toolchain AGP 9.4.1 fallback, 9.5.3 candidate |
-| 0.3 | Android build skeleton | android | 0.2 | in-progress | | |
-| 0.3b | API 19 API-usage guard for JVM modules (D-56) | android | 0.3 | todo | | brief ready |
+| 0.3 | Android build skeleton | android | 0.2 | done | 55d5a00 | 4 review rounds; no CI yet (WP-0.5); follow-up FU-12 |
+| 0.3b | API 19 API-usage guard for JVM modules (D-56) | android | 0.3 | in-progress | | lane A |
 | 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | done | 3f92488 | 2 review rounds; no CI yet |
 | 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | done | f17d721 | 3 review rounds; no CI yet |
 | 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |
@@ -110,6 +109,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: WP-0.3 committed (55d5a00) after review round 3 confirmation; no CI workflow exists yet (WP-0.5). WP-0.3b started.
 - 2026-12-14: WP-0.3 review round 2 REQUEST_CHANGES (build-logic ktlint checks nothing; HomeStateHolder snapshot). D-56 committed: Animal Sniffer replaces the D-51 lint guard.
 - 2026-12-14: FU-10 baseline committed; multidex removal version unverified (FU-11).
 - 2026-12-14: D-51 to D-55 committed (4221471). CLAUDE.md rule 2 and Android commands updated; CODING_STYLE.md constants, instrumented test names, D-50 observer examples and the Cargo.lock note applied (FU-8 done). Owner question Q-35 (package base).
