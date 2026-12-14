@@ -11,6 +11,7 @@ Primary source: the official Tauri 2 prerequisites page (S1), which lists the co
 | WebKitGTK 4.1 | `libwebkit2gtk-4.1-dev` 2.54.3-1~deb13u1 | `webkit2gtk-4.1` 2.54.4-1 (extra, headers included) | `webkit2gtk4.1-devel` 2.54.1-2.fc45 |
 | GTK 3 | `libgtk-3-dev` 3.24.49-3 (S1 does not list it; pulled in by the WebKit dev package, kept explicit because the host used it) | `gtk3` 3.24.52-2 (dependency of webkit2gtk-4.1) | `gtk3-devel` 3.24.52-7.fc45 (dependency of the WebKit devel package) |
 | SVG icons | `librsvg2-dev` 2.60.0+dfsg-1+deb13u1 | `librsvg` 2.63.4-1 | `librsvg2-devel` 2.63.2-1.fc45 |
+| D-Bus (build time, `tao` feature `dbus`) | `libdbus-1-dev` 1.16.6-0+deb13u1 (already pulled in by `libgtk-3-dev`) | `dbus` 1.16.6-1 (core; headers and `dbus-1.pc` are in the package; pulled in by `gtk3`) | `dbus-devel` 1.16.6-1.fc45 (already pulled in by `gtk3-devel`) |
 | OpenSSL | `libssl-dev` 3.5.10-1~deb13u1 | `openssl` 4.1.1-1 (core) | `openssl-devel` 4.0.3-1.fc45 |
 | xdo (global input and window helpers) | `libxdo-dev` 1:3.20160805.1-5.1 | `xdotool` 4.20260303.1-1 (provides `libxdo.so`) | `libxdo-devel` 4.20260303.1-1.fc45 |
 | pkg-config | `pkg-config` 1.8.1-4 | `pkgconf` 3.0.11-1 (dependency of `base-devel`) | `pkgconf-pkg-config` 2.5.1-2.fc45 |
@@ -23,15 +24,15 @@ Install commands (from S1, adjusted to the checked names):
 ```
 Debian 13:
 sudo apt update
-sudo apt install pkg-config build-essential curl wget file libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libssl-dev libxdo-dev
+sudo apt install pkg-config build-essential curl wget file libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libdbus-1-dev libssl-dev libxdo-dev
 
 Arch Linux:
 sudo pacman -Syu
-sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file openssl appmenu-gtk-module librsvg xdotool
+sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file openssl appmenu-gtk-module dbus librsvg xdotool
 
 Fedora:
 sudo dnf check-update
-sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget2-wget file librsvg2-devel libxdo-devel gtk3-devel pkgconf-pkg-config gcc gcc-c++ make
+sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget2-wget file librsvg2-devel libxdo-devel gtk3-devel dbus-devel pkgconf-pkg-config gcc gcc-c++ make
 ```
 
 Notes:
@@ -41,6 +42,10 @@ Notes:
 - Fedora: for 45, the checks returned some builds from `updates-testing` (webkit2gtk4.1-devel, openssl-devel, librsvg2-devel, libxdo-devel). Names are stable across Fedora releases; the version numbers will move. Fedora 44 also has every name above (webkit2gtk4.1-devel 2.54.3-2.fc44, openssl-devel 3.5.9-1.fc44, libxdo-devel 3.20211022.1-10.fc44).
 - The Tauri Debian bundle page (S3) says to build on the oldest base system that still offers WebKitGTK 4.1 (Ubuntu 22.04 or Debian 12) to avoid glibc errors for released packages. Developers building only to run locally on trixie are not affected.
 - Licence note (FU-23, 2026-12-15): D-44 removes the AppIndicator libraries from every WDT package and from the build host, so no licence question remains for them. For the record: the library code of `libayatana-appindicator` and of Canonical's `libappindicator` is LGPL-2.1 or LGPL-3.0; Arch's `GPL-3.0-only` (S9) labels the whole source tree, which includes GPL-3 build files; the companions that the Tauri AppImage bundler would copy in (`libayatana-indicator3`, `libayatana-ido3`, `libdbusmenu-gtk3`) carry GPL-3 source files. Details: `docs/research/FU-19-tray-crypto-lint.md`, sections 1 and 2, and D-44.
+- D-Bus development files (FU-25, checked 2026-12-15): Tauri 2.13.1 enables the `tao` feature `dbus` by default on Linux; `tao` 0.38.0 then builds the `dbus` crate 0.9.12 over `libdbus-sys` 0.2.7, which finds the library through `pkg-config` (`dbus-1.pc`; its `vendored` feature is off). So the build needs the D-Bus headers. They are already pulled in transitively on all three distributions, so the explicit package is a safeguard that costs nothing:
+  - Debian 13: `libgtk-3-dev` depends on `libatk-bridge2.0-dev`, which depends on `libatspi2.0-dev`, which depends on `libdbus-1-dev` (read with `apt-cache depends` on this host; `libwebkit2gtk-4.1-dev` depends on `libgtk-3-dev`). `pkg-config --modversion dbus-1` prints 1.16.6 here.
+  - Arch: there are no separate development packages; `dbus` (core) holds `usr/lib/pkgconfig/dbus-1.pc` and the headers. `gtk3` depends on `at-spi2-core`, which depends on `dbus`; `webkit2gtk-4.1` depends on `gtk3` (Arch JSON API).
+  - Fedora 45: `gtk3-devel` requires `pkgconfig(atk-bridge-2.0)`, provided by `at-spi2-atk-devel`, which requires `pkgconfig(dbus-1)`, provided by `dbus-devel` 1.16.6-1.fc45 (Fedora mdapi). Not run on a Fedora machine; the dependency chain comes from package metadata, and `at-spi2-atk-devel` is in `updates-testing` at the time of the check.
 - Wayland and X11: the packages above are the same for both. `libxdo` needs X11 (or XWayland) at run time. Unchecked beyond that.
 
 ### Packages for optional cross-bundling on Linux (not required for a native build)
@@ -127,3 +132,5 @@ All checked 2026-12-14.
 - S12. Emulator hardware acceleration: https://developer.android.com/studio/run/emulator-acceleration
 - S13. Fedora package metadata: https://mdapi.fedoraproject.org/f45/pkg/<name> and /f44/pkg/<name>; Fedora releases from https://bodhi.fedoraproject.org/releases/ (F44 and F45 current); release date from https://endoflife.date/api/fedora.json
 - S14. Host SDK and AVD layout: `~/Android/Sdk` and `~/.android/avd` on this host
+
+- S15. D-Bus build dependency (FU-25): `tao` 0.38.0 and `libdbus-sys` 0.2.7 sources in the local Cargo registry (from https://static.crates.io/crates/tao/tao-0.38.0.crate and https://static.crates.io/crates/libdbus-sys/libdbus-sys-0.2.7.crate), `apt-cache depends` on this host (Debian 13), https://archlinux.org/packages/extra/x86_64/at-spi2-core/json/ and https://archlinux.org/packages/core/x86_64/dbus/files/json/, https://mdapi.fedoraproject.org/f45/pkg/gtk3-devel, /at-spi2-atk-devel and /dbus-devel. Checked 2026-12-15.

@@ -227,19 +227,24 @@ All crate rows were read from the crates.io API (newest non-yanked, non-prerelea
 | serde | 1.0.230 | 2026-12-08 | MIT OR Apache-2.0 | 1.71 | |
 | serde_json | 1.0.157 | 2026-12-07 | MIT OR Apache-2.0 | 1.71 | |
 | rusqlite | 0.44.0 | 2026-12-10 | MIT | 1.89 | Use the `bundled` feature (D: rusqlite). The bundled SQLite is public domain. sqlx is not chosen by the decisions |
-| tracing | 0.1.44 | 2025-12-18 | MIT | 1.65 | |
-| tracing-subscriber | 0.3.23 | 2026-03-13 | MIT | 1.65 | |
+| tracing | 0.1.45 | 2026-12-14 | MIT | 1.71 | Update from 0.1.44 (2025-12-18); matches `desktop/Cargo.toml` and the lock file. Checked 2026-12-15 |
+| tracing-subscriber | 0.3.24 | 2026-12-14 | MIT | 1.71 | Update from 0.3.23 (2026-03-13); features `env-filter` and `fmt` in `desktop/Cargo.toml`. Checked 2026-12-15 |
+| rustix | 1.1.6 | 2026-10-27 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | 1.65 | D-59: feature `time`, Linux only (`clock_gettime(CLOCK_MONOTONIC)` through the safe `rustix::time::clock_gettime`); used by `wdt-platform-clock`. 1.1.6 is already in the lock file. Checked 2026-12-15 |
+| windows-sys | 0.101.0 | 2026-11-30 | MIT OR Apache-2.0 | 1.85 | D-59: Windows only, feature `Win32_System_Performance` now (`QueryPerformanceCounter` and `QueryPerformanceFrequency`, read in the 0.101.0 source) and `Win32_System_WindowsProgramming` later (`QueryUnbiasedInterruptTime`). The lock file also holds 0.45.0, 0.52.0 and 0.61.2 through other crates; 0.101.0 is the one WDT code uses. `windows` is not used for plain Win32 calls (D-59 point 2). Checked 2026-12-15 |
+| toml | 1.2.3+spec-1.1.0 | 2026-11-25 | MIT OR Apache-2.0 | 1.85 | D-59: dev-dependency only, for the guard tests that parse manifests. Already in the lock file through Tauri. The crates.io version list shows 0.9.8 as the highest plain version number, but the crate record (`max_stable_version`) and the lock file say 1.2.3; versions with build metadata `+spec-1.1.0` are easy to miss when filtering by hand. Checked 2026-12-15 |
 | socket2 | 0.6.7 | 2026-12-11 | MIT OR Apache-2.0 | 1.70 | Named in CROSS_LANGUAGE_NETWORKING.md |
 | zbus | 6.6.0 | 2026-11-30 | MIT | 1.89 | Linux D-Bus |
 | windows | 0.101.0 | 2026-11-30 | MIT OR Apache-2.0 | 1.85 | Win32 and WinRT |
 | keyring | 4.2.0 | 2026-08-29 | MIT OR Apache-2.0 | 1.88 | OS keychain |
 | tauri | 2.13.1 | 2026-12-12 | Apache-2.0 OR MIT | 1.92 | |
 | tauri-build | 2.8.1 | 2026-12-12 | Apache-2.0 OR MIT | 1.92 | |
-| tauri-plugin-single-instance | 2.5.5 | 2026-10-28 | Apache-2.0 OR MIT | 1.90 | No npm package (Rust only) |
+| tauri-plugin-single-instance | 2.5.5 | 2026-10-28 | Apache-2.0 OR MIT | 1.90 | No npm package (Rust only). Newest release on 2026-12-15. On Linux it uses `zbus` `^5.9` (5.19.0 in the lock file), so the tree holds `zbus` 5 for this plugin and for `ksni`, beside the `zbus` 6.6.0 row; on Windows it uses `windows-sys` `^0.61` (0.61.2 in the lock file) |
 | tauri-plugin-autostart | 2.7.0 | 2026-10-01 | Apache-2.0 OR MIT | 1.90 | |
 | tauri-plugin-notification | 2.8.1 | 2026-11-10 | Apache-2.0 OR MIT | 1.90 | |
 | tauri-plugin-global-shortcut | 2.4.1 | 2026-10-10 | Apache-2.0 OR MIT | 1.90 | |
-| tauri-plugin-dialog | 2.9.0 | 2026-11-30 | Apache-2.0 OR MIT | 1.94 | |
+| tauri-plugin-dialog | 2.9.0 | 2026-11-30 | Apache-2.0 OR MIT | 1.94 | Pulls in `tauri-plugin-fs` and `rfd` 0.18 (rows below). Default feature `gtk3` enables `rfd/gtk3`, so Linux uses the GTK file chooser (`gtk-sys`, `glib-sys`, `gobject-sys`, already needed for WebKitGTK) and no portal; the `xdg-portal` feature is off. `rfd` is taken with `default-features = false` plus `common-controls-v6` (Windows). Read from the 2.9.0 `Cargo.toml` on 2026-12-15 |
+| tauri-plugin-fs | 2.8.0 | 2026-11-30 | Apache-2.0 OR MIT | 1.94 | Transitive of `tauri-plugin-dialog` (dependency `^2.8.0`); in the lock file. Brings the plugin's file-system commands and permissions into the build, so the capability files must not grant `fs:` permissions that the app does not use. Checked 2026-12-15 |
+| rfd | 0.18.0 | 2026-11-07 | MIT | 1.92 | Native file dialogs. Transitive of `tauri-plugin-dialog`; its own default features (`xdg-portal`, `wayland`) are off in that dependency. Checked 2026-12-15 |
 | tauri-plugin-deep-link | 2.6.3 | 2026-10-28 | Apache-2.0 OR MIT | 1.90 | |
 | tauri-plugin-window-state | 2.5.1 | 2026-11-30 | Apache-2.0 OR MIT | 1.94 | |
 | turmoil | 0.7.2 | 2026-04-24 | MIT | none stated | Candidate for the simulation layer (WP-0.7 decides). Newest release is 8 months old |
@@ -255,7 +260,7 @@ All crate rows were read from the crates.io API (newest non-yanked, non-prerelea
 | sha2 | 0.11.3 | 2026-11-30 | MIT OR Apache-2.0 | 1.88 | SHA-256 for HKDF and fingerprints; not named in an agent file before FU-19 |
 | subtle | 2.6.1 | 2024-06-24 | BSD-3-Clause | none stated | Constant-time comparison for the D-06 checks. BSD-3-Clause: keep the attribution in the third-party notices (D-06 note N13). No newer release exists; the crate is stable and widely used |
 | zeroize | 1.9.2 | 2026-11-17 | Apache-2.0 OR MIT | 1.85 | Feature `derive` gives `Zeroize` and `ZeroizeOnDrop` (compiled and run in a probe on 2026-12-14) |
-| ksni | 0.3.9 | 2026-12-11 | Unlicense | 1.80 | Linux tray backend, reached through `tray-icon` feature `ksni` (D-44). StatusNotifierItem over D-Bus with no AppIndicator library. Public-domain dedication: permissive, accepted by D-44. Pulls `zbus` 5.19.0 (`^5`, with `async-io`), not the `zbus` 6.6.0 of the Linux D-Bus row above, so the dependency tree holds two `zbus` major versions until `ksni` moves to 6. Checked 2026-12-15 with `cargo tree` on a probe crate |
+| ksni | 0.3.9 | 2026-12-11 | Unlicense | 1.80 | Linux tray backend, reached through `tray-icon` feature `ksni` (D-44). StatusNotifierItem over D-Bus with no AppIndicator library. Public-domain dedication: permissive, accepted by D-44. Pulls `zbus` 5.19.0 (`^5`, with `async-io`), not the `zbus` 6.6.0 of the Linux D-Bus row above, so the dependency tree holds two `zbus` major versions until `ksni` moves to 6. `tauri-plugin-single-instance` 2.5.5 already needs `zbus` 5, so `ksni` adds no new major version. Checked 2026-12-15 with `cargo tree` on a probe crate |
 | tray-icon | 0.28.0 | 2026-12-03 | MIT OR Apache-2.0 | 1.92 | Direct dependency of the desktop app (D-44): `default-features = false`, feature `ksni`, on Linux and Windows. Tauri's own `tray-icon` feature stays off (it resolves 0.27.0 and makes the CLI depend on AppIndicator packages). On Linux the tree then has `muda` 0.22.2 (Apache-2.0 OR MIT), `ksni` and `zbus`, and no `libappindicator` or `gtk` crate (probe compiled 2026-12-15). Windows build not tested |
 | libappindicator, libappindicator-sys | 0.10.0 | 2026-11-19 | Apache-2.0 OR MIT | 1.92 | Not used after D-44. They are the default `tray-icon` backend, which loads `libayatana-appindicator3.so.1` at run time and panics when it is missing. Listed so that a reviewer knows why `default-features = false` is required |
 
@@ -278,10 +283,11 @@ Versions and licenses read from the crates.io API and the npm registry on 2026-1
 |---|---|---|---|---|---|
 | @angular/localize | 22.3.3 | 2026-12-09 | MIT | Adopted (D-48): runtime translation loading, same version as `@angular/core` | Same version as the other `@angular/*` packages |
 | fluent-bundle | 0.16.0 | 2025-05-22 | Apache-2.0 OR MIT | Adopted (D-48): backend strings | |
-| fluent-langneg | 0.14.2 | 2025-10-23 | Apache-2.0 OR MIT | Adopted (D-48): locale negotiation | 0.13.1 (2025-10-24) is a backport release; 0.14.2 is the newest stable by version |
+| fluent-langneg | 0.14.2 | 2025-10-23 | Apache-2.0 OR MIT | Adopted (D-48): locale negotiation | 0.13.1 (2025-10-24) is a backport release; 0.14.2 is the newest stable by version (the crate record's `newest_version` field says 0.13.1 because it sorts by date). 0.14.x depends on `icu_locid` `^1.4` (resolved to 1.5.0, row below), not on `unic-langid`, so negotiation needs no `unic-langid`. 0.14.0 and 0.14.1 were Apache-2.0 only; 0.14.2 is dual. `fluent-bundle` 0.16.0 still depends on `fluent-langneg ^0.13` and `unic-langid ^0.9`: adding it brings both back into the tree. Read from crates.io dependency lists and the lock file, 2026-12-15 |
+| icu_locid | 1.5.0 (2.0.0, 2025-10-14, also exists) | 2024-05-28 | Unicode-3.0 | Adopted with `fluent-langneg` 0.14.2 (D-48) | Transitive; `fluent-langneg` 0.14.2 requires `^1.4`, so 2.0.0 is not selected. Rust 1.67. Unicode-3.0 is permissive and on the D-44 list ("Unicode"). Version 1.4.0 has the licence field "non-standard"; the lock file holds 1.5.0, which says Unicode-3.0 |
 | unic-langid | 0.9.6 | 2025-05-09 | MIT OR Apache-2.0 | Adopted (D-48): language identifiers | |
 | fluent-syntax | 0.12.0 | 2025-05-22 | Apache-2.0 OR MIT | Adopted (D-48): parity test that parses the `.ftl` files | |
-| sys-locale | 0.3.2 | 2024-11-01 | MIT OR Apache-2.0 | Adopted (D-48): system language on desktop | Newest release is 2 years old |
+| sys-locale | 0.3.2 | 2024-11-01 | MIT OR Apache-2.0 | Adopted (D-48): system language on desktop | Still the newest release on 2026-12-15 (2 years old); Rust 1.56. It has no dependency on Linux and Windows targets (`libc` is for Android, `js-sys` and `web-sys` for wasm) |
 | tauri-bundler | 2.11.1 | 2026-12-12 | Apache-2.0 OR MIT | NSIS installer languages (D-48; MSI stays English) | Reached through the Tauri CLI |
 | tauri-runtime-wry | 2.14.0 | 2026-12-12 | Apache-2.0 OR MIT | Window drag, resize and shadow behavior (D-46) | Transitive of `tauri` |
 | tao | 0.38.0 | 2026-11-24 | Apache-2.0 only | Window handling, transitive of `tauri` | Apache-2.0 only, not dual-licensed (crates.io license field); allowed by D-44 and stated in D-46. Do not label it "MIT OR Apache-2.0" in notices |
