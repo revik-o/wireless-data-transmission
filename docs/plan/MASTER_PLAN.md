@@ -145,7 +145,7 @@ Exit: protocol v1 frozen; the Kotlin core on the JVM and `wdt-cli` interoperate 
 
 **WP-1.7 Kotlin transfer engine.** Owner: android. Tags: `protocol`, `security`. Depends on: WP-1.4.
 - `core/transfer` as the same state machine with ports (D-25), plus a JVM file-system adapter for tests and the lab; the Android storage adapter follows in WP-2.3.
-- Acceptance: the same scenarios and vectors as WP-1.6 against an in-process Kotlin peer; the L1 smoke suite with 100 seeds passes.
+- Acceptance: the same scenarios and vectors as WP-1.6 against an in-process Kotlin peer; the L1 smoke suite with 100 seeds passes in `core/simulation`'s tests (D-56: shipped modules' tests may not depend on `core/simulation`).
 
 **WP-1.8 Clipboard, presence and call messages in both cores.** Owner: rust and android. Tags: `protocol`. Depends on: WP-1.6, WP-1.7.
 - Acceptance: vectors pass; presence sessions survive 30 minutes idle with keepalive in tests.

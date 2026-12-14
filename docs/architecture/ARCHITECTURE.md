@@ -29,18 +29,18 @@ Every device runs the same logical node:
 
 | Module | Kind | Responsibility |
 |---|---|---|
-| `build-logic` | Gradle | Convention plugins: Kotlin JVM module with the API 19 signature check (D-56), JVM-only module for `jvm-peer`, `interop-tests` and `simulation`, Android library, flavors, Metro, lint, detekt, ktlint, legacy pins. Compiled and run on the build JDK 21; every module it configures compiles with the JDK 17 toolchain at target 17 (D-51), against compileSdk 37.1 (D-52) |
+| `build-logic` | Gradle | Convention plugins: `wdt.kotlin-jvm-base` (shared Kotlin JVM setup), `wdt.kotlin-jvm-module` (shipped, with the API 19 signature check), `wdt.kotlin-jvm-unshipped-module` (`jvm-peer`, `interop-tests`, `simulation`), the root plugin `wdt.module-boundaries` (no shipped module depends on an unshipped one, in any configuration) (D-56), Android library, flavors, Metro, lint, detekt, ktlint, legacy pins. Compiled and run on the build JDK 21; every module it configures compiles with the JDK 17 toolchain at target 17 (D-51), against compileSdk 37.1 (D-52) |
 | `core/eventstream` | Kotlin JVM | `EventStream` with one bounded buffer per event type (64 by default), a non-suspending `publish`, and `subscribe` yielding `EventStreamOutcome` (`ReceivedEvent` or `EventStreamLagged(skippedEventCount)`); state stream helpers (D-11, D-50) |
 | `core/protocol` | Kotlin JVM | Wire types, JSON control codec, binary record codec, limits, error codes |
 | `core/crypto` | Kotlin JVM | Noise XX, SAS derivation, fingerprints, identity key generation (BouncyCastle `bcprov-jdk15to18` lightweight API, D-42) |
 | `core/session` | Kotlin JVM | Connection lifecycle, handshake, trust decisions, record routing |
 | `core/discovery` | Kotlin JVM | Beacon codec, peer list state machine, over an abstract datagram channel |
 | `core/transfer` | Kotlin JVM | Transfer state machine without I/O (D-25): sender scheduler, receiver writer decisions, chunking, BLAKE3, entry digests, journal interface, resume, reliability rules of PROTOCOL.md section 7 |
-| `core/simulation` | Kotlin JVM, test fixtures | Seeded scheduler, simulated transport and crash-consistent file store for the L1 reliability suites |
-| `core/jvm-peer` | Kotlin JVM application | Command-line peer on the pure Kotlin core with the same commands, `--json` output and `--trace` option as `wdt-cli`; used by the interop suite and the reliability lab |
+| `core/simulation` | Kotlin JVM, unshipped | Seeded scheduler, simulated transport and crash-consistent file store, and the L1 reliability suites that use them in its own tests (D-56: shipped modules' tests may not depend on it) |
+| `core/jvm-peer` | Kotlin JVM application, unshipped | Command-line peer on the pure Kotlin core with the same commands, `--json` output and `--trace` option as `wdt-cli`; used by the interop suite and the reliability lab |
 | `core/clipboard` | Kotlin JVM | Clipboard item model, classification (link, text, code, image), sensitivity rules |
 | `core/telephony` | Kotlin JVM | Call event model, command handling, capability negotiation |
-| `core/interop-tests` | Kotlin JVM | Interop suite against `wdt-cli` (test-only module) |
+| `core/interop-tests` | Kotlin JVM, unshipped | Interop suite against `wdt-cli` (test-only module) |
 | `data/persistence` | Android library, minSdk 19 | Framework SQLite repositories, SharedPreferences settings, migrations |
 | `platform` | Android library, minSdk 19 | Sockets, multicast lock, network monitor, local network permission, storage (MediaStore, SAF, files) and `FileSelectionCapabilities` (built-in file manager on API 19 to 29 only, D-32), notifications, receiver foreground service, share target, sharing shortcuts, process-text, clipboard access per API level, telephony observer and actions, QR decoding (ZXing core) and camera frame sources (Camera API 1 for legacy, CameraX for modern) |
 | `presentation` | Kotlin, no Android UI | One state holder per screen: Nearby, SendSheet, FileBrowser (API 19 to 29, D-32), ShareTo, Sending, IncomingRequest, Clipboard, Pairing, Devices, Settings, Transfers, Calls. Text leaves this layer as typed `UserText` values, never as strings (D-33). Owns navigation: `NavigationBackStack`, a state stream of an immutable list of typed destinations that both UIs render (D-41) |
