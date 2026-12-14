@@ -15,7 +15,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.S1a | wdt-code-reviewer | code review round 2; security APPROVE | `spikes/S1/desktop/` | on APPROVE commit with WP-0.S1b; then WP-0.4c after the D-57 research
+- WP-0.S1a | none | APPROVED (code round 2, security round 1) | `spikes/S1/desktop/` (24 paths) | commit together with WP-0.S1b and `docs/research/spike-S1-noise.md`
 - WP-0.S1b | wdt-code-reviewer and wdt-security-reviewer | review round 1 (report in reviews/WP-0.S1b.md) | `spikes/S1/android/` | on APPROVE commit with WP-0.S1a and `docs/research/spike-S1-noise.md`
 - D-57 research | wdt-researcher | Tauri 2 window background, visibility, drag region before scripts, CSP hashes, start URL query, WebView paint events (questions in this session's message; list in reviews of FU-14 below) | `docs/research/` | commit; then brief WP-0.4c
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)

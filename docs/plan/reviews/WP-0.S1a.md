@@ -37,7 +37,12 @@ Orchestrator direction: fix the blocking item and all non-blocking code items, i
 
 ## wdt-code-reviewer, round 2
 
-Pending.
+Verdict: APPROVE
+
+- Blocking item verified: states built before the timer in both modes; setup is its own row. Rerun: setup 117.3 µs, in memory 297.9 µs, loopback 334.9 µs; throughput unchanged.
+- All non-blocking items done; mutations M9, M11, M11b, M14, M17, M19, M20 caught; independent Python recomputation of the known-answer hash matches.
+- Non-blocking: `src/in_memory_handshake.rs:31-33` hash comparison untested (mutation M21 survives; snow fails first, so no number is wrong); literal `65535` in `tests/failure_handling.rs`.
+- Checks: style gate 24 files, 28 tests, clippy, fmt, benchmark, Python peer both roles.
 
 ## wdt-security-reviewer, round 1
 
