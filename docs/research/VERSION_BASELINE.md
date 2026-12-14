@@ -1,6 +1,6 @@
 # Version baseline
 
-Owner: `wdt-researcher`. Completed in WP-0.2 on 2026-12-13, then kept current by a dependency refresh work package at each phase exit. Renovate runs in dashboard-only mode and opens no branches or pull requests (D-24); its dashboard issue lists the available updates.
+Owner: `wdt-researcher`. Completed in WP-0.2 on 2026-12-13, extended in FU-5 on 2026-12-13 (pins table, decisions D-38 to D-44, research files R-1 to R-6), then kept current by a dependency refresh work package at each phase exit. Renovate runs in dashboard-only mode and opens no branches or pull requests (D-24); its dashboard issue lists the available updates.
 
 Rules for reading this file:
 
@@ -8,6 +8,33 @@ Rules for reading this file:
 - "Latest stable" means no alpha, beta, rc or milestone tag. Release dates for Maven artifacts are the `Last-Modified` header of the published POM; for crates and npm packages they are the registry publish time.
 - A minSdk value for an AndroidX artifact was read from the `AndroidManifest.xml` inside the AAR of that exact version, not inferred. The scan covered every stable version of the artifact. Where an artifact is a plain JAR (no manifest), the row says so and the API 19 claim is limited to what was checked.
 - Rows or cells marked "unverified" say why. They are repeated in the report to the orchestrator.
+
+## Pins
+
+Every deviation from the latest stable version, under D-38. The kinds are: platform pin (an old OS needs an older version), compatibility pin (a vendor or peer range ends below the latest stable) and pre-release exception (no stable release meets a hard requirement; exact version; build or test tool, or code that never runs in the shipped apps). Latest-stable dates are those of the checks in this file. The dependency refresh work package re-examines every row at each phase exit.
+
+| Artifact | Pinned to | Kind | Reason | Exit condition | Decision | Source |
+|---|---|---|---|---|---|---|
+| androidx.core (core, core-ktx) | 1.13.1 (latest stable 1.19.1) | Platform, legacy flavor only | Newest version with manifest minSdk 19; 1.15.0 and later need 21 or higher | Legacy flavor raises minSdk or is dropped | D-03 | [S17] |
+| androidx.activity | 1.9.3 (latest 1.13.0) | Platform, legacy only | Newest with minSdk 19; 1.10.0 needs 21 | Same | D-03 | [S17] |
+| androidx.appcompat | 1.6.1 (latest 1.8.0) | Platform, legacy only | Newest with minSdk 19; 1.7.0 needs 21 | Same | D-03 | [S17] |
+| com.google.android.material | 1.12.0 (latest 1.14.0) | Platform, legacy only | Newest with minSdk 19; 1.13.0 needs 21 | Same | D-03 | [S17] |
+| androidx.constraintlayout | 2.1.4 (latest 2.2.2) | Platform, legacy only | Newest with minSdk 14; 2.2.0 needs 21 | Same | D-03 | [S17] |
+| androidx.recyclerview | 1.3.2 (latest 1.4.0) | Platform, legacy only | Newest with minSdk 14; 1.4.0 needs 21 | Same | D-03 | [S17] |
+| androidx.fragment | 1.7.1 (latest 1.9.1) | Platform, legacy only | Newest with minSdk 19; 1.8.0 needs 21 | Same | D-03 | [S17] |
+| androidx.lifecycle (runtime, viewmodel) | 2.8.7 (latest 2.11.1) | Platform, legacy only | Newest with minSdk 19; 2.9.0 needs 21 | Same | D-03 | [S17] |
+| androidx.multidex | 2.0.1 (latest 2.0.1) | none | Not a pin: it is the latest stable; listed because only the legacy flavor uses it | n/a | D-03 | [S17] |
+| Android Gradle Plugin | 9.4.1 (latest stable 9.5.3) | Compatibility | Kotlin Gradle plugin 2.5.0 documents AGP 8.8.2 to 9.4.1 | WP-0.3 adopts 9.5.3 when the full acceptance passes with it (D-39); otherwise a Kotlin release that documents AGP 9.5 | D-39 | [S4], [S5], [S6] |
+| Gradle | 9.8.1 (latest 9.9.4) | Compatibility | Kotlin Gradle plugin 2.5.0 documents Gradle 8.14 to 9.8.1; AGP 9.4 needs 9.6.0 or newer | Tried at a dependency refresh, after the AGP step | D-39 | [S6], [S7] |
+| JDK (Gradle, toolchain, CI, `jvm-peer`) | 17 (JDK 21 and 25 are inside Gradle's range) | Compatibility | AGP 9.4 and 9.5 name 17 as minimum and default, the only JDK with a vendor statement; one JDK keeps the F-Droid reproducible build simple | AGP release notes that name a newer default, or a refresh that proves the full build on a newer LTS | D-39 | [S4], [S5], [S8] |
+| Android SDK Build-Tools | 36.0.0 | Compatibility | AGP 9.4 and 9.5 minimum and default. Whether a newer Build-Tools release exists was not checked | AGP release notes that raise the minimum | D-39 | [S4], [S5] |
+| typescript (npm) | 6.0.3, newest 6.0.x patch (npm `latest` is 7.0.2) | Compatibility | `@angular/compiler-cli` 22.3.3 requires `>=6.0 <6.1` | First Angular release that accepts TypeScript 7 (Angular 23, expected June 2027) | D-44 | [S15], [S28] |
+| detekt (`dev.detekt`) | 2.0.0-alpha.8 exact (newest stable 1.23.8 embeds Kotlin 2.0.21) | Pre-release exception, build tool | The stable line analyses with a Kotlin 2.0 front end, five minor versions behind the Kotlin 2.5 code; alpha.8 is built on Kotlin 2.5.0 | detekt 2.0.0 stable | D-40 | [S12], [S23] |
+| specta | `=2.0.0-rc.29` | Pre-release exception, code that never runs in the app (derives only describe types for the export test) | No stable generator writes TypeScript without comments by an option; the newest stable specta (1.0.5, 2023) does not support this API | specta 2.0.0 stable, all three crates moved together | D-43 | binding-generator.md |
+| specta-serde | `=0.0.16` | Pre-release exception | Same | Same | D-43 | binding-generator.md |
+| specta-typescript | `=0.0.16` | Pre-release exception | Same | Same | D-43 | binding-generator.md |
+
+Not pins: `bcprov-jdk15to18` 1.87 is the same version and classes as `bcprov-jdk18on` 1.87 (D-42); ktlint 2.0.0 and the other rows are the latest stable.
 
 ## Compatible toolchain set
 
@@ -29,7 +56,7 @@ This is the sourced fallback set: WP-0.3 first tries the AGP 9.5.3 candidate bel
 | Android Gradle Plugin | 9.5.3 (2026-11-25; 9.6.0 exists only as alpha) | Latest stable AGP. Supports API 37, needs Gradle 9.6.0 or newer, JDK 17, Build-Tools 36.0.0 [S4]. Not listed in the KGP 2.5.0 compatibility table (its AGP maximum is 9.4.1) [S6], so there is no source saying it works with Kotlin 2.5.0 |
 | Gradle | 9.8.2 (2026-10-19) | Needed only if a patch fix is wanted. It is above the documented KGP maximum of 9.8.1 [S6], and no source gives a reason to prefer it over 9.8.1 for this project. The newest Gradle is 9.9.4 (2026-12-10), also outside the documented range [S7] |
 
-Rule 7 (latest stable) favors this candidate. WP-0.3 builds the skeleton with AGP 9.5.3 and Gradle 9.8.1 first. If that build succeeds, the baseline moves to 9.5.3. If it fails, the sourced set above stays and the failure is recorded here. Trying Gradle 9.8.2 or 9.9.4 is a separate step after that. JDK 21 or 25 are inside Gradle's range [S8] but no source says AGP 9.4 or 9.5 was tested on them, so JDK 17 stays until a build proves otherwise (open question OQ-1).
+Rule 7 (latest stable) favors this candidate. WP-0.3 builds the skeleton with AGP 9.5.3 and Gradle 9.8.1 first. If that build succeeds, the baseline moves to 9.5.3. If it fails, the sourced set above stays and the failure is recorded here. Trying Gradle 9.8.2 or 9.9.4 is a separate step after that. JDK 21 or 25 are inside Gradle's range [S8] but no source says AGP 9.4 or 9.5 was tested on them, so JDK 17 stays until a build proves otherwise. Open question OQ-1 is closed: JDK 17 everywhere (D-39).
 
 ## Toolchain
 
@@ -64,12 +91,14 @@ Rule 7 (latest stable) favors this candidate. WP-0.3 builds the skeleton with AG
 | Compose UI and foundation | 1.13.1 (24) | 2026-12-02 | none | n/a | 21 until 1.9; 23 from 1.10.0; 24 from 1.13.0. The 1.13 line is the first that equals the modern flavor minSdk of 24 | 2026-12-13 |
 | Compose Material 3 | 1.5.0 (24) | 2026-11-19 | none | n/a | 21 until 1.4; 24 from 1.5.0 | 2026-12-13 |
 | Compose Material 3 adaptive | 1.3.0 (23) | 2026-08-12 | none | n/a | 21 until 1.1; 23 from 1.2.0 | 2026-12-13 |
-| androidx.navigation:navigation-compose | 2.10.2 (24) | 2026-09-23 | none | n/a | 21 until 2.9; 24 from 2.10.0 | 2026-12-13 |
-| androidx.navigation3:navigation3-runtime (Navigation 3) | 1.2.2 (24) | 2026-11-19 | none | n/a | 23 in 1.0 and 1.1; 24 from 1.2.0 | 2026-12-13 |
+| androidx.navigation:navigation-compose (not used, D-41) | 2.10.2 (24) | 2026-09-23 | none | n/a | 21 until 2.9; 24 from 2.10.0 | 2026-12-13 |
+| androidx.navigation3:navigation3-runtime (Navigation 3, decided in D-41) | 1.2.2 (24) | 2026-11-19 | none | n/a | 23 in 1.0 and 1.1; 24 from 1.2.0 | 2026-12-13 |
+| androidx.navigation3:navigation3-ui (`NavDisplay`, D-41) | 1.2.2 (24) | 2026-11-19 | none | n/a | Manifest of 1.2.2 read; 1.3.0 exists only as alpha | 2026-12-13 |
+| androidx.compose.material3.adaptive:adaptive-navigation3 (tablet scenes, D-41) | 1.3.0 (23) | 2026-08-12 | none | n/a | 1.4.0 exists only as alpha | 2026-12-13 |
 | androidx.camera (camera-core, camera2, lifecycle, view) | 1.7.0 (24) | 2026-11-18 | none: use Camera API 1 on legacy. The newest CameraX with a manifest minSdk of at most 19 is 1.3.4 (2024-06-12), but CameraX documents API 21 as its floor, so it is not used | n/a | Manifests read 14 for 1.1 to 1.3 (declared lower than the library actually works on), 21 from 1.4.0, 23 from 1.5.0, 24 from 1.7.0 | 2026-12-13 |
 | androidx.multidex | not needed (minSdk 24) | n/a | 2.0.1 (4) | 2019-09-21 | unchanged since 2.0.0 | 2026-12-13 |
 
-Decision input for navigation: Navigation 3 (`navigation3-runtime` 1.2.2) and `navigation-compose` 2.10.2 both exist at minSdk 24. The planning text "or Navigation 3" stays open for the architect: the baseline lists both; WP-1 picks one. The default if nothing is decided is Navigation 3, because it is the newer stable line.
+Navigation is decided (D-41): the modern flavor renders the `presentation` back stack with Navigation 3 (`navigation3-ui` `NavDisplay`) and uses the Material 3 adaptive Navigation 3 artifact for tablet two-pane scenes. `navigation-compose` is not used. Artifact names, versions and minSdk were read from the AARs and POMs on 2026-12-13: `androidx.navigation3:navigation3-ui` 1.2.2 (minSdk 24, 2026-11-19), `androidx.navigation3:navigation3-runtime` 1.2.2 (minSdk 24), and `androidx.compose.material3.adaptive:adaptive-navigation3` 1.3.0 (minSdk 23, 2026-08-12). The POM of `adaptive-navigation3` 1.3.0 declares `navigation3-ui` 1.0.0 as a runtime dependency; declaring `navigation3-ui` 1.2.2 directly lets Gradle resolve the higher version (no source states that the pair was tested together, WP-2.5 proves it). All three satisfy the modern minSdk of 24 or lower.
 
 Notes on the legacy flavor:
 
@@ -84,20 +113,22 @@ Notes on the legacy flavor:
 | Metro (`dev.zacsweers.metro` compiler plugin and runtime) | 1.6.1 | 2026-12-02 | Apache-2.0 | Yes in principle: compile-time, no runtime reflection. Not run on a device by this research | Yes | 2026-12-13 | [S2], [S18] | Supports Kotlin 2.5.0 from 1.6.0 |
 | kotlinx.coroutines (core, android) | 1.11.0 | 2026-05-07 | Apache-2.0 | Unverified from a primary source: no manifest and no stated API floor. Checked facts: class files are Java 8 (major 52) and reference no `java.util.function` or `java.util.stream`, so D8 desugaring suffices. A run on an API 19 emulator is needed (WP-0.S1) | Yes | 2026-12-13 | [S18], [S19] | Built on Kotlin 2.2.20 per its change log |
 | kotlinx.serialization (json) | 1.13.0 | 2026-11-11 | Apache-2.0 | Same status as coroutines: class files major 52, no `java.util.function` or `stream` references; emulator run still needed | Yes | 2026-12-13 | [S18], [S20] | Built on Kotlin 2.4.10 per its change log |
-| BouncyCastle `bcprov-jdk18on` | 1.87 | 2026-11-11 | Bouncy Castle Licence (MIT-style) | See the decision below | Yes | 2026-12-13 | [S18], [S21] | Contains `Blake3Digest`, `ChaCha20Poly1305`, X25519 (checked in the JAR) |
-| BouncyCastle `bcprov-jdk15to18` | 1.87 | 2026-11-12 | Bouncy Castle Licence (MIT-style) | Class files are Java 5 (major 49); safest bytecode for API 19 | Yes | 2026-12-13 | [S18], [S21] | Same 1.87 version, same classes |
+| BouncyCastle `bcprov-jdk18on` | 1.87 | 2026-11-11 | Bouncy Castle Licence (MIT-style) | Fallback only (D-42): tried if `bcprov-jdk15to18` fails on the API 19 emulator | Yes | 2026-12-13 | [S18], [S21] | Contains `Blake3Digest`, `ChaCha20Poly1305`, X25519 (checked in the JAR) |
+| BouncyCastle `bcprov-jdk15to18` (recommended, D-42) | 1.87 | 2026-11-12 | Bouncy Castle Licence (MIT-style) | Class files are Java 5 (major 49); safest bytecode for API 19. WP-0.S1 runs it on the API 19 emulator | Yes (same artifact in the shared `core/crypto` module) | 2026-12-13 | [S18], [S21] | Same 1.87 version, same classes as `bcprov-jdk18on`, so not a rule 7 deviation |
 | BLAKE3 for Kotlin | `bcprov` 1.87 `org.bouncycastle.crypto.digests.Blake3Digest` (present in both JARs) | 2026-11-11 | Bouncy Castle Licence | Present; throughput on API 19 is for WP-0.S1 | Present | 2026-12-13 | [S21] | No separate artifact needed |
 | ZXing core (`com.google.zxing:core`) | 3.5.4 | 2025-11-11 | Apache-2.0 | Class files major 52 and no `StandardCharsets`, `function` or `stream` references; pure Java, no Android manifest | Yes | 2026-12-13 | [S18] | Newest tag on Maven Central is 3.5.4 |
 | Roborazzi (`io.github.takahirom.roborazzi`) | 1.82.0 | 2026-12-13 (published the day of the check) | Apache-2.0 | JVM tests only | JVM tests only | 2026-12-13 | [S18], [S22] | 1.81.0 was 2026-12-02; consider waiting for 1.82.1 |
 | Robolectric | 4.18.1 | 2026-11-18 | MIT | JVM tests only | JVM tests only | 2026-12-13 | [S18], [S22] | 4.19-beta-1 exists, not stable |
-| detekt | 1.23.8 is the newest stable (2025-02-21, built with Kotlin 2.0.21). 2.0.0-alpha.8 (2026-12-11, coordinates `dev.detekt`) is built with Kotlin 2.5.0 | see left | Apache-2.0 | Build tool | Build tool | 2026-12-13 | [S12], [S23] | Conflict with rule 7, see CONFLICTS in the report. Stable 1.23.8 analyses with a Kotlin 2.0 compiler front end |
+| detekt | 2.0.0-alpha.8 exact (2026-12-11, coordinates `dev.detekt`, built with Kotlin 2.5.0). Newest stable 1.23.8 (2025-02-21) is built with Kotlin 2.0.21 | see left | Apache-2.0 | Build tool | Build tool | 2026-12-13 | [S12], [S23] | Pre-release exception in the Pins table (D-40) |
 | ktlint (`io.github.ktlint.core:ktlint-cli`, group changed from `com.pinterest.ktlint`) | 2.0.0 | 2026-12-07 | MIT | Build tool | Build tool | 2026-12-13 | [S24] | Built on Kotlin 2.5.0. The last release under the old group is 1.8.0 (2025-11-14). Java 8 and 11 dropped |
-| ktlint Gradle plugin (`org.jlleitschuh.gradle.ktlint`) | 15.0.1 | 2026-12-10 | unverified: the POM has no license element | Build tool | Build tool | 2026-12-13 | [S25] | The `ktlintCheck` task in CLAUDE.md comes from this plugin. Whether 15.0.1 defaults to ktlint 2.0.0 was not checked |
+| ktlint Gradle plugin (`org.jlleitschuh.gradle.ktlint`) | 15.0.1 | 2026-12-10 | MIT (`LICENSE.txt` in the repository at tag v15.0.1, "Copyright (c) 2023 Jonathan Leitschuh"; GitHub licence API reports MIT; the POM has no license element) | Build tool | Build tool | 2026-12-13 | [S25], [S35] | The `ktlintCheck` task in CLAUDE.md comes from this plugin. It supports ktlint 2.x: `Configurations.kt` in the 15.0.1 sources JAR picks the group `io.github.ktlint.core` for every major version above 1, and the change log of 15.0.0 lists "Ktlint 2.x support" and "target final release of ktlint 2.0.0". The plugin's default is ktlint 1.8.0 (`KtlintExtension.kt`, property `version`), so the build must set `ktlint { version.set("2.0.0") }`. The plugin needs Gradle 8.5 or newer, Kotlin 1.9.25 or newer and a daemon on JDK 17 or newer, which matches D-39 |
 | desugar_jdk_libs (`com.android.tools:desugar_jdk_libs`) | 2.1.5 | 2025-02-25 | GNU GPL v2 with the Classpath Exception (read from the POM) | Needed only if `java.time` or other Java 8 APIs are used on API 19 | Not needed | 2026-12-13 | [S17] | Not named by the plan. Listed as an option; flagged because the license is not Apache-2.0 or MIT |
 
 ### BouncyCastle artifact decision for API 19
 
-Both `bcprov-jdk18on` and `bcprov-jdk15to18` are published at 1.87 with the same classes (BLAKE3, ChaCha20-Poly1305, X25519 confirmed in both JARs). The difference found in the JARs: `jdk18on` is Java 8 bytecode and is multi-release (`Multi-Release: true`, 235 entries under `META-INF/versions`); `jdk15to18` is Java 5 bytecode with execution environment J2SE-1.5. Neither references `java.util.function` or `java.util.stream`. Recommendation: `bcprov-jdk18on` for both flavors (one artifact, latest Java line, D8 desugars Java 8 bytecode), with `bcprov-jdk15to18` as the fallback if WP-0.S1 finds a class-loading or desugaring problem on the API 19 emulator. BouncyCastle's own statement about Android support could not be read (the bouncycastle.org download page timed out), so this is a recommendation based on JAR inspection, not a vendor statement.
+Decided in D-42: `org.bouncycastle:bcprov-jdk15to18` 1.87 in `core/crypto`, for both flavors and for `jvm-peer`, using only the lightweight `org.bouncycastle.crypto.*` API. This replaces the WP-0.2 recommendation of `bcprov-jdk18on`.
+
+Both artifacts are published at 1.87 with the same classes (BLAKE3, ChaCha20-Poly1305, X25519 confirmed in both JARs). The difference found in the JARs: `jdk18on` is Java 8 bytecode and is multi-release (`Multi-Release: true`, 235 entries under `META-INF/versions`); `jdk15to18` is Java 5 bytecode with execution environment J2SE-1.5 and no versioned entries. Neither references `java.util.function` or `java.util.stream`. WP-0.S1 runs the vectors on the API 19 emulator and checks that the classes come from the app and not from a copy inside the platform; if `jdk15to18` fails there, `bcprov-jdk18on` is tried and D-42 is superseded. BouncyCastle's own statement about Android support could not be read (the bouncycastle.org download page timed out), so the choice rests on JAR inspection and the emulator test, not on a vendor statement.
 
 ## Rust crates
 
@@ -134,11 +165,13 @@ All crate rows were read from the crates.io API (newest non-yanked, non-prerelea
 | proptest | 1.12.0 | 2026-10-10 | MIT OR Apache-2.0 | 1.88 | Property tests |
 | criterion | 0.8.2 | 2026-02-04 | Apache-2.0 OR MIT | 1.86 | Not named in an agent file; the agent files only say "throughput benchmarks". Listed as the usual benchmark crate |
 | clap | 4.6.10 | 2026-11-24 | MIT OR Apache-2.0 | 1.85 | For `wdt-cli`; not named by the plan, listed for completeness |
-| specta | 2.0.0-rc.29 (release candidate, a rule 7 deviation raised in the report; no stable 2.x; the newest stable on crates.io is 1.0.5 from 2023-07-17) | 2026-12-08 | MIT | 1.95 | See binding-generator.md |
-| specta-typescript | 0.0.16 | 2026-12-08 | MIT | 1.95 | Chosen generator, pre-1.0 |
-| specta-serde | 0.0.16 | 2026-12-08 | MIT | 1.95 | Serde-aware formatter |
+| specta | 2.0.0-rc.29 exact (pre-release exception, Pins table, D-43; no stable 2.x; the newest stable on crates.io is 1.0.5 from 2023-07-17) | 2026-12-08 | MIT | 1.95 | See binding-generator.md. Derives live in `wdt-ipc-contract` |
+| specta-typescript | 0.0.16 exact (Pins table) | 2026-12-08 | MIT | 1.95 | Chosen generator, pre-1.0 |
+| specta-serde | 0.0.16 exact (Pins table) | 2026-12-08 | MIT | 1.95 | Serde-aware formatter |
 | ts-rs | 12.0.1 | 2026-01-31 | MIT | 1.78 | Rejected, see binding-generator.md |
 | tauri-specta | 2.0.0-rc.30 (stable 1.0.2 is for Tauri 1, 2023-05-18) | 2026-12-09 | MIT | none stated | Rejected, see binding-generator.md |
+
+The rows for bon, blake3, clap, futures, rusqlite (feature `bundled`), serde (feature `derive`), serde_json, snow, thiserror, tokio, tokio-stream and the three specta crates match the dependency versions that WP-0.4a wrote into `desktop/Cargo.toml`; on 2026-12-13 each was still the newest stable release (the exact pins for the specta crates are in the Pins table).
 
 Command-line tools for Rust (not crates linked into the product; cargo-deny is in the test infrastructure table below):
 
@@ -146,6 +179,31 @@ Command-line tools for Rust (not crates linked into the product; cargo-deny is i
 |---|---|---|---|---|---|
 | tauri-driver (WebDriver server for Tauri smoke tests, TEST_STRATEGY.md line 16) | 2.2.0 | 2026-11-28 | Apache-2.0 OR MIT | [S26] | 2026-12-13 |
 | cargo-tauri CLI (`@tauri-apps/cli`) | 2.13.1 | 2026-12-12 | Apache-2.0 OR MIT | [S28] | 2026-12-13 |
+
+## Dependencies from the research files R-4, R-5 and R-6
+
+Versions and licenses read from the crates.io API and the npm registry on 2026-12-13 ([S26], [S28]). Details and the reasons are in `docs/research/R-4-tauri-frameless-window.md`, `R-5-sleep-inhibit.md` and `R-6-localization-tooling.md`.
+
+| Item | Version | Released | License | Used for | Notes |
+|---|---|---|---|---|---|
+| @angular/localize | 22.3.3 | 2026-12-09 | MIT | Runtime translation loading (D-33) | Same version as the other `@angular/*` packages |
+| fluent-bundle | 0.16.0 | 2025-05-22 | Apache-2.0 OR MIT | Backend strings (D-33) | |
+| fluent-langneg | 0.14.2 | 2025-10-23 | Apache-2.0 OR MIT | Locale negotiation | 0.13.1 (2025-10-24) is a backport release; 0.14.2 is the newest stable by version |
+| unic-langid | 0.9.6 | 2025-05-09 | MIT OR Apache-2.0 | Language identifiers | |
+| fluent-syntax | 0.12.0 | 2025-05-22 | Apache-2.0 OR MIT | Parsing `.ftl` files | |
+| sys-locale | 0.3.2 | 2024-11-01 | MIT OR Apache-2.0 | System locale on desktop | Newest release is 2 years old |
+| tauri-bundler | 2.11.1 | 2026-12-12 | Apache-2.0 OR MIT | NSIS and WiX installer languages (D-33) | Reached through the Tauri CLI |
+| tauri-runtime-wry | 2.14.0 | 2026-12-12 | Apache-2.0 OR MIT | Window drag, resize and shadow behavior (D-31) | Transitive of `tauri` |
+| tao | 0.38.0 | 2026-11-24 | Apache-2.0 only | Window handling | Not dual-licensed: Apache-2.0 only. Acceptable (the project is Apache-2.0 or MIT), but do not label it "MIT OR Apache-2.0" in notices |
+| wry | 0.58.2 | 2026-11-26 | Apache-2.0 OR MIT | WebView | Transitive of `tauri` |
+| gtk, gdk (gtk3-rs) | 0.19.0 | 2026-09-08 | MIT | Linux window menu through `gdk::Window::show_window_menu` (D-31) | Same series as used by `tao` and `wry` |
+| webkit2gtk | 3.1.0 | 2026-12-02 | MIT | Linux WebView | Transitive |
+| ashpd | 0.14.3 | 2026-11-21 | MIT | XDG portal client: Inhibit (D-36), Settings (button layout, D-31) | Optional; `zbus` 6.6.0 (2026-11-30, MIT, already listed) is the alternative |
+| tauri-plugin-snap-layout | 1.0.9 | 2026-06-14 | MIT | Reference or fallback for the Windows 11 snap-layout hit test (D-31) | Single maintainer; used only if `wdt-window-chrome` cannot do it itself |
+| tauri-plugin-frame | 1.1.8 | 2026-05-17 | MIT | Optional alternative | Injects its own title bar buttons; not wanted |
+| tauri-plugin-window-controls | 0.2.1 | 2026-09-02 | MIT | Optional alternative | Draws native buttons; conflicts with the Angular title bar |
+| tauri-plugin-decorum | 1.1.1 | 2024-09-22 | MIT | Not recommended | Reads the GNOME layout by running `dconf`; last release 2024 |
+| window-vibrancy | 0.8.1 | 2026-09-22 | Apache-2.0 OR MIT | Not needed | Listed to record the decision |
 
 ## Frontend packages
 
@@ -156,7 +214,7 @@ All rows read from the npm registry. Source [S28]. Checked 2026-12-13.
 | @angular/core, common, compiler and the rest of `@angular/*` | 22.3.3 | 2026-12-09 | MIT | Node `^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0` | |
 | @angular/cdk | 22.3.3 | 2026-12-10 | MIT | `@angular/core`, `common`, `forms`, `platform-browser` `^22.0.0 \|\| ^23.0.0`; rxjs `^6.5.3 \|\| ^7.4.0` | |
 | @angular/cli, @angular/build | 22.3.1 | 2026-12-09 | MIT | Node `^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0`; `@angular/build` accepts vitest `^4.0.8 \|\| ^5.0.0` | |
-| typescript | 6.0.3 for Angular 22 (npm `latest` is 7.0.2, 2026-07-08) | 2026-04-16 for 6.0.3 | Apache-2.0 | `@angular/compiler-cli` 22.3.3 requires `>=6.0 <6.1` | Pin: Angular 22 rejects TypeScript 7. Conflicts with rule 7, see report |
+| typescript | 6.0.3 for Angular 22 (npm `latest` is 7.0.2, 2026-07-08) | 2026-04-16 for 6.0.3 | Apache-2.0 | `@angular/compiler-cli` 22.3.3 requires `>=6.0 <6.1` | Compatibility pin (Pins table, D-44): Angular 22 rejects TypeScript 7 |
 | rxjs | 7.8.2 | 2025-02-22 | Apache-2.0 | none declared | `latest` tag is 7.8.2; 9.0.0-beta.1 is only on `next`. Observer style (rule 5) uses 7.8.2 |
 | @tauri-apps/api | 2.13.0 | 2026-11-28 | Apache-2.0 OR MIT | none declared | The Rust crate is 2.13.1; keep the same minor |
 | @tauri-apps/plugin-autostart | 2.7.0 | 2026-10-01 | MIT OR Apache-2.0 | none declared | Same version as the crate |
@@ -168,7 +226,7 @@ All rows read from the npm registry. Source [S28]. Checked 2026-12-13.
 | vitest | 5.1.2 | 2026-11-25 | MIT | Node `^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0` | Accepted by `@angular/build` |
 | @playwright/test | 1.66.0 | 2026-12-10 | Apache-2.0 | Node 20 or newer | |
 | jsdom | 31.3.0 | 2026-12-13 | MIT | Node `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0`; optional peer `@napi-rs/canvas` `^1.0.13` | Only if vitest needs it; not named by the plan |
-| style-dictionary | 5.8.0 | 2026-11-03 | Apache-2.0 | Node 22 or newer | DESIGN_TOKENS.md says "Style Dictionary 4": the latest is 5.x. Check that the W3C token format in `design/tokens.json` is read the same way (WP-0.6) |
+| style-dictionary | 5.8.0 | 2026-11-03 | Apache-2.0 | Node 22 or newer | DESIGN_TOKENS.md says "Style Dictionary 4": the latest is 5.x (D-44). Header comment: the file option `showFileHeader: false` removes it. Tested with 5.8.0 on 2026-12-13 (`css/variables`, `json/nested`, `javascript/es6`, `typescript/es6-declarations`, W3C `$type` and `$value` tokens): all four outputs had no `//` or `/*`; without the option `css/variables` starts with `/** Do not edit directly, this file was auto-generated. */`. Source: `lib/common/formatHelpers/fileHeader.js` ("showFileHeader is true by default"). Reading of the real `design/tokens.json` is for WP-0.6 |
 | lucide (core, `lucide` 1.91.0, ISC) and `@lucide/angular` 1.91.0 (peer `@angular/core >=17`) | not used | 2026-12-12 | ISC | | DESIGN_TOKENS.md section 4 says icons come from the owner's Figma set in `design/icons/`, not from lucide. The old `lucide-angular` 1.0.0 only lists Angular 13 to 21 as peers. No row needed unless the owner confirms lucide |
 
 ## Fonts and test infrastructure
@@ -183,6 +241,10 @@ All rows read from the npm registry. Source [S28]. Checked 2026-12-13.
 | winapp CLI (`@microsoft/winappcli`, Windows package identity for Tauri, wdt-devops-engineer.md) | 0.8.0 | 2026-11-07 | MIT | [S34] | 2026-12-13 | Pre-1.0. Microsoft's Tauri guide is cited in PLANNING_RESEARCH.md |
 | Renovate (`renovate` on npm) | 45.32.2 | 2026-12-13 | AGPL-3.0-only (npm package license field) | [S28], [S32] | 2026-12-13 | Dashboard-only mode (D-24). Run it as the hosted app or a CI tool; do not vendor or link its code |
 
+## Generated lock file header
+
+`desktop/Cargo.lock` begins with Cargo's own two lines, `# This file is automatically @generated by Cargo.` and `# It is not intended for manual editing.`. Cargo writes them on every run and offers no option to turn them off. The style gate does not scan `Cargo.lock`, so rule 1 is not violated by project code; this note records the exception (CODING_STYLE.md section 2 asks for it). Checked in `desktop/Cargo.lock` on 2026-12-13.
+
 ## License flags
 
 | Item | License | Why it matters | Recommendation |
@@ -192,7 +254,8 @@ All rows read from the npm registry. Source [S28]. Checked 2026-12-13.
 | desugar_jdk_libs | GPL v2 with the Classpath Exception (POM) | Only needed if Java 8 library APIs are used on API 19 | Not planned. If it is ever needed, the architect decides; the Classpath Exception normally allows linking, but this is a copyleft family license |
 | BouncyCastle | Bouncy Castle Licence (MIT-style) | Permissive | None |
 | blake3 | CC0 OR Apache-2.0 OR Apache-2.0 with LLVM exception | Permissive | None |
-| specta, specta-typescript, tauri-specta, ts-rs, rusqlite, tokio, zbus, turmoil | MIT | Permissive | None |
+| specta, specta-typescript, tauri-specta, ts-rs, rusqlite, tokio, zbus, turmoil, ktlint Gradle plugin, gtk and gdk, webkit2gtk, ashpd | MIT | Permissive | None |
+| tao | Apache-2.0 only | Permissive; not dual-licensed | None. Record the license correctly in third-party notices |
 | GPL or LGPL in any other row | none found | | rquickshare (GPL-3.0) stays out, as decided in D-18 |
 
 ## Sources
@@ -232,9 +295,11 @@ All pages and endpoints below were fetched on 2026-12-13.
 - [S31] Toxiproxy: https://github.com/Shopify/toxiproxy/releases/tag/v2.13.0
 - [S32] Renovate release: https://github.com/renovatebot/renovate/releases/tag/45.32.2
 - [S33] actionlint release: https://github.com/rhysd/actionlint/releases/tag/v1.7.12
+- [S35] ktlint Gradle plugin 15.0.1: sources JAR https://plugins.gradle.org/m2/org/jlleitschuh/gradle/ktlint-gradle/15.0.1/ktlint-gradle-15.0.1-sources.jar (`Configurations.kt`, `KtLintCompatibility.kt`, `KtlintExtension.kt`), change log https://raw.githubusercontent.com/JLLeitschuh/ktlint-gradle/main/CHANGELOG.md, license https://raw.githubusercontent.com/JLLeitschuh/ktlint-gradle/v15.0.1/LICENSE.txt
+- [S36] Style Dictionary 5.8.0 package and test: https://registry.npmjs.org/style-dictionary/-/style-dictionary-5.8.0.tgz (`lib/common/formatHelpers/fileHeader.js`)
 - [S34] winapp CLI release: https://github.com/microsoft/winappCli/releases/tag/v0.8.0 and https://registry.npmjs.org/@microsoft/winappcli
 
 ## Open items inside this file
 
-- OQ-1: which JDK the repository standardizes on (17 is the verified minimum; 21 and 25 are inside Gradle's range, but no source states that AGP 9.5 was tested on them).
-- Items that could not be verified from a primary source: kotlinx.coroutines and kotlinx.serialization API 19 support (bytecode checks only), BouncyCastle's Android statement, the ktlint Gradle plugin license.
+- OQ-1 is closed: JDK 17 everywhere (D-39).
+- Items that could not be checked from a primary source: kotlinx.coroutines and kotlinx.serialization API 19 support (bytecode checks only), BouncyCastle's Android statement, whether a newer Android SDK Build-Tools than 36.0.0 exists, and whether `adaptive-navigation3` 1.3.0 works with `navigation3-ui` 1.2.2 (its POM asks for 1.0.0; WP-2.5 proves the pair).

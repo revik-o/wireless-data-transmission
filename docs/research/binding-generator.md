@@ -1,10 +1,10 @@
 # TypeScript binding generator for Rust types
 
-Owner: `wdt-researcher`. Work package WP-0.2. Checked 2026-12-13.
+Owner: `wdt-researcher`. Work package WP-0.2, updated in FU-5 on 2026-12-13 with decision D-43 and the findings of WP-0.4a. Checked 2026-12-13.
 
 ## Recommendation
 
-Use `specta` 2.0.0-rc.29 with `specta-serde` 0.0.16 and `specta-typescript` 0.0.16, without `tauri-specta`. Pin all three with exact versions (`=`) because the whole family is pre-1.0. Call `Exporter::framework_prelude("")` to remove the generated-file banner, and use the single-file layout (the default). With that option and the project rule of no doc comments in Rust source, the generated file contains no comment (tested, below).
+Use `specta` 2.0.0-rc.29 with `specta-serde` 0.0.16 and `specta-typescript` 0.0.16, without `tauri-specta`. Pin all three with exact versions (`=`) because the whole family is pre-1.0 (pre-release exception D-38, row in the Pins table of VERSION_BASELINE.md; exit condition: specta 2.0.0 stable, all three crates moved together). Call `Exporter::framework_prelude("")` to remove the generated-file banner, and use the single-file layout (the default). With that option and the project rule of no doc comments in Rust source, the generated file contains no comment (tested, below).
 
 `tauri-specta` and `ts-rs` are rejected because each writes a hard-coded comment into the output, with no option to switch it off.
 
@@ -175,8 +175,9 @@ This is the alternative if the architect wants generated command wrappers. It ne
 
 ## Impact on the plan
 
-- `desktop/crates/wdt-protocol` and `src-tauri` derive `specta::Type` next to `serde` on every type that crosses the IPC boundary. Add a small test that regenerates the file and fails the build if it differs from the committed one, and a test that fails if the output contains `//` or `/*` (this also catches `/** @deprecated */` from `#[deprecated]` items).
+- The derives live in the crate `desktop/crates/wdt-ipc-contract`, not in `wdt-protocol` (D-43, which supersedes the earlier text here). It holds every type that crosses the IPC boundary, has no Tauri dependency, and `src-tauri` uses its types. Wire types in `wdt-protocol` do not derive `specta::Type`. Two tests in `wdt-ipc-contract` (`tests/typescript_bindings.rs`): a small test that regenerates the file and fails the build if it differs from the committed one, and a test that fails if the output contains `//` or `/*` (this also catches `/** @deprecated */` from `#[deprecated]` items).
 - The Angular `bridge` services own the `invoke` and `listen` calls and import the generated types.
+- 64-bit numbers (found in WP-0.4a): the override that works is `specta_typescript::Number::<()>`. A newtype implements `specta::Type` by returning `specta_typescript::Number::<()>::definition(types)`; it renders plain `number`. `Primitive::f64` renders `number | null` (floating-point values may be NaN or infinite), which is wrong for byte counts. `wdt-ipc-contract` uses it in `SafeUnsignedInteger`, a transparent newtype over `SafeJsonInteger` that rejects values above 2^53 - 1. Checked by reading `src/safe_unsigned_integer.rs` on 2026-12-13; the `number | null` rendering is reported by WP-0.4a and was not reproduced here.
 - Pin: `specta = "=2.0.0-rc.29"`, `specta-serde = "=0.0.16"`, `specta-typescript = "=0.0.16"`. Renovate (dashboard-only) will list updates; the dependency refresh work package moves them together.
 
 ## Sources
