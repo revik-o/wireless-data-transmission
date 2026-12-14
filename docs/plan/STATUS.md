@@ -15,7 +15,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.3 | wdt-android-engineer | fixing round 2 (ktlint on build-logic checks nothing; HomeStateHolder reads a snapshot instead of the stream; see reviews/WP-0.3.md) | `android/**` | then review round 3; a third REQUEST_CHANGES escalates to the architect
+- WP-0.3 | wdt-code-reviewer | review round 3 (round 2 fixes in reviews/WP-0.3.md) | `android/**` (121 paths) | on APPROVE commit; a third REQUEST_CHANGES escalates to the architect
 - WP-0.3b | none | brief written (Animal Sniffer 2.0.1, engine 1.29.2, gummy-bears-api-19 0.16.0; baseline cbaf53a) | none | delegate to wdt-android-engineer once WP-0.3 is committed; on commit, CLAUDE.md static checks become `./gradlew lint detekt ktlintCheck animalsnifferMain` (task name per the researcher)
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 

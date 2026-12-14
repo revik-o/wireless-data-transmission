@@ -77,6 +77,14 @@ Checks: assemble, `./gradlew test` (54), `lint detekt ktlintCheck`, style gate (
 
 Orchestrator direction: fix both blocking items; remove the `UNCHECKED_CAST` suppression with `eventClass.cast`; add the shared-instance assertion; ktlint on the root scripts if the same plugin setup covers them simply. Baseline row is the orchestrator's.
 
+## Engineer round 2 fixes (summary)
+
+- ktlint on build-logic: only the main source set tasks get `fileTree("src/main/kotlin") { include("**/*.kts") }`; KotlinScripts untouched. With `--rerun-tasks` both tasks run and pass; deliberate violations (wildcard import in `wdt.metro.gradle.kts`, blank lines in build-logic and root `settings.gradle.kts`) failed, then passed after revert. Earlier round 1 "passes" came from stale reports.
+- `HomeStateHolder.viewState` is a `Flow` mapped from `CurrentSessionStatus.status`, plus `initialViewState` for Compose; legacy collects with `flowWithLifecycle` (lifecycle 2.8.7), modern with `collectAsStateWithLifecycle`. New tests: `HomeStateHolderTest` status change, Robolectric `LegacyHomeStatusUpdateTest` and `ModernHomeStatusUpdateTest`, instrumented status-update tests in both flavors. Mutation to a one-shot `flowOf` failed all three unit tests.
+- `UNCHECKED_CAST` suppression removed (`eventClass.cast`); `WdtApplicationGraphTest` proves one shared `CurrentSessionStatus` (new graph accessor `currentSessionStatus`); root scripts under ktlint through `wdt.static-analysis`.
+- detekt `FunctionNaming` excludes extended with `**/testLegacy/**` and `**/testModern/**` (defaults match only `test`), per D-54 backtick JVM test names.
+- Results: full chain successful, 59 unit tests; connected API 19 (4) and API 37 (3) pass; style gate 121 files.
+
 ## wdt-code-reviewer, round 3
 
 Pending.
