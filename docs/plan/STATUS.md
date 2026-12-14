@@ -16,7 +16,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-0.3 | wdt-android-engineer | implementing (resumed after a usage limit; told to add D-50 Kotlin EventStream with lag reporting and the D-48 locale list check) | `android/**` | wait for the report, verify scope, then code review
-- WP-0.4b | wdt-code-reviewer | review round 1 (engineer report in reviews/WP-0.4b.md) | `desktop/frontend/**` (71 paths, intent-to-add) | on APPROVE commit; on REQUEST_CHANGES send findings to a wdt-angular-engineer
+- WP-0.4b | wdt-angular-engineer | fixing round 1 (findings and direction in reviews/WP-0.4b.md) | `desktop/frontend/**` (71 paths, intent-to-add) | then review round 2 by wdt-code-reviewer
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -132,5 +132,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-7 (wdt-rust-engineer, lane B, small WP after WP-0.4b): D-49 extends the `wdt-ipc-contract` guard test to fail on a `T | null` property not marked optional, and forbids per-field `rename` attributes there.
 - FU-8 (orchestrator): CODING_STYLE.md section 2 sentence on the `Cargo.lock` header, and section 5 observer examples matching D-50 (texts in the FU-6 report: Kotlin `transform` over `EventStreamOutcome`, Rust `filter_map(|event_outcome| ready(event_outcome.ok()))`). No agent lane covers `docs/style/`; apply after WP-0.3 so the Kotlin example matches the real API.
 - FU-9 done in 2b9671c. Was: VERSION_BASELINE.md add `gdk` 0.19.0 as direct dependency, `@angular/localize` 22.3.3, the Fluent crates and `sys-locale`; correct `tao` to Apache-2.0 only; note `ashpd` not adopted; find the AGP 9 name of the setting that limits packaged locales.
+- WP-0.5 brief additions from WP-0.4b review: npm license allow list must cover `caniuse-lite` (CC-BY-4.0, build-time data; ask the architect to amend D-44); decide an npm install-script allow list (esbuild, `@parcel/watcher`, lmdb, msgpackr-extract); `npm run e2e` downloads Chromium (cache it).
+- WP-0.4c brief additions: the effective language comes from Rust (D-48), replacing the `wdt.language` localStorage stand-in; confirm or rename the provisional IPC names `send_files`, `watch_transfer_progress`, `transfer-state-changed`.
 - FU-2 addition: DESIGN_INVENTORY.md gap for the narrow window layout and Linux edge resize handles.
 - FU-4 done (D-38 to D-44). Was: (architect, after WP-0.2): decide detekt 2.0.0-alpha vs 1.23.8, build JDK, Navigation 3 vs navigation-compose, bcprov-jdk18on vs jdk15to18, binding generator specta (pre-release) and `rename_all_fields = "camelCase"` on wire enums.

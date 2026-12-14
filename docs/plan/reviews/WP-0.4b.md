@@ -13,4 +13,35 @@
 
 ## wdt-code-reviewer, round 1
 
+Verdict: REQUEST_CHANGES
+
+Blocking:
+
+1. `src/app/bridge/tauri-ipc-transport.ts:36-39`: `stream()` completes when the `invoke` promise resolves, but Tauri does not order the command reply with Channel messages; a late or held-back message (typically the final progress) reaches a completed subscriber and is dropped silently. The test at `tauri-ipc-transport.spec.ts:107` encodes this. Fix: do not complete on command resolution; keep the stream open until unsubscribe (errors still surface), leave the end condition to WP-3.2; detach `onmessage` on teardown; test that a message delivered after resolution still arrives.
+2. `src/app/start-application.spec.ts:71-100`: the Russian plural `test.each` cases depend on translations loaded by earlier tests; run alone, all 5 fail. Load Russian in `beforeAll` or per case.
+3. `package.json:14` with `src/locale/translation-parity.spec.ts`: D-48 needs parity against the extracted English identifiers; nothing checks `messages.en.json` against the templates. Add a check in `npm run lint` or `npm test` that extracts into an ignored folder and fails on any difference.
+
+Non-blocking:
+
+- `stream()` as a third port method is sound (keeps Tauri types out of the port); note the deviation from the brief.
+- Provisional IPC names conflict with nothing; WP-3.2 contract tests confirm them.
+- Lint setup acceptable, no rule switched off. Optional: scope the template block to `src/app/**/*.html` instead of ignoring `src/index.html`.
+- No comments anywhere in scope.
+- `src/app/placeholder/placeholder-screen.spec.ts:21-27`: waits via an unknown `'noop'` command with a discarded rejection; use `await fixture.whenStable()`.
+- `src/app/localization/page-reloader.ts:11-13`: returns silently without a window while `LanguageSwitcher.switchTo` throws; make both throw.
+- `src/app/bridge/ipc-error.ts:26`: `JSON.stringify` throws on BigInt or circular causes, leaving the state at `sending`; guard it or fall back to `String(cause)`.
+- `src/app/bridge/transfer-bridge.ts:67-71`: the `transferIdentifier` filter repeats what the per-transfer command guarantees (KISS). The state map only grows; WP-3.2 prunes and handles the D-50 lag notice.
+- `src/app/document-language-initializer.ts:9-12`: sets `lang` in an environment initializer rather than before `bootstrapApplication`; same effect, accepted.
+- `src/app/localization/language-preference-storage.ts:3`: `wdt.language` in localStorage is a browser stand-in; under D-48 Rust supplies the language (WP-0.4c).
+- `tsconfig.end-to-end.json`: unused; add a type check to `lint` or delete it.
+- `src/styles.scss:16`: `--space-xlarge` should be `--space-extra-large`.
+- Licenses: `caniuse-lite` (CC-BY-4.0, build-time data) is not on the D-44 list; `lightningcss` MPL-2.0 is allowed.
+- `npm ci` warns about unapproved install scripts under npm 11 (esbuild, `@parcel/watcher`, lmdb, msgpackr-extract).
+
+Checks run by the reviewer: lint, 87 unit tests, 5 e2e tests, style gate (71 files), three `tsc` projects all pass; isolated run of the plural tests fails 5 of 5; `ng extract-i18n` matches `messages.en.json` today.
+
+Orchestrator direction: blocking 1 keeps the stream open until unsubscribe and leaves the end condition to WP-3.2. Engineer fixes all three blocking items and the in-scope non-blocking items (placeholder test wait, page reloader, `ipc-error`, filter, end-to-end tsconfig, `--space-extra-large`, scoped template lint block). Routed by the orchestrator: baseline rows (tslib, eslint, `@eslint/js`, typescript-eslint, angular-eslint, prettier, `@types/node`), `caniuse-lite` license and the install-script allow list to WP-0.5 and the architect, the localStorage stand-in to WP-0.4c.
+
+## wdt-code-reviewer, round 2
+
 Pending.
