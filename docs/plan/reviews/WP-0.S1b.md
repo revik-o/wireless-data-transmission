@@ -15,4 +15,22 @@ Pending.
 
 ## wdt-security-reviewer, round 1
 
-Pending.
+Verdict: APPROVE (recommendation holds: own Noise XX on BouncyCastle in `core/crypto`, as D-06 prescribes; noise-java fails D-06's "maintained" condition)
+
+Lessons for WP-1.x and `core/crypto` (non-blocking):
+
+- Low-order keys: BouncyCastle's all-zero check catches every small-order input; for a hostile `e` the responder fails inside `writeMessage` of message 2 before sending. The D-06 vector should name the failing step so Rust fails at the same point.
+- `HandshakeState.kt:63-70`, `NoiseTransport.kt:14-22`: mark failure in `finally` (or on `Throwable`), not only on `NoiseException`.
+- Nonces correct (unsigned counter, -1 reserved, little-endian at offset 4, verified at high counters); keep an injected-counter test and a matching snow vector. Check the plaintext limit (65519) before encrypting, not after.
+- Message 1 must be exactly 32 bytes and handshake payloads at most 4,096 bytes before decrypting (probe: a 65535-byte message 1 was accepted).
+- No whole-handshake deadline; no write timeout in `java.net` (watchdog from CROSS_LANGUAGE_NETWORKING.md).
+- Key material: `destroy()` after `split()` and on close, redacting `toString`, return copies of the handshake hash and remote static key.
+- Fixed-ephemeral hook: the public `Builder.secureRandom` setter is the hook; make it `internal` with test fixtures or ban it outside tests (README overstates "no test hooks").
+- `SecureRandom()` on API 19 resolves to AndroidOpenSSL; the 2013 PRNG fix covers API 16 to 18 only, so nothing extra is needed. Forbid `SHA1PRNG`, `setSeed` and `SecureRandom(byte[])`; never insert the BouncyCastle provider.
+- SAS needs RFC 5869 HKDF: use BouncyCastle `HKDFBytesGenerator` with RFC 5869 vectors.
+- QR pairing token: `org.bouncycastle.util.Arrays.constantTimeAreEqual`.
+- Smaller: wider class loader report; loopback listen address in the emulator script; MIT notice with noise-c vectors; both Noise vector files share one key set.
+
+Threat model notes (to the architect, FU-16): one private key gives many fingerprints (X25519 ignores bit 255 and reduces u >= p; probe completed a handshake with bit 255 flipped and got a different fingerprint; snow behaves the same): reject non-canonical keys in both implementations with a vector. State "message 1 is exactly 32 bytes" in PROTOCOL.md 4.2. Fix the step and error of low-order rejection.
+
+Checks: all 67 paths read; vector files identical to the Rust half's; BouncyCastle 1.87 sources read; Java probe against the built `noise.jar` (nonce encoding, exhaustion, oversized message 1, non-canonical key), confirmed with Python `cryptography`; engineer's JUnit results (18 JVM, 2 cross-language, 0 failures); wrapper identical to `android/`. No live advisory lookup for BouncyCastle 1.87.
