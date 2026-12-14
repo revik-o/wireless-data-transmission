@@ -2,6 +2,8 @@
 
 One line per lesson: date, area, what went wrong or what worked, and what to do next time. Newest first. Agents read this before starting a work package in the same area.
 
+- 2026-12-14, testing: a test written to prove a fix must be shown failing against the old code (mutation check). WP-0.4b's first stream test counted microtask ticks and passed on the broken code too; wait on a real later event instead.
+- 2026-12-14, frontend: Prettier's default whitespace mode changes Angular i18n messages; use `htmlWhitespaceSensitivity: strict` in `.prettierrc`.
 - 2026-12-14, desktop: Tauri cannot trigger Windows 11 snap layouts from HTML; a native child window over the maximize button must answer `HTMAXBUTTON` (R-4, D-46).
 - 2026-12-14, orchestration: a usage limit stopped three agents mid-task at night. Their work survived in the working tree and SendMessage resumed them; RESUME.md now covers the case where the session itself is lost.
 - 2026-12-13, tooling: the workstation has no pip or venv, so the style gate's tree-sitter wheels are not installed. Extract the pinned wheels from tools/style-gate/requirements.txt into the scratchpad and run the gate with PYTHONPATH pointing there; change nothing in the system.

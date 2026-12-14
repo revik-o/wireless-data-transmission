@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.3 (android), B WP-0.4b (angular), E none, docs none
+- In progress by lane: A WP-0.3 (android), B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
@@ -16,7 +16,6 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-0.3 | wdt-android-engineer | implementing (resumed after a usage limit; told to add D-50 Kotlin EventStream with lag reporting and the D-48 locale list check) | `android/**` | wait for the report, verify scope, then code review
-- WP-0.4b | wdt-code-reviewer | review round 3 (engineer: stream test now fails against the round 1 code; 90 unit, 5 e2e) | `desktop/frontend/**` (72 paths) | on APPROVE commit; a third REQUEST_CHANGES escalates to the architect
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -29,7 +28,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.2 | Version baseline | researcher | | done | 1beebb8 | 2 review rounds; toolchain AGP 9.4.1 fallback, 9.5.3 candidate |
 | 0.3 | Android build skeleton | android | 0.2 | in-progress | | |
 | 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | done | 3f92488 | 2 review rounds; no CI yet |
-| 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | in-progress | | |
+| 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | done | f17d721 | 3 review rounds; no CI yet |
 | 0.4c | Desktop skeleton: Tauri app and IPC round trip | rust | 0.4a, 0.4b, Q-29 | todo | | needs WebKitGTK on host, or CI |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
@@ -108,6 +107,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: WP-0.4b committed as f17d721 after 3 review rounds (stream completion, order-dependent test, unchecked English source, then a test that did not catch the defect).
 - 2026-12-14: FU-6 committed (493ece0): D-45 to D-50. Running WP-0.3 and WP-0.4b told about D-48, D-49, D-50. Owner questions Q-32 to Q-34 added.
 - 2026-12-14: WP-0.4a committed as 3f92488 after 2 review rounds. FU-5 committed (36bd3da). WP-0.4b briefed and delegated. Owner asked (TASKS.md) for session-independent context: added RESUME.md and the Resume point section; review files are now committed per round.
 - 2026-12-14: usage limit hit at night; WP-0.3, the WP-0.4a review and FU-6 resumed after the reset.
@@ -129,7 +129,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-2 (docs/design): DESIGN_INVENTORY.md G1 deferred, G6 drop All-files, G14 drop relay, G9 answered by D-31, G15 to PAIRING.md, new gaps (Language and keep awake rows, full-name title bar, navigation without Files on API 30+); DESIGN_TOKENS.md section 3 dark contrast correction and Style Dictionary 5; new translation glossary.
 - FU-3 (wdt-researcher, after WP-0.2): R-1 Google Play policies (SEND_SMS, READ_CALL_LOG, connectedDevice foreground service, battery optimization, two minSdk bundles, Play on API 19 to 23, Play App Signing with the owner's key); R-2 F-Droid reproducible builds and oldest client Android; R-3 requestLegacyExternalStorage on API 29 with targetSdk 37, legacy photo picker on API 19; R-4 Tauri frameless window (snap layouts hit test, resize, shadow, Linux move and resize, XDG button layout); R-5 Linux idle-sleep inhibitor, PowerSetRequest on Modern Standby; R-6 localization tooling (Angular runtime ICU, Fluent, NSIS and WiX ru/uk, generateLocaleConfig, Cyrillic in Inter and JetBrains Mono).
 - FU-5 (wdt-researcher, after FU-3): VERSION_BASELINE.md Pins table per D-38 (legacy AndroidX, AGP 9.4.1, Gradle 9.8.1, JDK 17, TypeScript 6.0.x, detekt alpha.8, specta trio); BouncyCastle to jdk15to18 (D-42); rows for navigation3-ui and adaptive Navigation 3; ktlint Gradle plugin license and ktlint 2.0 support; Style Dictionary 5 header option; specta rc.29 override for the 64-bit newtype; binding-generator.md impact moves derives to wdt-ipc-contract; DESIGN_TOKENS.md Style Dictionary 5 goes to FU-2.
-- FU-7 (wdt-rust-engineer, lane B, small WP after WP-0.4b): D-49 extends the `wdt-ipc-contract` guard test to fail on a `T | null` property not marked optional, and forbids per-field `rename` attributes there.
+- FU-7 (wdt-rust-engineer, lane B, ready now): D-49 extends the `wdt-ipc-contract` guard test to fail on a `T | null` property not marked optional, and forbids per-field `rename` attributes there.
 - FU-8 (orchestrator): CODING_STYLE.md section 2 sentence on the `Cargo.lock` header, and section 5 observer examples matching D-50 (texts in the FU-6 report: Kotlin `transform` over `EventStreamOutcome`, Rust `filter_map(|event_outcome| ready(event_outcome.ok()))`). No agent lane covers `docs/style/`; apply after WP-0.3 so the Kotlin example matches the real API.
 - FU-9 done in 2b9671c. Was: VERSION_BASELINE.md add `gdk` 0.19.0 as direct dependency, `@angular/localize` 22.3.3, the Fluent crates and `sys-locale`; correct `tao` to Apache-2.0 only; note `ashpd` not adopted; find the AGP 9 name of the setting that limits packaged locales.
 - WP-0.5 brief additions from WP-0.4b review: npm license allow list must cover `caniuse-lite` (CC-BY-4.0, build-time data; ask the architect to amend D-44); decide an npm install-script allow list (esbuild, `@parcel/watcher`, lmdb, msgpackr-extract); `npm run e2e` downloads Chromium (cache it).

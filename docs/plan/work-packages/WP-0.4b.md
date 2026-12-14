@@ -79,7 +79,7 @@ All work happens uncommitted in the main checkout on `v2.0.0-AI-agents`. The eng
 
 ## Outcome (filled by the orchestrator after the commit)
 
-- Commit SHA:
-- CI run:
-- Review rounds:
-- Follow-ups created:
+- Commit SHA: f17d721
+- CI run: none (no workflows before WP-0.5)
+- Review rounds: 3
+- Follow-ups created: the port has a third method `stream()` for Tauri Channels (deviation from the brief, accepted by review); WP-0.4c takes the language from Rust and confirms the IPC names; WP-3.2 defines the end of `watch_transfer_progress` and Rust-side cancellation; WP-0.5 decides the `caniuse-lite` license and npm install scripts
