@@ -8,13 +8,14 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none (WP-0.4c starts after FU-21), E none, docs architect (FU-21)
+- In progress by lane: A WP-0.S4a, B none (WP-0.4c starts after FU-21), E none, docs architect (FU-21)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
+- WP-0.S4a | wdt-android-engineer | implementing (brief WP-0.S4a.md) | `spikes/S4/android/` | on report: code review, commit; the matrix text goes to the architect for CALLS.md
 - FU-21 | wdt-architect | amend D-57 and PERFORMANCE.md with DESKTOP_STARTUP.md and PROFILING_AND_CLOCKS.md facts; decide test-only copyleft tools under D-44 | `docs/architecture/` | commit; then delegate WP-0.4c (brief written meanwhile)
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
@@ -42,7 +43,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S1b | Spike S1: Kotlin Noise XX on JVM and API 19 | android | 0.3b, 0.S1a peer | done | b9fa1b3 | 2 code rounds, security approve; API 19 ChaCha about 2.8 MiB/s (R1) |
 | 0.S2 | Spike: discovery and local network | android, rust | 0.3, 0.4 | todo | | |
 | 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | todo | | |
-| 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | todo | | |
+| 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | split | | into 0.S4a (android), 0.S4b (research: PipeWire telephony, Windows hands-free), 0.S4c (rust mocked bus, after 0.4f) |
+| 0.S4a | Spike S4: Android calls on API 19, 26, 37 | android | 0.3 | in-progress | | lane A |
 | 0.S5 | Spike: OS integration feasibility | rust, devops | 0.4 | todo | | |
 | 0.S6 | Spike: desktop window chrome | rust, angular | 0.4 | todo | | D-31, blocks 3.1 |
 | 1.1 | Protocol v1 final | architect | Phase 0 | todo | | |
