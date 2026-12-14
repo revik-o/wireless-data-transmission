@@ -29,7 +29,7 @@ Every device runs the same logical node:
 
 | Module | Kind | Responsibility |
 |---|---|---|
-| `build-logic` | Gradle | Convention plugins: Kotlin JVM module, Android library, flavors, Metro, lint, detekt, ktlint, legacy pins. Compiled and run on the build JDK 21; every module it configures compiles with the JDK 17 toolchain at target 17 (D-51), against compileSdk 37.1 (D-52) |
+| `build-logic` | Gradle | Convention plugins: Kotlin JVM module with the API 19 signature check (D-56), JVM-only module for `jvm-peer`, `interop-tests` and `simulation`, Android library, flavors, Metro, lint, detekt, ktlint, legacy pins. Compiled and run on the build JDK 21; every module it configures compiles with the JDK 17 toolchain at target 17 (D-51), against compileSdk 37.1 (D-52) |
 | `core/eventstream` | Kotlin JVM | `EventStream` with one bounded buffer per event type (64 by default), a non-suspending `publish`, and `subscribe` yielding `EventStreamOutcome` (`ReceivedEvent` or `EventStreamLagged(skippedEventCount)`); state stream helpers (D-11, D-50) |
 | `core/protocol` | Kotlin JVM | Wire types, JSON control codec, binary record codec, limits, error codes |
 | `core/crypto` | Kotlin JVM | Noise XX, SAS derivation, fingerprints, identity key generation (BouncyCastle `bcprov-jdk15to18` lightweight API, D-42) |
