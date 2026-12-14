@@ -1,0 +1,45 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+wdt-eventstream = { path = "crates/wdt-eventstream" }
+wdt-protocol = { path = "crates/wdt-protocol" }
+wdt-session = { path = "crates/wdt-session" }
+wdt-storage = { path = "crates/wdt-storage" }
+wdt-clipboard = { path = "crates/wdt-clipboard" }
+bon = "3.10.3"
+blake3 = "1.8.9"
+clap = { version = "4.6.10", features = ["derive"] }
+futures = "0.3.34"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+snow = "0.10.3"
+specta = { version = "=2.0.0-rc.29", features = ["derive"] }
+specta-serde = "=0.0.16"
+specta-typescript = "=0.0.16"
+thiserror = "2.0.21"
+tokio = "1.54.2"
+tokio-stream = { version = "0.1.19", features = ["sync"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+return_self_not_must_use = "allow"

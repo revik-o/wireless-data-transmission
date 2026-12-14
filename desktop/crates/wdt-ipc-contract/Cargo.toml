@@ -1,0 +1,26 @@
+[package]
+name = "wdt-ipc-contract"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bon.workspace = true
+serde.workspace = true
+specta.workspace = true
+specta-serde.workspace = true
+specta-typescript.workspace = true
+thiserror.workspace = true
+wdt-protocol.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[[bin]]
+name = "export-ipc-contract"
+path = "src/bin/export_ipc_contract.rs"
