@@ -87,4 +87,22 @@ Orchestrator direction: fix both blocking items; remove the `UNCHECKED_CAST` sup
 
 ## wdt-code-reviewer, round 3
 
+Verdict: REQUEST_CHANGES (one item; the reviewer states no further full round is needed once it is fixed)
+
+Blocking:
+
+- `app/src/androidTestLegacy/kotlin/com/revik/wdt/app/LegacyLauncherSmokeTest.kt:45`: `scenario.onActivity { currentSessionStatus.report(...) }` leaves its single parameter unnamed (CLAUDE.md rule 3). Fix: `scenario.onActivity { launcherActivity -> ... }`.
+
+Verified fixed by the reviewer with fresh runs and scratch-copy mutation probes: ktlint on build-logic and the root scripts (all three probes failed their check); `HomeStateHolder` follows `CurrentSessionStatus` (a one-shot `flowOf` fails three tests).
+
+Judgements: detekt `FunctionNaming` excludes are the built-in default plus the flavor JVM test source sets, a sound application of D-54; the test-only graph accessor `currentSessionStatus` is acceptable as the seam for WP-1.x session code; `initialViewState` plus `viewState` is sound until state holders get a scope (follow-up: one StateFlow per state holder); the instrumented `finally` reset is correct and necessary.
+
+Non-blocking: build-logic compilation prints AGP multidex deprecation warnings (covered by D-55).
+
+Checks: full chain with `--rerun-tasks` (775 tasks) successful, 59 unit tests, style gate 121 files, no suppressions, baselines or comments.
+
+Orchestrator decision: the three-round escalation to the architect is not used. Its purpose is a wrong brief or decision, and the remaining item is a one-token style fix with both design findings verified. The engineer fixes it and the reviewer confirms the single item.
+
+## wdt-code-reviewer, round 3 confirmation
+
 Pending.

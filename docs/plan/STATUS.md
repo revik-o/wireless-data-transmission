@@ -15,7 +15,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.3 | wdt-code-reviewer | review round 3 (round 2 fixes in reviews/WP-0.3.md) | `android/**` (121 paths) | on APPROVE commit; a third REQUEST_CHANGES escalates to the architect
+- WP-0.3 | wdt-android-engineer | round 3 one-item fix (named lambda parameter in LegacyLauncherSmokeTest.kt:45); escalation not used, reason in reviews/WP-0.3.md | `android/**` (121 paths) | reviewer confirms the item, then commit
 - WP-0.3b | none | brief written (Animal Sniffer 2.0.1, engine 1.29.2, gummy-bears-api-19 0.16.0; baseline cbaf53a) | none | delegate to wdt-android-engineer once WP-0.3 is committed; on commit, CLAUDE.md static checks become `./gradlew lint detekt ktlintCheck animalsnifferMain` (task name per the researcher)
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
@@ -143,6 +143,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-10 done 2026-12-14. Was (wdt-researcher): VERSION_BASELINE.md per D-39, D-51, D-52, D-55 and the WP-0.3 review: AGP 9.5.3 adopted (pin ends), JDK split into daemon 21 and toolchain 17, compileSdk 37.1, tracing 1.2.0 platform pin, multidex deprecation with a primary source for the removal version, legacy test pins (runner 1.6.2, core 1.6.1, ext junit 1.2.1), modern test libraries, junit 4.13.2, coroutines-test 1.11.0, activity-compose, lifecycle-runtime-compose, Robolectric 4.18.1, foojay resolver 1.0.0, androidx.core 1.19.1 in modern; note that CI must not install the metrics-collecting Android CLI that sdkmanager downloads.
 - FU-11 done 2026-12-14. Was: D-55 and the platform matrix must not assert that AGP 11 removes legacy multidex; no primary source found (AGP 9.5.3 still ships the multidex tasks without a deprecation notice). Keep the exit plan version-neutral.
 - WP-0.5 brief additions from FU-10: junit 4.13.2 is EPL-1.0 (test-only, never shipped) for the license allow list; CI installs SDK packages with `--no-metrics` (or `~/.androidrc`) and a pinned cmdline-tools version.
+- FU-12 (WP-2.x brief): state holders expose one StateFlow once they own a scope; collapse HomeStateHolder `initialViewState` plus `viewState` (CODING_STYLE §5). Replace the test-only `WdtApplicationGraph.currentSessionStatus` accessor if WP-1.x adds no production caller.
 - FU-9 done in 2b9671c. Was: VERSION_BASELINE.md add `gdk` 0.19.0 as direct dependency, `@angular/localize` 22.3.3, the Fluent crates and `sys-locale`; correct `tao` to Apache-2.0 only; note `ashpd` not adopted; find the AGP 9 name of the setting that limits packaged locales.
 - WP-0.5 brief additions from WP-0.4b review: npm license allow list must cover `caniuse-lite` (CC-BY-4.0, build-time data; ask the architect to amend D-44); decide an npm install-script allow list (esbuild, `@parcel/watcher`, lmdb, msgpackr-extract); `npm run e2e` downloads Chromium (cache it).
 - WP-0.4c brief additions: the effective language comes from Rust (D-48), replacing the `wdt.language` localStorage stand-in; confirm or rename the provisional IPC names `send_files`, `watch_transfer_progress`, `transfer-state-changed`.
