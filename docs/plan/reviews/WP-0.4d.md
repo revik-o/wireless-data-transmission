@@ -11,4 +11,29 @@
 
 ## wdt-code-reviewer, round 1
 
+Verdict: REQUEST_CHANGES
+
+Blocking:
+
+1. `tests/optional_field_guard.rs:42` scans only `{ ... }` bodies; an `Option` in a tuple position (newtype struct or tuple variant) is sent as `null` undetected. Reviewer probe: `pub struct DisplayLabel(Option<String>)` used as `display_label` serialized `"displayLabel":null`, exported `export type DisplayLabel = string | null;`, and all three guards passed. Fix: fail on any `Option` in a tuple field of a struct or variant; synthetic tests for both; show it failing on this case. Cheaper TypeScript-side complement: flag a nullable top-level alias (`export type X = ... | null`).
+
+Answers to the orchestrator's questions:
+
+- Mutation checks: field and container `rename`, `rename` with `rename_all`, variant `rename`, missing `skip_serializing_if`, `Option` in an enum struct variant with no or partial attributes, and `f64` in a variant are all caught. Missed: tuple positions (blocking), fully qualified `std::option::Option<...>`, and `#[cfg_attr(..., serde(rename = ...))]`.
+- Scanners: correct on today's crate but fragile (keywords inside string literals, generic bounds with `(` taken for tuple bodies, bracket counting unaware of strings, `null` found only at union ends). `syn` 3.0.10 is already in `Cargo.lock` through `bon-macros`; as a dev-dependency with `full` and `visit` it adds no crate and replaces about 200 lines with a short visitor that handles tuple fields, qualified paths (last segment) and attribute meta including `cfg_attr`. Recommended for the two Rust-source guards; keep the TypeScript scanner.
+- `#![allow(dead_code)]` in `tests/support/word_matching.rs`: acceptable (each test file is its own crate; `#[expect]` would fail where both functions are used); it disappears with `syn`.
+- Style: gate clean, no comments, clean responsibility split.
+
+Non-blocking:
+
+- `OptionalFieldViolation`, `RenameViolation`, `Member` built with struct literals at three or more fields (CLAUDE.md rule 6); two near-identical `describe` functions. Likely gone with the rewrite.
+- `#[serde(tag = "type")]` and `content = "..."` are string-literal names the gate cannot read; D-49 could exempt container `tag` and `content` values (architect).
+- D-49 wording proposed by the engineer matches what the reviewer saw.
+
+Checks: 78 tests, clippy, fmt, style gate (5 files) pass; `src/` and `ipc-contract.ts` identical to HEAD; mutation runner and newtype probe in the scratchpad.
+
+Orchestrator direction: rewrite the two Rust-source guards on `syn` (dev-dependency, version from the lock file, no new crate), covering tuple fields, qualified `Option` paths and `cfg_attr`; keep the TypeScript scanner and add the nullable top-level alias check; remove the support module parts that become unused; builders or direct formatting for violation records. VERSION_BASELINE.md gets a `syn` row in the WP commit.
+
+## wdt-code-reviewer, round 2
+
 Pending.
