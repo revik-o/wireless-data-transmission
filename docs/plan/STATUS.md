@@ -45,6 +45,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | todo | | |
 | 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | split | | into 0.S4a (android), 0.S4b (research: PipeWire telephony, Windows hands-free), 0.S4c (rust mocked bus, after 0.4f) |
 | 0.S4a | Spike S4: Android calls on API 19, 26, 37 | android | 0.3 | in-progress | | lane A |
+| 0.S4b | Spike S4: Linux PipeWire telephony and Windows hands-free research | researcher | | done | see log | docs/research/spike-S4-calls.md; Windows stays remote control only; CALLS.md wording for the architect with the S4a matrix |
 | 0.S5 | Spike: OS integration feasibility | rust, devops | 0.4 | todo | | |
 | 0.S6 | Spike: desktop window chrome | rust, angular | 0.4 | todo | | D-31, blocks 3.1 |
 | 1.1 | Protocol v1 final | architect | Phase 0 | todo | | |
@@ -115,6 +116,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: WP-0.S4b committed: `org.pipewire.Telephony` since PipeWire 1.4.0 works by default (Debian 13 ships 1.4.2), a zbus mock on a private bus exercises it without a phone; BlueZ `Telephony1` stays a later second backend; Windows `PhoneLineTransportDevice` needs a restricted capability and package identity, so v2.0 keeps Windows remote control only.
 - 2026-12-15: FU-21 committed: D-57, D-35, D-44, D-58 and PERFORMANCE.md follow the startup and profiling research; D-44 gains a build-and-test allow list and a Linux tray rule (the `tray-icon` crate with `ksni`, no AppIndicator library in any package); Q-38 reworded.
 - 2026-12-14: FU-19 committed: tray library code LGPL but the Tauri AppImage copies GPL-3 companion libraries and the CLI hard-depends on the tray library; the default tray backend panics without the library; snow resolver wrapper prototype works; detekt type-resolution rules are skipped by the plain `detekt` task (FU-22).
 - 2026-12-14: WP-0.S1a (d187fa7) and WP-0.S1b (b9fa1b3) committed with docs/research/spike-S1-noise.md: own Kotlin Noise XX on BouncyCastle recommended; API 19 emulator ChaCha20-Poly1305 about 2.8 MiB/s combined (R1, H1 measures the Xperia M2). WP-0.S3 (throughput) is now unblocked.
