@@ -138,6 +138,10 @@ Flavors: `legacy` runs on API 19-23 in practice, `modern` on API 24-37. The shar
 
 | Topic | Rule |
 |---|---|
-| Multidex | The legacy flavor needs `androidx.multidex` on API 19-20 when it exceeds 64K methods. Keep the primary dex small. Debug builds included. |
+| SDK levels | compileSdk 37.1 for every module of both flavors (Compose UI 1.13.1 needs it), targetSdk 37 (D-52). |
+| Multidex | Legacy multidex (`androidx.multidex` on API 19-20) is deprecated in AGP 9.4 and reported to be removed in AGP 11. Target: every legacy APK (release, debug, instrumented test) fits one dex. Until the exit, multidex stays, CI reports method references per legacy APK and fails if the legacy release APK has two dex files; before an AGP without legacy multidex, legacy debug and test builds shrink with R8 and multidex is removed (D-55). |
+| Legacy test runtime | `androidx.tracing:tracing` is held at 1.2.0 with `strictly`: 1.3.0 needs minSdk 21, and the test runner crashed on API 19 without the pin. Platform pin (D-38, allowed by D-03); exit when the legacy minSdk rises above 19. |
+| Instrumented test names | camelCase sentence names, no backticks: DEX files below API 30 do not allow spaces in method names (D-54). JVM unit tests keep backtick names. |
+| JVM modules and API 19 | `core/*` compiles against the JDK 17 class library; `com.android.lint` on those modules lets the app's lint report `NewApi` there against minSdk 19 (D-51, verify in the WP-0.3 review). |
 | Desugaring | Avoid APIs that need core library desugaring in shared modules (`java.time`, `java.util.stream`). Use Kotlin stdlib alternatives. |
 | Native code | None in our modules. If a dependency ships native libraries, they must be 16 KB page aligned for API 35+ devices. |

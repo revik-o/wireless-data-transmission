@@ -35,7 +35,7 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
 
 ## D-04 Application identity and version codes
 
-- Status: Accepted (2026-12-13). The display name is superseded by D-27; application ID, version codes and APK names stay in force.
+- Status: Accepted (2026-12-13). The display name is superseded by D-27; application ID, version codes and APK names stay in force. Kotlin package names differ from the application ID and are set in D-53 (2026-12-14).
 - Application ID `com.revik_o.wdt` for both flavors. Display name "WDT".
 - `versionCode = major * 100000 + minor * 1000 + patch * 10 + flavorDigit`, with legacy = 1 and modern = 2. Example: 2.0.0 gives 200001 (legacy) and 200002 (modern). For the same release, the modern APK always has the higher code, so a device that upgrades from Android 6 to 7 can install the modern APK as an update.
 - APK names: `wdt-<version>-legacy.apk` (Android 4.4 to 6.0) and `wdt-<version>-modern.apk` (Android 7.0 and later).
@@ -401,7 +401,7 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
 
 ## D-39 Android and JVM build toolchain
 
-- Status: Accepted (2026-12-13). Source of every version: VERSION_BASELINE.md (WP-0.2).
+- Status: Accepted (2026-12-13). Source of every version: VERSION_BASELINE.md (WP-0.2). WP-0.3 result (2026-12-14): AGP 9.5.3 passed the full acceptance, including the API 19 bytecode proof at target 17, and is adopted, so the AGP compatibility pin ends; Gradle 9.8.1 stays pinned. "JDK 17 everywhere" is amended by D-51 (the Gradle daemon runs on JDK 21), and compileSdk by D-52 (37.1).
 - Decision:
   - Baseline set: Kotlin 2.5.0 (its Compose compiler and serialization plugins at the same version), Metro 1.6.1, Android Gradle Plugin 9.4.1, Gradle 9.8.1, Android SDK Build-Tools 36.0.0, compileSdk and targetSdk 37. Every pair lies inside the ranges the vendors document.
   - Compatibility pins (D-38): AGP 9.4.1 while 9.5.3 is the latest stable, and Gradle 9.8.1 while 9.9.4 is the latest, because the Kotlin Gradle plugin 2.5.0 documents AGP up to 9.4.1 and Gradle up to 9.8.1.
@@ -441,7 +441,7 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
 
 ## D-42 BouncyCastle artifact: bcprov-jdk15to18
 
-- Status: Accepted (2026-12-13). WP-0.S1 confirms it on the API 19 emulator.
+- Status: Accepted (2026-12-13). WP-0.S1 confirms it on the API 19 emulator. The multidex point below is superseded by the single-dex plan of D-55 (2026-12-14).
 - Decision:
   - `org.bouncycastle:bcprov-jdk15to18` 1.87 in `core/crypto`, used by both flavors and by `jvm-peer`. Only the lightweight API (`org.bouncycastle.crypto.*`) is used, never the JCA provider.
   - Reason: this JAR is Java 5 bytecode built for old runtimes, so it cannot call Java 8 library APIs that API 19 lacks, and it is a single-release JAR without `META-INF/versions` entries to package. Version and classes are the same as `bcprov-jdk18on` 1.87 (VERSION_BASELINE.md), so this is not a rule 7 deviation.
@@ -597,3 +597,66 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
 - Android: `core/eventstream` is pure Kotlin on coroutines, with no Android API, so it behaves the same on API 19 and API 37.
 - Alternatives considered: unbounded buffers (memory grows without limit behind a stuck subscriber at progress-event rates). Backpressure, where the publisher waits (a slow UI subscriber would stall the transfer engine, against D-25). Dropping silently (terminal events vanish). Ending the stream on lag (every consumer would need resubscribe logic and could still miss the events in between).
 - Consequences: the Rust `wdt-eventstream` from WP-0.4a already has this shape. The Kotlin `core/eventstream` changes: `publish` stops suspending, buffers are per type, and lag is reported. This is done in WP-0.3 if it is still open, otherwise in a follow-up of the Android lane. The observer examples in CODING_STYLE.md section 5 need the new shape (proposed to the orchestrator). ARCHITECTURE.md rows for both modules name the contract.
+
+## D-51 Two JDK roles: JDK 21 runs the build, JDK 17 compiles and runs the code
+
+- Status: Accepted (2026-12-14). Amends D-39 ("JDK 17 everywhere"). Source: the WP-0.3 engineer report (`docs/plan/reviews/WP-0.3.md`).
+- Context: the Metro Gradle plugin 1.6.1 is compiled to Java 21 bytecode, so a Gradle daemon on JDK 17 cannot load it. Metro moves together with Kotlin (D-39, risk R11), so an older Metro is not an option for Kotlin 2.5.0.
+- Decision:
+  - Build JVM: JDK 21 runs the Gradle daemon and compiles `build-logic`. It is fixed in `android/gradle/gradle-daemon-jvm.properties` (Gradle's daemon JVM criteria, `toolchainVersion=21`), so every machine runs the same daemon JVM whatever JDK starts the wrapper. Compatibility pin (D-38): the lowest JDK that loads every build plugin, inside Gradle 9.8.1's supported range. Exit condition: a build plugin needs a newer JDK, or AGP names a newer default.
+  - Code JVM: JDK 17 stays the toolchain of every module that produces shipped or test code: the Android modules, `core/*`, `core/jvm-peer` and `core/interop-tests`, with Java source and target 17 and Kotlin `jvmTarget` 17, as D-39 decided. Unit tests run on the JDK 17 toolchain launcher, and the interop suite and the transfer lab start `jvm-peer` on JDK 17, so JVM code runs on the class library it was compiled against.
+  - CI installs JDK 21 and JDK 17 from one vendor and turns toolchain auto-download off (`org.gradle.java.installations.auto-download=false`), so a missing JDK fails the build instead of fetching another one. Developer machines may let Gradle provision both through the foojay resolver, as WP-0.3 did. The release build and the F-Droid recipe use the same two JDK versions; the reproducible-build check of D-45 covers them.
+  - API 19 guard for `core/*`: compiling against the JDK 17 class library lets a plain JVM module call a Java API that Android 4.4 lacks, and tests on JDK 17 do not notice. `wdt.kotlin-jvm-module` therefore applies the `com.android.lint` plugin, so that the app's lint (`checkDependencies = true`) reports `NewApi` in `core/*` against the legacy minSdk 19 (verify in the WP-0.3 review: a deliberate `java.time` call in a `core/*` module must fail `lint`). If lint cannot see `core/*` this way, the architect chooses another check before Phase 1 code lands.
+- Android: the bytecode that reaches API 19 and API 37 devices comes from the JDK 17 toolchain at target 17, proven on the API 19 emulator in WP-0.3. The daemon JDK never reaches a device.
+- Alternatives considered: JDK 17 for the daemon with an older Metro (breaks the Kotlin and Metro pairing). JDK 21 everywhere with bytecode target 21 (no gain, and it gives up the target proven on API 19). JDK 25 for the daemon (newest LTS, but no build plugin needs it and AGP documents only 17).
+- Consequences: VERSION_BASELINE.md splits the JDK row into the daemon (21) and the toolchain (17). WP-0.5 installs both JDKs in CI. The WP-0.3 review checks the lint coverage of `core/*`. The commands in CLAUDE.md do not change, because the wrapper finds the daemon JVM.
+
+## D-52 compileSdk 37.1
+
+- Status: Accepted (2026-12-14). Amends D-39 (compileSdk 37). Source: the WP-0.3 engineer report.
+- Context: Compose UI 1.13.1, the latest stable and the modern flavor's UI toolkit, requires compileSdk 37.1, a minor API level of Android 17.
+- Decision:
+  - compileSdk 37.1 for every Android module of both flavors, set once in the `wdt.android-common` convention plugin as `release(37) { minorApiLevel = 1 }`. One value for both flavors, as D-03 requires.
+  - targetSdk stays 37. Behavior changes follow the major level, so nothing in the platform matrix changes.
+  - WP-0.3 proved the build with AGP 9.5.3 and Build-Tools 36.0.0.
+  - No WDT code calls an API added in 37.1. If one is ever needed, a new decision sets how its availability is checked at runtime.
+  - Every build machine, CI and the F-Droid build server need the SDK platform `android-37.1`.
+- Android: compileSdk has no effect at runtime. The legacy APK on API 19 and the modern APK on API 37 behave according to their minSdk and targetSdk 37. The legacy pins compile against 37.1 as they did against 37.
+- Alternatives considered: an older Compose UI that compiles against 37 (a deviation from the latest stable with no runtime benefit, D-38). A different compileSdk per flavor (against D-03).
+- Consequences: VERSION_BASELINE.md updates the compileSdk row. WP-0.5 installs the 37.1 platform. The F-Droid recipe draft in WP-8.4 lists it.
+
+## D-53 Kotlin package base `com.revik.wdt`
+
+- Status: Accepted (2026-12-14) as the default. The owner is asked to confirm it before Phase 1 code lands, while a rename is still a mechanical change of the skeleton.
+- Context: Kotlin packages were meant to follow the application ID `com.revik_o.wdt` (D-01, D-04). ktlint's `package-name` rule rejects the underscore, and CLAUDE.md forbids disabling a lint rule to make a build pass. Android has allowed the namespace to differ from the application ID since AGP 7.
+- Decision:
+  - The Kotlin package base is `com.revik.wdt`. Every module uses `com.revik.wdt.<module>`, for example `com.revik.wdt.eventstream` or `com.revik.wdt.app`. Its Android `namespace`, and with it the R class, uses the same package.
+  - The application ID stays `com.revik_o.wdt` in both flavors (D-04, owner answer Q-02). Stores, updates, the Android user data folder and the trust identity depend only on the application ID.
+  - Package names are fixed from the first public APK on. The system knows the app's components by class name: activities, services, receivers, the Quick Settings tile and shortcut targets. A later package rename would remove a user's added tile and pinned shortcuts.
+- Android: identical on API 19 and API 37; the package name appears only in class names and stack traces.
+- Alternatives considered: `com.reviko.wdt` (keeps every letter of the application ID and only drops the underscore; equally valid, offered to the owner). Keeping `com.revik_o.wdt` and switching the ktlint rule off (forbidden by CLAUDE.md). `io.github.<owner>.wdt` (ties the code to the hosting service).
+- Consequences: ARCHITECTURE.md section 2 names the package base. A different owner choice means one rename across the 18 skeleton modules before Phase 1.
+
+## D-54 Name forms that the tools or the platform require
+
+- Status: Accepted (2026-12-14). Clarifies CLAUDE.md rule 2 and CODING_STYLE.md section 3. Source: the WP-0.3 engineer report.
+- Context: ktlint 2.0.0 requires SCREAMING_SNAKE_CASE for Kotlin `const val`, and rustc's `non_upper_case_globals` lint does the same for Rust constants. CODING_STYLE.md and CLAUDE.md give `MAX_STREAMS` as a forbidden example, which reads as a ban on the form, while the rule is about full words. Separately, Kotlin test names in backticks contain spaces. DEX files below format 040 (Android 11, API 30) do not allow spaces in method names, and both flavors have a minSdk below 30, so instrumented tests cannot use such names.
+- Decision:
+  - Constants: Kotlin `const val` and Rust `const` and `static` items are written in SCREAMING_SNAKE_CASE with full words: `MAXIMUM_PARALLEL_STREAMS`, never `MAX_STREAMS`. The style gate splits these names into words and checks each one (`MAX_STREAMS` is reported for `max`). Named constants are preferred over unexplained literals; there is no reason to avoid them. TypeScript constants use camelCase with full words, as Angular's style guide does: `maximumParallelStreams`.
+  - Test names: JVM tests (Kotlin `src/test`, including Robolectric tests) keep sentence names in backticks. Instrumented tests (`src/androidTest`, `src/androidTestLegacy`, `src/androidTestModern`) use camelCase sentence names, for example `generatedLocaleConfigurationListsExactlyEnglishRussianAndUkrainian`. The same applies to any Kotlin name compiled into an APK. Rust and TypeScript test names are unchanged.
+- Android: the DEX rule applies to both flavors (minSdk 19 and 24), so instrumented tests use the camelCase form on API 19 and on API 37 alike.
+- Alternatives considered: turning off ktlint's constant naming rule (forbidden by CLAUDE.md). Avoiding constants (hides values in literals). Backtick names only in modern instrumented tests (minSdk 24 is below 30 too).
+- Consequences: wording changes to CODING_STYLE.md section 3 and to CLAUDE.md rule 2, proposed to the orchestrator. No code change: WP-0.3 already follows both rules.
+
+## D-55 Legacy multidex: single dex as the exit before AGP 11
+
+- Status: Accepted (2026-12-14). Supersedes the multidex point of D-42. Risk recorded for MASTER_PLAN.md (proposed R20). Source: the WP-0.3 engineer report: AGP 9.4 deprecates legacy multidex, AGP 11 is reported to remove it, and the legacy debug APK holds 44,858 method references in two dex files.
+- Context: on API 19 and 20 an app with more than one dex file needs the `androidx.multidex` library (legacy multidex). Once AGP no longer supports it, the legacy flavor could not build on a current AGP. Both flavors share one Gradle build, so AGP cannot be pinned for the legacy flavor alone.
+- Decision:
+  - Target: every legacy APK fits into one dex file: release, debug and the instrumented test APK. Releases already shrink with R8.
+  - Now: legacy multidex stays while AGP supports it. CI reports the method references of each legacy APK, and fails when the legacy release APK has more than one dex file.
+  - Exit, done before the project adopts an AGP that drops legacy multidex: legacy debug and test builds also shrink with R8 (no obfuscation, keep rules for what the instrumented tests use) until they fit one dex. Then `multiDexEnabled`, the keep file and `androidx.multidex` are removed from the legacy flavor. BouncyCastle (D-42) is the largest expected addition; R8 keeps only the classes in use.
+  - If even shrunk builds do not fit one dex, the project stays on the last AGP that supports legacy multidex. That would hold back the modern flavor too, which no pin kind in D-38 allows, so the owner chooses then between that and raising the legacy minSdk to 21, which drops Android 4.4.
+- Android: API 19 and 20 are the only levels that need legacy multidex; API 21 and later load several dex files natively. A single-dex legacy APK runs on API 19 without `MultiDexApplication`. The API 19 instrumented tests run on the shrunk build after the exit.
+- Alternatives considered: pinning AGP below 11 for the legacy flavor (impossible in a shared Gradle build without splitting the project). Raising the legacy minSdk to 21 now (drops KitKat, against D-02). Keeping multidex until it breaks (turns a known risk into a blocker at a dependency refresh).
+- Consequences: WP-0.5 adds the dex count report and the release check. The dependency refresh before an AGP that drops legacy multidex carries the exit. ANDROID_PLATFORM_MATRIX.md "Build" states the rule. VERSION_BASELINE.md keeps `androidx.multidex` 2.0.1 until the exit.

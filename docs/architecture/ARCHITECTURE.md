@@ -29,7 +29,7 @@ Every device runs the same logical node:
 
 | Module | Kind | Responsibility |
 |---|---|---|
-| `build-logic` | Gradle | Convention plugins: Kotlin JVM module, Android library, flavors, Metro, lint, detekt, ktlint |
+| `build-logic` | Gradle | Convention plugins: Kotlin JVM module, Android library, flavors, Metro, lint, detekt, ktlint, legacy pins. Compiled and run on the build JDK 21; every module it configures compiles with the JDK 17 toolchain at target 17 (D-51), against compileSdk 37.1 (D-52) |
 | `core/eventstream` | Kotlin JVM | `EventStream` with one bounded buffer per event type (64 by default), a non-suspending `publish`, and `subscribe` yielding `EventStreamOutcome` (`ReceivedEvent` or `EventStreamLagged(skippedEventCount)`); state stream helpers (D-11, D-50) |
 | `core/protocol` | Kotlin JVM | Wire types, JSON control codec, binary record codec, limits, error codes |
 | `core/crypto` | Kotlin JVM | Noise XX, SAS derivation, fingerprints, identity key generation (BouncyCastle `bcprov-jdk15to18` lightweight API, D-42) |
@@ -48,6 +48,8 @@ Every device runs the same logical node:
 | `ui-modern` | Android library, minSdk 24 | Compose screens, phone and tablet adaptive layouts, Material 3 dark theme from tokens (D-34), Navigation 3 rendering the presentation back stack (D-41) |
 | `ui-legacy` | Android library, minSdk 19 | View-based screens for phones, dark theme and styles from tokens (D-34); one activity renders the presentation back stack without a navigation library (D-41) |
 | `app` | Android application | Flavors `legacy` and `modern`, Metro application graph, manifest merging per flavor |
+
+Kotlin packages are `com.revik.wdt.<module>`, and each Android module's namespace uses the same package; the application ID stays `com.revik_o.wdt` (D-53).
 
 Dependency direction: `ui-*` → `localization` → `presentation` → `core/*` ← `platform`, `data/persistence`. `platform` does not depend on `localization` or `presentation`: it receives the texts of its notifications through constructor-injected interfaces that `app` implements with `UserTextResolver`. `app` wires everything. `core/*` never depends on Android.
 
@@ -142,3 +144,4 @@ Attacker on the same LAN: can see beacons and can try connections and offers. De
 | 2026-12-14 | Added `desktop/crates/wdt-sleep-prevention`; sleep prevention moves out of `src-tauri` | D-47 |
 | 2026-12-14 | `wdt-ipc-contract` depends on `wdt-protocol` for `SafeJsonInteger` | D-49 |
 | 2026-12-14 | Event streams in `core/eventstream` and `wdt-eventstream` report lag per event type | D-50 |
+| 2026-12-14 | Kotlin package base `com.revik.wdt` for every Android module | D-53 |
