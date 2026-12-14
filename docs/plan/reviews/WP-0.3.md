@@ -16,4 +16,33 @@
 
 ## wdt-code-reviewer, round 1
 
+Verdict: REQUEST_CHANGES
+
+Blocking:
+
+1. `android/ui-legacy/`, `android/ui-modern/`: no unit test (brief: one smoke unit test per module). Add a Robolectric test for `HomeViewRenderer` and a Compose test for `HomeScreen`.
+2. `presentation/.../home/HomeViewState.kt:7` (and `HomeStateHolder.kt:19`, `HomeViewRenderer.kt:14`, `HomeScreen.kt:25`): `sessionDiagnostics: String` carries hard-coded English ("Session idle") to both UIs, untranslated; breaks D-33 and the presentation contract (text leaves as `UserText`). Smoke tests assert the English literal. Make it a `UserText` with strings in en, ru, uk; keep `SessionStatusDescriber` for the API 19 bytecode proof but not as UI text.
+3. Unnamed single lambda parameters (implicit `it`, unused): `EventChannel.kt:30`, `EventStream.kt:27`, `SeededRandomSourceTest.kt:12-13`, `ModernHostActivity.kt:39`. Name them (CLAUDE.md rule 3).
+4. `config/detekt/detekt.yml:6-12`: `LongParameterList` loosened (6 and 7 vs defaults 5 and 6) without justification; the `MagicNumber` block repeats defaults. Remove both; keep `LongMethod` 30 and `LargeClass` 200.
+
+Non-blocking:
+
+- `EventChannel.kt:22`: the signal is set while holding the lock; an `Unconfined` collector would run downstream on the publisher's thread with the lock held. Fix with a per-subscriber wake-up or document the dispatcher expectation.
+- `EventStreamTest.kt`: add tests for `publish` returning 0 after the collector is cancelled, `subscribe()` without collecting registering nobody, an abstract class being rejected, and concurrent publishers. Line 133 uses a fully qualified `Flow`.
+- `ChunkLayout.kt:4-5`: getter used to dodge ktlint's const naming; use one pattern after the architect's ruling.
+- `WdtApplicationGraphTest.kt:19,28`: JVM unit tests may use backtick names; camelCase is only needed in androidTest.
+- Release version in `wdt.android-application.gradle.kts:9-11,22` and `gradle.properties:7` (DRY).
+- Catalog alias `androidx-test-ext-junit`: prefer `androidx-test-extension-junit`.
+- Modern flavor gets androidx.core 1.18.0 transitively; declare 1.19.1 (rule 7).
+- ktlint and detekt do not cover `build-logic/`; consider ktlint there.
+- Missing VERSION_BASELINE.md rows: legacy test pins (runner 1.6.2, core 1.6.1, ext junit 1.2.1, tracing 1.2.0), modern test libraries, junit 4.13.2, coroutines-test 1.11.0, activity-compose, lifecycle-runtime-compose, foojay resolver 1.0.0.
+
+Conflicts (technical view): JDK 21 daemon confirmed necessary (Metro gradle plugin 1.6.1 has major 65 class files); compileSdk 37.1 confirmed (ui-android 1.13.1 aar metadata); package `com.revik.wdt` with application ID `com.revik_o.wdt` sound; recommends allowing full-word SCREAMING_SNAKE for `const val`; camelCase test names limited to androidTest (DEX before format 040 rejects spaces).
+
+Checks: assemble, `./gradlew test`, eventstream rerun (7 tests), `lint detekt ktlintCheck`, style gate (114 files) pass; legacy pins hold under `strictly`; instrumented results from the engineer not rerun.
+
+Orchestrator direction: fix all four blocking items and the in-scope non-blocking items (EventChannel wake-up or documented expectation, the four EventStream tests and the import, one constant pattern: `const val` with full-word SCREAMING_SNAKE as the reviewer recommends unless the architect rules otherwise, backtick names in JVM tests, single release version, alias rename, declare androidx.core 1.19.1 in modern, ktlint on build-logic if simple). Baseline rows are the orchestrator's.
+
+## wdt-code-reviewer, round 2
+
 Pending.

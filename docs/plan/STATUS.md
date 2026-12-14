@@ -15,7 +15,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.3 | wdt-code-reviewer | review round 1 (report in reviews/WP-0.3.md) | `android/**` (114 paths, intent-to-add) | on APPROVE commit, once the architect has settled the conflicts below
+- WP-0.3 | wdt-android-engineer | fixing round 1 (UI module tests, UserText for diagnostics, named lambda parameters, detekt config; see reviews/WP-0.3.md) | `android/**` | then review round 2; commit once the architect has settled the conflicts below
 - WP-0.3 conflicts | wdt-architect | docs task: JDK 21 Gradle daemon vs D-39, compileSdk 37.1, package base `com.revik.wdt` vs application ID, ktlint SCREAMING_SNAKE constants vs CODING_STYLE.md, camelCase instrumented test names, legacy multidex end of life in AGP 11, `androidx.tracing` pin | `docs/architecture/**` | commit as `docs:`; then apply style and command changes
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
