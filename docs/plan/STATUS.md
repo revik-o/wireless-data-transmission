@@ -8,15 +8,14 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.3 (android), B WP-0.4d (rust), E none, docs none
+- In progress by lane: A WP-0.3 (android), B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.4d | wdt-code-reviewer | review round 2 (syn rewrite; see reviews/WP-0.4d.md) | `desktop/Cargo.toml`, `desktop/Cargo.lock`, `desktop/crates/wdt-ipc-contract/Cargo.toml`, `desktop/crates/wdt-ipc-contract/tests/**` | on APPROVE commit with VERSION_BASELINE rows for syn and proc-macro2
-- D-49 wording | wdt-architect (next docs task) | replace the Option-export sentence: an `Option` field always exports as `field?: T | null` (specta-serde 0.0.16); a required `T | null` only comes from f32/f64 or a type override; omission is enforced by a source scan; any `rename` attribute (field or container) is banned in wdt-ipc-contract; Option in a tuple position is banned; container `tag` and `content` values exempt from the identifier rule | none | run with the next architect task
+- D-49 wording | wdt-architect (next docs task) | also record the nested-Option and alias rules from WP-0.4d; replace the Option-export sentence: an `Option` field always exports as `field?: T | null` (specta-serde 0.0.16); a required `T | null` only comes from f32/f64 or a type override; omission is enforced by a source scan; any `rename` attribute (field or container) is banned in wdt-ipc-contract; Option in a tuple position is banned; container `tag` and `content` values exempt from the identifier rule | none | run with the next architect task
 - WP-0.3 | wdt-android-engineer | implementing (resumed after a usage limit; told to add D-50 Kotlin EventStream with lag reporting and the D-48 locale list check) | `android/**` | wait for the report, verify scope, then code review
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
@@ -31,7 +30,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.3 | Android build skeleton | android | 0.2 | in-progress | | |
 | 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | done | 3f92488 | 2 review rounds; no CI yet |
 | 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | done | f17d721 | 3 review rounds; no CI yet |
-| 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | in-progress | | |
+| 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |
 | 0.4c | Desktop skeleton: Tauri app and IPC round trip | rust | 0.4a, 0.4b, Q-29 | todo | | needs WebKitGTK on host, or CI |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
@@ -110,6 +109,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: WP-0.4d committed as 3ed35c0 after 2 review rounds (tuple-position Option escaped the first text scanner; rewritten on syn).
 - 2026-12-14: WP-0.4b committed as f17d721 after 3 review rounds (stream completion, order-dependent test, unchecked English source, then a test that did not catch the defect).
 - 2026-12-14: FU-6 committed (493ece0): D-45 to D-50. Running WP-0.3 and WP-0.4b told about D-48, D-49, D-50. Owner questions Q-32 to Q-34 added.
 - 2026-12-14: WP-0.4a committed as 3f92488 after 2 review rounds. FU-5 committed (36bd3da). WP-0.4b briefed and delegated. Owner asked (TASKS.md) for session-independent context: added RESUME.md and the Resume point section; review files are now committed per round.

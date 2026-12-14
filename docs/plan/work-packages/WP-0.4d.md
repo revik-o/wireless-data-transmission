@@ -58,7 +58,7 @@ The `wdt-ipc-contract` tests enforce the rules D-49 adds to D-43. Optional field
 
 ## Outcome (filled by the orchestrator after the commit)
 
-- Commit SHA:
-- CI run:
-- Review rounds:
-- Follow-ups created:
+- Commit SHA: 3ed35c0
+- CI run: none (no workflows before WP-0.5)
+- Review rounds: 2
+- Follow-ups created: D-49 amendment for the architect; scope widened to the workspace Cargo.toml and Cargo.lock for the syn and proc-macro2 dev-dependencies

@@ -2,6 +2,7 @@
 
 One line per lesson: date, area, what went wrong or what worked, and what to do next time. Newest first. Agents read this before starting a work package in the same area.
 
+- 2026-12-14, Rust: guards that read Rust source use `syn`, not text scanning (WP-0.4d: a text scanner missed Option in tuple positions, qualified paths and cfg_attr). Run guard mutations with `cargo test --no-fail-fast`, or the first failing test binary hides the others.
 - 2026-12-14, testing: a test written to prove a fix must be shown failing against the old code (mutation check). WP-0.4b's first stream test counted microtask ticks and passed on the broken code too; wait on a real later event instead.
 - 2026-12-14, frontend: Prettier's default whitespace mode changes Angular i18n messages; use `htmlWhitespaceSensitivity: strict` in `.prettierrc`.
 - 2026-12-14, desktop: Tauri cannot trigger Windows 11 snap layouts from HTML; a native child window over the maximize button must answer `HTMAXBUTTON` (R-4, D-46).
