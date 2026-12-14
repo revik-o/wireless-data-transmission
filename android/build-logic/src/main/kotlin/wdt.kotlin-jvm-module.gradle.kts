@@ -1,25 +1,18 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
-    id("org.jetbrains.kotlin.jvm")
-    id("wdt.static-analysis")
+    id("wdt.kotlin-jvm-base")
+    id("ru.vyarus.animalsniffer")
 }
 
 val versionCatalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
+val api19Signature = versionCatalog.findLibrary("android-api19-signature").get().get()
 
-kotlin {
-    jvmToolchain(17)
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
-        allWarningsAsErrors.set(true)
-    }
+animalsniffer {
+    toolVersion = versionCatalog.findVersion("animalSniffer").get().requiredVersion
+    isIgnoreFailures = false
+    failWithoutSignatures = true
+    checkTestSources = false
 }
 
 dependencies {
-    testImplementation(versionCatalog.findLibrary("kotlin-test").get())
-    testImplementation(versionCatalog.findLibrary("junit").get())
-}
-
-tasks.withType<Test>().configureEach {
-    useJUnit()
+    signature("${api19Signature.module}:${api19Signature.version}@signature")
 }

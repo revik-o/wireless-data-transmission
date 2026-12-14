@@ -18,6 +18,7 @@ dependencies {
     testModernImplementation(libs.compose.ui.test.junit4)
 
     androidTestImplementation(project(":core:session"))
+    androidTestLegacyImplementation(project(":core:eventstream"))
     androidTestLegacyImplementation(legacyLibs.androidx.test.runner)
     androidTestLegacyImplementation(legacyLibs.androidx.test.core)
     androidTestLegacyImplementation(legacyLibs.androidx.test.extension.junit)

@@ -5,6 +5,9 @@ metro = "1.6.1"
 detekt = "2.0.0-alpha.8"
 ktlintGradlePlugin = "15.0.1"
 ktlint = "2.0.0"
+animalSnifferGradlePlugin = "2.0.1"
+animalSniffer = "1.29.2"
+gummyBears = "0.16.0"
 coroutines = "1.11.0"
 bouncyCastle = "1.87"
 junit = "4.13.2"
@@ -26,6 +29,8 @@ compose-compiler-gradle-plugin = { module = "org.jetbrains.kotlin:compose-compil
 metro-gradle-plugin = { module = "dev.zacsweers.metro:gradle-plugin", version.ref = "metro" }
 detekt-gradle-plugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
 ktlint-gradle-plugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlintGradlePlugin" }
+animalsniffer-gradle-plugin = { module = "ru.vyarus:gradle-animalsniffer-plugin", version.ref = "animalSnifferGradlePlugin" }
+android-api19-signature = { module = "com.toasttab.android:gummy-bears-api-19", version.ref = "gummyBears" }
 
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }

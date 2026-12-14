@@ -29,7 +29,9 @@ class EventStream<BaseEvent : Any>(
     }
 
     private fun channelFor(eventClass: Class<*>): EventChannel<Any> =
-        channels.computeIfAbsent(eventClass) { absentEventClass -> EventChannel(capacityPerEventType) }
+        channels[eventClass] ?: EventChannel<Any>(capacityPerEventType).let { createdChannel ->
+            channels.putIfAbsent(eventClass, createdChannel) ?: createdChannel
+        }
 
     private companion object {
         const val DEFAULT_CAPACITY_PER_EVENT_TYPE = 64

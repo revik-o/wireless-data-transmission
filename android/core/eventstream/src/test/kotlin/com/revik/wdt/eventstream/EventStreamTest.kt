@@ -1,12 +1,15 @@
 package com.revik.wdt.eventstream
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -19,6 +22,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -198,6 +202,37 @@ class EventStreamTest {
             }
         }
 
+    @Test
+    fun `concurrent first subscribers of a new event type all receive one publish`() =
+        runBlocking {
+            repeat(CONTENDED_ROUNDS) { roundIndex ->
+                val eventStream = EventStream<TestEvent>()
+                val startSignal = CompletableDeferred<Unit>()
+                val receivers =
+                    (1..CONTENDED_SUBSCRIBER_COUNT).map { subscriberIndex ->
+                        async(Dispatchers.Default) {
+                            startSignal.await()
+                            eventStream.subscribe<ProgressChanged>().first { outcome ->
+                                outcome is ReceivedEvent && outcome.event.transferredBytes == FINAL_PROGRESS
+                            }
+                        }
+                    }
+                startSignal.complete(Unit)
+
+                val deliveredCount =
+                    withTimeout(RECEIVE_TIMEOUT_MILLISECONDS) {
+                        while (eventStream.publish(ProgressChanged(WARM_UP_PROGRESS)) < CONTENDED_SUBSCRIBER_COUNT) {
+                            yield()
+                        }
+                        eventStream.publish(ProgressChanged(FINAL_PROGRESS))
+                    }
+                val outcomes = withTimeout(RECEIVE_TIMEOUT_MILLISECONDS) { receivers.awaitAll() }
+
+                assertEquals(CONTENDED_SUBSCRIBER_COUNT, deliveredCount, "round $roundIndex")
+                assertEquals(CONTENDED_SUBSCRIBER_COUNT, outcomes.size, "round $roundIndex")
+            }
+        }
+
     private fun <SpecificEvent> collectIn(
         scope: TestScope,
         outcomes: Flow<EventStreamOutcome<SpecificEvent>>,
@@ -209,5 +244,9 @@ class EventStreamTest {
 
     private companion object {
         const val RECEIVE_TIMEOUT_MILLISECONDS = 10_000L
+        const val CONTENDED_ROUNDS = 50
+        const val CONTENDED_SUBSCRIBER_COUNT = 32
+        const val WARM_UP_PROGRESS = 0
+        const val FINAL_PROGRESS = -1
     }
 }

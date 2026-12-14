@@ -1,5 +1,6 @@
 plugins {
     id("wdt.static-analysis")
+    id("wdt.module-boundaries")
 }
 
 tasks.named("ktlintCheck") {
@@ -8,4 +9,8 @@ tasks.named("ktlintCheck") {
 
 tasks.named("ktlintFormat") {
     dependsOn(gradle.includedBuild("build-logic").task(":ktlintFormat"))
+}
+
+tasks.register("test") {
+    dependsOn(gradle.includedBuild("build-logic").task(":test"))
 }

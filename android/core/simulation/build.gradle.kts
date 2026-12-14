@@ -1,3 +1,3 @@
 plugins {
-    id("wdt.kotlin-jvm-module")
+    id("wdt.kotlin-jvm-unshipped-module")
 }

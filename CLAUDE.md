@@ -56,8 +56,8 @@ Phase 0 work packages create these commands. When a command changes, the enginee
 
 | Purpose | Command |
 |---|---|
-| Android unit tests, all modules, both flavors | `cd android && ./gradlew test` |
-| Android static checks | `cd android && ./gradlew lint detekt ktlintCheck` (lint runs all four variants) |
+| Android unit tests, all modules, both flavors | `cd android && ./gradlew test` (also runs the build-logic TestKit tests) |
+| Android static checks | `cd android && ./gradlew lint detekt ktlintCheck animalsnifferMain` (lint runs all four variants; `animalsnifferMain` checks `core/*` and `presentation` against Android API 19, D-56) |
 | Android build, both flavors | `cd android && ./gradlew assembleLegacyDebug assembleModernDebug` |
 | Android instrumented tests | `cd android && ANDROID_SERIAL=<API 19 emulator> ./gradlew connectedLegacyDebugAndroidTest`, then `ANDROID_SERIAL=<API 37 emulator> ./gradlew connectedModernDebugAndroidTest` (`ANDROID_SERIAL` is needed when more than one device is connected; AVDs `WDT_API_19` and `Medium_Phone_API_37.0`) |
 | Android screenshots | `cd android && ./gradlew recordRoborazziModernDebug recordRoborazziLegacyDebug` |
