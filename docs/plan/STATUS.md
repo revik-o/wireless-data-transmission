@@ -16,7 +16,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-0.3 | wdt-android-engineer | implementing (resumed after a usage limit; told to add D-50 Kotlin EventStream with lag reporting and the D-48 locale list check) | `android/**` | wait for the report, verify scope, then code review
-- WP-0.4b | wdt-angular-engineer | implementing (told to add the D-49 optional-field test and the D-48 startup-order test) | `desktop/frontend/**` except `bridge/generated/` | wait for the report, verify scope, then code review
+- WP-0.4b | wdt-code-reviewer | review round 1 (engineer report in reviews/WP-0.4b.md) | `desktop/frontend/**` (71 paths, intent-to-add) | on APPROVE commit; on REQUEST_CHANGES send findings to a wdt-angular-engineer
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
