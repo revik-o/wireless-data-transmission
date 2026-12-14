@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.S1b, B WP-0.S1a (then WP-0.4c after D-57), E none, docs researcher (D-57 questions)
+- In progress by lane: A WP-0.S1b, B WP-0.S1a (then WP-0.4c after D-57), E none, docs architect (FU-21)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Resume point
@@ -17,7 +17,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 
 - WP-0.S1a | none | APPROVED (code round 2, security round 1) | `spikes/S1/desktop/` (24 paths) | commit together with WP-0.S1b and `docs/research/spike-S1-noise.md`
 - WP-0.S1b | wdt-android-engineer | fixing code review round 1 (unnamed lambda parameters; JVM handshake warm-up); security APPROVE | `spikes/S1/android/` | then code review round 2; commit with WP-0.S1a and `docs/research/spike-S1-noise.md`
-- D-57 research | wdt-researcher | Tauri 2 window background, visibility, drag region before scripts, CSP hashes, start URL query, WebView paint events (questions in this session's message; list in reviews of FU-14 below) | `docs/research/` | commit; then brief WP-0.4c
+- FU-21 | wdt-architect | amend D-57 and PERFORMANCE.md with DESKTOP_STARTUP.md and PROFILING_AND_CLOCKS.md facts; decide test-only copyleft tools under D-44 | `docs/architecture/` | commit; then delegate WP-0.4c (brief written meanwhile)
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -114,6 +114,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-14: D-57 research and FU-18 committed (DESKTOP_STARTUP.md, PROFILING_AND_CLOCKS.md): background color covers both layers on Linux; drag region works without scripts; Angular needs `ngCspNonce`; `reportFullyDrawn` crashes on API 19; Macrobenchmark minSdk 24 and no emulators; JMH, flamegraph's inferno and Debian ffmpeg are copyleft tools.
 - 2026-12-14: FU-15 and FU-16 committed (D-44, D-06, D-08, PROTOCOL.md 4.2 to 4.7, hostile-key vectors). Owner answered Q-36 (default splash) and Q-37 (netem locally only, not in GitHub CI). New owner question Q-38 (LGPL libraries in the AppImage).
 - 2026-12-14: usage limit (resets 17:40 Helsinki) stopped all six agents mid-task: WP-0.S1a code review round 2 (reading the diff), WP-0.S1b code review and security review round 1 (mid-reading), the S1b engineer (finished, idle), the researcher on the D-57 Tauri questions (testing a scratch Tauri app with an Angular nonce page), the architect on FU-15 and FU-16 (low-order points verified; starting the D-44 revision). Uncommitted: `spikes/S1/desktop/`, `spikes/S1/android/`, and possibly partial edits in `docs/architecture/`, `docs/protocol/`, `docs/research/`. Resume each by SendMessage after the reset; a fresh session starts them again from the briefs and review files.
 - 2026-12-14: FU-14, D-57 and D-58 committed (6af96e9); MASTER_PLAN gains performance principle 8, WP-0.4e, WP-1.13, WP-2.12, WP-3.10, Phase 8 profiling block WP-8.1a to 8.1g with Gate P, risks R20 to R22 and the D-35, D-45, D-57, D-58 amendments. Owner questions Q-36 (splash artwork), Q-37 (netem).
@@ -165,7 +166,7 @@ Newest first. One line per event: date, WP, what happened.
 - OR-3 research done 2026-12-14 (DEVELOPER_PREREQUISITES.md): Debian 13 built; Arch, Fedora 45 and Windows from package indexes and docs only. WP-0.4c writes the READMEs from it and states which platforms were not built.
 - FU-16 done 2026-12-14 (D-06 rules 1 to 10, D-08 listener, PROTOCOL.md 4.2 to 4.7, hostile-key vectors). Was (wdt-architect, before WP-1.1): S1 security findings into PROTOCOL.md and DECISIONS.md: low-order X25519 rule under D-06 with a conformance vector (snow accepts, BouncyCastle rejects); whole-handshake deadline and per-record silence (also CROSS_LANGUAGE_NETWORKING.md line 64); message 1 exact size, handshake message size limits, fingerprint check before message 3; any Noise failure ends the connection; rate limit and cap on unauthenticated handshakes; minimal DeviceHello in message 2 and the listener in Hidden mode; simultaneous connections. Details in reviews/WP-0.S1a.md.
 - FU-17 (lane E, wdt-test-engineer, with FU-1): TRANSFER_RELIABILITY.md per D-35 option B: the I3 bound in section 1, F-N2, F-P3, F-P4, F-P5 wording in section 3, the "after 24 hours" text in section 7.
-- FU-18 (wdt-researcher, after the D-57 questions): D-35 clocks (Linux CLOCK_MONOTONIC in suspend, Windows QueryUnbiasedInterruptTime, Android SystemClock.uptimeMillis; Rust and Kotlin APIs); benchmark and profiling tools (Rust benchmark crate, flame graphs, JMH plugin for Gradle 9.8 and Kotlin 2.5, Macrobenchmark and Perfetto minimum API, Baseline Profiles with reproducible builds, Angular DevTools in WebView2); API 19 tools (dumpsys gfxinfo, Traceview, systrace with androidx.tracing 1.2.0); ffmpeg capture license and runner availability.
+- FU-18 done 2026-12-14 (PROFILING_AND_CLOCKS.md). Was (wdt-researcher, after the D-57 questions): D-35 clocks (Linux CLOCK_MONOTONIC in suspend, Windows QueryUnbiasedInterruptTime, Android SystemClock.uptimeMillis; Rust and Kotlin APIs); benchmark and profiling tools (Rust benchmark crate, flame graphs, JMH plugin for Gradle 9.8 and Kotlin 2.5, Macrobenchmark and Perfetto minimum API, Baseline Profiles with reproducible builds, Angular DevTools in WebView2); API 19 tools (dumpsys gfxinfo, Traceview, systrace with androidx.tracing 1.2.0); ffmpeg capture license and runner availability.
 - FU-19 (wdt-researcher, after FU-18): tray library licenses (libayatana-appindicator and libappindicator upstream); Tauri bundler deb and rpm recommended-dependency fields and which libraries the AppImage bundler copies; whether the tray crate panics without AppIndicator; snow 0.10.x custom resolver API and `Dh::dh` signature; RFC 5869 HKDF crate, `subtle`, `zeroize` versions and licenses; detekt 2.0.0-alpha.8 `ForbiddenMethodCall` configuration.
 - FU-20 (lane E, with FU-1 and FU-17): TRANSFER_RELIABILITY.md section 6: `sessionClosed` trace gains `handshakeFailureKind`; `duplicateSession` recovery class transient; netem scenarios local only (Q-37).
 - Q-31 (SessionStart hook) not added: the Claude settings folder is owner-only and protected; the owner may add it.
