@@ -389,6 +389,7 @@ Applied on top of the work package text above; the brief of each listed WP must 
 - WP-0.6: Style Dictionary 5 without file header comments.
 - WP-2.4, WP-2.5, WP-2.7: navigation split per D-41.
 - WP-3.2: contract tests cover command and event names.
+- D-45 to D-50 (2026-12-14): WP-0.3 implements the Kotlin `EventStream` per D-50 and checks the generated locale list (D-48); WP-0.4b follows the optional-field rule (D-49) and the translation startup order (D-48); WP-0.S6 tests the OS_INTEGRATION.md "Desktop window" table (D-46); WP-3.2 adds the `wdt-sleep-prevention` crate (D-47); WP-3.9 adds the GNOME and KDE inhibit flag check, the battery sleep test and the Fluent isolation check; WP-8.4 adds the F-Droid recipe draft, the reproducible-build CI job and the Play declarations (D-45).
 - New risk: pre-release tool APIs (detekt alpha, specta) change before their stable releases.
 - New risks: Google Play refusing the SMS or call-log permissions (only the Play build loses SMS reply and caller number on API 28+); the frameless window not reaching native behavior (WP-0.S6); translation drift (glossary in docs/design).
 
