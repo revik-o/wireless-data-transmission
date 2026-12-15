@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B none, E WP-0.5a (A and B stay idle), docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,6 +28,7 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
+- WP-0.5a | wdt-devops-engineer | implementing | `.github/`, `.gitattributes`, `.gitignore`, `#[cfg(windows)]` tests in `desktop/src-tauri/src/` | then code review; commit, push, watch the first CI run with the GitHub CLI; red runs go back to the engineer
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -49,7 +50,10 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4g | Frontend startup test cleanup after WP-0.4f (was FU-32), Copilot trial | copilot | 0.4f | done | see log | 2 Copilot runs, 2 Claude review rounds; Copilot tested its own work and its reports matched the reruns |
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | done | see log | 2 code, 2 design rounds, narrow security check; DS1-DS4 medians 118/215/246/434 ms (warm, X11, debug); no CI yet |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c, 0.4f | done | see log | 2 review rounds; baseline DS1-DS4 medians 114/211/242/433 ms (release, Xephyr, software rendering); DS5 0 light frames |
-| 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
+| 0.5 | CI pipelines | devops | 0.3, 0.4 | split | | into 0.5a (push checks), 0.5b (supply chain), 0.5c (extended: bundles, PKGBUILD, emulators, placeholders) |
+| 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | in-progress | | lane E |
+| 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | todo | | brief additions in Follow-ups (license lists, bans, zbus pair, caniuse-lite, junit) |
+| 0.5c | CI extended checks: bundles, Arch PKGBUILD, emulators, placeholders, CSP smoke | devops | 0.5a | todo | | researcher checks the Tauri pacman target first (FU-28) |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
 | 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | done | b9fa1b3 | report docs/research/spike-S1-noise.md |
@@ -129,6 +133,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 ## Log
 
 Newest first. One line per event: date, WP, what happened.
+
+- 2026-12-15: owner goal: continue implementing the designed apps. WP-0.5 split into 0.5a, 0.5b, 0.5c; WP-0.5a briefed and started in lane E.
 
 - 2026-12-15: WP-0.4e committed after 2 review rounds: `tools/performance-lab` `desktop-startup` (71 tests), first baseline in `docs/testing/performance/`, fault injections proven. The FFmpeg constant-frame-rate duplication (fixed with `-fps_mode passthrough`) and the cleanup order cost one round. CLAUDE.md gains the command.
 
