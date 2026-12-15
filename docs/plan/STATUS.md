@@ -29,7 +29,6 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-0.S2b | wdt-android-engineer | implementing | `spikes/S2/android/` | then code review; README results go into docs/research/spike-S2-discovery.md
-- WP-0.S3a | wdt-rust-engineer | implementing | `spikes/S3/desktop/` | then code review; s3-peer commands feed the WP-0.S3b brief
 - WP-0.5a-fix | orchestrator | committed, Windows CI run being watched | none | then record the symlink branch (skipped or ran) and the startup-trace result
 - WP-0.S3a | wdt-rust-engineer | fix round 1 (window rule, timed interval without the digest, batch-8 chunk rows, matrix rerun) | `spikes/S3/desktop/` | review file docs/plan/reviews/WP-0.S3a.md
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
@@ -67,7 +66,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S2a | Spike S2: Rust beacons on Linux and Windows | rust | 0.4a | todo | | after 0.S3a |
 | 0.S2b | Spike S2: Android discovery sockets and API 37 local network permission | android | 0.3 | in-progress | | lane A |
 | 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | split | | into 0.S3a (rust peer, lane B) and 0.S3b (kotlin JVM and emulators, lane A); one shared wire contract |
-| 0.S3a | Spike S3: Rust throughput peer and Rust-to-Rust numbers | rust | 0.S1a | in-progress | | lane B |
+| 0.S3a | Spike S3: Rust throughput peer and Rust-to-Rust numbers | rust | 0.S1a | done | see log | 2 review rounds; recommends 8 MiB chunks, 2 streams (up to 4), flush per acknowledgement batch sized in bytes after Android results; D-07, D-26 unchanged |
 | 0.S3b | Spike S3: Kotlin JVM and API 19/37 emulators against the Rust peer | android | 0.S3a | todo | | after 0.S2b |
 | 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | split | | into 0.S4a (android), 0.S4b (research: PipeWire telephony, Windows hands-free), 0.S4c (rust mocked bus, after 0.4f) |
 | 0.S4a | Spike S4: Android calls on API 19, 26, 37 | android | 0.3 | done | see log | 2 code rounds; matrix in spikes/S4/android/README.md goes to CALLS.md (architect, FU-27) |
@@ -141,6 +140,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 ## Log
 
 Newest first. One line per event: date, WP, what happened.
+
+- 2026-12-15: WP-0.S3a committed after 2 review rounds. Durable localhost throughput is about 830 MiB/s on 2 streams; the digest pass is excluded from timing; the batch size is to be set in bytes after S3b.
 
 - 2026-12-15: WP-0.5a-fix committed: one per-platform origin constant, used by the navigation policy and the IPC test helper. WP-0.S3a review round 1 asked for changes (in-flight window, digest inside the timed interval, chunk rows at a different batch size).
 
