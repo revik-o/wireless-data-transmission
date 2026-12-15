@@ -87,3 +87,17 @@ Non-blocking:
 - `startup_sequence.rs:39`: no test pins that the dialog plugin registers after the window.
 
 All round 1 findings, D-59 and D-61 confirmed. 256 tests pass; clippy, fmt and the style gate clean.
+
+## wdt-security-reviewer, round 2 (confirmation)
+
+Verdict: APPROVE
+
+SR1, SR2 and SR3 are fixed; the reviewer confirmed SR3 with a release `cargo check`. D-62 points 1 to 5 are implemented for this WP (point 5 single-instance parsing is WP-3.2; `freezePrototype` is WP-0.4f). D-61 file handling is safe. D-59 is sound: two `unsafe` blocks, each one `windows-sys` call with local pointers, private and Windows-only, and no other crate has `unsafe`.
+
+The D-62 point 4 deviation (fixed origin string) is acceptable. A wrong string fails closed with a blank window. The pinning test has no platform condition, so it checks `http://tauri.localhost` on Windows. Requirements: (a) WP-0.5's Windows runner runs `cargo test -p wdt-desktop` and launches the real app once; (b) a status note on D-62 forbids `use_https_scheme` or a custom origin without changing `application_origin.rs`.
+
+Non-blocking:
+- `startup_trace_file.rs:24-29`: race between the check and the open. Open with `O_NOFOLLOW` (Unix) or `FILE_FLAG_OPEN_REPARSE_POINT` (Windows), or compare device and inode before `set_len`.
+- `frontend_startup_report_commands.rs:47`, `navigation_policy.rs:23`, `main_window_factory.rs:43`: IPC-driven logging needs a once-only rule or a rate limit when WP-3.2 adds a log file.
+- `settings_file.rs:60`: use `symlink_metadata` to match D-61's regular-file wording. The parent folder is not synced after the rename.
+- `diagnostic_text.rs:46`: the raw string is allocated before it is bounded. Acceptable for the local WebView.
