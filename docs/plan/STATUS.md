@@ -140,6 +140,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: architect batch FU-36/FU-37 committed: D-64 transfer tuning from spike S3, PROTOCOL.md sections 6 to 8 and 11 updated without wire format changes, spike S3 research note. The branch guard kept the architect out of docs/research, so the orchestrator placed the note.
+
 - 2026-12-15: WP-0.S3b committed after 2 review rounds (the orchestrator restored the original key in four captured result files after a sed rename). Spike S3 is complete; architect batch FU-37 takes the recommendations.
 
 - 2026-12-15: WP-0.S2a committed after 2 review rounds; spike S2 is complete, and its research note is docs/research/spike-S2-discovery.md. if-addrs 0.16.0 added to VERSION_BASELINE.md. Two lessons recorded: the style gate excludes spikes/**, and "nothing arrived" tests must prove the receiver was alive.
@@ -226,7 +228,8 @@ Newest first. One line per event: date, WP, what happened.
 ## Follow-ups
 
 - FU-34 (lane E, small, batch; Copilot candidate): performance-lab `_release_recorder` narrows `except Exception`; read the spawn clock inside `_spawn` right before `Popen`; `frame_recorder.start()` stops FFmpeg on `KeyboardInterrupt`; regenerate the 20-run baseline label (WebKitGTK development package) at the next baseline run.
-- FU-37 (wdt-architect, next docs batch): spike S3 recommendations from `spikes/S3/desktop/README.md` and `spikes/S3/android/README.md`: confirm or adjust D-07 and D-26 (8 MiB chunks, start with 2 streams up to 4, one flush per acknowledgement batch defined in bytes, hashing off the cipher thread, whole-file BLAKE3 with out-of-order chunks), write `docs/research/spike-S3-throughput.md`, and add the API 19 throughput risk (about 5 MiB/s per stream on the emulator) to the H1 checklist.
+- FU-36 and FU-37 done 2026-12-15: D-62 point 4 note updated; D-64 (amends D-07, D-26) sets 8 MiB chunks, 2 streams growing to 4 by a measured rule, 16 MiB acknowledgement batches per stream, hashing in a stream worker, and the PROTOCOL.md 7.2 hash list instead of a whole-file hash. Research note docs/research/spike-S3-throughput.md. Owner questions Q-43, Q-44.
+- FU-38 (next lane E WP that touches docs/testing, likely WP-0.7): apply the architect's proposals for `docs/testing/TRANSFER_RELIABILITY.md` (section 8 re-sent data: at most 32 MiB per open stream, 128 MiB in all; section 10 status lines for E1, E2, E3, E6 with links to spike-S3-throughput.md) and `docs/testing/MANUAL_TEST_CHECKLIST.md` H1 (a row after 1.10 for Xperia M2 speed items).
 - FU-36 (wdt-architect, next docs batch): the D-62 point 4 status note must name `application_origin.rs` (`PROTOCOL_ORIGIN_URL`) instead of `navigation_policy.rs`.
 - FU-35 done 2026-12-15 (D-63 status notes keep the deb-based PKGBUILD; D-58 note and PERFORMANCE.md confirm the DS budgets; ANDROID_PLATFORM_MATRIX.md takes the S4 results). The `silenceRinger` removal from PROTOCOL.md and D-14 stays in WP-1.1 (FU-28). WP-0.4e report files may need the `<date>-<scope>.md` naming of PERFORMANCE.md section 9 (FU-34).
 - Owner note (not a question): the owner's lane file has no entry for `wdt-test-engineer`, so lane E writes by the test engineer are not enforced by the guard; D-58 expects a `tools/performance-lab/` lane entry.

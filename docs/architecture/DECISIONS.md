@@ -87,7 +87,7 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
 
 ## D-07 Transport and transfer engine
 
-- Status: Accepted (2026-12-13)
+- Status: Accepted (2026-12-13). Amended by D-64 (2026-12-15, FU-37, spike S3). Status note (2026-12-15): the spike confirms TCP, 8 MiB chunks each verified with BLAKE3, small files back to back, and resume from a journal. "Up to four data connections" is corrected by D-64 point 2: four streams per transfer, counting the control session as stream 0 (PROTOCOL.md 7 item 2 and section 8), so at most three `transferData` connections. D-64 adds the start with two streams and the growth rule, the acknowledgement batch defined in bytes with a window per stream, and hashing off the cipher thread.
 - TCP, default port 47001 (configurable). One control connection per session, plus up to four data connections per transfer. Files are split into 8 MiB chunks, each verified with BLAKE3. Small files are sent back to back without round trips. Folders stream while they are still being indexed. Transfers resume from a persisted journal after network loss, sleep or app restart.
 - Android writes received files through the storage abstraction (D-22). The desktop writes to the chosen folder through `.wdtpart` files that are published under the final name when verified (PROTOCOL.md 7.2).
 
@@ -225,7 +225,7 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
 
 ## D-26 Kotlin and Rust networking compatibility
 
-- Status: Accepted (2026-12-13)
+- Status: Accepted (2026-12-13). Amended by D-64 (2026-12-15, FU-37, spike S3). Status note (2026-12-15): confirmed. Blocking `java.net` with one reader and one writer coroutine per connection and bounded channels runs on API 19 with kotlinx.coroutines 1.11.0. On the emulators it costs 17 to 25 percent CPU over the bare cipher, and raw TCP is far faster than the cipher, so `java.nio` is not revisited. D-64 point 4 adds one stream worker per transfer stream for hashing and file I/O, beside the reader and writer, which only frame, decrypt and encrypt.
 - Context: Android uses Kotlin and the desktop uses Rust (D-05). The owner asked how their sockets work together.
 - Decision:
   - The implementations share no code and no runtime. They share the byte-level contract in PROTOCOL.md and the rules in `CROSS_LANGUAGE_NETWORKING.md`: big-endian unsigned integers, length-prefixed frames, UTF-8 JSON with fixed rules for names, optionals, defaults and unknown fields, 64-bit offsets.
@@ -993,7 +993,7 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
 
 ## D-62 Desktop WebView and process boundary rules
 
-- Status: Accepted (2026-12-15). Amends D-49 (free text over IPC) and D-57 (the startup report commands, the development policy, the single instance check, the startup trace). Source: the security review of WP-0.4c, round 1, and its threat model notes (`docs/plan/reviews/WP-0.4c.md`). Revised on 2026-12-15 (WP-0.4c reviews, round 2): status notes on points 2, 4 and 5.
+- Status: Accepted (2026-12-15). Amends D-49 (free text over IPC) and D-57 (the startup report commands, the development policy, the single instance check, the startup trace). Source: the security review of WP-0.4c, round 1, and its threat model notes (`docs/plan/reviews/WP-0.4c.md`). Revised on 2026-12-15 (WP-0.4c reviews, round 2): status notes on points 2, 4 and 5. Revised on 2026-12-15 (FU-36): the point 4 status note names the constant's new home after WP-0.5a-fix.
 - Context: The WebView is the least trusted part of the desktop app. It will render text from peers (device names, file names, clipboard items) and it runs a large dependency tree, so every IPC command is a trust boundary. The review of WP-0.4c found:
   - a frontend error text logged as the tracing `message` field, which `tracing-subscriber` writes without escaping, so a newline forged log lines (reproduced);
   - the same text in the native GTK dialog, where a NUL made rfd panic;
@@ -1012,7 +1012,7 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
   3. Shipped binaries come only from `cargo tauri build`. The app crate fails to compile in development mode without debug assertions: a `compile_error!` under `cfg(all(dev, not(debug_assertions)))`, where `dev` is the configuration alias that `tauri-build` 2.8.1 defines when the app is built without `custom-protocol`. A plain `cargo build --release` stops with that error, while `cargo tauri dev`, `cargo tauri build`, `cargo tauri build --debug`, `cargo test` and `cargo clippy` still build. The release job of WP-0.5 uses `cargo tauri build` only.
   4. Navigation. The main WebView navigates only within the origin from which Tauri serves the app on that platform, plus the development server origin under `cfg(dev)`. The check (`on_navigation`) compares scheme, host and port. Requests for a new window (`window.open`, `target="_blank"`) are denied (`on_new_window`). A link that the user opens, such as a link in a clipboard item (D-15), goes to the system browser through an explicit command, never through navigation of the WebView.
      Status note (2026-12-15, WP-0.4c reviews, round 2): the first version took the app origin from Tauri rather than from a fixed string. Tauri 2.13.1 keeps `get_app_url` and `tauri_protocol_url` crate-private, so that cannot be done. Accepted instead:
-     - The app origin is a fixed string per platform, chosen by `cfg!(windows)`: `tauri://localhost` on Linux, `http://tauri.localhost` on Windows. Today it lives in `protocol_origin` in `desktop/src-tauri/src/navigation_policy.rs`.
+     - The app origin is a fixed string per platform, chosen by `cfg!(windows)`: `tauri://localhost` on Linux, `http://tauri.localhost` on Windows. Since WP-0.5a-fix (2026-12-15, FU-36) it is one constant, `PROTOCOL_ORIGIN_URL` in `desktop/src-tauri/src/application_origin.rs`. Two places use it: `navigation_policy.rs`, which parses it into the allowed app origin, and the IPC tests in `application_state.rs`, which send their requests from it, so that those tests run against the right origin on each platform. No other copy of the string may exist; a new user of the origin imports the constant.
      - A unit test pins it: the start URL that Tauri gives a window built with `WebviewUrl::App` must pass the policy. The test has no platform condition, so each runner checks its own platform's value.
      - A wrong string fails closed: the window stays blank, and no other origin gains access.
      - The Windows value needs CI. The Windows runner of WP-0.5 runs `cargo test -p wdt-desktop` and starts the real app once, built by `cargo tauri build` (point 3) and run with `WDT_STARTUP_TRACE` set. It passes when the trace holds the frontend's first contentful paint mark (D-57), which only a page loaded from the app origin can report. The mock runtime of the unit test does not exercise WebView2.
@@ -1082,3 +1082,56 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
   - A shell script that copies files into `/usr`: pacman would not know them, so updates and removal leave files behind.
   - Publishing in the AUR: it needs an AUR account held by the owner and an upload for each release. The same `PKGBUILD` can go there later without change.
 - Consequences: D-29 and D-44 are revised (status notes of 2026-12-15). The work package that builds the Linux bundles (WP-0.5) writes the `PKGBUILD` and its container test, so the owner can install on Arch at every checkpoint that includes the desktop app. WP-8.4 attaches the filled-in `PKGBUILD` and its checksum to each release and runs the D-44 package check on it. MANUAL_TEST_CHECKLIST.md step 2.1 drops "or AppImage". `desktop/packaging/` needs an agent lane, which only the owner can add.
+
+## D-64 Transfer streams, acknowledgement batches and hashing after spike S3
+
+- Status: Accepted (2026-12-15), FU-37. Amends D-07 (stream count, acknowledgement batch) and D-26 (stream worker). Sources: `spikes/S3/desktop/README.md` (WP-0.S3a), `spikes/S3/android/README.md` (WP-0.S3b), their reviews in `docs/plan/reviews/`, and the summary in `docs/research/spike-S3-throughput.md`. Experiments E2 and E3 and checkpoint H1 confirm or change the values marked proposed in PROTOCOL.md section 8, each with a status note here.
+- Context:
+  - Rust to Rust on localhost: two streams with a flush per batch reach about 830 MiB/s. Four streams add 0 to 20 percent for 1.7 to 1.9 times the receiver CPU. 4 and 8 MiB chunks are equal within noise, and 1 MiB is slower with flushing. A flush per batch beats a flush per chunk on one and two streams and makes fewer sync calls. On four streams with 64 MiB batches, neither policy wins.
+  - Kotlin is bound by Bouncy Castle ChaCha20-Poly1305 everywhere: about 5 MiB/s per stream on the API 19 emulator, 33 on API 37 and 220 on the JVM. Streams scale with free cores. Chunk size and flush policy make no difference on the emulators, whose storage is the host page cache. On the API 19 emulator, BLAKE3 costs about 90 ms per MiB against 185 for decryption.
+  - The spike hashed each output file as a whole after the transfer, because chunks arrive out of order across streams and Bouncy Castle `Blake3Digest` cannot combine subtrees.
+  - PROTOCOL.md sent acknowledgements "every 250 ms or every 32 chunks". With 8 MiB chunks, one batch could hold 256 MiB, as much as the whole unacknowledged limit of a transfer. D-07 said "up to four data connections", while PROTOCOL.md counts four streams including the control session.
+- Decision:
+  1. Chunk size: 8 MiB (8,388,608 bytes), unchanged.
+  2. Streams: at most four per transfer. The control session is stream 0, so a transfer has at most three `transferData` sessions. The sender starts with two streams and grows by the rule of PROTOCOL.md 7.10:
+     - after a settled 4-second window, it opens one more stream;
+     - it keeps that stream only when the rate rises by at least 15 percent;
+     - otherwise it closes that stream after the stream's last acknowledgement and stops growing until the next reconnect.
+     Both sides advertise `maximumParallelStreams` 4. The rule finds the useful count from measured rates, so no side reads its processor count. The window and the threshold are proposed; E2 sets them.
+  3. Acknowledgement batch, defined in bytes. Each stream has one open batch. It closes at the first of: 16 MiB of chunk data, 32 chunks, 250 ms after its first verified chunk, the end or failure of the stream, or a pause or cancel of the transfer. Closing it means one flush per `.wdtpart` file, then one journal commit, then one `chunkAcknowledgementBatch` on that stream's session, in the D-25 order.
+     - The sender keeps at most 32 MiB and 64 chunks unacknowledged per stream, twice the batch, so a stream keeps sending while its previous batch is flushed.
+     - A receiver crash loses at most 16 MiB per stream, 64 MiB with four streams.
+     - Data re-sent after any fault is at most 32 MiB per stream, 128 MiB with four streams. The old limit was 256 MiB per transfer.
+     - 16 MiB is proposed. E3 on eMMC and SD cards at H1 confirms it or moves it, and the window stays twice the batch.
+  4. Hashing off the cipher thread. On each stream that carries chunks, the reader and the writer only frame, decrypt and encrypt. A stream worker per stream hashes the segments and reads or writes the file. The connection's bounded queues link it to the reader and writer (CROSS_LANGUAGE_NETWORKING.md section 4).
+     - Kotlin: a third coroutine on `Dispatchers.IO`.
+     - Rust: a blocking worker through `spawn_blocking`.
+     - No separate hashing thread. On API 19, hashing takes about half the cipher's time, so one worker keeps pace with one cipher thread while a core is free. When every core is busy, a further thread gains nothing.
+     - This is the provisional answer to E6. H1 confirms it on the Xperia M2.
+  5. Digests with chunks out of order. No side hashes a file as one sequence.
+     - A stream carries one chunk at a time, with its segments in order (PROTOCOL.md 7 item 5), so each chunk is hashed on its stream as it arrives.
+     - The entry digest is BLAKE3 over the chunk digests in chunk index order (PROTOCOL.md 7.2). It is computed from the stored chunk digests when the entry's last chunk is done.
+     - Nothing is buffered for reordering and no tree combination is needed, so Bouncy Castle `Blake3Digest` is enough.
+     - This is the hash list that PROTOCOL.md 7.2 already defined, so the wire format does not change. The spike's whole-file pass was a shortcut of the spike contract.
+  6. Sockets: D-26 stands, with blocking `java.net` and coroutines on Android and tokio on the desktop.
+- Android: the same rules on API 19 and API 37.
+  - API 19, legacy flavor, Dalvik: about 5 MiB/s per stream on the emulator, so the stream worker and the second stream matter most there. The flush is `FileChannel.force(false)`, or `FileDescriptor.sync()` for descriptors from the storage abstraction (PROTOCOL.md 7.1).
+  - API 37, modern flavor, ART: about 33 MiB/s per stream on the emulator, so the growth rule matters for the T3 budget.
+  - A real KitKat phone may be slower than the emulator. This is risk R1, and the owner question filed from FU-37 covers it. H1 measures the items in `docs/research/spike-S3-throughput.md` section 7.
+- Windows and Linux: the same rules. The flush is `sync_data`, which is `fdatasync` on Linux and `FlushFileBuffers` on Windows. The spike ran on Linux only. WP-1.13 measures the flush on the Windows runner, and H2 on the owner's ThinkPad.
+- Alternatives considered:
+  - Flush per chunk: as fast on four desktop streams, but more sync calls and slower on one and two streams. Phone flash makes sync calls dearer.
+  - A batch counted only in chunks (32, as before): up to 256 MiB at risk per stream with 8 MiB chunks.
+  - A 64 MiB batch per stream (the S3a setting): four times the crash loss, for no measured gain.
+  - Always four streams: 1.7 to 1.9 times the receiver CPU for 0 to 20 percent more on desktop, and no gain on a phone whose cores are already busy.
+  - Stream count from the processor count: it says nothing about the link. On old Android kernels, the number of online cores may also change with load (not verified; a `wdt-researcher` task if this option returns).
+  - Ordered whole-file BLAKE3 with a bounded reorder buffer: it needs memory up to the windows of all streams and stalls whenever one stream lags, for a digest that the protocol does not need.
+  - BLAKE3 tree combination of per-chunk chaining values, which would give the standard whole-file hash: Bouncy Castle has no subtree API, so the combine step would be our own Kotlin code.
+  - `java.nio` channels: no gain, because the sockets are not the limit.
+- Consequences:
+  - PROTOCOL.md was updated on 2026-12-15 with no change to any record layout or message field: section 6 (acknowledgements and rejections travel on the stream's session), 7 items 2 and 5, 7.1, 7.2 step 1, the new 7.10, section 8 and the vector list in section 11.
+  - CROSS_LANGUAGE_NETWORKING.md gains the stream worker row and pitfall 15.
+  - WP-1.1 writes the batch, the window and the growth rule into the transfer state machine contract. It also checks the legacy engine memory budget (24 MiB, TRANSFER_RELIABILITY.md section 8) against four streams with queues of 64 records of 64 KiB.
+  - WP-1.2 adds the vectors of PROTOCOL.md section 11, items 3 and 12.
+  - WP-1.13 measures the "combined encryption and hashing rate" of PERFORMANCE.md T4 with the threading of point 4: a cipher thread and a stream worker per stream, not one thread doing both.
+  - The owner of TRANSFER_RELIABILITY.md updates its re-sent data bound and its experiment rows (FU-37 report).

@@ -1,6 +1,6 @@
 # Kotlin and Rust networking: how the two implementations meet
 
-Owner: `wdt-architect`. Decision D-26. Read together with `docs/protocol/PROTOCOL.md`. Revised on 2026-12-14 (FU-16, D-06 rules 2 and 3): the silence timeout counts complete frames, frame lengths are checked before the body is read, and handshake failures are final.
+Owner: `wdt-architect`. Decision D-26. Read together with `docs/protocol/PROTOCOL.md`. Revised on 2026-12-14 (FU-16, D-06 rules 2 and 3): the silence timeout counts complete frames, frame lengths are checked before the body is read, and handshake failures are final. Revised on 2026-12-15 (FU-37, D-64): spike S3 confirms the socket design; transfer streams add a stream worker beside the reader and writer (section 4, pitfall 15, section 10).
 
 ## 1. The short answer
 
@@ -59,6 +59,7 @@ The desktop IPC JSON between Rust and the Angular frontend (`wdt-ipc-contract`) 
 |---|---|---|
 | Threading model | Blocking sockets on `Dispatchers.IO`; one reader and one writer coroutine per connection. No NIO. | `TcpStream::into_split()`; one reader and one writer task per connection |
 | Queues | `Channel(capacity = 64)` in both directions; `send` suspends when full | `tokio::sync::mpsc::channel(64)` in both directions |
+| Stream worker (D-64) | On every stream that carries chunks, the reader and writer coroutines only frame, decrypt and encrypt. One more coroutine on `Dispatchers.IO` per stream hashes segments and reads or writes the file, and the connection's queues connect it to the reader and writer. No separate hashing coroutine | The reader and writer tasks only frame, decrypt and encrypt. One blocking worker per stream (`tokio::task::spawn_blocking` running a loop over the connection's queue) hashes and reads or writes the file. No file I/O or hashing inside an async task |
 | Listen | `ServerSocket` with `reuseAddress = true` before bind | Unix: `SO_REUSEADDR` through `socket2` before bind. Windows: never set `SO_REUSEADDR` on the listener |
 | Connect | `Socket()`, then on API 21+ `network.bindSocket(socket)`, then `connect(address, 5_000)` | `tokio::time::timeout(5 s, TcpStream::connect(address))`; bind to the LAN interface address when several interfaces exist |
 | Silence timeout | Counts complete frames, never bytes (PROTOCOL.md 4.2 and section 8). The reader records `System.nanoTime()` after each complete frame, and one watchdog coroutine per connection closes the socket when no frame has completed within the timeout; during the handshake it uses the frame and phase deadlines of 4.2. `soTimeout` is set to the same timeout only as a backstop, because it restarts on every partial read | One deadline per frame, fixed when the reader starts waiting: `tokio::time::timeout_at(frame_deadline, ...)` around reading the header and the body together; during the handshake the earlier of the frame and phase deadlines |
@@ -264,9 +265,10 @@ Each step must be green before the next one is trusted.
 12. A Rust enum with struct variants that has `rename_all` but not `rename_all_fields`: the fields inside its variants stay snake_case on the wire. The control message vectors catch it.
 13. A timeout that restarts on every read call, such as a bare `soTimeout` or one `timeout` per `read_exact`. A peer that sends one byte just before each timeout keeps the connection alive forever. Silence means that no complete frame has arrived (PROTOCOL.md 4.2, section 8).
 14. Continuing, or retrying, a Noise handshake on the same connection after a failed message, and reading or decrypting a handshake message before its length has been checked (PROTOCOL.md 4.2).
+15. Hashing or file I/O on the thread or task that decrypts or encrypts (D-64). On the API 19 emulator one stream would drop from about 5.4 to about 3.6 MiB/s.
 
 ## 10. Spikes that settle this early
 
 - WP-0.S1: Kotlin Noise on BouncyCastle against `snow` over TCP, on the JVM and the API 19 emulator, with the fixed-key handshake vectors.
 - WP-0.S2: the discovery sockets in section 4 on Linux, Windows and the Android emulators.
-- WP-0.S3: the `FramedConnection` design of both languages under load, including blocking `java.net` with coroutines on API 19. If it cannot reach the throughput target, the architect records the alternative in a superseding decision.
+- WP-0.S3: the `FramedConnection` design of both languages under load, including blocking `java.net` with coroutines on API 19. If it cannot reach the throughput target, the architect records the alternative in a superseding decision. Result (2026-12-15, D-64, `docs/research/spike-S3-throughput.md`): the design holds, so no superseding decision is needed. The sockets are not the limit; Bouncy Castle ChaCha20-Poly1305 is, at about 5 MiB/s per stream on the API 19 emulator. Blocking `java.net` with coroutines costs about 17 percent CPU over the bare cipher there.

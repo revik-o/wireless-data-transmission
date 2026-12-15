@@ -449,7 +449,7 @@ Applied on top of the work package text above; the brief of each listed WP must 
 
 | ID | Risk | Mitigation |
 |---|---|---|
-| R1 | KitKat CPU too slow for encryption and hashing at Wi-Fi speed | Measure in WP-0.S1 and H1; accept device-limited speed; never block the UI |
+| R1 | KitKat CPU too slow for encryption and hashing at Wi-Fi speed | Measure in WP-0.S1 and H1; accept device-limited speed; never block the UI. S3: about 5 MiB/s per stream on the API 19 emulator, limited by Bouncy Castle ChaCha20-Poly1305; D-64 |
 | R2 | Android 17 local network permission denied or confusing | Rationale screen, clear error state, manual IP entry; tested in WP-0.S2 and WP-2.10 |
 | R3 | Routers drop multicast or isolate clients | Broadcast fallback, unicast queries, QR and manual address, "Add device by address" |
 | R4 | OEM battery killers stop the receiver | Foreground service, a help screen, test on the owner's devices |

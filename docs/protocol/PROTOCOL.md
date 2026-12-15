@@ -1,6 +1,6 @@
 # WDT wire protocol, version 1
 
-Status: DRAFT. Owner: `wdt-architect`, who finalizes it in WP-1.1 and freezes it at the end of Phase 1. After the freeze, any change needs a new decision entry and updated vectors in the same work package. Revised on 2026-12-14 (FU-16, D-06 rules 1 to 9, D-08): handshake sizes, deadlines and failure handling (4.2), trust checks and `deviceHello` (4.3), listener and visibility (4.6), simultaneous connections (4.7), record layer minimums (5), limits (8), security considerations (10) and the hostile public key vectors (11). D-35 reaches sections 7 and 8 in WP-1.1.
+Status: DRAFT. Owner: `wdt-architect`, who finalizes it in WP-1.1 and freezes it at the end of Phase 1. After the freeze, any change needs a new decision entry and updated vectors in the same work package. Revised on 2026-12-14 (FU-16, D-06 rules 1 to 9, D-08): handshake sizes, deadlines and failure handling (4.2), trust checks and `deviceHello` (4.3), listener and visibility (4.6), simultaneous connections (4.7), record layer minimums (5), limits (8), security considerations (10) and the hostile public key vectors (11). D-35 reaches sections 7 and 8 in WP-1.1. Revised on 2026-12-15 (FU-37, D-64, spike S3): stream start and growth (7 item 2, new 7.10), one chunk at a time per stream and a window per stream (7 item 5), acknowledgement batches per stream defined in bytes (6, 7.1), how the entry digest handles chunks out of order (7.2), and the matching rows of section 8. No record layout or message field changed.
 
 Both implementations (Kotlin in `android/core`, Rust in `desktop/crates`) must follow this document exactly. Where it is unclear, ask the architect and fix the document first.
 
@@ -188,8 +188,8 @@ The sender checks the plaintext limit of 65,519 bytes before it encrypts, so an 
 | `transferOffer` | sender to receiver | `transferIdentifier`, `title`, `items` (array of `itemIndex`, `displayName`, `itemKind` = `file` or `folder`, optional `sizeBytes`, optional `entryCountEstimate`), optional `totalBytesEstimate`, optional `totalEntryCountEstimate`, `manifestStreaming` (boolean), `clipboardImage` (boolean), `sentAtEpochMilliseconds` |
 | `transferDecision` | receiver to sender | `transferIdentifier`, `decision` = `accepted`, `declined`, `busy` or `insufficientStorage`, `trustSender` (boolean), `maximumParallelStreams` (1 to 4), optional `requiredBytes` and `availableBytes` (with `insufficientStorage`) |
 | `manifestBatch` | sender to receiver | `transferIdentifier`, `entries` (array of `entryIndex`, `itemIndex`, `relativePath`, `entryKind` = `file` or `directory`, `sizeBytes`, `modifiedAtEpochMilliseconds`), `manifestComplete` (boolean). At most 500 entries per batch |
-| `chunkAcknowledgementBatch` | receiver to sender | `transferIdentifier`, `acknowledgements` (array of `entryIndex`, `chunkIndexRanges` as `[first, last]` pairs). Sent every 250 ms or every 32 chunks |
-| `chunkRejection` | receiver to sender | `transferIdentifier`, `entryIndex`, `chunkIndex`, `reason` = `digestMismatch` or `writeFailed`. The sender sends the chunk again |
+| `chunkAcknowledgementBatch` | receiver to sender | `transferIdentifier`, `acknowledgements` (array of `entryIndex`, `chunkIndexRanges` as `[first, last]` pairs). Sent when a stream's acknowledgement batch closes (7.1), on the session of that stream, and names only chunks that stream carried |
+| `chunkRejection` | receiver to sender | `transferIdentifier`, `entryIndex`, `chunkIndex`, `reason` = `digestMismatch` or `writeFailed`. Sent on the session of the stream that carried the chunk. The sender sends the chunk again |
 | `entryEndBatch` | sender to receiver | `transferIdentifier`, `entries` (array of `entryIndex`, `sizeBytes`, `chunkCount`, `entryDigest`). See 7.2 |
 | `entryCompletionBatch` | receiver to sender | `transferIdentifier`, `entries` (array of `entryIndex`, `outcome` = `verified` or `failed`, optional `errorCode`, optional `savedRelativePath` when mapping or a collision changed the name) |
 | `entryRestart` | either | `transferIdentifier`, `entryIndex`, `reason` = `sourceChanged`, `entryDigestMismatch` or `partialDataLost`, optional `sizeBytes` and `modifiedAtEpochMilliseconds` (from the sender with `sourceChanged`). Both sides discard the entry's progress, and the sender starts it again from chunk 0 |
@@ -209,10 +209,10 @@ The sender checks the plaintext limit of 65,519 bytes before it encrypts, so an 
 ## 7. Transfer semantics
 
 1. The sender opens a `control` session and sends `transferOffer`. The receiver answers `transferDecision`. Trusted senders can be accepted automatically when the receiver's setting allows it. When the known total size does not fit (7.6), the decision is `insufficientStorage`.
-2. The sender opens `min(own maximum, decision maximum) - 1` extra `transferData` sessions. The control session also carries data, as stream 0.
+2. The agreed maximum is `min(own maximum, decision maximum)` streams. The control session carries data as stream 0, and every further stream is a `transferData` session with `streamIndex` 1 to 3. The sender starts with two streams, or one when the agreed maximum is 1, and adds more only by the growth rule of 7.10. The receiver accepts any number of streams up to the agreed maximum and does not take part in the rule.
 3. The sender walks the selected items and sends `manifestBatch` messages while it walks. Sending of chunks starts before the walk is finished. `manifestComplete: true` marks the last batch.
 4. Files are split into chunks of 8,388,608 bytes. The last chunk may be shorter. A zero-byte file has one chunk of length 0 whose digest is BLAKE3 of empty input. Offsets are 64-bit: `chunkIndex * 8388608` no longer fits in 32 bits from chunk index 512.
-5. All segments of a chunk and its ChunkEnd travel on the same stream, in order. The sender spreads chunks over streams and sends small files back to back without waiting. Unacknowledged data per transfer is limited to 256 MiB.
+5. All segments of a chunk and its ChunkEnd travel on the same stream, in order. A stream carries one chunk at a time: the chunk's DataSegments, the first with `segmentOffset` 0 and each next one starting where the previous one ended, then its ChunkEnd with `chunkLength` equal to the bytes sent, before the first DataSegment of the next chunk. Control records may come in between. A receiver that sees anything else on a stream ends the session with `protocolViolation`. The sender spreads chunks over streams and sends small files back to back without waiting. It starts a chunk on a stream only while that stream's unacknowledged data, plus the new chunk, stays within the window of section 8 (32 MiB and 64 chunks). A chunk counts as unacknowledged from its first DataSegment until an acknowledgement names it. With four streams, at most 128 MiB of a transfer is unacknowledged.
 6. The receiver hashes segments as they arrive and writes them at offset `chunkIndex * 8388608 + segmentOffset` into the entry's `.wdtpart` file. At ChunkEnd it checks the BLAKE3 digest, and it acknowledges verified chunks as 7.1 requires.
 7. After the last chunk of a file, the sender reports the entry digest in `entryEndBatch`. The receiver publishes the file under its final name only as 7.2 allows.
 8. Directory entries are created when their manifest entry arrives and count as verified once created.
@@ -228,13 +228,20 @@ Before a chunk appears in `chunkAcknowledgementBatch`, the receiver has:
 2. flushed that file to stable storage (`fsync`, `FileChannel.force`, `FileDescriptor.sync` or `FlushFileBuffers`),
 3. committed a journal transaction that marks the chunk verified, with its digest.
 
-Steps 2 and 3 may cover all chunks of one acknowledgement batch at once. The journal is SQLite in WAL mode with `synchronous=FULL`, so a committed transaction survives a power loss. A chunk that was not acknowledged may be lost in a crash; the sender sends it again.
+Steps 2 and 3 cover all chunks of one acknowledgement batch at once. The journal is SQLite in WAL mode with `synchronous=FULL`, so a committed transaction survives a power loss. A chunk that was not acknowledged may be lost in a crash; the sender sends it again.
+
+Acknowledgement batches (D-64):
+
+1. The receiver keeps one open batch per stream: the chunks verified on that stream and not yet acknowledged. A chunk that 7.5 step 2 acknowledges again joins the batch of the stream that carried it.
+2. The batch closes at the first of these: it holds at least 16 MiB (16,777,216 bytes) of chunk data, it holds 32 chunks, 250 ms have passed since its first chunk was verified, or the stream ends or fails. A pause or cancel of the transfer closes the batches of all its streams.
+3. Closing a batch: flush each `.wdtpart` file that received data in the batch, once; commit one journal transaction for all chunks of the batch; then send one `chunkAcknowledgementBatch` with them on the session of that stream. When that session has already failed, the batch is still flushed and committed. Its chunks are then acknowledged when the sender sends them again on another stream (7.4 step 5, 7.5 step 2), or reported in `resumeState` (7.3).
+4. A receiver crash therefore loses at most the open batches: 16 MiB per stream, 64 MiB with four streams. Data re-sent after any fault is at most the sender's windows (7 item 5): 32 MiB per stream, 128 MiB with four streams.
 
 The sender keeps its own journal: the manifest with the identity of each source (path or content URI, size, modification time) and the acknowledged chunks. It is enough to resume after the sender restarts.
 
 ### 7.2 Entry completion
 
-1. `entryDigest` is BLAKE3 of the concatenation of the entry's 32-byte chunk digests in chunk index order. The sender computes it while reading. The receiver computes it from its journal.
+1. `entryDigest` is BLAKE3 of the concatenation of the entry's 32-byte chunk digests in chunk index order. Chunks of one entry may travel on different streams and finish out of order, so neither side hashes the file as one sequence. Each side keeps the chunk digests by chunk index: the sender those of the chunks it sent, the receiver those in its journal. Each side computes the entry digest from them when the entry's last chunk is done. No file data is buffered for reordering.
 2. The receiver publishes a file only when every chunk is verified, the chunk count and size match `entryEndBatch`, and the two entry digests are equal.
 3. Publishing: flush the file; reserve the final name with an exclusive create; move the `.wdtpart` file onto the reservation (rename on file systems, `IS_PENDING` set to 0 on Android MediaStore, `renameDocument` with the Storage Access Framework); flush the directory where the platform supports it; set the modification time (a failure here is not an error); commit the journal; then report `verified` in `entryCompletionBatch`.
 4. When the entry digests differ, the receiver sends `entryRestart` with `entryDigestMismatch`. A second mismatch for the same entry makes it `failed` with that code.
@@ -302,6 +309,16 @@ A valid name on one system can be invalid on another. The receiver maps each com
 - On Windows the receiver uses extended-length paths internally. The transfer details warn about final paths longer than 259 characters, because some programs cannot open them.
 - Collisions after mapping get ` (1)`, ` (2)` and so on before the extension. An existing file is never replaced.
 
+### 7.10 Stream count
+
+Only the sender decides how many streams carry a transfer. The count runs from two, or the agreed maximum when that is lower, up to the agreed maximum (7 item 2). The transfer state machine applies this rule on the monotonic clock (D-64):
+
+1. Measuring windows last 4 seconds (section 8). A window counts only if all of these hold for its whole length: the sender had a chunk ready that no stream had started, no stream was opened, closed or lost, and the transfer was neither paused nor reconnecting. A window that does not count is discarded, and the next one starts.
+2. The rate of a window is the number of DataSegment payload bytes written to the sockets of all streams during the window, divided by its length.
+3. After every change of the stream count, the start included, the first counted window only lets the streams settle. The second counted window gives the rate of that count.
+4. When the rate R of the current count is known and the count is below the agreed maximum, the sender opens one more stream. If the rate of the new count is at least 1.15 times R, the stream stays and this step repeats. Otherwise, the sender gives the newest stream no new chunks, closes it gracefully after its last acknowledgement, and opens no more streams. The receiver treats that close as the normal end of the stream (7.1).
+5. A reconnect of the control session (7.3) starts the rule again from two streams. When a lost data stream reopens (7.4 step 5), the rule does not restart; only the current window is discarded.
+
 ## 8. Limits and timeouts
 
 | Item | Limit |
@@ -309,7 +326,10 @@ A valid name on one system can be invalid on another. The receiver maps each com
 | Control JSON | 65,518 bytes, nesting depth 8 |
 | Top-level items per offer | 10,000 |
 | Entries per transfer | 10,000,000 |
-| Parallel streams per transfer | 4 including the control stream |
+| Parallel streams per transfer | 4 including the control stream; the sender starts with 2 (7.10) |
+| Stream growth (7.10) | 4-second measuring windows; a new stream stays when the rate rises by at least 15% (both proposed, experiment E2) |
+| Acknowledgement batch (7.1) | One per stream; it closes at 16 MiB of chunk data (proposed, experiment E3), at 32 chunks, or 250 ms after its first verified chunk |
+| Unacknowledged data per stream (7 item 5) | 32 MiB and 64 chunks, twice the batch |
 | Concurrent sessions per peer | 8, counted after the duplicate rules of 4.7 |
 | Offers from unknown devices | 3 per minute per fingerprint, 10 per minute in total |
 | Handshake phase | 10 seconds from the TCP connection until the peer's `deviceHello` (4.2) |
@@ -364,7 +384,7 @@ Created in Phase 1 by `wdt-test-engineer` from this specification:
 
 1. Official Noise test vectors for `Noise_XX_25519_ChaChaPoly_SHA256`, copied with their license notice (MIT, noise-c).
 2. SAS: handshake hash to six-digit code, including leading zeros.
-3. Records: hex encodings of every record type, plus malformed cases.
+3. Records: hex encodings of every record type, plus malformed cases. Stream order cases (7 item 5): a DataSegment with a gap or an overlap in `segmentOffset`, a DataSegment of a second chunk before the first chunk's ChunkEnd, and a ChunkEnd whose `chunkLength` differs from the bytes received, each `protocolViolation`.
 4. Control messages: one valid JSON example per type, plus invalid examples (missing fields, too long, wrong enum values).
 5. Discovery datagrams: valid and invalid.
 6. Path rules: a table of accepted and rejected paths, with the expected error code.
@@ -373,7 +393,7 @@ Created in Phase 1 by `wdt-test-engineer` from this specification:
 9. Entry digests: chunk digests and the resulting `entryDigest`, including the zero-byte file.
 10. Name mapping: component and destination profile to the saved name, covering reserved names, forbidden characters, trailing dots, long components and case-insensitive collisions.
 11. Large offsets: DataSegment records and resume states with chunk indexes of 512 and above.
-12. Reliability scenarios in `reliability/`: event sequences for the transfer state machines and the expected outputs (TRANSFER_RELIABILITY.md, L1).
+12. Reliability scenarios in `reliability/`: event sequences for the transfer state machines and the expected outputs (TRANSFER_RELIABILITY.md, L1). They include acknowledgement batches closed by bytes, by count, by time and by a stream end (7.1); the per-stream window with full and short chunks (7 item 5); and the stream growth rule with a kept stream, a rejected stream and discarded windows (7.10).
 13. Frames and handshakes with fixed keys: the exact bytes of all three handshake messages and the first transport records for given static and ephemeral keys and payloads (CROSS_LANGUAGE_NETWORKING.md).
 14. Hostile public keys (`noise/hostile-public-keys.json`, written by the architect on 2026-12-14): five canonical low-order inputs (`lowOrderKey`), seven non-canonical encodings of low-order values and three non-canonical aliases of ordinary values (`nonCanonicalKey`), one accepted control case from RFC 7748, and each input as the `e` of message 1 (responder fails at `ee` while writing message 2) and of message 2 (initiator fails at `ee` while reading message 2). WP-1.2 adds the cases that need encryption: a hostile static key inside message 2 (`es` on the initiator) and inside message 3 (`se` on the responder).
 15. Handshake limits (WP-1.2): message 1 of 31, 33 and 65,535 bytes, message 2 of 95 and 97 bytes, message 3 of 64 and 321 bytes, a transport frame of 16 bytes, a frame that arrives one byte at a time past its deadline, and tampered messages 2 and 3 (tag flip, truncation, reordering, wrong prologue), each with its expected failure kind.

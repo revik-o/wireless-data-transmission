@@ -87,7 +87,7 @@ First baseline (WP-0.4e, 2026-12-15; status note on D-58): the warm budgets and 
 | T1 | Desktop to desktop, gigabit Ethernet, one 5 GiB file, SSD to SSD | At least 100 MB/s, and at least 90% of raw TCP |
 | T2 | Desktop to desktop, Wi-Fi 6 | At least 80% of raw TCP |
 | T3 | Modern phone and desktop, both directions, Wi-Fi 5 or 6 | At least 80% of raw TCP |
-| T4 | Legacy phone and desktop, both directions | At least 90% of the lower of raw TCP and the phone's combined encryption and hashing rate (experiment E6) |
+| T4 | Legacy phone and desktop, both directions | At least 90% of the lower of raw TCP and the phone's combined encryption and hashing rate (experiment E6), measured with the threading of D-64 point 4: per stream, a cipher thread plus a stream worker that hashes, with the same stream count as the run |
 | T5 | 10,000 files of 4 KiB, desktop to desktop over loopback, one SSD | At least 1,000 files per second |
 | T6 | Accept until the first data chunk is on the wire, folder of 400,000 entries | At most 1 s on desktop and the modern phone; at most 2 s on the legacy phone |
 | T7 | Loopback, 2 GiB sparse file, the four pairings of Rust and Kotlin | Trend; the WP-1.13 baseline sets a floor |
