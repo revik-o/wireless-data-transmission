@@ -47,7 +47,7 @@ The user sees the WDT splash in the main window from its first frame, and never 
 ## Inputs to read
 
 - `docs/style/CODING_STYLE.md`
-- `docs/architecture/DECISIONS.md` D-31, D-33, D-34, D-46, D-48, D-57
+- `docs/architecture/DECISIONS.md` D-31, D-33, D-34, D-46, D-48, D-57, and D-62 with its dated notes (WebView IPC security rules)
 - `docs/architecture/PERFORMANCE.md`
 - `docs/research/DESKTOP_STARTUP.md`, which is binding
 - `docs/design/DESIGN_TOKENS.md`, `design/tokens.json`, `design/icons/`
@@ -73,9 +73,15 @@ The user sees the WDT splash in the main window from its first frame, and never 
 
 - `cd desktop/frontend && npm run lint && npm test && npm run e2e`
 - `cd desktop && cargo tauri build --debug`, and the recording and trace runs
-- `PYTHONPATH=/tmp/claude-1001/s/486527174779/scratchpad/pydeps python3 tools/style-gate/style_gate.py check --changed --scope=desktop/frontend`
+- `PYTHONPATH=<your scratchpad>/pydeps python3 tools/style-gate/style_gate.py check --changed --scope=desktop/frontend`
 
 ## Notes from the orchestrator
+
+- Added 2026-12-15, after WP-0.4c was committed (69d4957):
+  - D-62 gives this WP `freezePrototype: true` in `tauri.conf.json`. Turn it on with the real Angular build and keep it if every test passes; otherwise report which test fails and why. `tauri.conf.json` is outside your path scope: report the exact one-line change, and the orchestrator applies it in this WP's commit.
+  - The Tauri CLI is not installed on this host. Install the pinned version with `cargo install tauri-cli --version 2.13.1 --locked` (VERSION_BASELINE.md row "cargo-tauri CLI"); it goes into `~/.cargo/bin` only. If the Windows-only Rust code blocks a Linux build, report it; do not change Rust code.
+  - The node is a stand-in (`stand_in_node.rs`); the placeholder screen stands in for Nearby.
+  - Token budget rules (`docs/plan/STATUS.md`): iterate with targeted tests, run the full commands once, record only the 10 and 20 runs the criteria name, and keep the report under 80 lines.
 
 - Observer style: signals or RxJS. Full names. No comments. Named parameters in arrow functions are natural in TypeScript; never use one-letter names.
 - Report sections: CHANGED PATHS, COMMANDS RUN with results, NUMBERS (DS1 to DS4 and the frame luminance), SCREENSHOTS (paths), NEW DEPENDENCIES, SHARED FILE CHANGES PROPOSED, OPEN QUESTIONS.

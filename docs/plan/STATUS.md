@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-15
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.S5 after WP-0.4c; WP-0.S1, 0.S2, 0.S4 after WP-0.4c (WP-0.3 done); WP-0.5 needs the CLI login (Q-21); WP-0.4c needs host packages (Q-29)
+- Next ready: WP-0.4e (after 0.4f, lane E), WP-0.S2, WP-0.S3, WP-0.S5, WP-0.S6, WP-0.S4c (after 0.4f); WP-0.5 needs the GitHub CLI login (Q-21) to watch CI
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.3c, B WP-0.4c (waiting for the D-59 note, then fix round 2), E none, docs none
+- In progress by lane: A WP-0.3c, B WP-0.4f, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 - The GitHub CLI is installed but not logged in (Q-21): CI cannot be watched until the owner logs in; no CI exists before WP-0.5 anyway.
 
@@ -27,8 +27,8 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.4c | wdt-rust-engineer | fix round 2 running (D-59 point 7 corrected, D-62 point 5 open-then-check); code round 2 REQUEST_CHANGES, security round 2 APPROVE | `desktop/` except `frontend/` | after the architect's D-59 note: one fix round (clock test, trace file O_NOFOLLOW, `OutOfRange` variant, dialog-order test, `symlink_metadata` in settings), then code round 3 confirmation, commit
-- WP-0.3c | wdt-android-engineer | implementing | `android/` | then code review
+- WP-0.4f | wdt-angular-engineer | implementing | `desktop/frontend/` (plus a reported one-line `tauri.conf.json` change) | then code and design review
+- WP-0.3c | wdt-code-reviewer | round 1 running | `android/` (6 files), `docs/plan/reviews/WP-0.3c.md` | on APPROVE commit; CLAUDE.md static command becomes `./gradlew lint detektMain detektTest ktlintCheck animalsnifferMain`; lesson line
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -44,9 +44,9 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4a | Desktop skeleton: Rust workspace and IPC contract | rust | 0.2 | done | 3f92488 | 2 review rounds; no CI yet |
 | 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | done | f17d721 | 3 review rounds; no CI yet |
 | 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |
-| 0.4c | Desktop skeleton: Tauri app, D-57 startup order, IPC round trip | rust | 0.4a, 0.4b, 0.4d | in-progress | | lane B |
+| 0.4c | Desktop skeleton: Tauri app, D-57 startup order, IPC round trip | rust | 0.4a, 0.4b, 0.4d | done | 69d4957 | 3 code rounds, 3 security rounds (last narrow); D-59 point 7 corrected on the way; no CI yet |
 | 0.3c | detekt type resolution in the Android gate (was FU-22) | android | 0.3, 0.3b | in-progress | | lane A |
-| 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | todo | | brief ready |
+| 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | in-progress | | lane B; brief amended for D-62 `freezePrototype` and the Tauri CLI |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c | todo | | |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
@@ -129,6 +129,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: WP-0.4c committed (69d4957) after 3 code and 3 security rounds (the last ones were confirmation rounds). The wrong `/proc/uptime` rule in D-59 point 7 cost one round (lesson added). WP-0.4f brief amended (D-62 `freezePrototype`, Tauri CLI install) and started.
+
 - 2026-12-15: architect batch committed: D-59 point 7 note (`/proc/uptime` is an upper bound only, because it counts suspend time), D-62 notes for points 2, 4 and 5, new D-63 (Linux ships deb, rpm and an Arch `PKGBUILD`, no AppImage; Q-38), D-29 and D-44 updated, D-60 confirmed (Q-39), CALLS.md gets the S4a matrix and the S4b wording (FU-26, FU-27 done). MASTER_PLAN WP-0.5, WP-3.2 and WP-8.4 lines updated.
 
 - 2026-12-15: WP-0.S4a committed after 2 code review rounds (confirmation round approved; the reviewer checked the stored background results against the stricter script).
@@ -171,6 +173,10 @@ Newest first. One line per event: date, WP, what happened.
 - 2026-12-13: Planning kit installed on `v2.0.0-AI-agents`.
 
 ## Follow-ups
+
+- FU-29 (lane B, next Rust WP that touches `src-tauri`): `regular_file_opening.rs:21` maps ELOOP to a refusal so a link logs `StartupTraceRefused` (WP-0.4c security round 3).
+- WP-0.5 brief additions from WP-0.4c: the Windows runner compiles and tests `link_refusing_open_options_windows.rs`; a test that a file symlink at the trace and settings paths is refused and its target unchanged (needs developer mode or the symlink privilege); note non-surrogate reparse points (cloud placeholders); the `cargo tauri build` app launched once with `WDT_STARTUP_TRACE`, passing on the first contentful paint mark (D-62 point 4 note). This host lacks `llvm-rc`, so Windows targets of `wdt-desktop` cannot be checked locally.
+- H2 manual checks from WP-0.4c: a mixed-DPI monitor case for window geometry (RD-L, RD-W).
 
 - FU-28 (from the architect batch, 2026-12-15): MANUAL_TEST_CHECKLIST.md step 2.1 drops "or AppImage" (with FU-1, lane E); DEVELOPER_PREREQUISITES.md line 110 AppImage tools go (researcher, batch); ANDROID_PLATFORM_MATRIX.md lines 86-91 take the S4 results (architect, next batch); PROTOCOL.md `callCommand` drops `silenceRinger` and its vectors (no phone can do it; S4a), in WP-1.1. A researcher checks the Tauri pacman target before the WP-0.5 Arch job (D-63). The `PKGBUILD` lives in `desktop/packaging/`, written by lane E (devops).
 
