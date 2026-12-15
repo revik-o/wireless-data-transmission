@@ -1,0 +1,531 @@
+{
+  "schemaVersion": 1,
+  "measurement": "desktopStartup",
+  "startedAt": "2026-12-15T16:21:05+00:00",
+  "startKind": "warm",
+  "verdict": "pass",
+  "failures": [],
+  "binary": {
+    "path": "desktop/target/release/wdt-desktop",
+    "description": "release, cd desktop && cargo tauri build --no-bundle",
+    "sizeBytes": 18442056,
+    "sha256": "cb2ae2f450eb643e3340316bae8e5750c8451bd4dd92febc742f209482d48a37"
+  },
+  "settings": {
+    "runs": 20,
+    "recording": false,
+    "recordingFramesPerSecond": null,
+    "splashToleranceMilliseconds": null,
+    "extraEnvironment": [
+      "GDK_BACKEND=x11",
+      "LIBGL_ALWAYS_SOFTWARE=1",
+      "WEBKIT_DISABLE_DMABUF_RENDERER=1"
+    ]
+  },
+  "host": {
+    "cpuModel": "AMD Ryzen 7 7735U with Radeon Graphics",
+    "logicalCoreCount": 16,
+    "memoryMebibytes": 31338,
+    "operatingSystem": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "6.12.121+deb13-amd64",
+    "displayServer": {
+      "measuredDisplay": ":9",
+      "xServerVendor": "The X.Org Foundation",
+      "xServerRelease": "12101016",
+      "screenWidthPixels": 1600,
+      "screenHeightPixels": 1000,
+      "windowManager": "KWin",
+      "sessionType": "wayland",
+      "graphicalBackendOverride": "x11"
+    },
+    "webView": "WebKitGTK 2.54.3 (webkit2gtk-4.1)"
+  },
+  "metrics": {
+    "DS1": {
+      "description": "Time to window",
+      "endMark": "windowCreated",
+      "budgetMilliseconds": 200,
+      "medianMilliseconds": 113.6,
+      "ninetiethPercentileMilliseconds": 118.1,
+      "minimumMilliseconds": 111.2,
+      "maximumMilliseconds": 120.1,
+      "sampleCount": 20,
+      "withinBudget": true
+    },
+    "DS2": {
+      "description": "Time to first splash frame",
+      "endMark": "firstContentfulPaint",
+      "budgetMilliseconds": 400,
+      "medianMilliseconds": 211.3,
+      "ninetiethPercentileMilliseconds": 216.6,
+      "minimumMilliseconds": 199.6,
+      "maximumMilliseconds": 237.3,
+      "sampleCount": 20,
+      "withinBudget": true
+    },
+    "DS3": {
+      "description": "Time to window controls",
+      "endMark": "titleBarRendered",
+      "budgetMilliseconds": 700,
+      "medianMilliseconds": 242.2,
+      "ninetiethPercentileMilliseconds": 249.7,
+      "minimumMilliseconds": 230.3,
+      "maximumMilliseconds": 263.0,
+      "sampleCount": 20,
+      "withinBudget": true
+    },
+    "DS4": {
+      "description": "Time to interactive main UI",
+      "endMark": "mainInterfaceInteractive",
+      "budgetMilliseconds": 1000,
+      "medianMilliseconds": 432.9,
+      "ninetiethPercentileMilliseconds": 444.4,
+      "minimumMilliseconds": 421.8,
+      "maximumMilliseconds": 456.2,
+      "sampleCount": 20,
+      "withinBudget": true
+    }
+  },
+  "runs": [
+    {
+      "runIndex": 1,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 112.6,
+        "DS2": 237.3,
+        "DS3": 263.0,
+        "DS4": 456.2
+      },
+      "markMilliseconds": {
+        "processEntered": 31.5,
+        "settingsRead": 40.8,
+        "windowCreated": 112.6,
+        "nodeReady": 113.4,
+        "pageLoadStarted": 207.8,
+        "translationsLoaded": 248.4,
+        "titleBarRendered": 263.0,
+        "applicationBootstrapped": 268.7,
+        "firstContentfulPaint": 237.3,
+        "mainInterfaceInteractive": 456.2
+      }
+    },
+    {
+      "runIndex": 2,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 113.9,
+        "DS2": 215.5,
+        "DS3": 241.6,
+        "DS4": 437.2
+      },
+      "markMilliseconds": {
+        "processEntered": 31.3,
+        "settingsRead": 40.4,
+        "windowCreated": 113.9,
+        "nodeReady": 115.0,
+        "pageLoadStarted": 185.7,
+        "translationsLoaded": 227.1,
+        "titleBarRendered": 241.6,
+        "applicationBootstrapped": 247.6,
+        "firstContentfulPaint": 215.5,
+        "mainInterfaceInteractive": 437.2
+      }
+    },
+    {
+      "runIndex": 3,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 112.2,
+        "DS2": 207.4,
+        "DS3": 237.9,
+        "DS4": 426.8
+      },
+      "markMilliseconds": {
+        "processEntered": 32.2,
+        "settingsRead": 41.8,
+        "windowCreated": 112.2,
+        "nodeReady": 113.6,
+        "pageLoadStarted": 183.2,
+        "translationsLoaded": 223.9,
+        "titleBarRendered": 237.9,
+        "applicationBootstrapped": 243.6,
+        "firstContentfulPaint": 207.4,
+        "mainInterfaceInteractive": 426.8
+      }
+    },
+    {
+      "runIndex": 4,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 111.3,
+        "DS2": 215.9,
+        "DS3": 249.7,
+        "DS4": 444.4
+      },
+      "markMilliseconds": {
+        "processEntered": 32.2,
+        "settingsRead": 41.4,
+        "windowCreated": 111.3,
+        "nodeReady": 112.4,
+        "pageLoadStarted": 182.1,
+        "translationsLoaded": 235.1,
+        "titleBarRendered": 249.7,
+        "applicationBootstrapped": 255.6,
+        "firstContentfulPaint": 215.9,
+        "mainInterfaceInteractive": 444.4
+      }
+    },
+    {
+      "runIndex": 5,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 112.9,
+        "DS2": 225.4,
+        "DS3": 255.7,
+        "DS4": 450.8
+      },
+      "markMilliseconds": {
+        "processEntered": 32.5,
+        "settingsRead": 42.6,
+        "windowCreated": 112.9,
+        "nodeReady": 114.1,
+        "pageLoadStarted": 186.9,
+        "translationsLoaded": 240.6,
+        "titleBarRendered": 255.7,
+        "applicationBootstrapped": 261.5,
+        "firstContentfulPaint": 225.4,
+        "mainInterfaceInteractive": 450.8
+      }
+    },
+    {
+      "runIndex": 6,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 111.2,
+        "DS2": 207.3,
+        "DS3": 237.1,
+        "DS4": 425.6
+      },
+      "markMilliseconds": {
+        "processEntered": 32.5,
+        "settingsRead": 41.2,
+        "windowCreated": 111.2,
+        "nodeReady": 112.1,
+        "pageLoadStarted": 182.3,
+        "translationsLoaded": 223.1,
+        "titleBarRendered": 237.1,
+        "applicationBootstrapped": 242.9,
+        "firstContentfulPaint": 207.3,
+        "mainInterfaceInteractive": 425.6
+      }
+    },
+    {
+      "runIndex": 7,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 116.3,
+        "DS2": 216.6,
+        "DS3": 242.5,
+        "DS4": 438.0
+      },
+      "markMilliseconds": {
+        "processEntered": 32.0,
+        "settingsRead": 41.0,
+        "windowCreated": 116.3,
+        "nodeReady": 117.4,
+        "pageLoadStarted": 187.6,
+        "translationsLoaded": 228.6,
+        "titleBarRendered": 242.5,
+        "applicationBootstrapped": 248.2,
+        "firstContentfulPaint": 216.6,
+        "mainInterfaceInteractive": 438.0
+      }
+    },
+    {
+      "runIndex": 8,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 120.1,
+        "DS2": 216.0,
+        "DS3": 246.0,
+        "DS4": 438.7
+      },
+      "markMilliseconds": {
+        "processEntered": 32.8,
+        "settingsRead": 42.1,
+        "windowCreated": 120.1,
+        "nodeReady": 121.0,
+        "pageLoadStarted": 190.6,
+        "translationsLoaded": 231.4,
+        "titleBarRendered": 246.0,
+        "applicationBootstrapped": 251.9,
+        "firstContentfulPaint": 216.0,
+        "mainInterfaceInteractive": 438.7
+      }
+    },
+    {
+      "runIndex": 9,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 116.4,
+        "DS2": 208.5,
+        "DS3": 247.4,
+        "DS4": 440.7
+      },
+      "markMilliseconds": {
+        "processEntered": 32.5,
+        "settingsRead": 41.1,
+        "windowCreated": 116.4,
+        "nodeReady": 117.4,
+        "pageLoadStarted": 183.8,
+        "translationsLoaded": 233.4,
+        "titleBarRendered": 247.4,
+        "applicationBootstrapped": 253.4,
+        "firstContentfulPaint": 208.5,
+        "mainInterfaceInteractive": 440.7
+      }
+    },
+    {
+      "runIndex": 10,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 116.6,
+        "DS2": 209.8,
+        "DS3": 240.6,
+        "DS4": 428.5
+      },
+      "markMilliseconds": {
+        "processEntered": 33.1,
+        "settingsRead": 42.6,
+        "windowCreated": 116.6,
+        "nodeReady": 117.8,
+        "pageLoadStarted": 178.6,
+        "translationsLoaded": 226.6,
+        "titleBarRendered": 240.6,
+        "applicationBootstrapped": 246.4,
+        "firstContentfulPaint": 209.8,
+        "mainInterfaceInteractive": 428.5
+      }
+    },
+    {
+      "runIndex": 11,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 115.4,
+        "DS2": 213.2,
+        "DS3": 244.2,
+        "DS4": 431.4
+      },
+      "markMilliseconds": {
+        "processEntered": 32.3,
+        "settingsRead": 41.0,
+        "windowCreated": 115.4,
+        "nodeReady": 116.3,
+        "pageLoadStarted": 182.7,
+        "translationsLoaded": 230.1,
+        "titleBarRendered": 244.2,
+        "applicationBootstrapped": 250.0,
+        "firstContentfulPaint": 213.2,
+        "mainInterfaceInteractive": 431.4
+      }
+    },
+    {
+      "runIndex": 12,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 111.4,
+        "DS2": 204.4,
+        "DS3": 242.5,
+        "DS4": 430.5
+      },
+      "markMilliseconds": {
+        "processEntered": 31.7,
+        "settingsRead": 40.4,
+        "windowCreated": 111.4,
+        "nodeReady": 112.4,
+        "pageLoadStarted": 179.4,
+        "translationsLoaded": 228.4,
+        "titleBarRendered": 242.5,
+        "applicationBootstrapped": 248.4,
+        "firstContentfulPaint": 204.4,
+        "mainInterfaceInteractive": 430.5
+      }
+    },
+    {
+      "runIndex": 13,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 117.7,
+        "DS2": 209.4,
+        "DS3": 235.7,
+        "DS4": 429.3
+      },
+      "markMilliseconds": {
+        "processEntered": 33.4,
+        "settingsRead": 42.8,
+        "windowCreated": 117.7,
+        "nodeReady": 118.9,
+        "pageLoadStarted": 180.2,
+        "translationsLoaded": 221.4,
+        "titleBarRendered": 235.7,
+        "applicationBootstrapped": 241.9,
+        "firstContentfulPaint": 209.4,
+        "mainInterfaceInteractive": 429.3
+      }
+    },
+    {
+      "runIndex": 14,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 112.3,
+        "DS2": 208.8,
+        "DS3": 235.3,
+        "DS4": 428.5
+      },
+      "markMilliseconds": {
+        "processEntered": 32.0,
+        "settingsRead": 40.9,
+        "windowCreated": 112.3,
+        "nodeReady": 113.3,
+        "pageLoadStarted": 174.1,
+        "translationsLoaded": 221.1,
+        "titleBarRendered": 235.3,
+        "applicationBootstrapped": 241.0,
+        "firstContentfulPaint": 208.8,
+        "mainInterfaceInteractive": 428.5
+      }
+    },
+    {
+      "runIndex": 15,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 118.1,
+        "DS2": 216.2,
+        "DS3": 249.7,
+        "DS4": 444.4
+      },
+      "markMilliseconds": {
+        "processEntered": 33.0,
+        "settingsRead": 41.9,
+        "windowCreated": 118.1,
+        "nodeReady": 119.1,
+        "pageLoadStarted": 187.7,
+        "translationsLoaded": 234.9,
+        "titleBarRendered": 249.7,
+        "applicationBootstrapped": 255.5,
+        "firstContentfulPaint": 216.2,
+        "mainInterfaceInteractive": 444.4
+      }
+    },
+    {
+      "runIndex": 16,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 112.7,
+        "DS2": 213.2,
+        "DS3": 242.0,
+        "DS4": 435.6
+      },
+      "markMilliseconds": {
+        "processEntered": 32.3,
+        "settingsRead": 41.4,
+        "windowCreated": 112.7,
+        "nodeReady": 113.9,
+        "pageLoadStarted": 180.9,
+        "translationsLoaded": 227.3,
+        "titleBarRendered": 242.0,
+        "applicationBootstrapped": 247.4,
+        "firstContentfulPaint": 213.2,
+        "mainInterfaceInteractive": 435.6
+      }
+    },
+    {
+      "runIndex": 17,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 111.9,
+        "DS2": 203.4,
+        "DS3": 234.7,
+        "DS4": 421.8
+      },
+      "markMilliseconds": {
+        "processEntered": 32.6,
+        "settingsRead": 41.6,
+        "windowCreated": 111.9,
+        "nodeReady": 113.1,
+        "pageLoadStarted": 179.9,
+        "translationsLoaded": 220.5,
+        "titleBarRendered": 234.7,
+        "applicationBootstrapped": 240.4,
+        "firstContentfulPaint": 203.4,
+        "mainInterfaceInteractive": 421.8
+      }
+    },
+    {
+      "runIndex": 18,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 115.0,
+        "DS2": 206.7,
+        "DS3": 238.0,
+        "DS4": 424.9
+      },
+      "markMilliseconds": {
+        "processEntered": 32.5,
+        "settingsRead": 42.6,
+        "windowCreated": 115.0,
+        "nodeReady": 116.3,
+        "pageLoadStarted": 182.6,
+        "translationsLoaded": 224.0,
+        "titleBarRendered": 238.0,
+        "applicationBootstrapped": 243.9,
+        "firstContentfulPaint": 206.7,
+        "mainInterfaceInteractive": 424.9
+      }
+    },
+    {
+      "runIndex": 19,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 113.4,
+        "DS2": 199.6,
+        "DS3": 230.3,
+        "DS4": 423.0
+      },
+      "markMilliseconds": {
+        "processEntered": 32.7,
+        "settingsRead": 42.0,
+        "windowCreated": 113.4,
+        "nodeReady": 114.5,
+        "pageLoadStarted": 176.0,
+        "translationsLoaded": 216.2,
+        "titleBarRendered": 230.3,
+        "applicationBootstrapped": 236.2,
+        "firstContentfulPaint": 199.6,
+        "mainInterfaceInteractive": 423.0
+      }
+    },
+    {
+      "runIndex": 20,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 119.4,
+        "DS2": 212.8,
+        "DS3": 246.5,
+        "DS4": 434.4
+      },
+      "markMilliseconds": {
+        "processEntered": 33.0,
+        "settingsRead": 41.9,
+        "windowCreated": 119.4,
+        "nodeReady": 120.2,
+        "pageLoadStarted": 187.3,
+        "translationsLoaded": 231.4,
+        "titleBarRendered": 246.5,
+        "applicationBootstrapped": 252.3,
+        "firstContentfulPaint": 212.8,
+        "mainInterfaceInteractive": 434.4
+      }
+    }
+  ]
+}

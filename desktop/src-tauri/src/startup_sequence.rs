@@ -33,6 +33,7 @@ impl StartupSequence {
             .effective_language(|| sys_locale::get_locales().collect());
         startup_marks.record(StartupMark::SettingsRead);
 
+        self.hooks.wait_before_window_creation();
         let window = MainWindowFactory::build(application, &settings.window, monitors, language)?;
         startup_marks.record(StartupMark::WindowCreated);
 
@@ -134,7 +135,10 @@ mod tests {
         application.listen(crate::IpcEventNames::BACKEND_READINESS_CHANGED, move |event| {
             let _ = event_sender.send(event.payload().to_owned());
         });
-        let hooks = DebugStartupHooks::new(behavior, Duration::from_secs(3600));
+        let hooks = DebugStartupHooks::builder()
+            .node_start_behavior(behavior)
+            .watchdog_timeout(Duration::from_secs(3600))
+            .build();
         StartupSequence::new(state.clone(), hooks)
             .run(&mut application, &settings_directory(name, language), &[])
             .unwrap();
@@ -182,7 +186,10 @@ mod tests {
         application.listen("tauri://window-created", move |_event| {
             let _ = observation_sender.send(observing_handle.remove_plugin("dialog"));
         });
-        let hooks = DebugStartupHooks::new(NodeStartBehavior::Immediate, Duration::from_secs(3600));
+        let hooks = DebugStartupHooks::builder()
+            .node_start_behavior(NodeStartBehavior::Immediate)
+            .watchdog_timeout(Duration::from_secs(3600))
+            .build();
 
         StartupSequence::new(state, hooks)
             .run(

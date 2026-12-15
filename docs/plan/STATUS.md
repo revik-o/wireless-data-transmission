@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E WP-0.4e (A and B stay idle), docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,7 +28,6 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.4e | wdt-test-engineer | implementing | `tools/performance-lab/`, `docs/testing/performance/`, maybe a debug hook in `desktop/src-tauri/src/debug_startup_hooks.rs` | then code review; architect confirms the DS budgets from the baseline
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -49,7 +48,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.3d | Android gate cleanup after WP-0.3c (was FU-30), Codex trial | codex | 0.3c | done | see log | 3 Codex runs (two compile errors reported as working), 1 Claude review round, approved |
 | 0.4g | Frontend startup test cleanup after WP-0.4f (was FU-32), Copilot trial | copilot | 0.4f | done | see log | 2 Copilot runs, 2 Claude review rounds; Copilot tested its own work and its reports matched the reruns |
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | done | see log | 2 code, 2 design rounds, narrow security check; DS1-DS4 medians 118/215/246/434 ms (warm, X11, debug); no CI yet |
-| 0.4e | Desktop startup measurement (D-58) | test | 0.4c, 0.4f | in-progress | | lane E |
+| 0.4e | Desktop startup measurement (D-58) | test | 0.4c, 0.4f | done | see log | 2 review rounds; baseline DS1-DS4 medians 114/211/242/433 ms (release, Xephyr, software rendering); DS5 0 light frames |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
@@ -131,6 +130,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: WP-0.4e committed after 2 review rounds: `tools/performance-lab` `desktop-startup` (71 tests), first baseline in `docs/testing/performance/`, fault injections proven. The FFmpeg constant-frame-rate duplication (fixed with `-fps_mode passthrough`) and the cleanup order cost one round. CLAUDE.md gains the command.
+
 - 2026-12-15: Q-41 answered B. Probe runs (no file changes): Codex with `--add-dir ~/.cargo` runs `cargo test --offline` by full path; Gradle fails in the Codex sandbox ("Could not determine a usable wildcard IP", no network), so Android work is not routed to Codex.
 
 - 2026-12-15: WP-0.4g committed, the first Copilot trial: 2 short runs (75 s and 25 s, 1.2 AI credits), its own test runs matched the orchestrator's reruns, 1 real review finding fixed. Copilot fits small, well-specified frontend work better than write-only Codex. WP-0.4e briefed and started in lane E.
@@ -189,6 +190,10 @@ Newest first. One line per event: date, WP, what happened.
 - 2026-12-13: Planning kit installed on `v2.0.0-AI-agents`.
 
 ## Follow-ups
+
+- FU-34 (lane E, small, batch; Copilot candidate): performance-lab `_release_recorder` narrows `except Exception`; read the spawn clock inside `_spawn` right before `Popen`; `frame_recorder.start()` stops FFmpeg on `KeyboardInterrupt`; regenerate the 20-run baseline label (WebKitGTK development package) at the next baseline run.
+- FU-35 (wdt-architect, batch): confirm the DS budgets from `docs/testing/performance/desktop-startup-budget-proposal.md` (keep all, re-measure after WP-3.3; DS2 recording tolerance 50 ms); note that cold runs need root (Q-22). Also from FU-28: ANDROID_PLATFORM_MATRIX.md S4 results.
+- Owner note (not a question): the owner's lane file has no entry for `wdt-test-engineer`, so lane E writes by the test engineer are not enforced by the guard; D-58 expects a `tools/performance-lab/` lane entry.
 
 - FU-33 (lane A, tiny, batch): rename `EventStreamTest.kt:165` to "a subscribed stream registers only when collection starts" (WP-0.3d review).
 

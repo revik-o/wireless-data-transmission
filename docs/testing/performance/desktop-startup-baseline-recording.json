@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "measurement": "desktopStartup",
+  "startedAt": "2026-12-15T16:27:00+00:00",
+  "startKind": "warm",
+  "verdict": "pass",
+  "failures": [],
+  "binary": {
+    "path": "desktop/target/release/wdt-desktop",
+    "description": "release, cd desktop && cargo tauri build --no-bundle",
+    "sizeBytes": 18442056,
+    "sha256": "cb2ae2f450eb643e3340316bae8e5750c8451bd4dd92febc742f209482d48a37"
+  },
+  "settings": {
+    "runs": 5,
+    "recording": true,
+    "recordingFramesPerSecond": 60,
+    "splashToleranceMilliseconds": 100,
+    "extraEnvironment": [
+      "GDK_BACKEND=x11",
+      "LIBGL_ALWAYS_SOFTWARE=1",
+      "WEBKIT_DISABLE_DMABUF_RENDERER=1"
+    ]
+  },
+  "host": {
+    "cpuModel": "AMD Ryzen 7 7735U with Radeon Graphics",
+    "logicalCoreCount": 16,
+    "memoryMebibytes": 31338,
+    "operatingSystem": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "6.12.121+deb13-amd64",
+    "displayServer": {
+      "measuredDisplay": ":9",
+      "xServerVendor": "The X.Org Foundation",
+      "xServerRelease": "12101016",
+      "screenWidthPixels": 1600,
+      "screenHeightPixels": 1000,
+      "windowManager": "KWin",
+      "sessionType": "wayland",
+      "graphicalBackendOverride": "x11"
+    },
+    "webView": "WebKitGTK development package 2.54.3 (pkg-config webkit2gtk-4.1)"
+  },
+  "metrics": {
+    "DS1": {
+      "description": "Time to window",
+      "endMark": "windowCreated",
+      "budgetMilliseconds": 200,
+      "medianMilliseconds": 118.4,
+      "ninetiethPercentileMilliseconds": 124.8,
+      "minimumMilliseconds": 113.7,
+      "maximumMilliseconds": 124.8,
+      "sampleCount": 5,
+      "withinBudget": true
+    },
+    "DS2": {
+      "description": "Time to first splash frame",
+      "endMark": "firstContentfulPaint",
+      "budgetMilliseconds": 400,
+      "medianMilliseconds": 227.2,
+      "ninetiethPercentileMilliseconds": 234.5,
+      "minimumMilliseconds": 215.8,
+      "maximumMilliseconds": 234.5,
+      "sampleCount": 5,
+      "withinBudget": true
+    },
+    "DS3": {
+      "description": "Time to window controls",
+      "endMark": "titleBarRendered",
+      "budgetMilliseconds": 700,
+      "medianMilliseconds": 265.5,
+      "ninetiethPercentileMilliseconds": 273.9,
+      "minimumMilliseconds": 242.9,
+      "maximumMilliseconds": 273.9,
+      "sampleCount": 5,
+      "withinBudget": true
+    },
+    "DS4": {
+      "description": "Time to interactive main UI",
+      "endMark": "mainInterfaceInteractive",
+      "budgetMilliseconds": 1000,
+      "medianMilliseconds": 456.1,
+      "ninetiethPercentileMilliseconds": 473.0,
+      "minimumMilliseconds": 438.0,
+      "maximumMilliseconds": 473.0,
+      "sampleCount": 5,
+      "withinBudget": true
+    }
+  },
+  "runs": [
+    {
+      "runIndex": 1,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 118.4,
+        "DS2": 234.5,
+        "DS3": 273.9,
+        "DS4": 473.0
+      },
+      "markMilliseconds": {
+        "processEntered": 33.0,
+        "settingsRead": 73.7,
+        "windowCreated": 118.4,
+        "nodeReady": 119.2,
+        "pageLoadStarted": 209.3,
+        "translationsLoaded": 259.2,
+        "titleBarRendered": 273.9,
+        "applicationBootstrapped": 279.7,
+        "firstContentfulPaint": 234.5,
+        "mainInterfaceInteractive": 473.0
+      },
+      "recording": {
+        "windowFound": true,
+        "windowFirstFrameMilliseconds": 163.5,
+        "firstNonCanvasFrameMilliseconds": 246.9,
+        "firstNonCanvasFrameMinusDS2Milliseconds": 12.3,
+        "examinedFrameCount": 28,
+        "lightFrameCount": 0,
+        "largestLightSharePercent": 0.46
+      }
+    },
+    {
+      "runIndex": 2,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 115.4,
+        "DS2": 215.8,
+        "DS3": 242.9,
+        "DS4": 438.0
+      },
+      "markMilliseconds": {
+        "processEntered": 33.0,
+        "settingsRead": 42.6,
+        "windowCreated": 115.4,
+        "nodeReady": 116.4,
+        "pageLoadStarted": 186.7,
+        "translationsLoaded": 228.4,
+        "titleBarRendered": 242.9,
+        "applicationBootstrapped": 249.1,
+        "firstContentfulPaint": 215.8,
+        "mainInterfaceInteractive": 438.0
+      },
+      "recording": {
+        "windowFound": true,
+        "windowFirstFrameMilliseconds": 147.2,
+        "firstNonCanvasFrameMilliseconds": 230.6,
+        "firstNonCanvasFrameMinusDS2Milliseconds": 14.8,
+        "examinedFrameCount": 27,
+        "lightFrameCount": 0,
+        "largestLightSharePercent": 0.46
+      }
+    },
+    {
+      "runIndex": 3,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 121.9,
+        "DS2": 227.2,
+        "DS3": 265.5,
+        "DS4": 456.1
+      },
+      "markMilliseconds": {
+        "processEntered": 33.1,
+        "settingsRead": 42.0,
+        "windowCreated": 121.9,
+        "nodeReady": 122.9,
+        "pageLoadStarted": 195.2,
+        "translationsLoaded": 251.1,
+        "titleBarRendered": 265.5,
+        "applicationBootstrapped": 272.1,
+        "firstContentfulPaint": 227.2,
+        "mainInterfaceInteractive": 456.1
+      },
+      "recording": {
+        "windowFound": true,
+        "windowFirstFrameMilliseconds": 147.3,
+        "firstNonCanvasFrameMilliseconds": 230.7,
+        "firstNonCanvasFrameMinusDS2Milliseconds": 3.5,
+        "examinedFrameCount": 28,
+        "lightFrameCount": 0,
+        "largestLightSharePercent": 0.46
+      }
+    },
+    {
+      "runIndex": 4,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 124.8,
+        "DS2": 230.3,
+        "DS3": 268.7,
+        "DS4": 457.5
+      },
+      "markMilliseconds": {
+        "processEntered": 32.6,
+        "settingsRead": 41.7,
+        "windowCreated": 124.8,
+        "nodeReady": 126.0,
+        "pageLoadStarted": 198.4,
+        "translationsLoaded": 254.1,
+        "titleBarRendered": 268.7,
+        "applicationBootstrapped": 274.6,
+        "firstContentfulPaint": 230.3,
+        "mainInterfaceInteractive": 457.5
+      },
+      "recording": {
+        "windowFound": true,
+        "windowFirstFrameMilliseconds": 147.4,
+        "firstNonCanvasFrameMilliseconds": 247.3,
+        "firstNonCanvasFrameMinusDS2Milliseconds": 17.0,
+        "examinedFrameCount": 28,
+        "lightFrameCount": 0,
+        "largestLightSharePercent": 0.46
+      }
+    },
+    {
+      "runIndex": 5,
+      "failures": [],
+      "metricMilliseconds": {
+        "DS1": 113.7,
+        "DS2": 221.2,
+        "DS3": 259.8,
+        "DS4": 448.4
+      },
+      "markMilliseconds": {
+        "processEntered": 33.0,
+        "settingsRead": 42.0,
+        "windowCreated": 113.7,
+        "nodeReady": 114.5,
+        "pageLoadStarted": 189.4,
+        "translationsLoaded": 244.9,
+        "titleBarRendered": 259.8,
+        "applicationBootstrapped": 266.4,
+        "firstContentfulPaint": 221.2,
+        "mainInterfaceInteractive": 448.4
+      },
+      "recording": {
+        "windowFound": true,
+        "windowFirstFrameMilliseconds": 147.0,
+        "firstNonCanvasFrameMilliseconds": 230.4,
+        "firstNonCanvasFrameMinusDS2Milliseconds": 9.2,
+        "examinedFrameCount": 28,
+        "lightFrameCount": 0,
+        "largestLightSharePercent": 0.46
+      }
+    }
+  ]
+}

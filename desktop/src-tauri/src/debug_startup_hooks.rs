@@ -2,27 +2,25 @@ use std::time::Duration;
 
 use crate::NodeStartBehavior;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, bon::Builder)]
 pub struct DebugStartupHooks {
+    #[builder(default)]
     node_start_behavior: NodeStartBehavior,
+    #[builder(default = DebugStartupHooks::PRODUCTION_WATCHDOG_TIMEOUT)]
     watchdog_timeout: Duration,
+    #[builder(default)]
+    window_creation_delay: Duration,
 }
 
 impl DebugStartupHooks {
     pub const NODE_START_VARIABLE: &'static str = "WDT_DEBUG_NODE_START";
     pub const WATCHDOG_MILLISECONDS_VARIABLE: &'static str = "WDT_DEBUG_WATCHDOG_MILLISECONDS";
+    pub const WINDOW_DELAY_MILLISECONDS_VARIABLE: &'static str = "WDT_DEBUG_WINDOW_DELAY_MILLISECONDS";
     pub const PRODUCTION_WATCHDOG_TIMEOUT: Duration = Duration::from_secs(20);
-
-    pub fn new(node_start_behavior: NodeStartBehavior, watchdog_timeout: Duration) -> Self {
-        Self {
-            node_start_behavior,
-            watchdog_timeout,
-        }
-    }
 
     #[cfg(test)]
     pub fn production() -> Self {
-        Self::new(NodeStartBehavior::Immediate, Self::PRODUCTION_WATCHDOG_TIMEOUT)
+        Self::builder().build()
     }
 
     pub fn from_process_environment() -> Self {
@@ -42,7 +40,14 @@ impl DebugStartupHooks {
         let watchdog_timeout = environment_value(Self::WATCHDOG_MILLISECONDS_VARIABLE)
             .and_then(|text| text.parse::<u64>().ok())
             .map_or(Self::PRODUCTION_WATCHDOG_TIMEOUT, Duration::from_millis);
-        Self::new(node_start_behavior, watchdog_timeout)
+        let window_creation_delay = environment_value(Self::WINDOW_DELAY_MILLISECONDS_VARIABLE)
+            .and_then(|text| text.parse::<u64>().ok())
+            .map_or(Duration::ZERO, Duration::from_millis);
+        Self::builder()
+            .node_start_behavior(node_start_behavior)
+            .watchdog_timeout(watchdog_timeout)
+            .window_creation_delay(window_creation_delay)
+            .build()
     }
 
     pub fn node_start_behavior(&self) -> &NodeStartBehavior {
@@ -51,6 +56,15 @@ impl DebugStartupHooks {
 
     pub fn watchdog_timeout(&self) -> Duration {
         self.watchdog_timeout
+    }
+
+    #[cfg(test)]
+    pub fn window_creation_delay(&self) -> Duration {
+        self.window_creation_delay
+    }
+
+    pub fn wait_before_window_creation(&self) {
+        std::thread::sleep(self.window_creation_delay);
     }
 }
 
@@ -111,6 +125,30 @@ mod tests {
         ]);
 
         assert_eq!(hooks, DebugStartupHooks::production());
+    }
+
+    #[test]
+    fn the_window_creation_delay_is_read_in_milliseconds_and_defaults_to_none() {
+        let delayed = hooks_from(&[("WDT_DEBUG_WINDOW_DELAY_MILLISECONDS", "300")]);
+
+        assert_eq!(delayed.window_creation_delay(), Duration::from_millis(300));
+        assert_eq!(hooks_from(&[]).window_creation_delay(), Duration::ZERO);
+        assert_eq!(
+            hooks_from(&[("WDT_DEBUG_WINDOW_DELAY_MILLISECONDS", "later")]).window_creation_delay(),
+            Duration::ZERO
+        );
+    }
+
+    #[test]
+    fn waiting_before_window_creation_lasts_at_least_the_delay() {
+        let hooks = DebugStartupHooks::builder()
+            .window_creation_delay(Duration::from_millis(30))
+            .build();
+        let started = std::time::Instant::now();
+
+        hooks.wait_before_window_creation();
+
+        assert!(started.elapsed() >= Duration::from_millis(30));
     }
 
     #[cfg(debug_assertions)]
