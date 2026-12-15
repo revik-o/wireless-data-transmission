@@ -29,7 +29,6 @@ import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNotEquals
 
 private sealed interface TestEvent
 
@@ -163,14 +162,24 @@ class EventStreamTest {
         }
 
     @Test
-    fun `subscribing without collecting registers nobody`() {
-        val eventStream = EventStream<TestEvent>()
+    fun `subscribing without collecting registers nobody`() =
+        runTest {
+            val eventStream = EventStream<TestEvent>()
 
-        val unobservedStream = eventStream.subscribe<TextEvent>()
+            val unobservedStream = eventStream.subscribe<TextEvent>()
+            val receivedEvents = mutableListOf<EventStreamOutcome<TextEvent>>()
 
-        assertNotEquals<Any?>(null, unobservedStream)
-        assertEquals(0, eventStream.publish(TextEvent(text = "no collector")))
-    }
+            assertEquals(0, eventStream.publish(TextEvent(text = "no collector")))
+
+            collectIn(this, unobservedStream, receivedEvents)
+            assertEquals(1, eventStream.publish(TextEvent(text = "collector started")))
+            runCurrent()
+
+            assertEquals(
+                listOf<EventStreamOutcome<TextEvent>>(ReceivedEvent(TextEvent(text = "collector started"))),
+                receivedEvents,
+            )
+        }
 
     @Test
     fun `subscribing to an abstract class fails immediately`() {

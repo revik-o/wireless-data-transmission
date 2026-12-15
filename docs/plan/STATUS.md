@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.3d (Codex), B none, E none, docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,7 +28,6 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.3d | Codex (`codex exec`, sandbox workspace-write, model gpt-6-luna) | implementing | `android/build-logic/src/main/kotlin/wdt.static-analysis.gradle.kts`, `android/core/eventstream/src/test/kotlin/com/revik/wdt/eventstream/EventStreamTest.kt` | verify branch, HEAD, scope, style gate, tests; then wdt-code-reviewer; record Claude tokens and rounds for the Q-40 comparison
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -46,7 +45,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |
 | 0.4c | Desktop skeleton: Tauri app, D-57 startup order, IPC round trip | rust | 0.4a, 0.4b, 0.4d | done | 69d4957 | 3 code rounds, 3 security rounds (last narrow); D-59 point 7 corrected on the way; no CI yet |
 | 0.3c | detekt type resolution in the Android gate (was FU-22) | android | 0.3, 0.3b | done | see log | 1 review round; follow-ups FU-30 |
-| 0.3d | Android gate cleanup after WP-0.3c (was FU-30), Codex trial | codex | 0.3c | in-progress | | lane A; first outside-agent trial (Q-40) |
+| 0.3d | Android gate cleanup after WP-0.3c (was FU-30), Codex trial | codex | 0.3c | done | see log | 3 Codex runs (two compile errors reported as working), 1 Claude review round, approved |
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | done | see log | 2 code, 2 design rounds, narrow security check; DS1-DS4 medians 118/215/246/434 ms (warm, X11, debug); no CI yet |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c | todo | | |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
@@ -130,6 +129,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: WP-0.3d committed, the first Codex trial (Q-40). Codex kept to the git and scope rules in all three runs, but it cannot compile in its sandbox and twice reported code that did not compile as done. The orchestrator compiled and tested after each run; one Claude review round, approved. Auto mode blocked giving Codex write access to `~/.gradle`; the owner decides whether to allow it (Q-41).
+
 - 2026-12-15: owner logged in the GitHub CLI (Q-21 done) and set up Codex (`gpt-6-luna`) as an outside code agent (Q-40). First trial: WP-0.3d (FU-30), with Claude review as usual. Codex runs outside the branch guard, so the orchestrator verifies git state after each run.
 
 - 2026-12-15: WP-0.4f committed after 2 code and 2 design rounds and a narrow security check: in-window splash, no light frame in 10 recorded starts, DS1 to DS4 within the warm budgets, `freezePrototype` on with 0 CSP violations. The readiness listen race and the untested bootstrap-failure report cost one round (lesson added).
@@ -180,6 +181,8 @@ Newest first. One line per event: date, WP, what happened.
 - 2026-12-13: Planning kit installed on `v2.0.0-AI-agents`.
 
 ## Follow-ups
+
+- FU-33 (lane A, tiny, batch): rename `EventStreamTest.kt:165` to "a subscribed stream registers only when collection starts" (WP-0.3d review).
 
 - FU-32 (lane B, small, batch with the next frontend WP): `startup-handover.spec.ts:180` drops the `waitForTimeout(500)` negative check; `:160-168` chunk matcher depends on dev-build chunk contents; `startup-reporter.spec.ts:49` test name says "interactive" instead of "bootstrapped"; optional 1 KiB cut of the failure text in `describe-startup-failure.ts`.
 - WP-0.5 brief additions from WP-0.4f: smoke check that the served release CSP has a `'nonce-'` in `style-src` and no `'unsafe-inline'`; run `npm audit` (0 vulnerabilities on 2026-12-15).
