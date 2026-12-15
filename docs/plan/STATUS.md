@@ -8,10 +8,12 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A WP-0.3d (Codex), B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
+
+Outside code agent (Q-40): Codex is run by the orchestrator with `codex exec -m gpt-6-luna --sandbox workspace-write -C <repo> -o <scratchpad file> "<prompt>"`. Before the run, note `git rev-parse HEAD` and `git branch -a`; afterwards both must be unchanged, and `git status` must show changes only in the brief's paths. The brief repeats the hard rules (no git writes, no comments, full names, named lambda parameters), because Codex does not read CLAUDE.md.
 
 The owner prefers slower progress over hitting usage limits. Every orchestrator session follows these:
 
@@ -26,6 +28,7 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
+- WP-0.3d | Codex (`codex exec`, sandbox workspace-write, model gpt-6-luna) | implementing | `android/build-logic/src/main/kotlin/wdt.static-analysis.gradle.kts`, `android/core/eventstream/src/test/kotlin/com/revik/wdt/eventstream/EventStreamTest.kt` | verify branch, HEAD, scope, style gate, tests; then wdt-code-reviewer; record Claude tokens and rounds for the Q-40 comparison
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -43,6 +46,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |
 | 0.4c | Desktop skeleton: Tauri app, D-57 startup order, IPC round trip | rust | 0.4a, 0.4b, 0.4d | done | 69d4957 | 3 code rounds, 3 security rounds (last narrow); D-59 point 7 corrected on the way; no CI yet |
 | 0.3c | detekt type resolution in the Android gate (was FU-22) | android | 0.3, 0.3b | done | see log | 1 review round; follow-ups FU-30 |
+| 0.3d | Android gate cleanup after WP-0.3c (was FU-30), Codex trial | codex | 0.3c | in-progress | | lane A; first outside-agent trial (Q-40) |
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | done | see log | 2 code, 2 design rounds, narrow security check; DS1-DS4 medians 118/215/246/434 ms (warm, X11, debug); no CI yet |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c | todo | | |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
@@ -126,6 +130,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: owner logged in the GitHub CLI (Q-21 done) and set up Codex (`gpt-6-luna`) as an outside code agent (Q-40). First trial: WP-0.3d (FU-30), with Claude review as usual. Codex runs outside the branch guard, so the orchestrator verifies git state after each run.
+
 - 2026-12-15: WP-0.4f committed after 2 code and 2 design rounds and a narrow security check: in-window splash, no light frame in 10 recorded starts, DS1 to DS4 within the warm budgets, `freezePrototype` on with 0 CSP violations. The readiness listen race and the untested bootstrap-failure report cost one round (lesson added).
 
 - 2026-12-15: WP-0.3c committed after 1 review round: `check` and the CLAUDE.md static command now run type-resolved detekt (`detektMain detektTest`); 8 newly visible findings fixed.
@@ -181,7 +187,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-31 (WP-3.2 Rust command plus the WP-3.x frontend): D-57 point 7, a language change saves the setting. WP-0.4f removed the `localStorage` stand-in, so the choice lasts for the session only until a save-language command exists.
 - FU-2 additions from the WP-0.4f design review: no Figma frames for the splash, slow-start line and startup failure view; no focus-ring token or focus-state reference; no title bar height token (42 px measured); logo SVG (G11, a zigzag stroke, not a bolt) and bundled Inter and JetBrains Mono missing; no restore (maximized) control icon. WP-0.6 replaces the hand-written WP-0.4c colors (surface, surface-raised, border, danger, placeholder button); WP-3.1 adds the version badge.
 
-- FU-30 (lane A, small, batch with the next Android WP): `wdt.static-analysis` uses `tasks.named { name -> ... }` instead of `tasks.matching`, drops or justifies `source.setFrom`; EventStreamTest:171 proves a cold stream receives a later publish instead of the always-true null check; consider an Android TestKit fixture for detekt variants.
+- FU-30 became WP-0.3d (without the Android TestKit fixture, which stays optional). Was (lane A, small, batch with the next Android WP): `wdt.static-analysis` uses `tasks.named { name -> ... }` instead of `tasks.matching`, drops or justifies `source.setFrom`; EventStreamTest:171 proves a cold stream receives a later publish instead of the always-true null check; consider an Android TestKit fixture for detekt variants.
 
 - FU-29 (lane B, next Rust WP that touches `src-tauri`): `regular_file_opening.rs:21` maps ELOOP to a refusal so a link logs `StartupTraceRefused` (WP-0.4c security round 3).
 - WP-0.5 brief additions from WP-0.4c: the Windows runner compiles and tests `link_refusing_open_options_windows.rs`; a test that a file symlink at the trace and settings paths is refused and its target unchanged (needs developer mode or the symlink privilege); note non-surrogate reparse points (cloud placeholders); the `cargo tauri build` app launched once with `WDT_STARTUP_TRACE`, passing on the first contentful paint mark (D-62 point 4 note). This host lacks `llvm-rc`, so Windows targets of `wdt-desktop` cannot be checked locally.
