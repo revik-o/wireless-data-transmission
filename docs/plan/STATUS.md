@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B WP-0.4c (review round 2), E none, docs none
+- In progress by lane: A WP-0.3c, B WP-0.4c (waiting for the D-59 note, then fix round 2), E none, docs architect (D-59, D-62 notes, FU-26, FU-27)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 - The GitHub CLI is installed but not logged in (Q-21): CI cannot be watched until the owner logs in; no CI exists before WP-0.5 anyway.
 
@@ -27,7 +27,9 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.4c | wdt-code-reviewer, then wdt-security-reviewer | round 2 code confirmation running; security round 2 next (confirm the fixed app origin string, D-62 point 4) | `desktop/` except `frontend/` | on both APPROVE save reviews, apply ARCHITECTURE.md and VERSION_BASELINE.md proposals, commit
+- WP-0.4c | wdt-architect, then wdt-rust-engineer | code round 2 REQUEST_CHANGES (the `/proc/uptime` test follows the wrong D-59 point 7 text), security round 2 APPROVE | `desktop/` except `frontend/` | after the architect's D-59 note: one fix round (clock test, trace file O_NOFOLLOW, `OutOfRange` variant, dialog-order test, `symlink_metadata` in settings), then code round 3 confirmation, commit
+- WP-0.3c | wdt-android-engineer | implementing | `android/` | then code review
+- architect batch | wdt-architect | running | `docs/architecture/`, `docs/features/CALLS.md` | D-59 point 7 note, D-62 status notes (points 2, 4, 5), FU-26, FU-27; commit as docs
 - FU-27 | wdt-architect | todo, batched with FU-26 | `docs/features/CALLS.md` | copy the S4a matrix from `spikes/S4/android/README.md` (mark 21-25 and 27 as documented, review note) plus the S4b CALLS.md wording
 - FU-26 | wdt-architect | todo, batch with the next architect request | `docs/architecture/` | fold Q-38 (no AppImage: deb, rpm and an Arch install script) into D-44 and the packaging plan; Q-39 confirms D-60
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
@@ -46,6 +48,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | done | f17d721 | 3 review rounds; no CI yet |
 | 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |
 | 0.4c | Desktop skeleton: Tauri app, D-57 startup order, IPC round trip | rust | 0.4a, 0.4b, 0.4d | in-progress | | lane B |
+| 0.3c | detekt type resolution in the Android gate (was FU-22) | android | 0.3, 0.3b | in-progress | | lane A |
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | todo | | brief ready |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c | todo | | |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
@@ -173,7 +176,7 @@ Newest first. One line per event: date, WP, what happened.
 - OR-4 (owner request 2026-12-15, TASKS.md): make the agent team more token efficient; slower development is acceptable. Applied as the token budget rules near the top of this file.
 - FU-26 (wdt-architect, batched): D-44 and the packaging plan per Q-38 (Linux ships deb, rpm and an Arch Linux install script; no AppImage, so the LGPL bundling question disappears); D-60 confirmed by Q-39. WP-8.4 scope changes accordingly.
 
-- WP-0.5 brief must also: add a root `.gitattributes` with `eol=lf` (at least for `desktop/frontend/src/app/bridge/generated/ipc-contract.ts`), add `.idea/` to `.gitignore`.
+- WP-0.5 brief must also: run `cargo test -p wdt-desktop` on the Windows runner and launch the real app once (D-62 point 4 origin check, WP-0.4c security review); add a root `.gitattributes` with `eol=lf` (at least for `desktop/frontend/src/app/bridge/generated/ipc-contract.ts`), add `.idea/` to `.gitignore`.
 - FU-1 (lane E, wdt-test-engineer): TRANSFER_RELIABILITY.md remove "or the relay" from F-N11, F-P4 to the Windows power request and a Linux inhibitor; I3, F-N2, F-P3, F-P4, F-P5 and section 7 copy only after D-35. MANUAL_TEST_CHECKLIST.md: 2.7 language and keep awake, remove 4.5 relay, add mismatched-code pairing step and window chrome checks for H2. TEST_STRATEGY.md: dark-theme screenshots only, Russian and Ukrainian smoke set.
 - FU-2 (docs/design): DESIGN_INVENTORY.md G1 deferred, G6 drop All-files, G14 drop relay, G9 answered by D-31, G15 to PAIRING.md, new gaps (Language and keep awake rows, full-name title bar, navigation without Files on API 30+); DESIGN_TOKENS.md section 3 dark contrast correction and Style Dictionary 5; new translation glossary.
 - FU-3 (wdt-researcher, after WP-0.2): R-1 Google Play policies (SEND_SMS, READ_CALL_LOG, connectedDevice foreground service, battery optimization, two minSdk bundles, Play on API 19 to 23, Play App Signing with the owner's key); R-2 F-Droid reproducible builds and oldest client Android; R-3 requestLegacyExternalStorage on API 29 with targetSdk 37, legacy photo picker on API 19; R-4 Tauri frameless window (snap layouts hit test, resize, shadow, Linux move and resize, XDG button layout); R-5 Linux idle-sleep inhibitor, PowerSetRequest on Modern Standby; R-6 localization tooling (Angular runtime ICU, Fluent, NSIS and WiX ru/uk, generateLocaleConfig, Cyrillic in Inter and JetBrains Mono).
@@ -196,7 +199,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-18 done 2026-12-14 (PROFILING_AND_CLOCKS.md). Was (wdt-researcher, after the D-57 questions): D-35 clocks (Linux CLOCK_MONOTONIC in suspend, Windows QueryUnbiasedInterruptTime, Android SystemClock.uptimeMillis; Rust and Kotlin APIs); benchmark and profiling tools (Rust benchmark crate, flame graphs, JMH plugin for Gradle 9.8 and Kotlin 2.5, Macrobenchmark and Perfetto minimum API, Baseline Profiles with reproducible builds, Angular DevTools in WebView2); API 19 tools (dumpsys gfxinfo, Traceview, systrace with androidx.tracing 1.2.0); ffmpeg capture license and runner availability.
 - FU-19 done 2026-12-14 (FU-19-tray-crypto-lint.md). Was (wdt-researcher, after FU-18): tray library licenses (libayatana-appindicator and libappindicator upstream); Tauri bundler deb and rpm recommended-dependency fields and which libraries the AppImage bundler copies; whether the tray crate panics without AppIndicator; snow 0.10.x custom resolver API and `Dh::dh` signature; RFC 5869 HKDF crate, `subtle`, `zeroize` versions and licenses; detekt 2.0.0-alpha.8 `ForbiddenMethodCall` configuration.
 - FU-20 (lane E, with FU-1 and FU-17): TRANSFER_RELIABILITY.md section 6: `sessionClosed` trace gains `handshakeFailureKind`; `duplicateSession` recovery class transient; netem scenarios local only (Q-37).
-- FU-22 (lane A, wdt-android-engineer; before WP-1.4 adds ForbiddenMethodCall): detekt rules that need type resolution are silently skipped by the plain `detekt` task. Wire `detektMain`, `detektTest` and the per-variant tasks into `check`, prove a type-resolution rule fires on a deliberate violation, and update the CLAUDE.md static checks command.
+- FU-22 became WP-0.3c. Was (lane A, wdt-android-engineer; before WP-1.4 adds ForbiddenMethodCall): detekt rules that need type resolution are silently skipped by the plain `detekt` task. Wire `detektMain`, `detektTest` and the per-variant tasks into `check`, prove a type-resolution rule fires on a deliberate violation, and update the CLAUDE.md static checks command.
 - FU-25 done 2026-12-15 (single-instance already uses `zbus` 5, so `ksni` adds no extra major; `fluent-bundle` 0.16 still brings `unic-langid` back when WP-3.9 adds it). Was FU-25 (wdt-researcher): VERSION_BASELINE rows for `rustix` 1.1.6, `windows-sys` 0.101.0 and `toml` (D-59), and `tracing` 0.1.45, `tracing-subscriber` 0.3.24, `tauri-plugin-single-instance` 2.5.5, `tauri-plugin-dialog` 2.9.0 (pulls `tauri-plugin-fs`), `sys-locale` 0.3.2, `fluent-langneg` 0.14.2 (uses `icu_locid`) from WP-0.4c; `libdbus-1-dev` in DEVELOPER_PREREQUISITES.
 - FU-23 and FU-24 done 2026-12-15. Note: `ksni` 0.3.9 pulls `zbus` 5 while the baseline is `zbus` 6.6.0; two majors are accepted until `ksni` moves (the `cargo deny` duplicate check in WP-0.5 allows this pair, revisit at the phase 3 dependency refresh). Was FU-24 (wdt-researcher, with FU-23): VERSION_BASELINE rows for `tray-icon` and `ksni` 0.3.9; remove the AppIndicator development package from DEVELOPER_PREREQUISITES.md (D-44 tray rule).
 - FU-23 (wdt-researcher): correct the old Arch-based GPL tray flag in DEVELOPER_PREREQUISITES.md and DESKTOP_STARTUP.md per FU-19 (library code LGPL; companion libraries in the AppImage carry GPL-3 files).
