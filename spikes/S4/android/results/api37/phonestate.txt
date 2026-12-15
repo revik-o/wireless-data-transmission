@@ -1,0 +1,43 @@
+
+com.revik.wdt.spike.s4.phonestate.PhoneStateOnlyTest:registration PHONE_STATE_LISTENER -> registered
+registration TELEPHONY_CALLBACK -> registered
+registration PHONE_STATE_BROADCAST -> registered
+background importance after home 125
+console 'gsm call +15555550123' -> ok=true []
+console 'gsm accept +15555550123' -> ok=true []
+console 'gsm cancel +15555550123' -> ok=true []
+background observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+background observed CallObservation(source=TELEPHONY_CALLBACK, state=IDLE, number=null)
+background observed CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=)
+background observed CallObservation(source=TELEPHONY_CALLBACK, state=RINGING, number=null)
+background observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=null)
+background observed CallObservation(source=PHONE_STATE_LISTENER, state=OFFHOOK, number=)
+background observed CallObservation(source=TELEPHONY_CALLBACK, state=OFFHOOK, number=null)
+background observed CallObservation(source=PHONE_STATE_BROADCAST, state=OFFHOOK, number=null)
+background observed CallObservation(source=TELEPHONY_CALLBACK, state=IDLE, number=null)
+background observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+background observed CallObservation(source=PHONE_STATE_BROADCAST, state=IDLE, number=null)
+.registration PHONE_STATE_LISTENER -> registered
+registration TELEPHONY_CALLBACK -> registered
+registration PHONE_STATE_BROADCAST -> registered
+console 'gsm call +15555550123' -> ok=true []
+console 'gsm accept +15555550123' -> ok=true []
+console 'gsm cancel +15555550123' -> ok=true []
+phonestate observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+phonestate observed CallObservation(source=TELEPHONY_CALLBACK, state=IDLE, number=null)
+phonestate observed CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=)
+phonestate observed CallObservation(source=TELEPHONY_CALLBACK, state=RINGING, number=null)
+phonestate observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=null)
+phonestate observed CallObservation(source=PHONE_STATE_LISTENER, state=OFFHOOK, number=)
+phonestate observed CallObservation(source=TELEPHONY_CALLBACK, state=OFFHOOK, number=null)
+phonestate observed CallObservation(source=PHONE_STATE_BROADCAST, state=OFFHOOK, number=null)
+phonestate observed CallObservation(source=TELEPHONY_CALLBACK, state=IDLE, number=null)
+phonestate observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+phonestate observed CallObservation(source=PHONE_STATE_BROADCAST, state=IDLE, number=null)
+.
+
+Time: 18.372
+
+OK (2 tests)
+
+

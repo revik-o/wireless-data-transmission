@@ -1,0 +1,20 @@
+
+com.revik.wdt.spike.s4.calllog.CallLogNumberTest:registration PHONE_STATE_LISTENER -> registered
+registration PHONE_STATE_BROADCAST -> registered
+console 'gsm call +15555550123' -> ok=true []
+console 'gsm accept +15555550123' -> ok=true []
+console 'gsm cancel +15555550123' -> ok=true []
+calllog observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+calllog observed CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=+15555550123)
+calllog observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=+15555550123)
+calllog observed CallObservation(source=PHONE_STATE_LISTENER, state=OFFHOOK, number=+15555550123)
+calllog observed CallObservation(source=PHONE_STATE_BROADCAST, state=OFFHOOK, number=+15555550123)
+calllog observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=+15555550123)
+calllog observed CallObservation(source=PHONE_STATE_BROADCAST, state=IDLE, number=+15555550123)
+.
+
+Time: 5.227
+
+OK (1 test)
+
+

@@ -1,0 +1,12 @@
+12-15 00:58:56.208  1065  2795 D SmsController: sendTextForSubscriber caller=com.revik_o.wdt.spike.s4
+12-15 00:58:56.209  1065  2795 D SmsController: sendTextForSubscriber: caller has INTERACT_ACROSS_USERS_FULL? false
+12-15 00:58:56.209  1065  2795 D SmsController: sendTextForSubscriber iccSmsIntMgr Subscription: 1 {x-message-id:0}
+12-15 00:58:56.211  1065  2795 D SmsDispatchersController: sendTextInternal: messageId=0, uniqueMessageId=1
+12-15 00:58:56.211  1065  2795 D SMSDispatcher: sendText id: {x-message-id:0}
+12-15 00:58:56.220  1065  2795 D SMSDispatcher: sendText: requesting message upgrade via DMA.
+12-15 00:58:56.224  1065  2795 D SMSDispatcher: sendText: message upgrade request failed.
+12-15 00:58:56.230  1065  2795 D RILJ    : [0300]> SEND_SMS [PHONE0]
+12-15 00:58:56.231  1065  2795 D RILJ    : [0300]< SEND_SMS { mMessageRef = 3, mErrorCode = 0, mAckPdu = , {x-message-id:0}} [PHONE0]
+12-15 00:58:56.244  1065  1065 D SmsMmsAnalytics: SlotInfo = 0 Type = SMS Outgoing Status = SuccessRAT NR 20Failure Reason = NA
+12-15 00:58:56.244  1065  1351 D SmsMmsAnalyticsProvider: SlotID=0 SmsMmsType=SMS Outgoing FailureReason=NA SmsMmsStatus=Success RAT=NR ReleaseVersion=16418371 LogDate=2026-12-15
+12-15 00:58:56.244  1065  1351 D SmsMmsAnalyticsProvider: Success Entry Data for Sms/Mms: SlotID=0 SmsMmsType=SMS Outgoing FailureReason=NA SmsMmsStatus=Success RAT=NR ReleaseVersion=16418371 LogDate=2026-12-15

@@ -1,0 +1,16 @@
+
+com.revik.wdt.spike.s4.contacts.CallerNameTest:contacts lookup of unknown number -> com.revik.wdt.spike.s4.contacts.CallerLookupOutcome$NotFound@bde09d1
+.registration PHONE_STATE_LISTENER -> registered
+registration TELEPHONY_CALLBACK -> registered
+registration PHONE_STATE_BROADCAST -> registered
+console 'gsm call +15555550123' -> ok=true []
+console 'gsm accept +15555550123' -> ok=true []
+console 'gsm cancel +15555550123' -> ok=true []
+contacts lookup of +15555550123 -> Found(displayName=Spike Contact, photoThumbnailUri=content://com.android.contacts/contacts/8/photo, photoByteCount=815)
+.
+
+Time: 14.215
+
+OK (2 tests)
+
+

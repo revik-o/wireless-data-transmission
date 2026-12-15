@@ -1,0 +1,4 @@
+D/RIL_ImsSms( 1702): sendText
+D/RILJ    ( 1702): [3839]> SEND_SMS
+D/RIL     ( 1170): onRequest: SEND_SMS
+D/RILJ    ( 1702): [3839]< SEND_SMS { mMessageRef = 1, mErrorCode = 0, mAckPdu = null}

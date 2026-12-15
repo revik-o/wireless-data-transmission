@@ -1,0 +1,44 @@
+WARNING: linker: libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+
+com.revik.wdt.spike.s4.answer.AnswerEndSilenceTest:answer holds ANSWER_PHONE_CALLS false on api 19
+registration PHONE_STATE_LISTENER -> registered
+registration PHONE_STATE_BROADCAST -> registered
+console 'gsm call +15555550123' -> ok=true []
+answer silenceRinger -> not available: needs API 23, running 19
+answer silenceRinger observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+answer silenceRinger observed CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=+15555550123)
+answer silenceRinger observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=+15555550123)
+.answer holds ANSWER_PHONE_CALLS false on api 19
+registration PHONE_STATE_LISTENER -> registered
+registration PHONE_STATE_BROADCAST -> registered
+console 'gsm call +15555550123' -> ok=true []
+answer acceptRingingCall -> not available: needs API 26, running 19
+answer acceptRingingCall observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+answer acceptRingingCall observed CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=+15555550123)
+answer acceptRingingCall observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=+15555550123)
+.answer holds ANSWER_PHONE_CALLS false on api 19
+registration PHONE_STATE_LISTENER -> registered
+registration PHONE_STATE_BROADCAST -> registered
+console 'gsm call +15555550123' -> ok=true []
+answer endCall while ringing -> not available: needs API 28, running 19
+answer endCall while ringing observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+answer endCall while ringing observed CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=+15555550123)
+answer endCall while ringing observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=+15555550123)
+.answer holds ANSWER_PHONE_CALLS false on api 19
+registration PHONE_STATE_LISTENER -> registered
+registration PHONE_STATE_BROADCAST -> registered
+console 'gsm call +15555550123' -> ok=true []
+console 'gsm accept +15555550123' -> ok=true []
+answer endCall while active -> not available: needs API 28, running 19
+answer endCall while active observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+answer endCall while active observed CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=+15555550123)
+answer endCall while active observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=+15555550123)
+answer endCall while active observed CallObservation(source=PHONE_STATE_LISTENER, state=OFFHOOK, number=)
+answer endCall while active observed CallObservation(source=PHONE_STATE_BROADCAST, state=OFFHOOK, number=null)
+.
+
+Time: 36.136
+
+OK (4 tests)
+
+

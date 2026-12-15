@@ -1,0 +1,20 @@
+WARNING: linker: libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+
+com.revik.wdt.spike.s4.nopermission.NoPermissionTest:console 'gsm call +15555550123' -> ok=true []
+none acceptRingingCall not available: needs API 26, running 19
+none endCall not available: needs API 28, running 19
+none silenceRinger not available: needs API 23, running 19
+none lookup Failed(exceptionClassName=java.lang.SecurityException, exceptionMessage=Permission Denial: reading com.android.providers.contacts.ContactsProvider2 uri content://com.android.contacts/phone_lookup/%2B15555550123 from pid=2200, uid=10090 requires android.permission.READ_CONTACTS, or grantUriPermission())
+none sms Threw(exceptionClassName=java.lang.SecurityException, exceptionMessage=Sending SMS message: uid 10090 does not have android.permission.SEND_SMS.)
+.registration PHONE_STATE_LISTENER -> SecurityException: Neither user 10090 nor current process has android.permission.READ_PHONE_STATE.
+registration PHONE_STATE_BROADCAST -> registered
+console 'gsm call +15555550123' -> ok=true []
+console 'gsm accept +15555550123' -> ok=true []
+console 'gsm cancel +15555550123' -> ok=true []
+.
+
+Time: 25.069
+
+OK (2 tests)
+
+

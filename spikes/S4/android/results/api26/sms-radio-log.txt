@@ -1,0 +1,4 @@
+12-15 01:01:45.591  1908  2056 D RIL_ImsSms: sendText
+12-15 01:01:45.593  1908  2056 D RILJ    : [3924]> SEND_SMS [SUB0]
+12-15 01:01:45.593  1526  1526 D RIL     : onRequest: SEND_SMS
+12-15 01:01:45.595  1908  1982 D RILJ    : [3924]< SEND_SMS { mMessageRef = 1, mErrorCode = 0, mAckPdu = } [SUB0]

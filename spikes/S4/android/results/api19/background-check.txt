@@ -1,0 +1,15 @@
+api 19, no instrumentation running, activity sent to the background with the home key
+    mResumedActivity: ActivityRecord{952affd0 u0 com.android.launcher/com.android.launcher2.Launcher t1}
+  * ServiceRecord{954ca780 u0 com.revik_o.wdt.spike.s4/com.revik.wdt.spike.s4.service.CallObserverService}
+    isForeground=true foregroundId=4401 foregroundNoti=Notification(pri=0 contentView=com.revik_o.wdt.spike.s4/0x1090064 vibrate=null sound=null defaults=0x0 flags=0x62 kind=[null])
+--------- beginning of /dev/log/main
+--------- beginning of /dev/log/system
+I/S4      ( 2826): registration PHONE_STATE_LISTENER registered
+I/S4      ( 2826): registration PHONE_STATE_BROADCAST registered
+I/S4      ( 2826): observation CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+I/S4      ( 2826): observation CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=+15555550123)
+I/S4      ( 2826): observation CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=+15555550123)
+I/S4      ( 2826): observation CallObservation(source=PHONE_STATE_LISTENER, state=OFFHOOK, number=)
+I/S4      ( 2826): observation CallObservation(source=PHONE_STATE_BROADCAST, state=OFFHOOK, number=null)
+I/S4      ( 2826): observation CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+I/S4      ( 2826): observation CallObservation(source=PHONE_STATE_BROADCAST, state=IDLE, number=null)

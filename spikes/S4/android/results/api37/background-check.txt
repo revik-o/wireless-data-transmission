@@ -1,0 +1,22 @@
+api 37, no instrumentation running, activity sent to the background with the home key
+      topResumedActivity=ActivityRecord{101486392 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t2}
+  * ServiceRecord{dc748de u0 com.revik_o.wdt.spike.s4/com.revik.wdt.spike.s4.service.CallObserverService c:com.revik_o.wdt.spike.s4}
+    isForeground=true foregroundId=4401 types=0x00000010 foregroundNoti=Notification(channel=call-observer shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=NO_CLEAR|FOREGROUND_SERVICE color=0x00000000 vis=PRIVATE)
+--------- beginning of main
+12-15 00:58:57.327  5982  5982 I S4      : registration PHONE_STATE_LISTENER registered
+12-15 00:58:57.335  5982  5982 I S4      : registration TELEPHONY_CALLBACK registered
+12-15 00:58:57.336  5982  5982 I S4      : registration PHONE_STATE_BROADCAST registered
+12-15 00:58:57.606  5982  5982 I S4      : observation CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+12-15 00:58:57.606  5982  5982 I S4      : observation CallObservation(source=TELEPHONY_CALLBACK, state=IDLE, number=null)
+12-15 00:58:59.544  5982  5982 I S4      : observation CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=+15555550123)
+12-15 00:58:59.546  5982  5982 I S4      : observation CallObservation(source=TELEPHONY_CALLBACK, state=RINGING, number=null)
+12-15 00:59:00.056  5982  5982 I S4      : observation CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=null)
+12-15 00:59:00.060  5982  5982 I S4      : observation CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=+15555550123)
+12-15 00:59:01.184  5982  5982 I S4      : observation CallObservation(source=PHONE_STATE_LISTENER, state=OFFHOOK, number=+15555550123)
+12-15 00:59:01.217  5982  5982 I S4      : observation CallObservation(source=TELEPHONY_CALLBACK, state=OFFHOOK, number=null)
+12-15 00:59:01.777  5982  5982 I S4      : observation CallObservation(source=PHONE_STATE_BROADCAST, state=OFFHOOK, number=null)
+12-15 00:59:01.778  5982  5982 I S4      : observation CallObservation(source=PHONE_STATE_BROADCAST, state=OFFHOOK, number=+15555550123)
+12-15 00:59:02.161  5982  5982 I S4      : observation CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=+15555550123)
+12-15 00:59:02.242  5982  5982 I S4      : observation CallObservation(source=TELEPHONY_CALLBACK, state=IDLE, number=null)
+12-15 00:59:02.824  5982  5982 I S4      : observation CallObservation(source=PHONE_STATE_BROADCAST, state=IDLE, number=null)
+12-15 00:59:02.832  5982  5982 I S4      : observation CallObservation(source=PHONE_STATE_BROADCAST, state=IDLE, number=+15555550123)

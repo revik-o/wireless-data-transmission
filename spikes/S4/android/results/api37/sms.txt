@@ -1,0 +1,9 @@
+
+com.revik.wdt.spike.s4.sms.SmsReplyTest:sms send report Reported(resultCode=-1)
+.
+
+Time: 0.062
+
+OK (1 test)
+
+

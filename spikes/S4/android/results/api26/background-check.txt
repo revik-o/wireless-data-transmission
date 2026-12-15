@@ -1,0 +1,15 @@
+api 26, no instrumentation running, activity sent to the background with the home key
+    mResumedActivity: ActivityRecord{c95426c u0 com.android.launcher3/.Launcher t9}
+  * ServiceRecord{636586a u0 com.revik_o.wdt.spike.s4/com.revik.wdt.spike.s4.service.CallObserverService}
+    isForeground=true foregroundId=4401 foregroundNoti=Notification(channel=call-observer pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 vis=PRIVATE)
+--------- beginning of system
+--------- beginning of main
+12-15 01:03:33.770  3544  3544 I S4      : registration PHONE_STATE_LISTENER registered
+12-15 01:03:33.771  3544  3544 I S4      : registration PHONE_STATE_BROADCAST registered
+12-15 01:03:33.779  3544  3544 I S4      : observation CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+12-15 01:03:34.972  3544  3544 I S4      : observation CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=+15555550123)
+12-15 01:03:34.982  3544  3544 I S4      : observation CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=+15555550123)
+12-15 01:03:35.472  3544  3544 I S4      : observation CallObservation(source=PHONE_STATE_LISTENER, state=OFFHOOK, number=+15555550123)
+12-15 01:03:35.475  3544  3544 I S4      : observation CallObservation(source=PHONE_STATE_BROADCAST, state=OFFHOOK, number=+15555550123)
+12-15 01:03:36.028  3544  3544 I S4      : observation CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=+15555550123)
+12-15 01:03:36.030  3544  3544 I S4      : observation CallObservation(source=PHONE_STATE_BROADCAST, state=IDLE, number=+15555550123)

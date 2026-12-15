@@ -1,0 +1,20 @@
+
+com.revik.wdt.spike.s4.nopermission.NoPermissionTest:console 'gsm call +15555550123' -> ok=true []
+none acceptRingingCall threw java.lang.SecurityException: Neither user 10247 nor current process has android.permission.ANSWER_PHONE_CALLS.
+none endCall threw java.lang.SecurityException: Neither user 10247 nor current process has android.permission.ANSWER_PHONE_CALLS.
+none silenceRinger threw java.lang.SecurityException: Neither user 10247 nor current process has android.permission.MODIFY_PHONE_STATE.
+none lookup Failed(exceptionClassName=java.lang.SecurityException, exceptionMessage=Permission Denial: opening provider com.android.providers.contacts.ContactsProvider2 from ProcessRecord{a0b924a 5345:com.revik_o.wdt.spike.s4/u0a247} (pid=5345, uid=10247) requires android.permission.READ_CONTACTS or android.permission.WRITE_CONTACTS)
+none sms Threw(exceptionClassName=java.lang.SecurityException, exceptionMessage=Sending SMS message: uid 10247 does not have android.permission.SEND_SMS.)
+.registration PHONE_STATE_LISTENER -> SecurityException: listen
+registration TELEPHONY_CALLBACK -> SecurityException: listen
+registration PHONE_STATE_BROADCAST -> registered
+console 'gsm call +15555550123' -> ok=true []
+console 'gsm accept +15555550123' -> ok=true []
+console 'gsm cancel +15555550123' -> ok=true []
+.
+
+Time: 28.971
+
+OK (2 tests)
+
+

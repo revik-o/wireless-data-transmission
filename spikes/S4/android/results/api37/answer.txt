@@ -1,0 +1,66 @@
+
+com.revik.wdt.spike.s4.answer.AnswerEndSilenceTest:answer holds ANSWER_PHONE_CALLS true on api 37
+registration PHONE_STATE_LISTENER -> registered
+registration TELEPHONY_CALLBACK -> registered
+registration PHONE_STATE_BROADCAST -> registered
+console 'gsm call +15555550123' -> ok=true []
+answer silenceRinger -> threw java.lang.SecurityException: Neither user 10247 nor current process has android.permission.MODIFY_PHONE_STATE.
+answer silenceRinger observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+answer silenceRinger observed CallObservation(source=TELEPHONY_CALLBACK, state=IDLE, number=null)
+answer silenceRinger observed CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=+15555550123)
+answer silenceRinger observed CallObservation(source=TELEPHONY_CALLBACK, state=RINGING, number=null)
+answer silenceRinger observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=null)
+answer silenceRinger observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=+15555550123)
+.answer holds ANSWER_PHONE_CALLS true on api 37
+registration PHONE_STATE_LISTENER -> registered
+registration TELEPHONY_CALLBACK -> registered
+registration PHONE_STATE_BROADCAST -> registered
+console 'gsm call +15555550123' -> ok=true []
+answer acceptRingingCall -> returned void
+answer acceptRingingCall observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+answer acceptRingingCall observed CallObservation(source=TELEPHONY_CALLBACK, state=IDLE, number=null)
+answer acceptRingingCall observed CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=+15555550123)
+answer acceptRingingCall observed CallObservation(source=TELEPHONY_CALLBACK, state=RINGING, number=null)
+answer acceptRingingCall observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=null)
+answer acceptRingingCall observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=+15555550123)
+answer acceptRingingCall observed CallObservation(source=PHONE_STATE_LISTENER, state=OFFHOOK, number=+15555550123)
+.answer holds ANSWER_PHONE_CALLS true on api 37
+registration PHONE_STATE_LISTENER -> registered
+registration TELEPHONY_CALLBACK -> registered
+registration PHONE_STATE_BROADCAST -> registered
+console 'gsm call +15555550123' -> ok=true []
+answer endCall while ringing -> returned true
+answer endCall while ringing observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+answer endCall while ringing observed CallObservation(source=TELEPHONY_CALLBACK, state=IDLE, number=null)
+answer endCall while ringing observed CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=+15555550123)
+answer endCall while ringing observed CallObservation(source=TELEPHONY_CALLBACK, state=RINGING, number=null)
+answer endCall while ringing observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=null)
+answer endCall while ringing observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=+15555550123)
+answer endCall while ringing observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=+15555550123)
+answer endCall while ringing observed CallObservation(source=TELEPHONY_CALLBACK, state=IDLE, number=null)
+.answer holds ANSWER_PHONE_CALLS true on api 37
+registration PHONE_STATE_LISTENER -> registered
+registration TELEPHONY_CALLBACK -> registered
+registration PHONE_STATE_BROADCAST -> registered
+console 'gsm call +15555550123' -> ok=true []
+console 'gsm accept +15555550123' -> ok=true []
+answer endCall while active -> returned true
+answer endCall while active observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=)
+answer endCall while active observed CallObservation(source=TELEPHONY_CALLBACK, state=IDLE, number=null)
+answer endCall while active observed CallObservation(source=PHONE_STATE_LISTENER, state=RINGING, number=+15555550123)
+answer endCall while active observed CallObservation(source=TELEPHONY_CALLBACK, state=RINGING, number=null)
+answer endCall while active observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=null)
+answer endCall while active observed CallObservation(source=PHONE_STATE_BROADCAST, state=RINGING, number=+15555550123)
+answer endCall while active observed CallObservation(source=PHONE_STATE_LISTENER, state=OFFHOOK, number=+15555550123)
+answer endCall while active observed CallObservation(source=TELEPHONY_CALLBACK, state=OFFHOOK, number=null)
+answer endCall while active observed CallObservation(source=PHONE_STATE_BROADCAST, state=OFFHOOK, number=null)
+answer endCall while active observed CallObservation(source=PHONE_STATE_BROADCAST, state=OFFHOOK, number=+15555550123)
+answer endCall while active observed CallObservation(source=TELEPHONY_CALLBACK, state=IDLE, number=null)
+answer endCall while active observed CallObservation(source=PHONE_STATE_LISTENER, state=IDLE, number=+15555550123)
+.
+
+Time: 30.798
+
+OK (4 tests)
+
+

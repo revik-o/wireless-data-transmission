@@ -31,3 +31,15 @@ Non-blocking:
 - SMS arrival not shown on one emulator; moved to checkpoint H3 (orchestrator accepts this deviation).
 
 Spot-checks confirmed: API 37 number via the deprecated listener with and without `READ_CALL_LOG`; `silenceRinger` refused with `MODIFY_PHONE_STATE`; `endCall` on API 37 for ringing and active calls; background observer importance; one emulator at a time (AVD timestamps); no token in any file; git hygiene; build without warnings.
+
+## Engineer report, round 1 fixes (summary, 2026-12-15)
+
+A fresh engineer found almost every round 1 finding already fixed by the cut-off session. This session sorted the imports in `TelephonyCallbackObserver.kt` and added a README note explaining the fixed sleeps. `sh -n` passes on both scripts, `assembleFullDebug assembleFullDebugAndroidTest` passes, and the style gate is clean (79 files). The emulator phases were not rerun because measured behavior did not change.
+
+## wdt-code-reviewer, round 2 (confirmation)
+
+Verdict: APPROVE
+
+Blocking: none. Blocking 1 is resolved: the matrix at README.md:70-93 uses the CALLS.md columns with M and D marks, followed by eight corrections. Blocking 2 is resolved: the EXIT trap at run-phases.sh:18-26 and run-background-check.sh:14-21, with INT and TERM exiting 130 and 143, Gradle with `--no-daemon`. All non-blocking items are fixed. The reviewer ran the background script's new assertions against the stored results for API 19, 26 and 37, and all pass.
+
+Non-blocking: README.md:76-83 marks API 21-25 as D only in the "Show incoming call" row; other rows give "(M 19)" and "(M 26)" without saying that 21-25 and 27 come from the docs. Add a note when the table moves into CALLS.md.
