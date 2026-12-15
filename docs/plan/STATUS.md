@@ -29,7 +29,6 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-0.S2b | wdt-android-engineer | implementing | `spikes/S2/android/` | then code review; README results go into docs/research/spike-S2-discovery.md
-- WP-0.5a-fix | orchestrator | committed, Windows CI run being watched | none | then record the symlink branch (skipped or ran) and the startup-trace result
 - WP-0.S3a | wdt-rust-engineer | fix round 1 (window rule, timed interval without the digest, batch-8 chunk rows, matrix rerun) | `spikes/S3/desktop/` | review file docs/plan/reviews/WP-0.S3a.md
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
@@ -54,7 +53,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c, 0.4f | done | see log | 2 review rounds; baseline DS1-DS4 medians 114/211/242/433 ms (release, Xephyr, software rendering); DS5 0 light frames |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | split | | into 0.5a (push checks), 0.5b (supply chain), 0.5c (extended: bundles, PKGBUILD, emulators, placeholders) |
 | 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | done | 7c66e5b | CI: Android, Desktop Linux, Style gate green; Desktop Windows red (6 IPC tests use the Linux origin), fix is 0.5a-fix |
-| 0.5a-fix | Windows CI: IPC tests use the Windows application origin | rust | 0.5a | done | see log | review APPROVE round 1; Windows CI result pending |
+| 0.5a-fix | Windows CI: IPC tests use the Windows application origin | rust | 0.5a | done | eb8c567 | CI green on all three desktop workflows; Windows symlink tests ran (not skipped); real app start on Windows reached mainInterfaceInteractive with no CSP violation |
 | 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | todo | | brief additions in Follow-ups (license lists, bans, zbus pair, caniuse-lite, junit) |
 | 0.5c | CI extended checks: bundles, Arch PKGBUILD, emulators, placeholders, CSP smoke | devops | 0.5a | todo | | Arch packaging research done (`docs/research/ARCH_PACKAGING.md`) |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
@@ -140,6 +139,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 ## Log
 
 Newest first. One line per event: date, WP, what happened.
+
+- 2026-12-15: CI is green on eb8c567 (Desktop Linux, Desktop Windows, Style gate; Android green on 7c66e5b). The first Windows run took about 40 minutes with cold caches. Windows symlink tests ran and passed. The real app started on windows-latest and reported every startup mark through mainInterfaceInteractive, with no CSP violation.
 
 - 2026-12-15: WP-0.S2b committed after 2 review rounds. Android 17 without the local network permission: UDP sends fail with EPERM, TCP times out silently, inbound is dropped silently; the app must check the permission up front. The spike-S2-discovery.md research note is written after WP-0.S2a.
 

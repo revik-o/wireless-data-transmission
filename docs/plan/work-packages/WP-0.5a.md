@@ -53,3 +53,8 @@ The supply-chain checks (0.5b), bundles, emulators, placeholders and the nightly
 - Do not use the GitHub CLI for anything that changes state. You may read action releases with `gh release view` or `gh api` if that is easier than the web.
 
 ## Outcome (filled by the orchestrator after the commit)
+
+- Committed 7c66e5b after 2 review rounds. The first Windows run failed (6 IPC tests used the Linux origin); fixed by WP-0.5a-fix (eb8c567). All four workflows are now green.
+- Windows symlink tests: they ran, with 3 passed and no `SKIPPED`, so the runner allows symlink creation.
+- Windows real-app start: all ten startup marks were reported, with no policy violation.
+- The first cold Windows run took about 40 minutes, inside the 60-minute timeout.
