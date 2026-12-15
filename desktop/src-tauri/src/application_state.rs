@@ -57,6 +57,7 @@ mod tests {
     use std::sync::Arc;
 
     use super::ApplicationState;
+    use crate::application_origin::PROTOCOL_ORIGIN_URL;
     use crate::{IpcCommandNames, ManualMonotonicClock, StartupMark, StartupMarks};
     use serde_json::{Value, json};
     use tauri::ipc::{CallbackFn, InvokeBody};
@@ -85,7 +86,7 @@ mod tests {
                 cmd: command.to_owned(),
                 callback: CallbackFn(0),
                 error: CallbackFn(1),
-                url: "tauri://localhost".parse().unwrap(),
+                url: PROTOCOL_ORIGIN_URL.parse().unwrap(),
                 body: InvokeBody::Json(body),
                 headers: tauri::http::HeaderMap::default(),
                 invoke_key: tauri::test::INVOKE_KEY.to_string(),

@@ -1,5 +1,11 @@
 use tauri::Url;
 
+pub(crate) const PROTOCOL_ORIGIN_URL: &str = if cfg!(windows) {
+    "http://tauri.localhost/"
+} else {
+    "tauri://localhost/"
+};
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ApplicationOrigin {
     scheme: String,

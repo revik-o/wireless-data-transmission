@@ -2,6 +2,7 @@ use tauri::Url;
 use tauri::utils::config::Config;
 
 use crate::ApplicationOrigin;
+use crate::application_origin::PROTOCOL_ORIGIN_URL;
 
 #[derive(Clone, Debug)]
 pub struct NavigationPolicy {
@@ -40,12 +41,10 @@ impl NavigationPolicy {
     }
 
     fn protocol_origin() -> Option<ApplicationOrigin> {
-        let text = if cfg!(windows) {
-            "http://tauri.localhost/"
-        } else {
-            "tauri://localhost/"
-        };
-        Url::parse(text).ok().as_ref().and_then(ApplicationOrigin::of)
+        Url::parse(PROTOCOL_ORIGIN_URL)
+            .ok()
+            .as_ref()
+            .and_then(ApplicationOrigin::of)
     }
 }
 

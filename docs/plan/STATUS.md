@@ -30,7 +30,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 
 - WP-0.S2b | wdt-android-engineer | implementing | `spikes/S2/android/` | then code review; README results go into docs/research/spike-S2-discovery.md
 - WP-0.S3a | wdt-rust-engineer | implementing | `spikes/S3/desktop/` | then code review; s3-peer commands feed the WP-0.S3b brief
-- WP-0.5a-fix | wdt-rust-engineer | briefed, waits for WP-0.S3a (lane B) | `desktop/src-tauri/src/` | Windows run 49600767877 failed: 6 application_state tests send `tauri://localhost`, Windows needs `http://tauri.localhost`; symlink and startup-trace steps not reached yet
+- WP-0.5a-fix | orchestrator | committed, Windows CI run being watched | none | then record the symlink branch (skipped or ran) and the startup-trace result
+- WP-0.S3a | wdt-rust-engineer | fix round 1 (window rule, timed interval without the digest, batch-8 chunk rows, matrix rerun) | `spikes/S3/desktop/` | review file docs/plan/reviews/WP-0.S3a.md
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -54,7 +55,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c, 0.4f | done | see log | 2 review rounds; baseline DS1-DS4 medians 114/211/242/433 ms (release, Xephyr, software rendering); DS5 0 light frames |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | split | | into 0.5a (push checks), 0.5b (supply chain), 0.5c (extended: bundles, PKGBUILD, emulators, placeholders) |
 | 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | done | 7c66e5b | CI: Android, Desktop Linux, Style gate green; Desktop Windows red (6 IPC tests use the Linux origin), fix is 0.5a-fix |
-| 0.5a-fix | Windows CI: IPC tests use the Windows application origin | rust | 0.5a | todo | | lane B line stopped; starts when 0.S3a reports |
+| 0.5a-fix | Windows CI: IPC tests use the Windows application origin | rust | 0.5a | done | see log | review APPROVE round 1; Windows CI result pending |
 | 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | todo | | brief additions in Follow-ups (license lists, bans, zbus pair, caniuse-lite, junit) |
 | 0.5c | CI extended checks: bundles, Arch PKGBUILD, emulators, placeholders, CSP smoke | devops | 0.5a | todo | | Arch packaging research done (`docs/research/ARCH_PACKAGING.md`) |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
@@ -141,6 +142,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: WP-0.5a-fix committed: one per-platform origin constant, used by the navigation policy and the IPC test helper. WP-0.S3a review round 1 asked for changes (in-flight window, digest inside the timed interval, chunk rows at a different batch size).
+
 - 2026-12-15: first CI runs on 7c66e5b: Android, Desktop Linux and Style gate green; Desktop Windows red in `cargo test` (IPC tests hard-code the Linux origin). WP-0.5a-fix briefed; lane B stops after WP-0.S3a for it.
 
 - 2026-12-15: WP-0.S2 and WP-0.S3 split per lane; WP-0.S2b (lane A) and WP-0.S3a (lane B) briefed and started.
@@ -215,6 +218,7 @@ Newest first. One line per event: date, WP, what happened.
 ## Follow-ups
 
 - FU-34 (lane E, small, batch; Copilot candidate): performance-lab `_release_recorder` narrows `except Exception`; read the spawn clock inside `_spawn` right before `Popen`; `frame_recorder.start()` stops FFmpeg on `KeyboardInterrupt`; regenerate the 20-run baseline label (WebKitGTK development package) at the next baseline run.
+- FU-36 (wdt-architect, next docs batch): the D-62 point 4 status note must name `application_origin.rs` (`PROTOCOL_ORIGIN_URL`) instead of `navigation_policy.rs`.
 - FU-35 done 2026-12-15 (D-63 status notes keep the deb-based PKGBUILD; D-58 note and PERFORMANCE.md confirm the DS budgets; ANDROID_PLATFORM_MATRIX.md takes the S4 results). The `silenceRinger` removal from PROTOCOL.md and D-14 stays in WP-1.1 (FU-28). WP-0.4e report files may need the `<date>-<scope>.md` naming of PERFORMANCE.md section 9 (FU-34).
 - Owner note (not a question): the owner's lane file has no entry for `wdt-test-engineer`, so lane E writes by the test engineer are not enforced by the guard; D-58 expects a `tools/performance-lab/` lane entry.
 
