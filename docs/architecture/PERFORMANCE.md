@@ -48,6 +48,24 @@ A light frame is one in which more than 2% of the window's pixels have a relativ
 
 The harness crops a small rectangle of the window area and compares its pixel colors frame by frame, which resolves steps of 16.7 ms. The measured window has the default first-run size. A startup run whose trace contains a `contentSecurityPolicyViolation` entry fails, whatever its times (D-57 point 11).
 
+First baseline (WP-0.4e, 2026-12-15; status note on D-58): the warm budgets and DS5 are confirmed unchanged, and the cold budgets stay initial values.
+
+- Conditions: release build of the skeleton (`cargo tauri build --no-bundle`), agent host (Ryzen 7 7735U, Debian 13), Xephyr with KWin, `GDK_BACKEND=x11`, software rendering (`LIBGL_ALWAYS_SOFTWARE=1`, `WEBKIT_DISABLE_DMABUF_RENDERER=1`), WebKitGTK 2.54.3. 20 warm runs, and 5 warm runs with the recording for DS5.
+
+| Id | Warm budget | Median | 90th percentile | Share of budget at the median |
+|---|---|---|---|---|
+| DS1 | 200 ms | 114 ms | 118 ms | 57% |
+| DS2 | 400 ms | 211 ms | 217 ms | 53% |
+| DS3 | 700 ms | 242 ms | 250 ms | 35% |
+| DS4 | 1,000 ms | 433 ms | 444 ms | 43% |
+| DS5 | 0 frames | 0 frames in 5 runs | | largest light share 0.46% against the 2% limit |
+
+- Why unchanged: the skeleton has a stand-in node, a placeholder screen and no Nearby snapshot. WP-3.1, WP-3.2 and WP-3.3 add the real work to DS3 and DS4, and WP-3.2 puts the node start behind readiness. A tighter number now would be fitted to code that does not ship. The margin is the room those packages spend.
+- Cold: not measured. Dropping the page cache needs root, which agents do not have on the agent host (Q-22). The cold budgets are confirmed or revised by the first cold run, in CI or after a restart at H2, whichever comes first.
+- Re-measure: after WP-3.3, with the real shell and Nearby screen, on the agent host under the same conditions. That run decides again: it may tighten any budget, and loosens one only through a status note on D-58 with the data.
+- Limits: software rendering under Xephyr is not a GPU session, so DS2 and DS4 can differ on X11 or Wayland with a GPU. RD-L and RD-W are first measured at H2.
+- Observed, no budget: in the recordings the first frame that shows the window comes about 147 ms after the process start, about 30 ms after `windowCreated`. DS1 bounds its cause. The recorded first non-canvas frame comes 1 to 18 ms after the DS2 paint mark; the cross-check tolerance between them is a harness option, not a budget.
+
 ## 4. Desktop UI, memory and idle
 
 | Id | Metric | Budget | How |
@@ -141,3 +159,5 @@ A work package adds a tool only after the researcher has recorded its version ro
 
 | Date | Budgets | Change | Report |
 |---|---|---|---|
+| 2026-12-15 | DS1 to DS5, warm | Confirmed unchanged on the agent host (section 3). Re-measured after WP-3.3 | `docs/testing/performance/desktop-startup-baseline.md`, `desktop-startup-baseline-recording.md`, `desktop-startup-budget-proposal.md` |
+| 2026-12-15 | DS1 to DS5, cold | Not measured (Q-22); initial values stay until the first cold run in CI or at H2 | none |

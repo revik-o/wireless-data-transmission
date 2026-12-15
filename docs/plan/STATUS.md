@@ -134,6 +134,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: architect batch FU-35 committed: D-63 keeps the hand-written PKGBUILD over the deb (container test recipe recorded), D-58 and PERFORMANCE.md confirm the DS budgets from the first baseline, ANDROID_PLATFORM_MATRIX.md has the measured S4 call results.
+
 - 2026-12-15: Arch packaging research committed (ARCH_PACKAGING.md): Tauri has a pacman target without AppIndicator optdepends, but D-63's PKGBUILD over the deb stays (architect note FU-35); DEVELOPER_PREREQUISITES.md loses the AppImage tool line.
 
 - 2026-12-15: owner goal: continue implementing the designed apps. WP-0.5 split into 0.5a, 0.5b, 0.5c; WP-0.5a briefed and started in lane E.
@@ -200,7 +202,7 @@ Newest first. One line per event: date, WP, what happened.
 ## Follow-ups
 
 - FU-34 (lane E, small, batch; Copilot candidate): performance-lab `_release_recorder` narrows `except Exception`; read the spawn clock inside `_spawn` right before `Popen`; `frame_recorder.start()` stops FFmpeg on `KeyboardInterrupt`; regenerate the 20-run baseline label (WebKitGTK development package) at the next baseline run.
-- FU-35 (wdt-architect, batch): D-63 status note from `docs/research/ARCH_PACKAGING.md`: tauri-bundler 2.11.1 has a pacman target and does not hard-code AppIndicator optdepends (the D-63 context is wrong there), but it repackages its own tarball with SHA-512, so the hand-written `PKGBUILD` over the release deb (SHA-256) stays the default unless the architect argues otherwise; makepkg runs as a non-root user in the `archlinux` container. Also confirm the DS budgets from `docs/testing/performance/desktop-startup-budget-proposal.md` (keep all, re-measure after WP-3.3; DS2 recording tolerance 50 ms); note that cold runs need root (Q-22). Also from FU-28: ANDROID_PLATFORM_MATRIX.md S4 results.
+- FU-35 done 2026-12-15 (D-63 status notes keep the deb-based PKGBUILD; D-58 note and PERFORMANCE.md confirm the DS budgets; ANDROID_PLATFORM_MATRIX.md takes the S4 results). The `silenceRinger` removal from PROTOCOL.md and D-14 stays in WP-1.1 (FU-28). WP-0.4e report files may need the `<date>-<scope>.md` naming of PERFORMANCE.md section 9 (FU-34).
 - Owner note (not a question): the owner's lane file has no entry for `wdt-test-engineer`, so lane E writes by the test engineer are not enforced by the guard; D-58 expects a `tools/performance-lab/` lane entry.
 
 - FU-33 (lane A, tiny, batch): rename `EventStreamTest.kt:165` to "a subscribed stream registers only when collection starts" (WP-0.3d review).
