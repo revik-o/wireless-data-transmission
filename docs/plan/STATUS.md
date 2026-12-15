@@ -2,7 +2,7 @@
 
 Maintained by `wdt-orchestrator` after every commit. A fresh session must be able to resume from this file alone. All work is on `v2.0.0-AI-agents` (D-24).
 
-- Last updated: 2026-12-14
+- Last updated: 2026-12-15
 - Current phase: 0, Foundations and spikes
 - Next ready: WP-0.S5 after WP-0.4c; WP-0.S1, 0.S2, 0.S4 after WP-0.4c (WP-0.3 done); WP-0.5 needs the CLI login (Q-21); WP-0.4c needs host packages (Q-29)
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
@@ -10,13 +10,26 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Promotion freeze: none
 - In progress by lane: A WP-0.S4a, B WP-0.4c, E none, docs architect (FU-21)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
+- The GitHub CLI is installed but not logged in (Q-21): CI cannot be watched until the owner logs in; no CI exists before WP-0.5 anyway.
+
+## Token budget rules (OR-4, owner request 2026-12-15)
+
+The owner prefers slower progress over hitting usage limits. Every orchestrator session follows these:
+
+1. At most two agents run at once (one engineer per lane, or one engineer plus one reviewer). Reviewers of one WP run one after another when another lane is busy.
+2. Review rounds 2 and later are confirmation rounds: the reviewer gets the previous findings and the list of changed files, and checks those, not the whole WP again. The security reviewer re-runs only when it raised blocking findings or the fix touches its surface.
+3. Engineers iterate with targeted tests and run the full lane commands once before reporting. Reports stay under 80 lines: no pasted logs, only command, result and the failing excerpt.
+4. Briefs cite document sections, not whole documents. Small documentation follow-ups for the architect or researcher are batched into one request.
+5. An interrupted agent is resumed with SendMessage when it is still reachable; a fresh agent is told which findings are already fixed (file times after the review commit) so it does not redo work.
+6. The orchestrator reads verdict lines and finding lists, never source files or full logs.
 
 ## Resume point
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.S4a | wdt-code-reviewer | review round 1 | `spikes/S4/android/` | on APPROVE commit; matrix text to the architect for CALLS.md with the S4b questions
-- WP-0.4c | wdt-rust-engineer | fixing review round 1 (3 security, 5 code blocking, D-59 to D-62 impact) | `desktop/` except `frontend/`, plus `crates/wdt-platform-clock` | then review round 2
+- WP-0.S4a | wdt-android-engineer (fresh, 2026-12-15) | finishing round 1 fixes (README, scripts and results already touched after the review) | `spikes/S4/android/` | then code review round 2 (confirmation); on APPROVE commit; matrix text to the architect for CALLS.md
+- WP-0.4c | wdt-rust-engineer (fresh, 2026-12-15) | finishing round 1 fixes (3 security, 5 code blocking, D-59 to D-62 impact; many files already changed) | `desktop/` except `frontend/`, plus `crates/wdt-platform-clock` | then review round 2 (code, security)
+- FU-26 | wdt-architect | todo, batch with the next architect request | `docs/architecture/` | fold Q-38 (no AppImage: deb, rpm and an Arch install script) into D-44 and the packaging plan; Q-39 confirms D-60
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -116,6 +129,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: new session; previous agents unreachable. Owner answered Q-38 (no AppImage; deb, rpm and an Arch Linux install script) and Q-39 (keep `com.revik.wdt`), and asked in TASKS.md for more token-efficient work (deleted as asked; recorded as OR-4 and the token budget rules). Fresh engineers finish WP-0.S4a and WP-0.4c round 1 fixes.
+
 - 2026-12-15: D-59 to D-62 committed (platform clock crate as the only `unsafe` crate, desktop identifier `com.revik.wdt`, settings owner and geometry rules, WebView IPC security rules); Q-39 asks the owner to confirm the identifier. WP-0.4c fixes round 1 sent with both reviews and the architect's impact list.
 - 2026-12-15: WP-0.S4b committed: `org.pipewire.Telephony` since PipeWire 1.4.0 works by default (Debian 13 ships 1.4.2), a zbus mock on a private bus exercises it without a phone; BlueZ `Telephony1` stays a later second backend; Windows `PhoneLineTransportDevice` needs a restricted capability and package identity, so v2.0 keeps Windows remote control only.
 - 2026-12-15: FU-21 committed: D-57, D-35, D-44, D-58 and PERFORMANCE.md follow the startup and profiling research; D-44 gains a build-and-test allow list and a Linux tray rule (the `tray-icon` crate with `ksni`, no AppIndicator library in any package); Q-38 reworded.
@@ -152,6 +167,9 @@ Newest first. One line per event: date, WP, what happened.
 - 2026-12-13: Planning kit installed on `v2.0.0-AI-agents`.
 
 ## Follow-ups
+
+- OR-4 (owner request 2026-12-15, TASKS.md): make the agent team more token efficient; slower development is acceptable. Applied as the token budget rules near the top of this file.
+- FU-26 (wdt-architect, batched): D-44 and the packaging plan per Q-38 (Linux ships deb, rpm and an Arch Linux install script; no AppImage, so the LGPL bundling question disappears); D-60 confirmed by Q-39. WP-8.4 scope changes accordingly.
 
 - WP-0.5 brief must also: add a root `.gitattributes` with `eol=lf` (at least for `desktop/frontend/src/app/bridge/generated/ipc-contract.ts`), add `.idea/` to `.gitignore`.
 - FU-1 (lane E, wdt-test-engineer): TRANSFER_RELIABILITY.md remove "or the relay" from F-N11, F-P4 to the Windows power request and a Linux inhibitor; I3, F-N2, F-P3, F-P4, F-P5 and section 7 copy only after D-35. MANUAL_TEST_CHECKLIST.md: 2.7 language and keep awake, remove 4.5 relay, add mismatched-code pairing step and window chrome checks for H2. TEST_STRATEGY.md: dark-theme screenshots only, Russian and Ukrainian smoke set.
