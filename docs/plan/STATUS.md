@@ -27,7 +27,7 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.4f | wdt-angular-engineer | implementing | `desktop/frontend/` (plus a reported one-line `tauri.conf.json` change) | then code and design review
+- WP-0.4f | wdt-angular-engineer | fix round 1 running (code: readiness listen race, bootstrap-failure e2e, first-error-only until bootstrapped; design: overflow, Close button, text colors, heading, font stack) | `desktop/frontend/`, `desktop/src-tauri/tauri.conf.json` (`freezePrototype`), `docs/plan/reviews/WP-0.4f.md` | then confirmation round with code and design reviewers, narrow security check, commit; engineer lessons (i18n lint on SVG attributes, `git add -N`, guard reads `2>&1` as a path)
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -174,6 +174,9 @@ Newest first. One line per event: date, WP, what happened.
 - 2026-12-13: Planning kit installed on `v2.0.0-AI-agents`.
 
 ## Follow-ups
+
+- FU-31 (WP-3.2 Rust command plus the WP-3.x frontend): D-57 point 7, a language change saves the setting. WP-0.4f removed the `localStorage` stand-in, so the choice lasts for the session only until a save-language command exists.
+- FU-2 additions from the WP-0.4f design review: no Figma frames for the splash, slow-start line and startup failure view; no focus-ring token or focus-state reference; no title bar height token (42 px measured); logo SVG (G11, a zigzag stroke, not a bolt) and bundled Inter and JetBrains Mono missing; no restore (maximized) control icon. WP-0.6 replaces the hand-written WP-0.4c colors (surface, surface-raised, border, danger, placeholder button); WP-3.1 adds the version badge.
 
 - FU-30 (lane A, small, batch with the next Android WP): `wdt.static-analysis` uses `tasks.named { name -> ... }` instead of `tasks.matching`, drops or justifies `source.setFrom`; EventStreamTest:171 proves a cold stream receives a later publish instead of the always-true null check; consider an Android TestKit fixture for detekt variants.
 
