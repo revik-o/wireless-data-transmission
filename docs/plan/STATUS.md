@@ -71,7 +71,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S4a | Spike S4: Android calls on API 19, 26, 37 | android | 0.3 | done | see log | 2 code rounds; matrix in spikes/S4/android/README.md goes to CALLS.md (architect, FU-27) |
 | 0.S4b | Spike S4: Linux PipeWire telephony and Windows hands-free research | researcher | | done | see log | docs/research/spike-S4-calls.md; Windows stays remote control only; CALLS.md wording for the architect with the S4a matrix |
 | 0.S5 | Spike: OS integration feasibility | rust, devops | 0.4 | todo | | |
-| 0.S6 | Spike: desktop window chrome | rust, angular | 0.4 | todo | | D-31, blocks 3.1 |
+| 0.S6 | Spike: desktop window chrome | rust, angular | 0.4 | in-progress | | D-31, blocks 3.1; lane B, spikes/S6/desktop |
 | 1.1 | Protocol v1 final | architect | Phase 0 | todo | | |
 | 1.2 | Conformance vectors | test | 1.1 | todo | | |
 | 1.3 | Rust protocol, crypto, session | rust | 1.2 | todo | | |
