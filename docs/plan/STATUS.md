@@ -30,7 +30,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 
 - WP-0.S2b | wdt-android-engineer | implementing | `spikes/S2/android/` | then code review; README results go into docs/research/spike-S2-discovery.md
 - WP-0.S3a | wdt-rust-engineer | implementing | `spikes/S3/desktop/` | then code review; s3-peer commands feed the WP-0.S3b brief
-- WP-0.5a | orchestrator | committed, first CI runs being watched | none | record which Windows symlink branch ran (skipped or ran) and the startup-trace result; red runs go back to the devops engineer as WP-0.5a-fix
+- WP-0.5a-fix | wdt-rust-engineer | briefed, waits for WP-0.S3a (lane B) | `desktop/src-tauri/src/` | Windows run 49600767877 failed: 6 application_state tests send `tauri://localhost`, Windows needs `http://tauri.localhost`; symlink and startup-trace steps not reached yet
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -53,7 +53,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | done | see log | 2 code, 2 design rounds, narrow security check; DS1-DS4 medians 118/215/246/434 ms (warm, X11, debug); no CI yet |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c, 0.4f | done | see log | 2 review rounds; baseline DS1-DS4 medians 114/211/242/433 ms (release, Xephyr, software rendering); DS5 0 light frames |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | split | | into 0.5a (push checks), 0.5b (supply chain), 0.5c (extended: bundles, PKGBUILD, emulators, placeholders) |
-| 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | done | see log | 2 review rounds; first CI run watched after push |
+| 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | done | 7c66e5b | CI: Android, Desktop Linux, Style gate green; Desktop Windows red (6 IPC tests use the Linux origin), fix is 0.5a-fix |
+| 0.5a-fix | Windows CI: IPC tests use the Windows application origin | rust | 0.5a | todo | | lane B line stopped; starts when 0.S3a reports |
 | 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | todo | | brief additions in Follow-ups (license lists, bans, zbus pair, caniuse-lite, junit) |
 | 0.5c | CI extended checks: bundles, Arch PKGBUILD, emulators, placeholders, CSP smoke | devops | 0.5a | todo | | Arch packaging research done (`docs/research/ARCH_PACKAGING.md`) |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
@@ -139,6 +140,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 ## Log
 
 Newest first. One line per event: date, WP, what happened.
+
+- 2026-12-15: first CI runs on 7c66e5b: Android, Desktop Linux and Style gate green; Desktop Windows red in `cargo test` (IPC tests hard-code the Linux origin). WP-0.5a-fix briefed; lane B stops after WP-0.S3a for it.
 
 - 2026-12-15: WP-0.S2 and WP-0.S3 split per lane; WP-0.S2b (lane A) and WP-0.S3a (lane B) briefed and started.
 
