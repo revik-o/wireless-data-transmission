@@ -4,13 +4,12 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-15
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.4e (lane E, test), WP-0.S2, WP-0.S3, WP-0.S5, WP-0.S6, WP-0.S4c; WP-0.5 needs the GitHub CLI login (Q-21) to watch CI
+- Next ready: WP-0.4e (lane E, test), WP-0.S2, WP-0.S3, WP-0.S5, WP-0.S6, WP-0.S4c; WP-0.5 unblocked (GitHub CLI logged in 2026-12-15)
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
 - In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
-- The GitHub CLI is installed but not logged in (Q-21): CI cannot be watched until the owner logs in; no CI exists before WP-0.5 anyway.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
 
