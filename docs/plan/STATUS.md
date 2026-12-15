@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.S4a, B WP-0.4c, E none, docs architect (FU-21)
+- In progress by lane: A none, B WP-0.4c (review round 2), E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 - The GitHub CLI is installed but not logged in (Q-21): CI cannot be watched until the owner logs in; no CI exists before WP-0.5 anyway.
 
@@ -27,8 +27,8 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.S4a | wdt-android-engineer (fresh, 2026-12-15) | finishing round 1 fixes (README, scripts and results already touched after the review) | `spikes/S4/android/` | then code review round 2 (confirmation); on APPROVE commit; matrix text to the architect for CALLS.md
-- WP-0.4c | wdt-rust-engineer (fresh, 2026-12-15) | finishing round 1 fixes (3 security, 5 code blocking, D-59 to D-62 impact; many files already changed) | `desktop/` except `frontend/`, plus `crates/wdt-platform-clock` | then review round 2 (code, security)
+- WP-0.4c | wdt-code-reviewer, then wdt-security-reviewer | round 2 code confirmation running; security round 2 next (confirm the fixed app origin string, D-62 point 4) | `desktop/` except `frontend/` | on both APPROVE save reviews, apply ARCHITECTURE.md and VERSION_BASELINE.md proposals, commit
+- FU-27 | wdt-architect | todo, batched with FU-26 | `docs/features/CALLS.md` | copy the S4a matrix from `spikes/S4/android/README.md` (mark 21-25 and 27 as documented, review note) plus the S4b CALLS.md wording
 - FU-26 | wdt-architect | todo, batch with the next architect request | `docs/architecture/` | fold Q-38 (no AppImage: deb, rpm and an Arch install script) into D-44 and the packaging plan; Q-39 confirms D-60
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
@@ -57,7 +57,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S2 | Spike: discovery and local network | android, rust | 0.3, 0.4 | todo | | |
 | 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | todo | | |
 | 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | split | | into 0.S4a (android), 0.S4b (research: PipeWire telephony, Windows hands-free), 0.S4c (rust mocked bus, after 0.4f) |
-| 0.S4a | Spike S4: Android calls on API 19, 26, 37 | android | 0.3 | in-progress | | lane A |
+| 0.S4a | Spike S4: Android calls on API 19, 26, 37 | android | 0.3 | done | see log | 2 code rounds; matrix in spikes/S4/android/README.md goes to CALLS.md (architect, FU-27) |
 | 0.S4b | Spike S4: Linux PipeWire telephony and Windows hands-free research | researcher | | done | see log | docs/research/spike-S4-calls.md; Windows stays remote control only; CALLS.md wording for the architect with the S4a matrix |
 | 0.S5 | Spike: OS integration feasibility | rust, devops | 0.4 | todo | | |
 | 0.S6 | Spike: desktop window chrome | rust, angular | 0.4 | todo | | D-31, blocks 3.1 |
@@ -128,6 +128,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 ## Log
 
 Newest first. One line per event: date, WP, what happened.
+
+- 2026-12-15: WP-0.S4a committed after 2 code review rounds (confirmation round approved; the reviewer checked the stored background results against the stricter script).
 
 - 2026-12-15: new session; previous agents unreachable. Owner answered Q-38 (no AppImage; deb, rpm and an Arch Linux install script) and Q-39 (keep `com.revik.wdt`), and asked in TASKS.md for more token-efficient work (deleted as asked; recorded as OR-4 and the token budget rules). Fresh engineers finish WP-0.S4a and WP-0.4c round 1 fixes.
 
