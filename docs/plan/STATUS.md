@@ -8,12 +8,12 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B WP-0.4g (Copilot), E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
 
-Outside code agent (Q-40): Codex is run by the orchestrator with `codex exec -m gpt-6-luna --sandbox workspace-write -C <repo> -o <scratchpad file> "<prompt>"`. Before the run, note `git rev-parse HEAD` and `git branch -a`; afterwards both must be unchanged, and `git status` must show changes only in the brief's paths. The brief repeats the hard rules (no git writes, no comments, full names, named lambda parameters), because Codex does not read CLAUDE.md.
+Outside code agents (Q-40). Copilot: `copilot -p "<prompt>" -C <repo> --allow-tool 'write(<absolute path>)' (one per briefed file) --allow-tool 'shell(npm run)' --allow-tool 'shell(npm test)' --deny-tool 'shell(git)' --deny-tool 'shell(npm install)' --deny-tool 'shell(npm i)' --deny-tool 'shell(npx)'`; non-interactive mode refuses everything else. Codex is run by the orchestrator with `codex exec -m gpt-6-luna --sandbox workspace-write -C <repo> -o <scratchpad file> "<prompt>"`. Before the run, note `git rev-parse HEAD` and `git branch -a`; afterwards both must be unchanged, and `git status` must show changes only in the brief's paths. The brief repeats the hard rules (no git writes, no comments, full names, named lambda parameters), because Codex does not read CLAUDE.md.
 
 The owner prefers slower progress over hitting usage limits. Every orchestrator session follows these:
 
@@ -46,6 +46,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4c | Desktop skeleton: Tauri app, D-57 startup order, IPC round trip | rust | 0.4a, 0.4b, 0.4d | done | 69d4957 | 3 code rounds, 3 security rounds (last narrow); D-59 point 7 corrected on the way; no CI yet |
 | 0.3c | detekt type resolution in the Android gate (was FU-22) | android | 0.3, 0.3b | done | see log | 1 review round; follow-ups FU-30 |
 | 0.3d | Android gate cleanup after WP-0.3c (was FU-30), Codex trial | codex | 0.3c | done | see log | 3 Codex runs (two compile errors reported as working), 1 Claude review round, approved |
+| 0.4g | Frontend startup test cleanup after WP-0.4f (was FU-32), Copilot trial | copilot | 0.4f | in-progress | | lane B; first Copilot trial (Q-40) |
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | done | see log | 2 code, 2 design rounds, narrow security check; DS1-DS4 medians 118/215/246/434 ms (warm, X11, debug); no CI yet |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c | todo | | |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
@@ -129,6 +130,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: owner installed the GitHub Copilot CLI as a second outside code agent. First trial WP-0.4g (FU-32): `copilot -p` with writes allowed only to the two briefed files, shell limited to `npm run` and `npm test`, all `git` denied.
+
 - 2026-12-15: WP-0.3d committed, the first Codex trial (Q-40). Codex kept to the git and scope rules in all three runs, but it cannot compile in its sandbox and twice reported code that did not compile as done. The orchestrator compiled and tested after each run; one Claude review round, approved. Auto mode blocked giving Codex write access to `~/.gradle`; the owner decides whether to allow it (Q-41).
 
 - 2026-12-15: owner logged in the GitHub CLI (Q-21 done) and set up Codex (`gpt-6-luna`) as an outside code agent (Q-40). First trial: WP-0.3d (FU-30), with Claude review as usual. Codex runs outside the branch guard, so the orchestrator verifies git state after each run.
@@ -184,7 +187,7 @@ Newest first. One line per event: date, WP, what happened.
 
 - FU-33 (lane A, tiny, batch): rename `EventStreamTest.kt:165` to "a subscribed stream registers only when collection starts" (WP-0.3d review).
 
-- FU-32 (lane B, small, batch with the next frontend WP): `startup-handover.spec.ts:180` drops the `waitForTimeout(500)` negative check; `:160-168` chunk matcher depends on dev-build chunk contents; `startup-reporter.spec.ts:49` test name says "interactive" instead of "bootstrapped"; optional 1 KiB cut of the failure text in `describe-startup-failure.ts`.
+- FU-32 became WP-0.4g (without the optional 1 KiB cut). Was (lane B, small, batch with the next frontend WP): `startup-handover.spec.ts:180` drops the `waitForTimeout(500)` negative check; `:160-168` chunk matcher depends on dev-build chunk contents; `startup-reporter.spec.ts:49` test name says "interactive" instead of "bootstrapped"; optional 1 KiB cut of the failure text in `describe-startup-failure.ts`.
 - WP-0.5 brief additions from WP-0.4f: smoke check that the served release CSP has a `'nonce-'` in `style-src` and no `'unsafe-inline'`; run `npm audit` (0 vulnerabilities on 2026-12-15).
 
 - FU-31 (WP-3.2 Rust command plus the WP-3.x frontend): D-57 point 7, a language change saves the setting. WP-0.4f removed the `localStorage` stand-in, so the choice lasts for the session only until a save-language command exists.
