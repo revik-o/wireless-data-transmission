@@ -53,7 +53,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | split | | into 0.5a (push checks), 0.5b (supply chain), 0.5c (extended: bundles, PKGBUILD, emulators, placeholders) |
 | 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | in-progress | | lane E |
 | 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | todo | | brief additions in Follow-ups (license lists, bans, zbus pair, caniuse-lite, junit) |
-| 0.5c | CI extended checks: bundles, Arch PKGBUILD, emulators, placeholders, CSP smoke | devops | 0.5a | todo | | researcher checks the Tauri pacman target first (FU-28) |
+| 0.5c | CI extended checks: bundles, Arch PKGBUILD, emulators, placeholders, CSP smoke | devops | 0.5a | todo | | Arch packaging research done (`docs/research/ARCH_PACKAGING.md`) |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
 | 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | done | b9fa1b3 | report docs/research/spike-S1-noise.md |
@@ -134,6 +134,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: Arch packaging research committed (ARCH_PACKAGING.md): Tauri has a pacman target without AppIndicator optdepends, but D-63's PKGBUILD over the deb stays (architect note FU-35); DEVELOPER_PREREQUISITES.md loses the AppImage tool line.
+
 - 2026-12-15: owner goal: continue implementing the designed apps. WP-0.5 split into 0.5a, 0.5b, 0.5c; WP-0.5a briefed and started in lane E.
 
 - 2026-12-15: WP-0.4e committed after 2 review rounds: `tools/performance-lab` `desktop-startup` (71 tests), first baseline in `docs/testing/performance/`, fault injections proven. The FFmpeg constant-frame-rate duplication (fixed with `-fps_mode passthrough`) and the cleanup order cost one round. CLAUDE.md gains the command.
@@ -198,7 +200,7 @@ Newest first. One line per event: date, WP, what happened.
 ## Follow-ups
 
 - FU-34 (lane E, small, batch; Copilot candidate): performance-lab `_release_recorder` narrows `except Exception`; read the spawn clock inside `_spawn` right before `Popen`; `frame_recorder.start()` stops FFmpeg on `KeyboardInterrupt`; regenerate the 20-run baseline label (WebKitGTK development package) at the next baseline run.
-- FU-35 (wdt-architect, batch): confirm the DS budgets from `docs/testing/performance/desktop-startup-budget-proposal.md` (keep all, re-measure after WP-3.3; DS2 recording tolerance 50 ms); note that cold runs need root (Q-22). Also from FU-28: ANDROID_PLATFORM_MATRIX.md S4 results.
+- FU-35 (wdt-architect, batch): D-63 status note from `docs/research/ARCH_PACKAGING.md`: tauri-bundler 2.11.1 has a pacman target and does not hard-code AppIndicator optdepends (the D-63 context is wrong there), but it repackages its own tarball with SHA-512, so the hand-written `PKGBUILD` over the release deb (SHA-256) stays the default unless the architect argues otherwise; makepkg runs as a non-root user in the `archlinux` container. Also confirm the DS budgets from `docs/testing/performance/desktop-startup-budget-proposal.md` (keep all, re-measure after WP-3.3; DS2 recording tolerance 50 ms); note that cold runs need root (Q-22). Also from FU-28: ANDROID_PLATFORM_MATRIX.md S4 results.
 - Owner note (not a question): the owner's lane file has no entry for `wdt-test-engineer`, so lane E writes by the test engineer are not enforced by the guard; D-58 expects a `tools/performance-lab/` lane entry.
 
 - FU-33 (lane A, tiny, batch): rename `EventStreamTest.kt:165` to "a subscribed stream registers only when collection starts" (WP-0.3d review).

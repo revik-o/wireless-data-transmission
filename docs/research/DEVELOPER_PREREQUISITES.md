@@ -107,7 +107,6 @@ Debian 13 JDK packages were not looked up (Debian 13 ships OpenJDK 21 as `openjd
 
 1. Whether the owner's licence policy covers system libraries. Closed by D-44: the policy covers what the project fetches, copies and ships, and the Linux tray loads no system library.
 2. Fedora and Arch: package names were checked in the indexes, the build itself was not run on either. Fedora `dnf group install "c-development"` was not checked, so the table lists the compiler packages instead.
-3. Debian: `patchelf` 0.18.0-1.4 and `fuse`/`libfuse2t64` are available. Whether AppImage bundling needs patchelf or FUSE is not stated on S1 or S3. `file` is in S1's list. Nothing on this host failed without patchelf (not installed), but no AppImage was built.
 4. Windows details were taken from documentation only. No Windows machine was used. NSIS and WiX auto-download is unconfirmed.
 5. npm version and which Tauri CLI route (npm or cargo) the repository uses.
 6. Whether `sdkmanager` reads `~/.androidrc`.
