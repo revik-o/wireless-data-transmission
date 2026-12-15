@@ -67,7 +67,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S2b | Spike S2: Android discovery sockets and API 37 local network permission | android | 0.3 | done | see log | 2 review rounds; security review skipped for spike code (no shipped surface, real beacon security is Phase 1). API 37 without ACCESS_LOCAL_NETWORK: UDP EPERM, TCP silent timeout, inbound silently dropped |
 | 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | split | | into 0.S3a (rust peer, lane B) and 0.S3b (kotlin JVM and emulators, lane A); one shared wire contract |
 | 0.S3a | Spike S3: Rust throughput peer and Rust-to-Rust numbers | rust | 0.S1a | done | see log | 2 review rounds; recommends 8 MiB chunks, 2 streams (up to 4), flush per acknowledgement batch sized in bytes after Android results; D-07, D-26 unchanged |
-| 0.S3b | Spike S3: Kotlin JVM and API 19/37 emulators against the Rust peer | android | 0.S3a | todo | | after 0.S2b |
+| 0.S3b | Spike S3: Kotlin JVM and API 19/37 emulators against the Rust peer | android | 0.S3a | in-progress | | lane A |
 | 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | split | | into 0.S4a (android), 0.S4b (research: PipeWire telephony, Windows hands-free), 0.S4c (rust mocked bus, after 0.4f) |
 | 0.S4a | Spike S4: Android calls on API 19, 26, 37 | android | 0.3 | done | see log | 2 code rounds; matrix in spikes/S4/android/README.md goes to CALLS.md (architect, FU-27) |
 | 0.S4b | Spike S4: Linux PipeWire telephony and Windows hands-free research | researcher | | done | see log | docs/research/spike-S4-calls.md; Windows stays remote control only; CALLS.md wording for the architect with the S4a matrix |
