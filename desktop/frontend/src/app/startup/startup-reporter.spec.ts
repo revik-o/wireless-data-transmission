@@ -46,7 +46,7 @@ describe('StartupReporter', () => {
     ]);
   });
 
-  test('reports a failure before the main interface is interactive', () => {
+  test('reports a failure before the application is bootstrapped', () => {
     startupReporter.reportFailure('TypeError: broken');
 
     expect(recordingIpcTransport.invocations).toEqual([

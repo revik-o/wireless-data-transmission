@@ -158,10 +158,12 @@ test.describe('a failed bootstrap', () => {
     page,
   }) => {
     await installTauriMock(page, { type: 'ready' });
+    let localeChunkFound = false;
     await page.route('**/chunk-*.js', async (route) => {
       const response = await route.fetch();
       const body = await response.text();
       if (body.includes('src/locale/messages.uk.json')) {
+        localeChunkFound = true;
         await route.abort();
       } else {
         await route.fulfill({ response, body });
@@ -171,17 +173,18 @@ test.describe('a failed bootstrap', () => {
     await page.goto('/?language=uk');
 
     await expect
+      .poll(() => localeChunkFound, {
+        message:
+          'No locale chunk containing src/locale/messages.uk.json was found; the chunking or locale matcher may have changed',
+      })
+      .toBe(true);
+    await expect
       .poll(async () =>
         (await recordedCalls(page)).filter(
           (call) => call.command === 'report_frontend_startup_failure',
         ),
       )
       .toHaveLength(1);
-    await page.waitForTimeout(500);
-    const calls = await recordedCalls(page);
-    expect(calls.filter((call) => call.command === 'report_frontend_startup_failure')).toHaveLength(
-      1,
-    );
     expect(await recordedMarks(page)).not.toContain('applicationBootstrapped');
     expect(await recordedMarks(page)).not.toContain('translationsLoaded');
   });

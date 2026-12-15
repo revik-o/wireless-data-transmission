@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B WP-0.4g (Copilot), E none, docs none
+- In progress by lane: A none, B none, E WP-0.4e (A and B stay idle), docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,6 +28,7 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
+- WP-0.4e | wdt-test-engineer | implementing | `tools/performance-lab/`, `docs/testing/performance/`, maybe a debug hook in `desktop/src-tauri/src/debug_startup_hooks.rs` | then code review; architect confirms the DS budgets from the baseline
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -46,9 +47,9 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4c | Desktop skeleton: Tauri app, D-57 startup order, IPC round trip | rust | 0.4a, 0.4b, 0.4d | done | 69d4957 | 3 code rounds, 3 security rounds (last narrow); D-59 point 7 corrected on the way; no CI yet |
 | 0.3c | detekt type resolution in the Android gate (was FU-22) | android | 0.3, 0.3b | done | see log | 1 review round; follow-ups FU-30 |
 | 0.3d | Android gate cleanup after WP-0.3c (was FU-30), Codex trial | codex | 0.3c | done | see log | 3 Codex runs (two compile errors reported as working), 1 Claude review round, approved |
-| 0.4g | Frontend startup test cleanup after WP-0.4f (was FU-32), Copilot trial | copilot | 0.4f | in-progress | | lane B; first Copilot trial (Q-40) |
+| 0.4g | Frontend startup test cleanup after WP-0.4f (was FU-32), Copilot trial | copilot | 0.4f | done | see log | 2 Copilot runs, 2 Claude review rounds; Copilot tested its own work and its reports matched the reruns |
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | done | see log | 2 code, 2 design rounds, narrow security check; DS1-DS4 medians 118/215/246/434 ms (warm, X11, debug); no CI yet |
-| 0.4e | Desktop startup measurement (D-58) | test | 0.4c | todo | | |
+| 0.4e | Desktop startup measurement (D-58) | test | 0.4c, 0.4f | in-progress | | lane E |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
@@ -129,6 +130,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 ## Log
 
 Newest first. One line per event: date, WP, what happened.
+
+- 2026-12-15: WP-0.4g committed, the first Copilot trial: 2 short runs (75 s and 25 s, 1.2 AI credits), its own test runs matched the orchestrator's reruns, 1 real review finding fixed. Copilot fits small, well-specified frontend work better than write-only Codex. WP-0.4e briefed and started in lane E.
 
 - 2026-12-15: owner installed the GitHub Copilot CLI as a second outside code agent. First trial WP-0.4g (FU-32): `copilot -p` with writes allowed only to the two briefed files, shell limited to `npm run` and `npm test`, all `git` denied.
 

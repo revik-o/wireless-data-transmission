@@ -22,3 +22,4 @@ One line per lesson: date, area, what went wrong or what worked, and what to do 
 - Tauri event `listen` and command `invoke` are both async; query state only after the listen registration resolves, or an event can be lost between them (WP-0.4f).
 - `tasks.named { taskName -> ... }` (Gradle 8.6+, incubating, no warning on 9.8.1) keeps task lookup lazy; its lambda parameter is the name String, not a Task (WP-0.3d).
 - Codex in `--sandbox workspace-write` cannot run Gradle (no `~/.gradle` writes, no network) and reports code as working without compiling it; the orchestrator must compile and test after every Codex run (WP-0.3d, three runs for about 10 lines).
+- Copilot CLI with path-scoped `write(...)` rules, `shell(npm run)`/`shell(npm test)` and `shell(git)` denied can test its own frontend work; its reports matched the orchestrator's reruns (WP-0.4g, 2 runs, 1 real finding from review).
