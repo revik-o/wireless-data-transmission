@@ -1,0 +1,22 @@
+{
+ "DeviceLoopbackTest": {
+  "primitives": [],
+  "flush": [],
+  "report": [
+   "{\"role\":\"send\",\"totalBytes\":8388608,\"chunkBytes\":1048576,\"streams\":2,\"batch\":2,\"flush\":\"batch\",\"wallMilliseconds\":280.741,\"mebibytesPerSecond\":28.496,\"userCpuMilliseconds\":890,\"systemCpuMilliseconds\":10,\"flushMilliseconds\":0.000,\"digestMilliseconds\":147.108}"
+  ]
+ },
+ "PrimitiveBenchmarkTest": {
+  "primitives": [
+   "{\"chaCha20Poly1305EncryptMebibytesPerSecond\":36.6,\"chaCha20Poly1305DecryptMebibytesPerSecond\":36.3,\"blake3MebibytesPerSecond\":58.7,\"encryptThenHashMebibytesPerSecond\":22.5}"
+  ],
+  "flush": [
+   "{\"writeMebibytes\":1,\"syncEveryWrites\":0,\"totalMebibytes\":64,\"syncCount\":0,\"wallMilliseconds\":59.0,\"syncMilliseconds\":0.0,\"mebibytesPerSecond\":1084.7}",
+   "{\"writeMebibytes\":1,\"syncEveryWrites\":1,\"totalMebibytes\":64,\"syncCount\":64,\"wallMilliseconds\":95.8,\"syncMilliseconds\":66.2,\"mebibytesPerSecond\":668.4}",
+   "{\"writeMebibytes\":1,\"syncEveryWrites\":8,\"totalMebibytes\":64,\"syncCount\":8,\"wallMilliseconds\":101.9,\"syncMilliseconds\":71.4,\"mebibytesPerSecond\":628.3}",
+   "{\"writeMebibytes\":8,\"syncEveryWrites\":0,\"totalMebibytes\":64,\"syncCount\":0,\"wallMilliseconds\":68.5,\"syncMilliseconds\":0.0,\"mebibytesPerSecond\":933.6}",
+   "{\"writeMebibytes\":8,\"syncEveryWrites\":1,\"totalMebibytes\":64,\"syncCount\":8,\"wallMilliseconds\":106.0,\"syncMilliseconds\":75.1,\"mebibytesPerSecond\":603.7}"
+  ],
+  "report": []
+ }
+}

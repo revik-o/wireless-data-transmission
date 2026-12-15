@@ -1,0 +1,2 @@
+primitives={"chaCha20Poly1305EncryptMebibytesPerSecond":31.8,"chaCha20Poly1305DecryptMebibytesPerSecond":31.8,"blake3MebibytesPerSecond":56.3,"encryptThenHashMebibytesPerSecond":20.3}
+OK (1 test)
