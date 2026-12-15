@@ -305,6 +305,23 @@ mod tests {
         );
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn a_symbolic_link_at_the_settings_path_gives_the_defaults_on_windows_and_its_target_stays_untouched() {
+        let directory = empty_directory("windows-link-at-path");
+        let target = directory.join("elsewhere.json");
+        std::fs::write(&target, "{\"language\": \"russian\"}").unwrap();
+        if !crate::WindowsSymbolicLink::create_or_skip(&target, &directory.join(SettingsFile::FILE_NAME)) {
+            return;
+        }
+
+        assert_eq!(
+            SettingsFile::in_directory(&directory).read(),
+            ApplicationSettings::default()
+        );
+        assert_eq!(std::fs::read_to_string(&target).unwrap(), "{\"language\": \"russian\"}");
+    }
+
     #[cfg(unix)]
     #[test]
     fn a_stale_temporary_symbolic_link_is_replaced_and_its_target_stays_untouched() {

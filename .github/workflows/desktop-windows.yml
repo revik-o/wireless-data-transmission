@@ -1,0 +1,135 @@
+name: Desktop Windows
+
+on:
+  push:
+    branches:
+      - v2.0.0-AI-agents
+    paths:
+      - desktop/**
+      - design/tokens.json
+      - docs/protocol/vectors/**
+      - tools/performance-lab/startup_trace.py
+      - .gitattributes
+      - .github/scripts/**
+      - .github/workflows/desktop-windows.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - desktop/**
+      - design/tokens.json
+      - docs/protocol/vectors/**
+      - tools/performance-lab/startup_trace.py
+      - .gitattributes
+      - .github/scripts/**
+      - .github/workflows/desktop-windows.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+  TAURI_CLI_VERSION: 2.13.1
+
+jobs:
+  windows:
+    name: Rust checks and the startup trace of the real application
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust toolchain from rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustup show active-toolchain
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: desktop
+          cache-bin: false
+          save-if: ${{ github.ref == 'refs/heads/v2.0.0-AI-agents' }}
+
+      - name: Tests
+        run: cargo test --workspace
+
+      - name: Report the symbolic link tests
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/symbolic-link-tests.txt"
+          cargo test -p wdt-desktop symbolic_link -- --nocapture --test-threads=1 2>&1 | tee "$output"
+          if ! grep --quiet --extended-regexp 'test result: ok\. 3 passed; 0 failed' "$output"; then
+            printf '::error::Exactly three symbolic link tests must run and pass; the test names or the filter changed.\n'
+            exit 1
+          fi
+          if grep --quiet --fixed-strings 'SKIPPED:' "$output"; then
+            reason="$(grep --only-matching --max-count=1 'SKIPPED:.*' "$output")"
+            printf '::warning title=Symbolic link tests were skipped::%s\n' "$reason"
+            printf 'Symbolic link tests were skipped. %s\n' "$reason" >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf 'Symbolic link tests ran: a link at the startup trace path and at the settings path was refused and its target stayed unchanged.\n' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Install Node and the npm cache
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          cache: npm
+          cache-dependency-path: desktop/frontend/package-lock.json
+
+      - name: Install Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install the frontend dependencies
+        working-directory: desktop/frontend
+        run: npm ci
+
+      - name: Restore the Tauri command line tool
+        id: tauri-cli
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-tauri.exe
+          key: cargo-tauri-${{ runner.os }}-${{ env.TAURI_CLI_VERSION }}
+
+      - name: Install the Tauri command line tool
+        if: steps.tauri-cli.outputs.cache-hit != 'true'
+        run: cargo install tauri-cli --version "$TAURI_CLI_VERSION" --locked
+
+      - name: Build the application without bundles
+        run: cargo tauri build --no-bundle
+
+      - name: Test the startup verification script
+        working-directory: .
+        run: python -B -m unittest discover -s .github/scripts/tests
+
+      - name: Start the application and verify its startup trace
+        working-directory: .
+        run: python .github/scripts/verify_startup_trace.py --trace-path "$RUNNER_TEMP/startup-trace.jsonl" --timeout-seconds 120 -- desktop/target/release/wdt-desktop.exe
+
+      - name: Keep the startup trace
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-startup-trace
+          path: ${{ runner.temp }}/startup-trace.jsonl
+          if-no-files-found: ignore
+          retention-days: 7

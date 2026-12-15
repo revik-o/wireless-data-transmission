@@ -91,6 +91,23 @@ mod tests {
         assert!(!target.exists());
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn a_symbolic_link_is_refused_on_windows_and_its_target_stays_untouched() {
+        let directory = empty_directory("windows-symlink");
+        let target = directory.join("target.txt");
+        std::fs::write(&target, "precious").unwrap();
+        let link = directory.join("trace.jsonl");
+        if !crate::WindowsSymbolicLink::create_or_skip(&target, &link) {
+            return;
+        }
+
+        let outcome = StartupTraceFile::open(&link);
+
+        assert!(outcome.is_err());
+        assert_eq!(std::fs::read_to_string(&target).unwrap(), "precious");
+    }
+
     #[cfg(target_os = "linux")]
     #[test]
     fn a_pipe_is_refused_without_blocking() {

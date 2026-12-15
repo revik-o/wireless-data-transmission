@@ -28,7 +28,7 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.5a | wdt-devops-engineer | implementing | `.github/`, `.gitattributes`, `.gitignore`, `#[cfg(windows)]` tests in `desktop/src-tauri/src/` | then code review; commit, push, watch the first CI run with the GitHub CLI; red runs go back to the engineer
+- WP-0.5a | orchestrator | committed, first CI runs being watched | none | record which Windows symlink branch ran (skipped or ran) and the startup-trace result; red runs go back to the devops engineer as WP-0.5a-fix
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -51,7 +51,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | done | see log | 2 code, 2 design rounds, narrow security check; DS1-DS4 medians 118/215/246/434 ms (warm, X11, debug); no CI yet |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c, 0.4f | done | see log | 2 review rounds; baseline DS1-DS4 medians 114/211/242/433 ms (release, Xephyr, software rendering); DS5 0 light frames |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | split | | into 0.5a (push checks), 0.5b (supply chain), 0.5c (extended: bundles, PKGBUILD, emulators, placeholders) |
-| 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | in-progress | | lane E |
+| 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | done | see log | 2 review rounds; first CI run watched after push |
 | 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | todo | | brief additions in Follow-ups (license lists, bans, zbus pair, caniuse-lite, junit) |
 | 0.5c | CI extended checks: bundles, Arch PKGBUILD, emulators, placeholders, CSP smoke | devops | 0.5a | todo | | Arch packaging research done (`docs/research/ARCH_PACKAGING.md`) |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
@@ -133,6 +133,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 ## Log
 
 Newest first. One line per event: date, WP, what happened.
+
+- 2026-12-15: WP-0.5a committed after 2 review rounds: four push workflows (Android, desktop Linux, desktop Windows, style gate), `.gitattributes`, `.idea/` ignored. The silent Windows symlink skip and the missing Playwright browser install were caught in review. Owner question Q-42 (Android CLI with metrics off).
 
 - 2026-12-15: architect batch FU-35 committed: D-63 keeps the hand-written PKGBUILD over the deb (container test recipe recorded), D-58 and PERFORMANCE.md confirm the DS budgets from the first baseline, ANDROID_PLATFORM_MATRIX.md has the measured S4 call results.
 

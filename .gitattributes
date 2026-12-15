@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.bat -text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.icns binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.jar binary
+spikes/**/results/** -text

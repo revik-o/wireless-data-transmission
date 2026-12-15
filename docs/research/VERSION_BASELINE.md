@@ -367,6 +367,24 @@ All rows read from the npm registry. Source [S28]. Checked 2026-12-13.
 | ksni | Unlicense | Public-domain dedication; permissive in effect. Used by the Linux tray (D-44) | None; list it in the third-party notices |
 | GPL or LGPL in any other row | none found | | rquickshare (GPL-3.0) stays out, as decided in D-18 |
 
+## CI actions and runner tools (WP-0.5a)
+
+Pinned by full commit SHA in `.github/workflows/`, with the tag next to each `uses:` line. Checked 2026-12-15 with the GitHub releases API.
+
+| Action or tool | Version | Commit SHA or checksum | Released | Notes |
+|---|---|---|---|---|
+| actions/checkout | v7.0.1 | 3d3c42e5aac5ba805825da76410c181273ba90b1 | 2026-07-20 | `persist-credentials: false` everywhere |
+| actions/setup-java | v6.3.0 | d1374f8ac74474200d16ef8ecee22c7ae7a51880 | 2026-11-14 | Temurin 17 (toolchain) and 21 (daemon) |
+| gradle/actions (setup-gradle) | v6.5.0 | e8fca55a592a1b6a1217db26eec54c8faaf5aceb | 2026-12-11 | `cache-provider: basic`, because the default enhanced cache is proprietary; no build scans |
+| actions/setup-node | v7.2.0 | 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce | 2026-12-02 | Node 26.15.0 |
+| actions/setup-python | v7.1.0 | 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 | 2026-10-22 | Python 3.13 |
+| actions/cache | v6.1.0 | 55cc8345863c7cc4c66a329aec7e433d2d1c52a9 | 2026-06-26 | |
+| Swatinem/rust-cache | v2.9.3 | d1527c8f67ef9af357290475d4af4b0fab8f12e0 | 2026-10-20 | |
+| actions/upload-artifact | v7.0.2 | cf430e030ddbb5b0abf93d22962f4752f3646cd9 | 2026-10-07 | failed-run artifacts kept 7 days |
+| Android cmdline-tools | 24.0 | `commandlinetools-linux-17093898_latest.zip`, sha1 004febf4fc1c08a429c3a8bb9811ce5b48c69652 | | `sdkmanager` hands off to the Android CLI; `~/.androidrc` and `--no-metrics`, opt-out checked in CI (Q-42). The CLI it downloads at run time has no checksum check yet (WP-0.5b) |
+| actionlint (local check only) | 1.7.12 | release checksum verified | | not used in CI yet |
+| Runners | `ubuntu-24.04`, `windows-latest` | | | Ubuntu pinned so apt package names stay stable |
+
 ## Sources
 
 All pages and endpoints below were fetched on 2026-12-13.

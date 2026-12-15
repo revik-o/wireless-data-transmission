@@ -1,0 +1,94 @@
+name: Style gate
+
+on:
+  push:
+    branches:
+      - v2.0.0-AI-agents
+    paths:
+      - "**/*.kt"
+      - "**/*.kts"
+      - "**/*.rs"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "**/*.js"
+      - "**/*.mjs"
+      - "**/*.cjs"
+      - "**/*.html"
+      - "**/*.css"
+      - "**/*.scss"
+      - "**/*.xml"
+      - "**/*.py"
+      - tools/style-gate/**
+      - .github/workflows/style-gate.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "**/*.kt"
+      - "**/*.kts"
+      - "**/*.rs"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "**/*.js"
+      - "**/*.mjs"
+      - "**/*.cjs"
+      - "**/*.html"
+      - "**/*.css"
+      - "**/*.scss"
+      - "**/*.xml"
+      - "**/*.py"
+      - tools/style-gate/**
+      - .github/workflows/style-gate.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  style-gate:
+    name: Comments, implicit it and names
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository with its history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Python and the pip cache
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tools/style-gate/requirements.txt
+
+      - name: Install the grammars
+        run: python -m pip install --requirement tools/style-gate/requirements.txt
+
+      - name: Unit tests of the workflow scripts
+        run: python -B -m unittest discover -s .github/scripts/tests
+
+      - name: Check the files changed by the pushed commits
+        if: github.event_name == 'push'
+        env:
+          BEFORE_COMMIT: ${{ github.event.before }}
+          AFTER_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if ! git cat-file -e "${BEFORE_COMMIT}^{commit}" 2>/dev/null; then
+            python tools/style-gate/style_gate.py check --all
+            exit 0
+          fi
+          changed_list="$RUNNER_TEMP/changed-files.txt"
+          git diff --name-only --diff-filter=ACMR -z "$BEFORE_COMMIT" "$AFTER_COMMIT" > "$changed_list"
+          printf 'Changed files in the push: %s\n' "$(tr -cd '\0' < "$changed_list" | wc -c)"
+          xargs --null --no-run-if-empty --arg-file="$changed_list" python tools/style-gate/style_gate.py check
+
+      - name: Check every tracked file
+        if: github.event_name != 'push'
+        run: python tools/style-gate/style_gate.py check --all
