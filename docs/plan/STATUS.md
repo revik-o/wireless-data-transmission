@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E WP-0.5a (A and B stay idle), docs none
+- In progress by lane: A WP-0.S2b, B WP-0.S3a, E none (WP-0.5a first CI run being watched), docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,6 +28,8 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
+- WP-0.S2b | wdt-android-engineer | implementing | `spikes/S2/android/` | then code review; README results go into docs/research/spike-S2-discovery.md
+- WP-0.S3a | wdt-rust-engineer | implementing | `spikes/S3/desktop/` | then code review; s3-peer commands feed the WP-0.S3b brief
 - WP-0.5a | orchestrator | committed, first CI runs being watched | none | record which Windows symlink branch ran (skipped or ran) and the startup-trace result; red runs go back to the devops engineer as WP-0.5a-fix
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
@@ -59,8 +61,12 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | done | b9fa1b3 | report docs/research/spike-S1-noise.md |
 | 0.S1a | Spike S1: Rust snow peer and Rust throughput | rust | 0.4a | done | d187fa7 | 2 code rounds, security approve |
 | 0.S1b | Spike S1: Kotlin Noise XX on JVM and API 19 | android | 0.3b, 0.S1a peer | done | b9fa1b3 | 2 code rounds, security approve; API 19 ChaCha about 2.8 MiB/s (R1) |
-| 0.S2 | Spike: discovery and local network | android, rust | 0.3, 0.4 | todo | | |
-| 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | todo | | |
+| 0.S2 | Spike: discovery and local network | android, rust | 0.3, 0.4 | split | | into 0.S2a (rust beacons, lane B) and 0.S2b (android, lane A); one shared beacon contract |
+| 0.S2a | Spike S2: Rust beacons on Linux and Windows | rust | 0.4a | todo | | after 0.S3a |
+| 0.S2b | Spike S2: Android discovery sockets and API 37 local network permission | android | 0.3 | in-progress | | lane A |
+| 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | split | | into 0.S3a (rust peer, lane B) and 0.S3b (kotlin JVM and emulators, lane A); one shared wire contract |
+| 0.S3a | Spike S3: Rust throughput peer and Rust-to-Rust numbers | rust | 0.S1a | in-progress | | lane B |
+| 0.S3b | Spike S3: Kotlin JVM and API 19/37 emulators against the Rust peer | android | 0.S3a | todo | | after 0.S2b |
 | 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | split | | into 0.S4a (android), 0.S4b (research: PipeWire telephony, Windows hands-free), 0.S4c (rust mocked bus, after 0.4f) |
 | 0.S4a | Spike S4: Android calls on API 19, 26, 37 | android | 0.3 | done | see log | 2 code rounds; matrix in spikes/S4/android/README.md goes to CALLS.md (architect, FU-27) |
 | 0.S4b | Spike S4: Linux PipeWire telephony and Windows hands-free research | researcher | | done | see log | docs/research/spike-S4-calls.md; Windows stays remote control only; CALLS.md wording for the architect with the S4a matrix |
@@ -133,6 +139,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 ## Log
 
 Newest first. One line per event: date, WP, what happened.
+
+- 2026-12-15: WP-0.S2 and WP-0.S3 split per lane; WP-0.S2b (lane A) and WP-0.S3a (lane B) briefed and started.
 
 - 2026-12-15: WP-0.5a committed after 2 review rounds: four push workflows (Android, desktop Linux, desktop Windows, style gate), `.gitattributes`, `.idea/` ignored. The silent Windows symlink skip and the missing Playwright browser install were caught in review. Owner question Q-42 (Android CLI with metrics off).
 
