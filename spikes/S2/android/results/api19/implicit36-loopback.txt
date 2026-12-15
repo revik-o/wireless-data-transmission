@@ -1,0 +1,21 @@
+WARNING: linker: libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+
+com.revik.wdt.spike.s2.loopback.LoopbackDiscoveryTest:INSTRUMENTATION_STATUS: nonMemberReceivedGroupTraffic=false
+INSTRUMENTATION_STATUS_CODE: 0
+..INSTRUMENTATION_STATUS: loopbackPhaseAccess=sdk=19 targetSdk=36 granted=false blocked=false
+INSTRUMENTATION_STATUS_CODE: 0
+....INSTRUMENTATION_STATUS: multicastQueryAnswerCount=1
+INSTRUMENTATION_STATUS_CODE: 0
+..INSTRUMENTATION_STATUS: broadcastLoopbackSource=10.0.2.15
+INSTRUMENTATION_STATUS_CODE: 0
+..INSTRUMENTATION_STATUS: senderBoundToWifiNetwork=false
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: multicastLoopbackSource=10.0.2.15
+INSTRUMENTATION_STATUS_CODE: 0
+.
+
+Time: 4.077
+
+OK (12 tests)
+
+

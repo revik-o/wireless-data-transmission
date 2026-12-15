@@ -1,0 +1,8 @@
+
+com.revik.wdt.spike.s2.crossemulator.CrossEmulatorTest:.
+
+Time: 4.013
+
+OK (1 test)
+
+

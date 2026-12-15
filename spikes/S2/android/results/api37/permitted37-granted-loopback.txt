@@ -1,0 +1,20 @@
+
+com.revik.wdt.spike.s2.loopback.LoopbackDiscoveryTest:INSTRUMENTATION_STATUS: nonMemberReceivedGroupTraffic=false
+INSTRUMENTATION_STATUS_CODE: 0
+..INSTRUMENTATION_STATUS: loopbackPhaseAccess=sdk=37 targetSdk=37 granted=true blocked=false
+INSTRUMENTATION_STATUS_CODE: 0
+....INSTRUMENTATION_STATUS: multicastQueryAnswerCount=1
+INSTRUMENTATION_STATUS_CODE: 0
+..INSTRUMENTATION_STATUS: broadcastLoopbackSource=10.0.2.15
+INSTRUMENTATION_STATUS_CODE: 0
+..INSTRUMENTATION_STATUS: senderBoundToWifiNetwork=true
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: multicastLoopbackSource=10.0.2.16
+INSTRUMENTATION_STATUS_CODE: 0
+.
+
+Time: 4.049
+
+OK (12 tests)
+
+

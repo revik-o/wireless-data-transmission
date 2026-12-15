@@ -1,0 +1,26 @@
+
+com.revik.wdt.spike.s2.localnetwork.LocalNetworkPermissionTest:INSTRUMENTATION_STATUS: accessState=sdk=37 targetSdk=37 granted=false blocked=true
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: receiverBindAndJoin=sdk=37 targetSdk=37 granted=false blocked=true ok
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: broadcastSend=sdk=37 targetSdk=37 granted=false blocked=true java.io.IOException: sendto failed: EPERM (Operation not permitted)
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: unicastSendToLanHost=sdk=37 targetSdk=37 granted=false blocked=true java.io.IOException: sendto failed: EPERM (Operation not permitted)
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: inboundHostUnicast=sdk=37 targetSdk=37 granted=false blocked=true null
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: tcpConnectToLanHost=sdk=37 targetSdk=37 granted=false blocked=true java.net.SocketTimeoutException: failed to connect to /10.0.2.2 (port 5554) from /10.0.2.16 (port 56134) after 2000ms
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: unicastSendToOwnAddress=ok
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: loopbackDelivered=sdk=37 targetSdk=37 granted=false blocked=true send=java.io.IOException: sendto failed: EPERM (Operation not permitted) delivered=false
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: multicastSend=sdk=37 targetSdk=37 granted=false blocked=true java.io.IOException: sendto failed: EPERM (Operation not permitted)
+INSTRUMENTATION_STATUS_CODE: 0
+.
+
+Time: 7.563
+
+OK (9 tests)
+
+

@@ -1,0 +1,4 @@
+answered kind=- deviceName=- from=127.0.0.1 count=2
+received kind=beacon deviceName=via-broadcast from=127.0.0.1 count=1
+received kind=beacon deviceName=via-unicast from=127.0.0.1 count=1
+received kind=query deviceName=- from=127.0.0.1 count=2

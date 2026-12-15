@@ -1,0 +1,27 @@
+WARNING: linker: libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+
+com.revik.wdt.spike.s2.localnetwork.LocalNetworkPermissionTest:INSTRUMENTATION_STATUS: accessState=sdk=19 targetSdk=36 granted=false blocked=false
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: receiverBindAndJoin=sdk=19 targetSdk=36 granted=false blocked=false ok
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: broadcastSend=sdk=19 targetSdk=36 granted=false blocked=false ok
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: unicastSendToLanHost=sdk=19 targetSdk=36 granted=false blocked=false ok
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: inboundHostUnicast=sdk=19 targetSdk=36 granted=false blocked=false /10.0.2.2:54298
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: tcpConnectToLanHost=sdk=19 targetSdk=36 granted=false blocked=false ok
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: unicastSendToOwnAddress=ok
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: loopbackDelivered=sdk=19 targetSdk=36 granted=false blocked=false send=ok delivered=true
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: multicastSend=sdk=19 targetSdk=36 granted=false blocked=false ok
+INSTRUMENTATION_STATUS_CODE: 0
+.
+
+Time: 0.452
+
+OK (9 tests)
+
+

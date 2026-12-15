@@ -64,7 +64,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S1b | Spike S1: Kotlin Noise XX on JVM and API 19 | android | 0.3b, 0.S1a peer | done | b9fa1b3 | 2 code rounds, security approve; API 19 ChaCha about 2.8 MiB/s (R1) |
 | 0.S2 | Spike: discovery and local network | android, rust | 0.3, 0.4 | split | | into 0.S2a (rust beacons, lane B) and 0.S2b (android, lane A); one shared beacon contract |
 | 0.S2a | Spike S2: Rust beacons on Linux and Windows | rust | 0.4a | in-progress | | lane B |
-| 0.S2b | Spike S2: Android discovery sockets and API 37 local network permission | android | 0.3 | in-review | | lane A; code review only, security review skipped for spike code (no shipped surface, real beacon security is Phase 1) |
+| 0.S2b | Spike S2: Android discovery sockets and API 37 local network permission | android | 0.3 | done | see log | 2 review rounds; security review skipped for spike code (no shipped surface, real beacon security is Phase 1). API 37 without ACCESS_LOCAL_NETWORK: UDP EPERM, TCP silent timeout, inbound silently dropped |
 | 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | split | | into 0.S3a (rust peer, lane B) and 0.S3b (kotlin JVM and emulators, lane A); one shared wire contract |
 | 0.S3a | Spike S3: Rust throughput peer and Rust-to-Rust numbers | rust | 0.S1a | done | see log | 2 review rounds; recommends 8 MiB chunks, 2 streams (up to 4), flush per acknowledgement batch sized in bytes after Android results; D-07, D-26 unchanged |
 | 0.S3b | Spike S3: Kotlin JVM and API 19/37 emulators against the Rust peer | android | 0.S3a | todo | | after 0.S2b |
@@ -140,6 +140,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 ## Log
 
 Newest first. One line per event: date, WP, what happened.
+
+- 2026-12-15: WP-0.S2b committed after 2 review rounds. Android 17 without the local network permission: UDP sends fail with EPERM, TCP times out silently, inbound is dropped silently; the app must check the permission up front. The spike-S2-discovery.md research note is written after WP-0.S2a.
 
 - 2026-12-15: WP-0.S3a committed after 2 review rounds. Durable localhost throughput is about 830 MiB/s on 2 streams; the digest pass is excluded from timing; the batch size is to be set in bytes after S3b.
 

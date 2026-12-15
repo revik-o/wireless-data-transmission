@@ -1,0 +1,26 @@
+
+com.revik.wdt.spike.s2.localnetwork.LocalNetworkPermissionTest:INSTRUMENTATION_STATUS: accessState=sdk=37 targetSdk=37 granted=true blocked=false
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: receiverBindAndJoin=sdk=37 targetSdk=37 granted=true blocked=false ok
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: broadcastSend=sdk=37 targetSdk=37 granted=true blocked=false ok
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: unicastSendToLanHost=sdk=37 targetSdk=37 granted=true blocked=false ok
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: inboundHostUnicast=sdk=37 targetSdk=37 granted=true blocked=false /10.0.2.2:47249
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: tcpConnectToLanHost=sdk=37 targetSdk=37 granted=true blocked=false ok
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: unicastSendToOwnAddress=ok
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: loopbackDelivered=sdk=37 targetSdk=37 granted=true blocked=false send=ok delivered=true
+INSTRUMENTATION_STATUS_CODE: 0
+.INSTRUMENTATION_STATUS: multicastSend=sdk=37 targetSdk=37 granted=true blocked=false ok
+INSTRUMENTATION_STATUS_CODE: 0
+.
+
+Time: 0.273
+
+OK (9 tests)
+
+
