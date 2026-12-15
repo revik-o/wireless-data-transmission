@@ -73,6 +73,20 @@ describe('TauriIpcTransport', () => {
     expect(received).toEqual([{ transferIdentifier: 'one' }]);
   });
 
+  test('listenWithRegistration reports the registration before any event', async () => {
+    mockIPC(() => null, { shouldMockEvents: true });
+    const signals: unknown[] = [];
+    const subscription = tauriIpcTransport
+      .listenWithRegistration<number>('transfer-state-changed')
+      .subscribe((signal) => signals.push(signal));
+
+    await vi.waitFor(() => expect(signals).toEqual([{ kind: 'registered' }]));
+    await emit('transfer-state-changed', 7);
+    subscription.unsubscribe();
+
+    expect(signals).toEqual([{ kind: 'registered' }, { kind: 'event', payload: 7 }]);
+  });
+
   test('listen stops delivering after the subscription ends', async () => {
     mockIPC(() => null, { shouldMockEvents: true });
     const received: unknown[] = [];

@@ -4,16 +4,16 @@ import { LanguagePicker } from './language-picker';
 import { PageReloader } from './page-reloader';
 
 describe('LanguagePicker', () => {
-  let reloadCount: number;
+  const reloadedLanguages: string[] = [];
 
   async function render(localeIdentifier: string): Promise<HTMLElement> {
-    reloadCount = 0;
+    reloadedLanguages.length = 0;
     TestBed.configureTestingModule({
       providers: [
         { provide: LOCALE_ID, useValue: localeIdentifier },
         {
           provide: PageReloader,
-          useValue: { reloadWithoutLanguageParameter: () => (reloadCount += 1) },
+          useValue: { reloadWithLanguage: (language: string) => reloadedLanguages.push(language) },
         },
       ],
     });
@@ -21,10 +21,6 @@ describe('LanguagePicker', () => {
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
-
-  afterEach(() => {
-    window.localStorage.clear();
-  });
 
   test('lists every language under its own name with the current one selected', async () => {
     const element = await render('uk');
@@ -47,14 +43,13 @@ describe('LanguagePicker', () => {
     expect(label.control).toBe(element.querySelector('select'));
   });
 
-  test('choosing a language stores it and reloads the page', async () => {
+  test('choosing a language reloads the page with that language', async () => {
     const element = await render('en');
     const select = element.querySelector('select') as HTMLSelectElement;
 
     select.value = 'ru';
     select.dispatchEvent(new Event('change'));
 
-    expect(window.localStorage.getItem('wdt.language')).toBe('ru');
-    expect(reloadCount).toBe(1);
+    expect(reloadedLanguages).toEqual(['ru']);
   });
 });

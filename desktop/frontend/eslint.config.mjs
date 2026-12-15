@@ -48,7 +48,7 @@ export default defineConfig(
           checkText: true,
           checkAttributes: true,
           requireDescription: false,
-          ignoreAttributes: ['data-testid', 'aria-labelledby'],
+          ignoreAttributes: ['data-testid', 'data-tauri-drag-region', 'aria-labelledby'],
         },
       ],
     },

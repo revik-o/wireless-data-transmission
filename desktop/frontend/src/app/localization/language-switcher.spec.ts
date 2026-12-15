@@ -4,25 +4,21 @@ import { LanguageSwitcher } from './language-switcher';
 import { PageReloader } from './page-reloader';
 
 describe('LanguageSwitcher', () => {
-  let reloadCount: number;
+  const reloadedLanguages: string[] = [];
 
   function configure(localeIdentifier: string): LanguageSwitcher {
-    reloadCount = 0;
+    reloadedLanguages.length = 0;
     TestBed.configureTestingModule({
       providers: [
         { provide: LOCALE_ID, useValue: localeIdentifier },
         {
           provide: PageReloader,
-          useValue: { reloadWithoutLanguageParameter: () => (reloadCount += 1) },
+          useValue: { reloadWithLanguage: (language: string) => reloadedLanguages.push(language) },
         },
       ],
     });
     return TestBed.inject(LanguageSwitcher);
   }
-
-  afterEach(() => {
-    window.localStorage.clear();
-  });
 
   test('reports the language of the current locale', () => {
     expect(configure('ru').currentLanguage).toBe('ru');
@@ -32,12 +28,11 @@ describe('LanguageSwitcher', () => {
     expect(configure('de').currentLanguage).toBe('en');
   });
 
-  test('switching stores the language and reloads the page once', () => {
+  test('switching reloads the page once with the chosen language', () => {
     const languageSwitcher = configure('en');
 
     languageSwitcher.switchTo('uk');
 
-    expect(window.localStorage.getItem('wdt.language')).toBe('uk');
-    expect(reloadCount).toBe(1);
+    expect(reloadedLanguages).toEqual(['uk']);
   });
 });

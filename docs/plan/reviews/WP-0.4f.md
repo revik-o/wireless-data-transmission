@@ -70,3 +70,41 @@ Checks: the style gate is clean, 150 Vitest tests pass, lint passes, `cargo test
 ## Orchestrator decision, round 1
 
 Uncaught errors are reported only until `applicationBootstrapped`, and only the first one (D-57 point 10 outranks the brief's "before ready"). After bootstrap, the Rust watchdog and the readiness view handle a stuck start.
+
+## wdt-design-reviewer, round 2 (confirmation)
+
+Verdict: APPROVE
+
+All round 1 findings are resolved: no scrollbar; the Close button is the `accent.primary` pill, and "Закрити" fits; the text colors, the `title.large` heading and the font stack match the tokens in `styles.scss` and `index.html`. The focus color is amber.400. The 14 px lockup padding is accepted because it keeps the reference position. Remaining non-token values in `styles.scss` (accent, surface, border, danger, the 6 px radius) are not used by WP-0.4f surfaces and go to WP-0.6. Inter bundling stays a design gap.
+
+## wdt-code-reviewer, round 2 (confirmation)
+
+Verdict: APPROVE
+
+Fixed:
+- The readiness query waits for the `registered` signal, which Tauri's `listen()` resolves after Rust registers the listener.
+- `catchError` comes before `scan`.
+- The late-registration tests pass.
+- The bootstrap-failure e2e test passes.
+- First error only, until bootstrap; listeners are removed on both paths.
+- The handover is one-shot, with a test.
+
+Non-blocking (FU-32):
+- `startup-handover.spec.ts:180`: a `waitForTimeout(500)` negative check (Vitest already proves the rule).
+- `:160-168`: the chunk matcher depends on dev-build chunk contents.
+- `startup-reporter.spec.ts:49`: the test name still says "interactive".
+
+Checks: the style gate is clean (89 files), 162 Vitest tests pass, and the startup-handover e2e passes 10 of 10.
+
+## wdt-security-reviewer, narrow check (freezePrototype, CSP, IPC, capabilities)
+
+Verdict: APPROVE
+
+- **CSP:** the release CSP is unchanged and has no `'unsafe-inline'`. Styles get Tauri's nonce through `ngCspNonce`, and `index.html` has no scripts, inline style attributes or remote URLs.
+- **IPC text and limits:** all free text goes to Rust `DiagnosticText`. There is one failure report at most, before bootstrap. Marks and CSP reports are bounded by the 256-entry Rust cap.
+- **Capabilities:** `main-window.json` is unchanged. The window controls use only the existing permissions, and `close()` keeps the D-61 geometry saver.
+
+Non-blocking:
+- Optionally cut the failure text at about 1 KiB in the frontend.
+- Confirm `npm audit`: the orchestrator ran it on 2026-12-15 with 0 vulnerabilities.
+- WP-0.5 smoke check: the served release CSP has a `'nonce-'` in `style-src` and no `'unsafe-inline'`.

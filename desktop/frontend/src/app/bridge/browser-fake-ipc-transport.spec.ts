@@ -48,6 +48,17 @@ describe('BrowserFakeIpcTransport', () => {
     expect(received).toEqual([1, 2]);
   });
 
+  test('listenWithRegistration reports the registration first and then the payloads', () => {
+    const received: unknown[] = [];
+    browserFakeIpcTransport
+      .listenWithRegistration<number>('numbers')
+      .subscribe((signal) => received.push(signal));
+
+    browserFakeIpcTransport.publish('numbers', 1);
+
+    expect(received).toEqual([{ kind: 'registered' }, { kind: 'event', payload: 1 }]);
+  });
+
   test('listen only delivers payloads of the requested event', () => {
     const received: number[] = [];
     browserFakeIpcTransport.listen<number>('first').subscribe((payload) => received.push(payload));

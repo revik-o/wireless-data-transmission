@@ -1,0 +1,16 @@
+<main class="startup-failure" aria-labelledby="startup-failure-heading">
+  <h1 id="startup-failure-heading" i18n="@@startupFailureHeading"
+    >The application could not start</h1
+  >
+  <p class="reason"
+    ><span i18n="@@startupFailureReason">The desktop engine reported this error code:</span>
+    <code data-testid="startup-failure-code">{{ errorCode() }}</code></p
+  >
+  <button
+    type="button"
+    class="close-action"
+    (click)="closeApplication()"
+    i18n="@@closeApplicationAction"
+    >Close</button
+  >
+</main>

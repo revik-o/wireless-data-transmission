@@ -1,0 +1,36 @@
+<header class="title-bar" data-tauri-drag-region="deep" (mousedown)="handleMouseDown($event)">
+  <div class="lockup">
+    <wdt-logo-mark />
+    <span class="lockup-name">{{ productAbbreviation }}</span>
+  </div>
+
+  <div class="window-buttons">
+    <button
+      type="button"
+      class="window-button"
+      (click)="minimize()"
+      i18n-aria-label="@@minimizeWindowLabel"
+      aria-label="Minimize"
+    >
+      <wdt-icon name="minimize" />
+    </button>
+    <button
+      type="button"
+      class="window-button"
+      (click)="toggleMaximize()"
+      i18n-aria-label="@@maximizeWindowLabel"
+      aria-label="Maximize"
+    >
+      <wdt-icon name="maximize" />
+    </button>
+    <button
+      type="button"
+      class="window-button close-button"
+      (click)="close()"
+      i18n-aria-label="@@closeWindowLabel"
+      aria-label="Close window"
+    >
+      <wdt-icon name="close" />
+    </button>
+  </div>
+</header>

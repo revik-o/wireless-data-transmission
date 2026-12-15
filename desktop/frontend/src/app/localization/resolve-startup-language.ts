@@ -8,12 +8,9 @@ function languageSubtag(languageTag: string): string {
 export function resolveStartupLanguage(
   languageEnvironment: LanguageEnvironment,
 ): SupportedLanguage {
-  const { requestedLanguageParameter, storedLanguage, browserLanguages } = languageEnvironment;
+  const { requestedLanguageParameter, browserLanguages } = languageEnvironment;
   if (isSupportedLanguage(requestedLanguageParameter)) {
     return requestedLanguageParameter;
-  }
-  if (storedLanguage !== null) {
-    return storedLanguage;
   }
   const browserLanguage = browserLanguages.map(languageSubtag).find(isSupportedLanguage);
   return browserLanguage ?? 'en';

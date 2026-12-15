@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-15
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.4e (after 0.4f, lane E), WP-0.S2, WP-0.S3, WP-0.S5, WP-0.S6, WP-0.S4c (after 0.4f); WP-0.5 needs the GitHub CLI login (Q-21) to watch CI
+- Next ready: WP-0.4e (lane E, test), WP-0.S2, WP-0.S3, WP-0.S5, WP-0.S6, WP-0.S4c; WP-0.5 needs the GitHub CLI login (Q-21) to watch CI
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B WP-0.4f, E none, docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 - The GitHub CLI is installed but not logged in (Q-21): CI cannot be watched until the owner logs in; no CI exists before WP-0.5 anyway.
 
@@ -27,7 +27,6 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.4f | wdt-angular-engineer | fix round 1 running (code: readiness listen race, bootstrap-failure e2e, first-error-only until bootstrapped; design: overflow, Close button, text colors, heading, font stack) | `desktop/frontend/`, `desktop/src-tauri/tauri.conf.json` (`freezePrototype`), `docs/plan/reviews/WP-0.4f.md` | then confirmation round with code and design reviewers, narrow security check, commit; engineer lessons (i18n lint on SVG attributes, `git add -N`, guard reads `2>&1` as a path)
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -45,7 +44,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |
 | 0.4c | Desktop skeleton: Tauri app, D-57 startup order, IPC round trip | rust | 0.4a, 0.4b, 0.4d | done | 69d4957 | 3 code rounds, 3 security rounds (last narrow); D-59 point 7 corrected on the way; no CI yet |
 | 0.3c | detekt type resolution in the Android gate (was FU-22) | android | 0.3, 0.3b | done | see log | 1 review round; follow-ups FU-30 |
-| 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | in-progress | | lane B; brief amended for D-62 `freezePrototype` and the Tauri CLI |
+| 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | done | see log | 2 code, 2 design rounds, narrow security check; DS1-DS4 medians 118/215/246/434 ms (warm, X11, debug); no CI yet |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c | todo | | |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
@@ -128,6 +127,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: WP-0.4f committed after 2 code and 2 design rounds and a narrow security check: in-window splash, no light frame in 10 recorded starts, DS1 to DS4 within the warm budgets, `freezePrototype` on with 0 CSP violations. The readiness listen race and the untested bootstrap-failure report cost one round (lesson added).
+
 - 2026-12-15: WP-0.3c committed after 1 review round: `check` and the CLAUDE.md static command now run type-resolved detekt (`detektMain detektTest`); 8 newly visible findings fixed.
 
 - 2026-12-15: WP-0.4c committed (69d4957) after 3 code and 3 security rounds (the last ones were confirmation rounds). The wrong `/proc/uptime` rule in D-59 point 7 cost one round (lesson added). WP-0.4f brief amended (D-62 `freezePrototype`, Tauri CLI install) and started.
@@ -174,6 +175,9 @@ Newest first. One line per event: date, WP, what happened.
 - 2026-12-13: Planning kit installed on `v2.0.0-AI-agents`.
 
 ## Follow-ups
+
+- FU-32 (lane B, small, batch with the next frontend WP): `startup-handover.spec.ts:180` drops the `waitForTimeout(500)` negative check; `:160-168` chunk matcher depends on dev-build chunk contents; `startup-reporter.spec.ts:49` test name says "interactive" instead of "bootstrapped"; optional 1 KiB cut of the failure text in `describe-startup-failure.ts`.
+- WP-0.5 brief additions from WP-0.4f: smoke check that the served release CSP has a `'nonce-'` in `style-src` and no `'unsafe-inline'`; run `npm audit` (0 vulnerabilities on 2026-12-15).
 
 - FU-31 (WP-3.2 Rust command plus the WP-3.x frontend): D-57 point 7, a language change saves the setting. WP-0.4f removed the `localStorage` stand-in, so the choice lasts for the session only until a save-language command exists.
 - FU-2 additions from the WP-0.4f design review: no Figma frames for the splash, slow-start line and startup failure view; no focus-ring token or focus-state reference; no title bar height token (42 px measured); logo SVG (G11, a zigzag stroke, not a bolt) and bundled Inter and JetBrains Mono missing; no restore (maximized) control icon. WP-0.6 replaces the hand-written WP-0.4c colors (surface, surface-raised, border, danger, placeholder button); WP-3.1 adds the version badge.

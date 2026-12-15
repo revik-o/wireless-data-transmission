@@ -2,12 +2,91 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="dark" />
     <title>Wireless Data Transmission</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #0d0d0f;
+      }
+      #startup-splash {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        background: #0d0d0f;
+        color: #f5f5f7;
+        font-family: Inter, Roboto, sans-serif;
+        transition: opacity 150ms linear;
+      }
+      #startup-splash[data-state='dismissing'] {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #startup-splash-title-bar {
+        flex: none;
+        height: 42px;
+        background: #0d0d0f;
+      }
+      #startup-splash-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding-bottom: 42px;
+      }
+      #startup-splash-name {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 28px;
+        letter-spacing: -0.2px;
+      }
+      #startup-splash-status {
+        margin: 0;
+        min-height: 20px;
+        font-size: 14px;
+        line-height: 20px;
+        color: #8e8e9a;
+      }
+    </style>
   </head>
   <body>
-    <wdt-application-root></wdt-application-root>
+    <div id="startup-splash">
+      <div id="startup-splash-title-bar" data-tauri-drag-region="deep"></div>
+      <div id="startup-splash-body" data-tauri-drag-region="deep">
+        <svg
+          width="72"
+          height="72"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="12" fill="#ebebef" />
+          <path
+            d="M12.5 8L8.5 13.25H11.5L11 17L15 11.75H12L12.5 8Z"
+            stroke="#0d0d0f"
+            stroke-width="0.875"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <p id="startup-splash-name">Wireless Data Transmission</p>
+        <p id="startup-splash-status" role="status"></p>
+      </div>
+    </div>
+    <wdt-application-root ngCspNonce="__TAURI_STYLE_NONCE__"></wdt-application-root>
   </body>
 </html>

@@ -44,7 +44,7 @@ for (const expectation of languageExpectations) {
     );
     await expect(page.locator('html')).toHaveAttribute('lang', expectation.language);
 
-    await page.getByRole('button').click();
+    await page.getByRole('main').getByRole('button').click();
 
     await expect(page.getByTestId('transfer-state')).toHaveText(expectation.completedState);
     await expect(page.getByTestId('transfer-item-count')).toHaveText(expectation.itemCount);
@@ -61,11 +61,16 @@ test('choosing a language in the picker reloads the application in that language
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('Тестова передача');
 });
 
-test('the language picker and the fake transfer button work with the keyboard only', async ({
+test('the window buttons, the language picker and the fake transfer button work with the keyboard only', async ({
   page,
 }) => {
   await page.goto('/?language=ru');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  for (const windowButtonName of ['Свернуть', 'Развернуть', 'Закрыть окно']) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: windowButtonName })).toBeFocused();
+  }
 
   await page.keyboard.press('Tab');
   await expect(page.getByRole('combobox', { name: 'Язык' })).toBeFocused();

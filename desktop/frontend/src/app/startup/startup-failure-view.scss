@@ -1,0 +1,42 @@
+.startup-failure {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-large);
+  min-height: calc(100vh - var(--title-bar-height));
+  padding: var(--space-extra-large);
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+  letter-spacing: -0.0125rem;
+}
+
+.reason {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+code {
+  margin-inline-start: var(--space-small);
+  color: var(--color-text-primary);
+}
+
+.close-action {
+  padding: var(--space-small) 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-accent-primary);
+  color: var(--color-accent-on-primary);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  cursor: pointer;
+}

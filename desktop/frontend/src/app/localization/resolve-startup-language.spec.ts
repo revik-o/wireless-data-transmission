@@ -3,7 +3,6 @@ import { resolveStartupLanguage } from './resolve-startup-language';
 
 const emptyEnvironment: LanguageEnvironment = {
   requestedLanguageParameter: null,
-  storedLanguage: null,
   browserLanguages: [],
 };
 
@@ -21,21 +20,11 @@ describe('resolveStartupLanguage', () => {
     expect(language).toBe('uk');
   });
 
-  test('prefers the stored language over the browser language', () => {
-    const language = resolveStartupLanguage({
-      ...emptyEnvironment,
-      storedLanguage: 'ru',
-      browserLanguages: ['uk'],
-    });
-
-    expect(language).toBe('ru');
-  });
-
-  test('prefers the requested language parameter over the stored language', () => {
+  test('prefers the requested language parameter over the browser language', () => {
     const language = resolveStartupLanguage({
       ...emptyEnvironment,
       requestedLanguageParameter: 'uk',
-      storedLanguage: 'ru',
+      browserLanguages: ['ru'],
     });
 
     expect(language).toBe('uk');
@@ -45,7 +34,7 @@ describe('resolveStartupLanguage', () => {
     const language = resolveStartupLanguage({
       ...emptyEnvironment,
       requestedLanguageParameter: 'fr',
-      storedLanguage: 'ru',
+      browserLanguages: ['ru'],
     });
 
     expect(language).toBe('ru');

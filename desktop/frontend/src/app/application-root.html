@@ -1,0 +1,8 @@
+<wdt-title-bar />
+<div class="application-content">
+  @if (backendIsReady()) {
+    <router-outlet (activate)="startupHandover.firstScreenActivated()" />
+  } @else if (failureErrorCode(); as errorCode) {
+    <wdt-startup-failure-view [errorCode]="errorCode" />
+  }
+</div>

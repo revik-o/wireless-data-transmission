@@ -17,22 +17,22 @@ describe('PageReloader', () => {
     return { pageReloader: TestBed.inject(PageReloader), replacedUrls };
   }
 
-  test('drops the language parameter so the stored language wins after the reload', () => {
+  test('sets the language parameter and keeps the other parameters', () => {
     const { pageReloader, replacedUrls } = createPageReloader(
       'http://localhost:4200/?language=en&view=one',
     );
 
-    pageReloader.reloadWithoutLanguageParameter();
+    pageReloader.reloadWithLanguage('uk');
 
-    expect(replacedUrls).toEqual(['http://localhost:4200/?view=one']);
+    expect(replacedUrls).toEqual(['http://localhost:4200/?language=uk&view=one']);
   });
 
-  test('reloads the same address when there is no language parameter', () => {
+  test('adds the language parameter when the address has none', () => {
     const { pageReloader, replacedUrls } = createPageReloader('http://localhost:4200/');
 
-    pageReloader.reloadWithoutLanguageParameter();
+    pageReloader.reloadWithLanguage('ru');
 
-    expect(replacedUrls).toEqual(['http://localhost:4200/']);
+    expect(replacedUrls).toEqual(['http://localhost:4200/?language=ru']);
   });
 
   test('throws when the document has no window', () => {
@@ -41,7 +41,7 @@ describe('PageReloader', () => {
     });
     const pageReloader = TestBed.inject(PageReloader);
 
-    expect(() => pageReloader.reloadWithoutLanguageParameter()).toThrow(
+    expect(() => pageReloader.reloadWithLanguage('en')).toThrow(
       'The page cannot be reloaded without a browser window',
     );
   });

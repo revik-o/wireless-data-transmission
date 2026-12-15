@@ -10,12 +10,22 @@ import { createApplicationConfiguration } from './create-application-configurati
 import { PlaceholderScreen } from './placeholder/placeholder-screen';
 import { loadTranslationsFor } from './localization/load-translations-for';
 import { startApplication } from './start-application';
+import { StartupReporter } from './startup/startup-reporter';
+import { RecordingIpcTransport } from '../testing/recording-ipc-transport';
 
 function translatedLanguageLabel(): string {
   return $localize`:@@languagePickerLabel:Language`;
 }
 
 describe('startApplication in Russian', () => {
+  let recordingIpcTransport: RecordingIpcTransport;
+  let startupReporter: StartupReporter;
+
+  beforeEach(() => {
+    recordingIpcTransport = new RecordingIpcTransport();
+    startupReporter = new StartupReporter(recordingIpcTransport);
+  });
+
   beforeAll(() => {
     window.history.replaceState(null, '', '/?language=ru');
   });
@@ -29,17 +39,30 @@ describe('startApplication in Russian', () => {
     clearTranslations();
     const labelsSeenAtBootstrap: string[] = [];
 
-    await startApplication(window, async () => {
+    await startApplication(window, startupReporter, async () => {
       labelsSeenAtBootstrap.push(translatedLanguageLabel());
     });
 
     expect(labelsSeenAtBootstrap).toEqual(['Язык']);
   });
 
+  test('reports the translations mark before and the bootstrap mark after the bootstrap', async () => {
+    let reportsSeenAtBootstrap = -1;
+
+    await startApplication(window, startupReporter, async () => {
+      reportsSeenAtBootstrap = recordingIpcTransport.invocations.length;
+    });
+
+    expect(reportsSeenAtBootstrap).toBe(1);
+    expect(
+      recordingIpcTransport.invocations.map((invocation) => invocation.argument['mark']),
+    ).toEqual(['translationsLoaded', 'applicationBootstrapped']);
+  });
+
   test('passes the resolved language to the bootstrap', async () => {
     const languages: string[] = [];
 
-    await startApplication(window, async (language) => {
+    await startApplication(window, startupReporter, async (language) => {
       languages.push(language);
     });
 
@@ -50,8 +73,11 @@ describe('startApplication in Russian', () => {
     const rootElement = document.createElement('wdt-application-root');
     document.body.appendChild(rootElement);
 
-    const bootstrappedApplication = await startApplication(window, (language) =>
-      bootstrapApplication(ApplicationRoot, createApplicationConfiguration(language)),
+    const bootstrappedApplication = await startApplication(window, startupReporter, (language) =>
+      bootstrapApplication(
+        ApplicationRoot,
+        createApplicationConfiguration(language, startupReporter),
+      ),
     );
     await bootstrappedApplication.whenStable();
     (rootElement.querySelector('button.primary-action') as HTMLButtonElement).click();

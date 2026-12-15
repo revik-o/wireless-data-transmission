@@ -9,6 +9,13 @@
     "transferStateLabel": "{VAR_SELECT, select, queued {У черзі} inProgress {Виконується} completed {Завершено} failed {Помилка} other {Передач ще немає}}",
     "transferItemCount": "{VAR_PLURAL, plural, =0 {Немає файлів} one {{INTERPOLATION} файл} few {{INTERPOLATION} файли} many {{INTERPOLATION} файлів} other {{INTERPOLATION} файлу}}",
     "sendFailureMessage": "Рушій застосунку для комп’ютера відхилив запит.",
-    "stateStreamFailureMessage": "Оновлення передачі більше не надходять."
+    "stateStreamFailureMessage": "Оновлення передачі більше не надходять.",
+    "startupFailureHeading": "Не вдалося запустити застосунок",
+    "startupFailureReason": "Рушій застосунку для комп’ютера повідомив код помилки:",
+    "closeApplicationAction": "Закрити",
+    "startingNotice": "Запуск…",
+    "minimizeWindowLabel": "Згорнути",
+    "maximizeWindowLabel": "Розгорнути",
+    "closeWindowLabel": "Закрити вікно"
   }
 }

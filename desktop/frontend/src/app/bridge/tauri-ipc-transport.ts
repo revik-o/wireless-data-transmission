@@ -4,6 +4,7 @@ import { listen } from '@tauri-apps/api/event';
 import { Observable } from 'rxjs';
 import { IpcArgument, IpcTransport } from './ipc-transport';
 import { IpcError } from './ipc-error';
+import { IpcListenSignal, payloadsOf } from './ipc-listen-signal';
 
 @Injectable({ providedIn: 'root' })
 export class TauriIpcTransport implements IpcTransport {
@@ -16,11 +17,18 @@ export class TauriIpcTransport implements IpcTransport {
   }
 
   listen<Payload>(eventName: string): Observable<Payload> {
-    return new Observable<Payload>((subscriber) => {
+    return payloadsOf(this.listenWithRegistration<Payload>(eventName));
+  }
+
+  listenWithRegistration<Payload>(eventName: string): Observable<IpcListenSignal<Payload>> {
+    return new Observable<IpcListenSignal<Payload>>((subscriber) => {
       const unlistenRegistration = listen<Payload>(eventName, (event) =>
-        subscriber.next(event.payload),
+        subscriber.next({ kind: 'event', payload: event.payload }),
       );
-      unlistenRegistration.catch((cause) => subscriber.error(IpcError.fromCause(eventName, cause)));
+      unlistenRegistration.then(
+        () => subscriber.next({ kind: 'registered' }),
+        (cause) => subscriber.error(IpcError.fromCause(eventName, cause)),
+      );
       return () => {
         void unlistenRegistration.then(
           (unlisten) => unlisten(),

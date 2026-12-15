@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Observable, Subject, throwError } from 'rxjs';
+import { Observable, Subject, map, startWith, throwError } from 'rxjs';
 import { IpcArgument, IpcTransport } from './ipc-transport';
 import { IpcError } from './ipc-error';
+import { IpcListenSignal } from './ipc-listen-signal';
 
 export type FakeCommandHandler = (argument: IpcArgument) => unknown;
 export type FakeStreamProducer = (argument: IpcArgument) => Observable<unknown>;
@@ -44,6 +45,13 @@ export class BrowserFakeIpcTransport implements IpcTransport {
 
   listen<Payload>(eventName: string): Observable<Payload> {
     return this.eventSubjectFor(eventName).asObservable() as Observable<Payload>;
+  }
+
+  listenWithRegistration<Payload>(eventName: string): Observable<IpcListenSignal<Payload>> {
+    return this.listen<Payload>(eventName).pipe(
+      map((payload): IpcListenSignal<Payload> => ({ kind: 'event', payload })),
+      startWith<IpcListenSignal<Payload>>({ kind: 'registered' }),
+    );
   }
 
   stream<Message>(commandName: string, argument: IpcArgument = {}): Observable<Message> {

@@ -16,3 +16,7 @@ One line per lesson: date, area, what went wrong or what worked, and what to do 
 - A decision that prescribes a test must name the exact clock or file semantics: D-59 point 7 compared CLOCK_MONOTONIC with `/proc/uptime` (CLOCK_BOOTTIME, counts suspend), which fails on any machine that has slept; CI runners never sleep, so only a reviewer caught it (WP-0.4c, one extra round).
 - Rust integration-test helpers go in `tests/support/` and return `Result`; `allow-unwrap-in-tests` does not cover them (WP-0.4c).
 - detekt 2.0 alpha: the plain `detekt` task has no type resolution and silently skips rules such as `ForbiddenMethodCall`; the Android gate runs `detektMain detektTest` (WP-0.3c).
+- Angular's i18n lint flags static SVG attributes such as `d` and `stroke-linecap`; bind `[attr.d]` and put stroke styles in SCSS (WP-0.4f).
+- Engineers mark new files with `git add -N` so the lane report has no `??` lines (WP-0.4f).
+- The branch guard reads `2>&1` after a git command as a redirect to a file named `2`; drop the redirect or run the command without it (WP-0.4f).
+- Tauri event `listen` and command `invoke` are both async; query state only after the listen registration resolves, or an event can be lost between them (WP-0.4f).

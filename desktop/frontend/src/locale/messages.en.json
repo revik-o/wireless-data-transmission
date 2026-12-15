@@ -9,6 +9,13 @@
     "transferStateLabel": "{VAR_SELECT, select, queued {Queued} inProgress {In progress} completed {Completed} failed {Failed} other {No transfer yet}}",
     "transferItemCount": "{VAR_PLURAL, plural, =0 {No files} one {{INTERPOLATION} file} other {{INTERPOLATION} files}}",
     "sendFailureMessage": "The desktop engine rejected the request.",
-    "stateStreamFailureMessage": "Transfer updates are no longer arriving."
+    "stateStreamFailureMessage": "Transfer updates are no longer arriving.",
+    "startupFailureHeading": "The application could not start",
+    "startupFailureReason": "The desktop engine reported this error code:",
+    "closeApplicationAction": "Close",
+    "startingNotice": "Starting…",
+    "minimizeWindowLabel": "Minimize",
+    "maximizeWindowLabel": "Maximize",
+    "closeWindowLabel": "Close window"
   }
 }

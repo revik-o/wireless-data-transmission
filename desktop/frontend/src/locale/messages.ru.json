@@ -9,6 +9,13 @@
     "transferStateLabel": "{VAR_SELECT, select, queued {В очереди} inProgress {Выполняется} completed {Завершено} failed {Ошибка} other {Передач пока нет}}",
     "transferItemCount": "{VAR_PLURAL, plural, =0 {Нет файлов} one {{INTERPOLATION} файл} few {{INTERPOLATION} файла} many {{INTERPOLATION} файлов} other {{INTERPOLATION} файла}}",
     "sendFailureMessage": "Движок настольного приложения отклонил запрос.",
-    "stateStreamFailureMessage": "Обновления передачи больше не поступают."
+    "stateStreamFailureMessage": "Обновления передачи больше не поступают.",
+    "startupFailureHeading": "Не удалось запустить приложение",
+    "startupFailureReason": "Движок настольного приложения сообщил код ошибки:",
+    "closeApplicationAction": "Закрыть",
+    "startingNotice": "Запуск…",
+    "minimizeWindowLabel": "Свернуть",
+    "maximizeWindowLabel": "Развернуть",
+    "closeWindowLabel": "Закрыть окно"
   }
 }
