@@ -24,10 +24,21 @@ class ThrowawayBuild(
         moduleIdentifier: String,
         sourceFileName: String,
         sourceText: String,
+    ): ThrowawayBuild = writeSource(moduleIdentifier, "main", sourceFileName, sourceText)
+
+    fun testSource(
+        moduleIdentifier: String,
+        sourceFileName: String,
+        sourceText: String,
+    ): ThrowawayBuild = writeSource(moduleIdentifier, "test", sourceFileName, sourceText)
+
+    fun file(
+        relativePath: String,
+        text: String,
     ): ThrowawayBuild {
-        val sourceDirectory = File(rootDirectory, "$moduleIdentifier/src/main/kotlin")
-        sourceDirectory.mkdirs()
-        File(sourceDirectory, sourceFileName).writeText(sourceText)
+        val target = File(rootDirectory, relativePath)
+        target.parentFile.mkdirs()
+        target.writeText(text)
         return this
     }
 
@@ -51,6 +62,18 @@ class ThrowawayBuild(
             .withPluginClasspath()
             .withTestKitDir(File(requiredProperty(GRADLE_USER_HOME_PROPERTY)))
             .withArguments(*arguments, "--stacktrace")
+    }
+
+    private fun writeSource(
+        moduleIdentifier: String,
+        sourceSetName: String,
+        sourceFileName: String,
+        sourceText: String,
+    ): ThrowawayBuild {
+        val sourceFile = File(rootDirectory, "$moduleIdentifier/src/$sourceSetName/kotlin/$sourceFileName")
+        sourceFile.parentFile.mkdirs()
+        sourceFile.writeText(sourceText)
+        return this
     }
 
     private fun writeSettings() {

@@ -1,10 +1,12 @@
 package com.revik.wdt.eventstream
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
@@ -23,9 +25,11 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
+import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 
 private sealed interface TestEvent
 
@@ -41,7 +45,9 @@ private data class TransferCompleted(
     val transferIdentifier: Int,
 ) : TestEvent
 
-private abstract class AbstractEvent : TestEvent
+private abstract class AbstractEvent : TestEvent {
+    abstract val label: String
+}
 
 private data class ProgressChanged(
     val transferredBytes: Int,
@@ -160,8 +166,9 @@ class EventStreamTest {
     fun `subscribing without collecting registers nobody`() {
         val eventStream = EventStream<TestEvent>()
 
-        eventStream.subscribe<TextEvent>()
+        val unobservedStream = eventStream.subscribe<TextEvent>()
 
+        assertNotEquals<Any?>(null, unobservedStream)
         assertEquals(0, eventStream.publish(TextEvent(text = "no collector")))
     }
 
@@ -174,18 +181,18 @@ class EventStreamTest {
 
     @Test
     fun `concurrent publishers deliver every event in publish order per publisher`() =
-        runBlocking {
+        withParallelDispatcher { parallelDispatcher ->
             val publisherCount = 4
             val eventsPerPublisher = 1_000
             val eventStream = EventStream<TestEvent>(capacityPerEventType = publisherCount * eventsPerPublisher)
             val received =
-                async(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+                async(parallelDispatcher, start = CoroutineStart.UNDISPATCHED) {
                     eventStream.subscribe<ProgressChanged>().take(publisherCount * eventsPerPublisher).toList()
                 }
 
             val publishers =
                 (0 until publisherCount).map { publisherIndex ->
-                    launch(Dispatchers.Default) {
+                    launch(parallelDispatcher) {
                         repeat(eventsPerPublisher) { sequencePosition ->
                             eventStream.publish(ProgressChanged(publisherIndex * eventsPerPublisher + sequencePosition))
                         }
@@ -204,13 +211,13 @@ class EventStreamTest {
 
     @Test
     fun `concurrent first subscribers of a new event type all receive one publish`() =
-        runBlocking {
+        withParallelDispatcher { parallelDispatcher ->
             repeat(CONTENDED_ROUNDS) { roundIndex ->
                 val eventStream = EventStream<TestEvent>()
                 val startSignal = CompletableDeferred<Unit>()
                 val receivers =
                     (1..CONTENDED_SUBSCRIBER_COUNT).map { subscriberIndex ->
-                        async(Dispatchers.Default) {
+                        async(parallelDispatcher) {
                             startSignal.await()
                             eventStream.subscribe<ProgressChanged>().first { outcome ->
                                 outcome is ReceivedEvent && outcome.event.transferredBytes == FINAL_PROGRESS
@@ -233,6 +240,11 @@ class EventStreamTest {
             }
         }
 
+    private fun <Result> withParallelDispatcher(block: suspend CoroutineScope.(CoroutineDispatcher) -> Result): Result =
+        Executors.newFixedThreadPool(PARALLEL_THREAD_COUNT).asCoroutineDispatcher().use { dispatcher ->
+            runBlocking { block(dispatcher) }
+        }
+
     private fun <SpecificEvent> collectIn(
         scope: TestScope,
         outcomes: Flow<EventStreamOutcome<SpecificEvent>>,
@@ -244,6 +256,7 @@ class EventStreamTest {
 
     private companion object {
         const val RECEIVE_TIMEOUT_MILLISECONDS = 10_000L
+        const val PARALLEL_THREAD_COUNT = 8
         const val CONTENDED_ROUNDS = 50
         const val CONTENDED_SUBSCRIBER_COUNT = 32
         const val WARM_UP_PROGRESS = 0

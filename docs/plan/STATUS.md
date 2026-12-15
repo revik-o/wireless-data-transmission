@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.3c, B WP-0.4f, E none, docs none
+- In progress by lane: A none, B WP-0.4f, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 - The GitHub CLI is installed but not logged in (Q-21): CI cannot be watched until the owner logs in; no CI exists before WP-0.5 anyway.
 
@@ -28,7 +28,6 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-0.4f | wdt-angular-engineer | implementing | `desktop/frontend/` (plus a reported one-line `tauri.conf.json` change) | then code and design review
-- WP-0.3c | wdt-code-reviewer | round 1 running | `android/` (6 files), `docs/plan/reviews/WP-0.3c.md` | on APPROVE commit; CLAUDE.md static command becomes `./gradlew lint detektMain detektTest ktlintCheck animalsnifferMain`; lesson line
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -45,7 +44,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4b | Desktop skeleton: Angular frontend | angular | 0.4a | done | f17d721 | 3 review rounds; no CI yet |
 | 0.4d | IPC contract guard per D-49 (was FU-7) | rust | 0.4b | done | 3ed35c0 | 2 review rounds; no CI yet |
 | 0.4c | Desktop skeleton: Tauri app, D-57 startup order, IPC round trip | rust | 0.4a, 0.4b, 0.4d | done | 69d4957 | 3 code rounds, 3 security rounds (last narrow); D-59 point 7 corrected on the way; no CI yet |
-| 0.3c | detekt type resolution in the Android gate (was FU-22) | android | 0.3, 0.3b | in-progress | | lane A |
+| 0.3c | detekt type resolution in the Android gate (was FU-22) | android | 0.3, 0.3b | done | see log | 1 review round; follow-ups FU-30 |
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | in-progress | | lane B; brief amended for D-62 `freezePrototype` and the Tauri CLI |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c | todo | | |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | todo | | |
@@ -129,6 +128,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: WP-0.3c committed after 1 review round: `check` and the CLAUDE.md static command now run type-resolved detekt (`detektMain detektTest`); 8 newly visible findings fixed.
+
 - 2026-12-15: WP-0.4c committed (69d4957) after 3 code and 3 security rounds (the last ones were confirmation rounds). The wrong `/proc/uptime` rule in D-59 point 7 cost one round (lesson added). WP-0.4f brief amended (D-62 `freezePrototype`, Tauri CLI install) and started.
 
 - 2026-12-15: architect batch committed: D-59 point 7 note (`/proc/uptime` is an upper bound only, because it counts suspend time), D-62 notes for points 2, 4 and 5, new D-63 (Linux ships deb, rpm and an Arch `PKGBUILD`, no AppImage; Q-38), D-29 and D-44 updated, D-60 confirmed (Q-39), CALLS.md gets the S4a matrix and the S4b wording (FU-26, FU-27 done). MASTER_PLAN WP-0.5, WP-3.2 and WP-8.4 lines updated.
@@ -173,6 +174,8 @@ Newest first. One line per event: date, WP, what happened.
 - 2026-12-13: Planning kit installed on `v2.0.0-AI-agents`.
 
 ## Follow-ups
+
+- FU-30 (lane A, small, batch with the next Android WP): `wdt.static-analysis` uses `tasks.named { name -> ... }` instead of `tasks.matching`, drops or justifies `source.setFrom`; EventStreamTest:171 proves a cold stream receives a later publish instead of the always-true null check; consider an Android TestKit fixture for detekt variants.
 
 - FU-29 (lane B, next Rust WP that touches `src-tauri`): `regular_file_opening.rs:21` maps ELOOP to a refusal so a link logs `StartupTraceRefused` (WP-0.4c security round 3).
 - WP-0.5 brief additions from WP-0.4c: the Windows runner compiles and tests `link_refusing_open_options_windows.rs`; a test that a file symlink at the trace and settings paths is refused and its target unchanged (needs developer mode or the symlink privilege); note non-surrogate reparse points (cloud placeholders); the `cargo tauri build` app launched once with `WDT_STARTUP_TRACE`, passing on the first contentful paint mark (D-62 point 4 note). This host lacks `llvm-rc`, so Windows targets of `wdt-desktop` cannot be checked locally.

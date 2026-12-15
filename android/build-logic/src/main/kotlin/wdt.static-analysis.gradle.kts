@@ -15,3 +15,14 @@ detekt {
     source.setFrom(files("src"))
     parallel.set(true)
 }
+
+val typeResolvedDetektTaskNames = setOf("detektMain", "detektTest")
+
+tasks.matching { task -> task.name == "check" }.configureEach {
+    val plainDetektDependencies =
+        dependsOn.filter { dependency ->
+            dependency is TaskProvider<*> && dependency.name == "detekt"
+        }
+    setDependsOn(dependsOn - plainDetektDependencies.toSet())
+    dependsOn(tasks.matching { task -> task.name in typeResolvedDetektTaskNames })
+}

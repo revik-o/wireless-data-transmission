@@ -15,3 +15,4 @@ One line per lesson: date, area, what went wrong or what worked, and what to do 
 - 2026-12-13, planning: Android multicast cannot be tested between the emulator and the host (NATed network). Cover discovery with fakes in unit tests and on real Wi-Fi at H1.
 - A decision that prescribes a test must name the exact clock or file semantics: D-59 point 7 compared CLOCK_MONOTONIC with `/proc/uptime` (CLOCK_BOOTTIME, counts suspend), which fails on any machine that has slept; CI runners never sleep, so only a reviewer caught it (WP-0.4c, one extra round).
 - Rust integration-test helpers go in `tests/support/` and return `Result`; `allow-unwrap-in-tests` does not cover them (WP-0.4c).
+- detekt 2.0 alpha: the plain `detekt` task has no type resolution and silently skips rules such as `ForbiddenMethodCall`; the Android gate runs `detektMain detektTest` (WP-0.3c).

@@ -3,8 +3,10 @@ package com.revik.wdt.app
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.revik.wdt.eventstream.EventStream
 import com.revik.wdt.eventstream.ReceivedEvent
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
@@ -13,6 +15,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.Executors
 
 private sealed interface DeviceEvent
 
@@ -28,14 +31,14 @@ private data class DeviceNumberEvent(
 class LegacyEventStreamTest {
     @Test
     fun eventStreamDeliversTwoEventTypesToTheirSubscribersOnThisDevice() =
-        runBlocking {
+        withParallelDispatcher { parallelDispatcher ->
             val eventStream = EventStream<DeviceEvent>()
             val receivedTexts =
-                async(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+                async(parallelDispatcher, start = CoroutineStart.UNDISPATCHED) {
                     eventStream.subscribe<DeviceTextEvent>().take(EVENTS_PER_TYPE).toList()
                 }
             val receivedNumbers =
-                async(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+                async(parallelDispatcher, start = CoroutineStart.UNDISPATCHED) {
                     eventStream.subscribe<DeviceNumberEvent>().take(EVENTS_PER_TYPE).toList()
                 }
 
@@ -56,7 +59,13 @@ class LegacyEventStreamTest {
             )
         }
 
+    private fun <Result> withParallelDispatcher(block: suspend CoroutineScope.(CoroutineDispatcher) -> Result): Result =
+        Executors.newFixedThreadPool(PARALLEL_THREAD_COUNT).asCoroutineDispatcher().use { dispatcher ->
+            runBlocking { block(dispatcher) }
+        }
+
     private companion object {
+        const val PARALLEL_THREAD_COUNT = 2
         const val EVENTS_PER_TYPE = 2
         const val RECEIVE_TIMEOUT_MILLISECONDS = 5_000L
     }
