@@ -101,3 +101,36 @@ Non-blocking:
 - `frontend_startup_report_commands.rs:47`, `navigation_policy.rs:23`, `main_window_factory.rs:43`: IPC-driven logging needs a once-only rule or a rate limit when WP-3.2 adds a log file.
 - `settings_file.rs:60`: use `symlink_metadata` to match D-61's regular-file wording. The parent folder is not synced after the rename.
 - `diagnostic_text.rs:46`: the raw string is allocated before it is bounded. Acceptable for the local WebView.
+
+## Engineer report, fix round 2 (summary, 2026-12-15)
+
+1. The clock test follows the corrected D-59 point 7: readings are monotonic, a 200 ms sleep advances 150 ms to 10 s, and the reading is at most 1 s above `/proc/uptime`.
+2. The trace file uses `create_new`, otherwise open without following links, then metadata, then truncate. New `regular_file_opening.rs` and `link_refusing_open_options{,_linux,_windows}.rs`.
+3. The settings read opens first and checks second.
+4. New `OutOfRange` variant, with `tick_conversion.rs` tested on Linux.
+5. A test pins the dialog plugin as registered after the window.
+
+`rustix` and `windows-sys` moved to the workspace dependencies. 270 tests pass; clippy (also Windows-target and custom-protocol), fmt and the style gate are clean. The Windows branch of the open options is not compiled on this host (no `llvm-rc`); WP-0.5's Windows runner compiles it.
+
+## wdt-code-reviewer, round 3 (confirmation)
+
+Verdict: APPROVE
+
+The clock test follows the D-59 point 7 note (`system_monotonic_clock.rs:44-58`, plus the 200 ms test on every platform at `:32-42`). The trace file opens first and checks second (`startup_trace_file.rs:10-18`); tests cover a link, a dangling link, a FIFO and a directory. The settings read goes through the same opening. `OutOfRange` and `tick_conversion.rs` are correct. The dialog plugin order test passes. Only `wdt-platform-clock` has `unsafe`. 270 tests pass; clippy, fmt and the style gate are clean.
+
+Non-blocking:
+- `link_refusing_open_options_windows.rs` has never been compiled on this host; the WP-0.5 Windows runner must build and test it.
+- `regular_file_opening.rs:20` `is_refusal` treats only `InvalidInput` as a refusal, so ELOOP is labelled `StartupTraceOpen`; it is still refused.
+- The plugin-order test probe is unusual but effective.
+
+## wdt-security-reviewer, round 3 (narrow confirmation: file opening)
+
+Verdict: APPROVE
+
+Check and truncate act on the same open handle, so the round 2 race is gone. `O_NOFOLLOW` refuses a final-component link (ELOOP), `O_NONBLOCK` keeps a FIFO from blocking, and `create_new` never follows a dangling link. The settings read refuses links and non-regular files with a warning, and the 64 KiB cap stays. The Windows `FILE_FLAG_OPEN_REPARSE_POINT` code looks correct but is not compiled.
+
+Non-blocking:
+- `regular_file_opening.rs:21`: also map ELOOP to a refusal so the log says `StartupTraceRefused` (FU-29).
+- WP-0.5 Windows runner: compile the Windows file; test that a file symlink at the trace and settings paths is refused and its target unchanged (needs developer mode or the symlink privilege).
+- Windows: non-surrogate reparse points (cloud placeholders) open as the reparse point itself. A functional edge; note it for the Windows test.
+- Device nodes passed as `WDT_STARTUP_TRACE` may have side effects when opened. Accepted, because the user chooses the path.

@@ -1,0 +1,50 @@
+[package]
+name = "wdt-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[lints]
+workspace = true
+
+[lib]
+name = "wdt_desktop"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wdt-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+bon.workspace = true
+fluent-langneg.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sys-locale.workspace = true
+tauri.workspace = true
+tauri-plugin-dialog.workspace = true
+tauri-plugin-single-instance.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["time", "sync"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+wdt-eventstream.workspace = true
+wdt-ipc-contract.workspace = true
+wdt-platform-clock.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { workspace = true, features = ["fs"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Storage_FileSystem"] }
+
+[dev-dependencies]
+tauri = { workspace = true, features = ["test"] }
+tokio = { workspace = true, features = ["macros", "rt", "test-util", "time"] }

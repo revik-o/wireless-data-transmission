@@ -4,7 +4,9 @@ use specta::Types;
 use specta_typescript::{Exporter, Typescript};
 
 use crate::{
-    ContractError, SendFilesRequest, TransferProgressMessage, TransferState, TransferStateChanged, TransferSummary,
+    ApplicationInformation, BackendReadiness, CommandFailure, ContentSecurityPolicyViolationReport, ContractError,
+    FirstContentfulPaintReport, FrontendStartupFailureReport, FrontendStartupMark, SendFilesRequest,
+    TransferProgressMessage, TransferState, TransferStateChanged, TransferSummary,
 };
 
 pub struct TypescriptBindings;
@@ -18,6 +20,13 @@ impl TypescriptBindings {
 
     pub fn render() -> Result<String, ContractError> {
         let types = Types::default()
+            .register::<ApplicationInformation>()
+            .register::<BackendReadiness>()
+            .register::<CommandFailure>()
+            .register::<ContentSecurityPolicyViolationReport>()
+            .register::<FirstContentfulPaintReport>()
+            .register::<FrontendStartupFailureReport>()
+            .register::<FrontendStartupMark>()
             .register::<SendFilesRequest>()
             .register::<TransferSummary>()
             .register::<TransferStateChanged>()

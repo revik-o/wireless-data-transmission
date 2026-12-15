@@ -13,3 +13,5 @@ One line per lesson: date, area, what went wrong or what worked, and what to do 
 - 2026-12-13, tooling: the workstation has no pip or venv, so the style gate's tree-sitter wheels are not installed. Extract the pinned wheels from tools/style-gate/requirements.txt into the scratchpad and run the gate with PYTHONPATH pointing there; change nothing in the system.
 - 2026-12-13, Rust: a tokio broadcast receiver reports `Lagged(n)` when it falls behind. Never map it to `None`: surface it to the subscriber, or a terminal event can vanish silently (WP-0.4a review).
 - 2026-12-13, planning: Android multicast cannot be tested between the emulator and the host (NATed network). Cover discovery with fakes in unit tests and on real Wi-Fi at H1.
+- A decision that prescribes a test must name the exact clock or file semantics: D-59 point 7 compared CLOCK_MONOTONIC with `/proc/uptime` (CLOCK_BOOTTIME, counts suspend), which fails on any machine that has slept; CI runners never sleep, so only a reviewer caught it (WP-0.4c, one extra round).
+- Rust integration-test helpers go in `tests/support/` and return `Result`; `allow-unwrap-in-tests` does not cover them (WP-0.4c).
