@@ -59,3 +59,31 @@ Non-blocking:
 - Fine: dialog and fs plugins not exposed, debug hooks compiled out of effect in release, release CSP, trace JSON escaping, licences (MPL-2.0 unmodified only, no GPL).
 
 Threat model notes for the architect: a free-text IPC field rule (length, control characters, never the `message` field); shipped binaries only from `cargo tauri build`; WebView navigation restricted to the app origin; the single-instance D-Bus name is a same-session entry point.
+
+## Engineer report, round 1 fixes (summary, 2026-12-15)
+
+A fresh engineer found most findings already fixed by the cut-off session. This session:
+- copied the README packages from DEVELOPER_PREREQUISITES.md;
+- merged the `monitor_bounds` fields into `origin` for clippy;
+- moved the `cfg(dev)` navigation branch into a function;
+- moved the platform-clock guard tests to `tests/support/` and `Result`;
+- tightened the capability tests;
+- renamed five names the style gate rejected.
+
+Results: `cargo test --workspace` 256 passed; clippy, fmt and the style gate clean; Windows-target clippy clean on wdt-platform-clock. Not run: `cargo tauri dev` (tauri-cli is not installed). The window was run under Xephyr instead.
+
+## wdt-code-reviewer, round 2 (confirmation)
+
+Verdict: REQUEST_CHANGES
+
+Blocking:
+1. `wdt-platform-clock/src/system_monotonic_clock.rs:34-47` `linux_reading_matches_the_proc_uptime_file_within_one_second`: `/proc/uptime` reads CLOCK_BOOTTIME, not CLOCK_MONOTONIC, so the test fails on any machine that has been suspended for more than one second since boot (CI never suspends). The test text comes from D-59 point 7, so D-59 needs a status note first, for example "monotonic never more than one second above `/proc/uptime`", or compare against `clock_gettime(CLOCK_BOOTTIME)` as an upper bound only.
+
+Non-blocking:
+- `navigation_policy.rs:42-49`: the origin is a fixed string per `cfg!(windows)`, because Tauri 2.13.1 keeps `get_app_url` crate-private. The test pins it against the real start URL. Record a status note on D-62 point 4.
+- `startup_trace_file.rs:11-36`: race between the check and the open. Compare dev and inode before `set_len`, or open with `O_NOFOLLOW` (security reviewer to decide).
+- `windows_clock_reading.rs:15`: conversion overflow is reported as `NegativeReading`; D-59 says out of range. Add an `OutOfRange` variant.
+- `monitor_bounds.rs:13-24`: per-monitor logical conversion does not share one coordinate space at mixed DPI. Acceptable now; add a mixed-DPI case at H2 (RD-L, RD-W).
+- `startup_sequence.rs:39`: no test pins that the dialog plugin registers after the window.
+
+All round 1 findings, D-59 and D-61 confirmed. 256 tests pass; clippy, fmt and the style gate clean.
