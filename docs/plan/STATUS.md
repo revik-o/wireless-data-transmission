@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.3c, B WP-0.4c (waiting for the D-59 note, then fix round 2), E none, docs architect (D-59, D-62 notes, FU-26, FU-27)
+- In progress by lane: A WP-0.3c, B WP-0.4c (waiting for the D-59 note, then fix round 2), E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 - The GitHub CLI is installed but not logged in (Q-21): CI cannot be watched until the owner logs in; no CI exists before WP-0.5 anyway.
 
@@ -27,11 +27,8 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.4c | wdt-architect, then wdt-rust-engineer | code round 2 REQUEST_CHANGES (the `/proc/uptime` test follows the wrong D-59 point 7 text), security round 2 APPROVE | `desktop/` except `frontend/` | after the architect's D-59 note: one fix round (clock test, trace file O_NOFOLLOW, `OutOfRange` variant, dialog-order test, `symlink_metadata` in settings), then code round 3 confirmation, commit
+- WP-0.4c | wdt-rust-engineer | fix round 2 running (D-59 point 7 corrected, D-62 point 5 open-then-check); code round 2 REQUEST_CHANGES, security round 2 APPROVE | `desktop/` except `frontend/` | after the architect's D-59 note: one fix round (clock test, trace file O_NOFOLLOW, `OutOfRange` variant, dialog-order test, `symlink_metadata` in settings), then code round 3 confirmation, commit
 - WP-0.3c | wdt-android-engineer | implementing | `android/` | then code review
-- architect batch | wdt-architect | running | `docs/architecture/`, `docs/features/CALLS.md` | D-59 point 7 note, D-62 status notes (points 2, 4, 5), FU-26, FU-27; commit as docs
-- FU-27 | wdt-architect | todo, batched with FU-26 | `docs/features/CALLS.md` | copy the S4a matrix from `spikes/S4/android/README.md` (mark 21-25 and 27 as documented, review note) plus the S4b CALLS.md wording
-- FU-26 | wdt-architect | todo, batch with the next architect request | `docs/architecture/` | fold Q-38 (no AppImage: deb, rpm and an Arch install script) into D-44 and the packaging plan; Q-39 confirms D-60
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -132,6 +129,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-15: architect batch committed: D-59 point 7 note (`/proc/uptime` is an upper bound only, because it counts suspend time), D-62 notes for points 2, 4 and 5, new D-63 (Linux ships deb, rpm and an Arch `PKGBUILD`, no AppImage; Q-38), D-29 and D-44 updated, D-60 confirmed (Q-39), CALLS.md gets the S4a matrix and the S4b wording (FU-26, FU-27 done). MASTER_PLAN WP-0.5, WP-3.2 and WP-8.4 lines updated.
+
 - 2026-12-15: WP-0.S4a committed after 2 code review rounds (confirmation round approved; the reviewer checked the stored background results against the stricter script).
 
 - 2026-12-15: new session; previous agents unreachable. Owner answered Q-38 (no AppImage; deb, rpm and an Arch Linux install script) and Q-39 (keep `com.revik.wdt`), and asked in TASKS.md for more token-efficient work (deleted as asked; recorded as OR-4 and the token budget rules). Fresh engineers finish WP-0.S4a and WP-0.4c round 1 fixes.
@@ -172,6 +171,8 @@ Newest first. One line per event: date, WP, what happened.
 - 2026-12-13: Planning kit installed on `v2.0.0-AI-agents`.
 
 ## Follow-ups
+
+- FU-28 (from the architect batch, 2026-12-15): MANUAL_TEST_CHECKLIST.md step 2.1 drops "or AppImage" (with FU-1, lane E); DEVELOPER_PREREQUISITES.md line 110 AppImage tools go (researcher, batch); ANDROID_PLATFORM_MATRIX.md lines 86-91 take the S4 results (architect, next batch); PROTOCOL.md `callCommand` drops `silenceRinger` and its vectors (no phone can do it; S4a), in WP-1.1. A researcher checks the Tauri pacman target before the WP-0.5 Arch job (D-63). The `PKGBUILD` lives in `desktop/packaging/`, written by lane E (devops).
 
 - OR-4 (owner request 2026-12-15, TASKS.md): make the agent team more token efficient; slower development is acceptable. Applied as the token budget rules near the top of this file.
 - FU-26 (wdt-architect, batched): D-44 and the packaging plan per Q-38 (Linux ships deb, rpm and an Arch Linux install script; no AppImage, so the LGPL bundling question disappears); D-60 confirmed by Q-39. WP-8.4 scope changes accordingly.

@@ -71,7 +71,7 @@ WP-0.1 and WP-0.2 can run in parallel. Spike code lives in `spikes/<id>/`, is ex
 - Acceptance: 20 warm runs produce the report; a 300 ms delay injected before window creation fails DS1; a white window background injected in a test build fails DS5; a `style` attribute placed in a component template of a test build fails the run.
 
 **WP-0.5 CI pipelines.** Owner: devops. Depends on: WP-0.3, WP-0.4.
-- Workflows: Android (both flavors: build, unit tests, lint), emulator (API 19 and 37, nightly, on pull requests into `main`, and by `workflow_dispatch`), desktop on Linux and Windows (fmt, clippy, tests, frontend lint and tests, bundle), interop (placeholder until WP-1.10), reliability lab (placeholder until WP-0.7), style gate on the pushed commits, supply chain (`cargo deny`, `npm audit`, Gradle license report). Triggers: push to `v2.0.0-AI-agents`, pull requests into `main`, nightly schedule, `workflow_dispatch`. Path filters skip builds for documentation-only pushes.
+- Workflows: Android (both flavors: build, unit tests, lint), emulator (API 19 and 37, nightly, on pull requests into `main`, and by `workflow_dispatch`), desktop on Linux and Windows (fmt, clippy, tests, frontend lint and tests, bundle: NSIS and MSI on Windows; deb, rpm and the Arch `PKGBUILD` with its `archlinux` container test on Linux (D-63), in the extended checks), interop (placeholder until WP-1.10), reliability lab (placeholder until WP-0.7), style gate on the pushed commits, supply chain (`cargo deny`, `npm audit`, Gradle license report). Triggers: push to `v2.0.0-AI-agents`, pull requests into `main`, nightly schedule, `workflow_dispatch`. Path filters skip builds for documentation-only pushes.
 - Acceptance: a push to `v2.0.0-AI-agents` shows every push check; `gh workflow run` on `v2.0.0-AI-agents` shows the extended checks; the push pipeline finishes in under 25 minutes with warm caches.
 
 **WP-0.6 Design token pipeline.** Owner: devops. Tags: `ui`. Depends on: WP-0.3, WP-0.4.
@@ -402,7 +402,7 @@ Profiling and optimisation come first (WP-8.1a to WP-8.1g, then Gate P). Hardeni
 
 **WP-8.2 Soak and real-device reliability campaign.** Owner: test. Depends on: Gate P. The 12-hour soak on the owner's workstation, `device_campaign.py` with every L4 step of TRANSFER_RELIABILITY.md, one million files in one transfer, and the final service level report. Most failure handling was built and tested since Phase 0 (D-25); this WP proves it at scale on real hardware.
 **WP-8.3 Accessibility and localization.** TalkBack, keyboard-only use, screen readers on desktop (NVDA, Orca), contrast. All strings externalized; languages per Q-11.
-**WP-8.4 Packaging and signing.** Release workflow, APK signing with the owner's key from CI secrets, Windows installers (signed once SignPath approves), Linux packages with the D-44 package check, F-Droid metadata, checksums, SBOM, release notes.
+**WP-8.4 Packaging and signing.** Release workflow, APK signing with the owner's key from CI secrets, Windows installers (signed once SignPath approves), Linux deb and rpm, and the Arch `PKGBUILD` filled in with the release deb's version and SHA-256 (D-63), all with the D-44 package check, F-Droid metadata, checksums, SBOM, release notes.
 **WP-8.5 Documentation.** User guide, README, CONTRIBUTING (including the style gate), SECURITY.md.
 **WP-8.6 Final security review** of the whole system. Tags: `security`.
 
@@ -489,7 +489,7 @@ Applied on top of the work package text above; the brief of each listed WP must 
 
 ## Amendments from FU-15, FU-16 and Q-37 (2026-12-14)
 
-- WP-0.5: `cargo deny` bans `snow` below 0.10.2, `curve25519-dalek` below 5.1.0 and `serde_json` below 1.0.157 (D-06 rule 8). If WP-0.5 builds the AppImage, it adds the AppImage shared-object license check once Q-38 is answered (D-44). No netem scenarios in GitHub CI (Q-37).
+- WP-0.5: `cargo deny` bans `snow` below 0.10.2, `curve25519-dalek` below 5.1.0 and `serde_json` below 1.0.157 (D-06 rule 8). Linux bundles are deb, rpm and the Arch `PKGBUILD`; no AppImage (D-63). No netem scenarios in GitHub CI (Q-37).
 - WP-0.7, WP-1.12 and the reliability lab: the netem (loss and reordering) scenarios run only locally on the owner's workstation, never in GitHub CI (Q-37); the lab reports them as "local only" in CI runs.
 - WP-1.1: review the FU-16 text in PROTOCOL.md 4.2 to 4.7, 5, 8 and 10, and confirm the numbers marked "proposed": 5 s per handshake frame; 10 connections per 10 s per address; 4 and 16 pending handshakes; 1 and 4 unknown sessions.
 - WP-1.2: generate the hostile static-key cases (`es` on the initiator in message 2, `se` on the responder in message 3) and the handshake-limit vectors (PROTOCOL.md section 11 item 15). Copy the official Noise vectors with their MIT notice.
@@ -500,7 +500,7 @@ Applied on top of the work package text above; the brief of each listed WP must 
 - WP-3.2: the tray uses the `tray-icon` crate with `default-features = false` and `ksni` on both systems. No manifest section enables Tauri's `tray-icon` feature, and `tauri.conf.json` has no `trayIcon`. The tray is created inside `catch_unwind`; a failure means no tray. Without a tray, launch at sign-in starts minimized and every tray action stays in the window. First step: check the tray on KDE Plasma (X11 and Wayland), on GNOME with and without the AppIndicator extension, and on Windows on Tauri's main-thread event loop; if Windows fails, use the `--features` fallback of D-44. Acceptance adds: with the AppIndicator library blocked (the FU-19 `LD_PRELOAD` method) the app starts and runs without a tray, and the built deb and rpm name no AppIndicator or dbusmenu package.
 - WP-0.5: the Unlicense joins the `cargo deny` allow list (D-44).
 - WP-8.1a: keep `panic = "unwind"` in release builds while the tray relies on `catch_unwind`.
-- WP-8.4: the third-party notices carry the D-06 rule 9 attributions and the Unlicense text of `ksni`. The D-44 Linux package check fails when deb `Depends` or `Recommends`, or rpm `Requires`, names an AppIndicator or dbusmenu package, or when the AppImage contains `libayatana-*`, `libappindicator*` or `libdbusmenu*`. If Q-38 is Yes, it adds the AppImage shared-object license check and the attached source archives; if No, the AppImage is dropped.
+- WP-8.4: the third-party notices carry the D-06 rule 9 attributions and the Unlicense text of `ksni`. The D-44 Linux package check fails when deb `Depends` or `Recommends`, rpm `Requires`, or the Arch `PKGBUILD` `depends` or `optdepends` names an AppIndicator or dbusmenu package. No AppImage (Q-38, D-63).
 - WP-8.6: the final security review checks D-06 rules 1 to 10.
 
 ## Amendments from FU-21 (2026-12-14)
@@ -514,10 +514,10 @@ Applied on top of the work package text above; the brief of each listed WP must 
 
 - WP-0.4c: platform clock calls live in `desktop/crates/wdt-platform-clock`, the only crate allowed `unsafe` (D-59); settings and geometry per D-61; the D-62 IPC rules (free-text newtype, bounded trace, `compile_error!` for plain release builds, navigation limited to the app origin).
 - WP-0.4f: try `freezePrototype: true` and keep it if every test passes.
-- WP-0.5: a Windows-target clippy check and the Windows clock tests; the release job builds only through `cargo tauri build` (D-62).
-- WP-3.2: the log file, "Open log folder" and "Restart" in the startup dialog, Fluent dialog strings (D-57 point 10 note); every quit path goes through the geometry saver (D-61); single-instance hand-over data is untrusted (D-62); the Windows notification identity uses `com.revik.wdt` (D-60). `wdt-window-chrome` and `wdt-sleep-prevention` need a D-59 status note before any `unsafe`.
+- WP-0.5: a Windows-target clippy check and the Windows clock tests; the release job builds only through `cargo tauri build` (D-62). The Windows runner runs `cargo test -p wdt-desktop` and starts the `cargo tauri build` app once with `WDT_STARTUP_TRACE`, passing on the first contentful paint mark (D-62 point 4 note). The Linux clock tests follow D-59 point 7 as corrected.
+- WP-3.2: the log file, "Open log folder" and "Restart" in the startup dialog, Fluent dialog strings (D-57 point 10 note); every quit path goes through the geometry saver (D-61); single-instance hand-over data is untrusted (D-62); the Windows notification identity uses `com.revik.wdt` (D-60). `wdt-window-chrome` and `wdt-sleep-prevention` need a D-59 status note before any `unsafe`. IPC-driven log records are written once per kind or rate limited, and the log file has a maximum size (D-62 point 2 note).
 - WP-3.3: the failure view gets the same buttons.
 - WP-3.7: language changes write through the single settings owner (D-61).
-- WP-8.4: the desktop entry name and installer codes follow D-60.
+- WP-8.4: the desktop entry name and installer codes follow D-60. (confirmed by the owner, Q-39)
 - The D-35 retention-time WP adds `SystemUptimeClock` to `wdt-platform-clock` with its "Unsafe code" row.
 
