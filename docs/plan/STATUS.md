@@ -13,7 +13,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
 
-Outside code agents (Q-40). Copilot: `copilot -p "<prompt>" -C <repo> --allow-tool 'write(<absolute path>)' (one per briefed file) --allow-tool 'shell(npm run)' --allow-tool 'shell(npm test)' --deny-tool 'shell(git)' --deny-tool 'shell(npm install)' --deny-tool 'shell(npm i)' --deny-tool 'shell(npx)'`; non-interactive mode refuses everything else. Codex is run by the orchestrator with `codex exec -m gpt-6-luna --sandbox workspace-write -C <repo> -o <scratchpad file> "<prompt>"`. Before the run, note `git rev-parse HEAD` and `git branch -a`; afterwards both must be unchanged, and `git status` must show changes only in the brief's paths. The brief repeats the hard rules (no git writes, no comments, full names, named lambda parameters), because Codex does not read CLAUDE.md.
+Outside code agents (Q-40). Copilot: `copilot -p "<prompt>" -C <repo> --allow-tool 'write(<absolute path>)' (one per briefed file) --allow-tool 'shell(npm run)' --allow-tool 'shell(npm test)' --deny-tool 'shell(git)' --deny-tool 'shell(npm install)' --deny-tool 'shell(npm i)' --deny-tool 'shell(npx)'`; non-interactive mode refuses everything else. Codex is run by the orchestrator with `codex exec -m gpt-6-luna --sandbox workspace-write -C <repo> -o <scratchpad file> "<prompt>"`; for Rust work add `--add-dir ~/.cargo` and tell Codex to call `/home/oleg-dev-2/.cargo/bin/cargo ... --offline` (Q-41 B, probe 2026-12-15: `cargo test` works). Gradle does not run in the Codex sandbox even with `--add-dir ~/.gradle`, because it needs a local network socket for file locks and the sandbox blocks all network; Android work goes to Copilot or a Claude engineer, not Codex. Routing: Rust mechanical work to Codex, frontend and Android small work to Copilot, protocol, crypto, pairing and reliability work to Claude engineers. Before the run, note `git rev-parse HEAD` and `git branch -a`; afterwards both must be unchanged, and `git status` must show changes only in the brief's paths. The brief repeats the hard rules (no git writes, no comments, full names, named lambda parameters), because Codex does not read CLAUDE.md.
 
 The owner prefers slower progress over hitting usage limits. Every orchestrator session follows these:
 
@@ -130,6 +130,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 ## Log
 
 Newest first. One line per event: date, WP, what happened.
+
+- 2026-12-15: Q-41 answered B. Probe runs (no file changes): Codex with `--add-dir ~/.cargo` runs `cargo test --offline` by full path; Gradle fails in the Codex sandbox ("Could not determine a usable wildcard IP", no network), so Android work is not routed to Codex.
 
 - 2026-12-15: WP-0.4g committed, the first Copilot trial: 2 short runs (75 s and 25 s, 1.2 AI credits), its own test runs matched the orchestrator's reruns, 1 real review finding fixed. Copilot fits small, well-specified frontend work better than write-only Codex. WP-0.4e briefed and started in lane E.
 
