@@ -61,8 +61,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | done | b9fa1b3 | report docs/research/spike-S1-noise.md |
 | 0.S1a | Spike S1: Rust snow peer and Rust throughput | rust | 0.4a | done | d187fa7 | 2 code rounds, security approve |
 | 0.S1b | Spike S1: Kotlin Noise XX on JVM and API 19 | android | 0.3b, 0.S1a peer | done | b9fa1b3 | 2 code rounds, security approve; API 19 ChaCha about 2.8 MiB/s (R1) |
-| 0.S2 | Spike: discovery and local network | android, rust | 0.3, 0.4 | split | | into 0.S2a (rust beacons, lane B) and 0.S2b (android, lane A); one shared beacon contract |
-| 0.S2a | Spike S2: Rust beacons on Linux and Windows | rust | 0.4a | in-progress | | lane B |
+| 0.S2 | Spike: discovery and local network | android, rust | 0.3, 0.4 | done | | into 0.S2a (rust beacons, lane B) and 0.S2b (android, lane A); one shared beacon contract |
+| 0.S2a | Spike S2: Rust beacons on Linux and Windows | rust | 0.4a | done | see log | 2 review rounds; IP_MULTICAST_ALL off, namespaces test without root; research note docs/research/spike-S2-discovery.md |
 | 0.S2b | Spike S2: Android discovery sockets and API 37 local network permission | android | 0.3 | done | see log | 2 review rounds; security review skipped for spike code (no shipped surface, real beacon security is Phase 1). API 37 without ACCESS_LOCAL_NETWORK: UDP EPERM, TCP silent timeout, inbound silently dropped |
 | 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | split | | into 0.S3a (rust peer, lane B) and 0.S3b (kotlin JVM and emulators, lane A); one shared wire contract |
 | 0.S3a | Spike S3: Rust throughput peer and Rust-to-Rust numbers | rust | 0.S1a | done | see log | 2 review rounds; recommends 8 MiB chunks, 2 streams (up to 4), flush per acknowledgement batch sized in bytes after Android results; D-07, D-26 unchanged |
@@ -139,6 +139,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 ## Log
 
 Newest first. One line per event: date, WP, what happened.
+
+- 2026-12-15: WP-0.S2a committed after 2 review rounds; spike S2 is complete, and its research note is docs/research/spike-S2-discovery.md. if-addrs 0.16.0 added to VERSION_BASELINE.md. Two lessons recorded: the style gate excludes spikes/**, and "nothing arrived" tests must prove the receiver was alive.
 
 - 2026-12-15: CI is green on eb8c567 (Desktop Linux, Desktop Windows, Style gate; Android green on 7c66e5b). The first Windows run took about 40 minutes with cold caches. Windows symlink tests ran and passed. The real app started on windows-latest and reported every startup mark through mainInterfaceInteractive, with no CSP violation.
 
