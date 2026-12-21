@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-21
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.S4c or WP-0.S5 (lane B); lane E: FU-39 (style gate fix), WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle); docs: FU-40 (architect)
+- Next ready: WP-0.S5 (lane B); lane E: FU-39 (style gate fix), WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle); docs: FU-40 (architect)
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-43 to Q-46 open; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B WP-0.S4c, E none, docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,7 +28,7 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.S4c | wdt-rust-engineer | fix round 1 reported | `spikes/S4/desktop/`, `docs/plan/reviews/WP-0.S4c.md` | code review round 2 (confirmation); README results go into docs/research/spike-S4-calls.md
+- No open item. Next: lane E FU-39 (style gate fix) while A and B are idle, or WP-0.S5 in lane B.
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -66,8 +66,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | done | | into 0.S3a (rust peer, lane B) and 0.S3b (kotlin JVM and emulators, lane A); one shared wire contract |
 | 0.S3a | Spike S3: Rust throughput peer and Rust-to-Rust numbers | rust | 0.S1a | done | see log | 2 review rounds; recommends 8 MiB chunks, 2 streams (up to 4), flush per acknowledgement batch sized in bytes after Android results; D-07, D-26 unchanged |
 | 0.S3b | Spike S3: Kotlin JVM and API 19/37 emulators against the Rust peer | android | 0.S3a | done | see log | 2 review rounds; API 19 limit is Bouncy Castle ChaCha20-Poly1305 at about 5.5 MiB/s per core (H1 on a real KitKat phone); recommends 8 MiB chunks, 2 streams, flush per 16 MiB batch per stream |
-| 0.S4c | Spike S4: Rust telephony client against a mocked PipeWire bus | rust | 0.4, 0.S4b | in-progress | | lane B, spikes/S4/desktop; brief WP-0.S4c.md |
-| 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | split | | into 0.S4a (android), 0.S4b (research: PipeWire telephony, Windows hands-free), 0.S4c (rust mocked bus, after 0.4f) |
+| 0.S4c | Spike S4: Rust telephony client against a mocked PipeWire bus | rust | 0.4, 0.S4b | done | see log | 2 review rounds; `GetModems` is `a{oa{sv}}` on PipeWire 1.4.2; Linux rows M against the mock, real phone H3 |
+| 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | done | | into 0.S4a (android), 0.S4b (research: PipeWire telephony, Windows hands-free), 0.S4c (rust mocked bus, after 0.4f) |
 | 0.S4a | Spike S4: Android calls on API 19, 26, 37 | android | 0.3 | done | see log | 2 code rounds; matrix in spikes/S4/android/README.md goes to CALLS.md (architect, FU-27) |
 | 0.S4b | Spike S4: Linux PipeWire telephony and Windows hands-free research | researcher | | done | see log | docs/research/spike-S4-calls.md; Windows stays remote control only; CALLS.md wording for the architect with the S4a matrix |
 | 0.S5 | Spike: OS integration feasibility | rust, devops | 0.4 | todo | | |
@@ -140,6 +140,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-21: WP-0.S4c approved in review round 2 and committed as 3f7bf25; spike S4 complete. zbus resolves to 6.8.0 in the spike while VERSION_BASELINE lists 6.6.0 (FU-43).
 - 2026-12-21: FU-40 committed (D-65 desktop window chrome after spike S6, D-59 amended for `wdt-window-chrome` Windows unsafe). Owner questions Q-45, Q-46. WP-0.S4c review round 1 REQUEST_CHANGES (name-owner races), fix round 1 reported.
 - 2026-12-21: WP-0.S6 committed as 6a517a4 after 5 code rounds and 2 design rounds; CI Style gate green. First fix session was lost; a fresh engineer resumed from the review file. Pre-existing style gate defect found (FU-39).
 - 2026-12-15: architect batch FU-36/FU-37 committed: D-64 transfer tuning from spike S3, PROTOCOL.md sections 6 to 8 and 11 updated without wire format changes, spike S3 research note. The branch guard kept the architect out of docs/research, so the orchestrator placed the note.
@@ -231,6 +232,7 @@ Newest first. One line per event: date, WP, what happened.
 
 - FU-39 (lane E, wdt-devops-engineer): `tools/style-gate/style_gate.py:157` imports `tree_sitter` before the guarded imports, so a missing parser crashes with exit 1 instead of `MissingStyleGateDependencies` exit 3; the post-tool-use hook treats exit 1 as non-blocking, so local edits pass unchecked. Also `style_gate.py:477` counts excluded files as checked. Fix both with tests. CI installs the requirements and is not affected.
 - FU-40 done 2026-12-21 (D-65 new; D-59 point 6 note; D-31, D-46, D-57 status notes; OS_INTEGRATION desktop window table). Open: checkpoint label H1 vs H2 and Windows 10 coverage (Q-46); the table legend says H1 until Q-46 is answered. Was (wdt-architect): from spike S6: amend D-59 to allow the Windows `unsafe` surface (26 `#[expect(unsafe_code)]` items: thin Win32 wrappers, the `SUBCLASSPROC` callback, the reference-data helpers), naming the production crate `wdt-window-chrome`, not the spike path; confirm D-31 and D-46 (4 px drag threshold, no Linux shadow, button layout source order portal, `kwinrc`, GNOME key, default); fill the "Desktop window" table of `docs/features/OS_INTEGRATION.md` from `docs/research/spike-S6-window-chrome.md`.
+- FU-43 (wdt-researcher, next baseline pass): VERSION_BASELINE.md rows behind the registry: zbus 6.8.0 (2026-12-19, baseline 6.6.0), tokio 1.55.0 (1.54.2), bon 3.11.0 (3.10.3); found by WP-0.S4c. Include in the Phase 0 exit dependency refresh.
 - FU-42 (WP-3.2 brief): D-65 points 6, 7, 9; D-59 lint, guard list, the no-unsafe-outside-src/windows test and ARCHITECTURE "Unsafe code" rows with the first `unsafe` block; remove unused skeleton types such as `ResizeBorderHitTest`. H2 checkpoint brief: D-65 point 10 manual list and the spike S6 nine-step Windows script.
 - FU-41 (WP-3.1 brief, and DESIGN_INVENTORY.md gap G9): D-65 points 1 to 4 replace the WP-0.4f title bar `data-tauri-drag-region="deep"`, its `detail` 2 handler and tests; design review notes from WP-0.S6 (`docs/plan/reviews/WP-0.S6.md`, design reviewer round 1): `-webkit-user-select`, tokens and `design/icons`, drag area excluding controls, wider resize band, pressed and inactive states, caption button Tab order, localized labels and tooltips, divider; design gaps: left-aligned layout, caption button state tokens, restore icon, inactive title bar, focus ring token, minimum width. Production notes: oneshot instead of blocking main-thread hop, handle newtype.
 
