@@ -16,7 +16,13 @@
     "test": "ng test --watch=false",
     "pree2e": "playwright install chromium",
     "e2e": "playwright test",
-    "check:extracted-messages": "ng extract-i18n --progress=false --output-path .angular/extracted-messages > /dev/null && node scripts/compare-extracted-messages.mjs src/locale/messages.en.json .angular/extracted-messages/messages.en.json"
+    "check:extracted-messages": "ng extract-i18n --progress=false --output-path .angular/extracted-messages > /dev/null && node scripts/compare-extracted-messages.mjs src/locale/messages.en.json .angular/extracted-messages/messages.en.json",
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "build:statistics": "ng build --stats-json",
+    "check:bundle-inputs": "node scripts/check-bundle-inputs.mjs",
+    "test:license-policy": "node --test \"scripts/*.test.mjs\"",
+    "audit:production": "npm audit --omit=dev --audit-level=high",
+    "audit:development": "npm audit --audit-level=high"
   },
   "dependencies": {
     "@angular/common": "^22.3.3",

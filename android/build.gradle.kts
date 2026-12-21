@@ -1,6 +1,7 @@
 plugins {
     id("wdt.static-analysis")
     id("wdt.module-boundaries")
+    id("wdt.license-check-aggregation")
 }
 
 tasks.named("ktlintCheck") {

@@ -1,0 +1,178 @@
+name: Supply chain
+
+on:
+  push:
+    branches:
+      - v2.0.0-AI-agents
+    paths:
+      - desktop/Cargo.toml
+      - desktop/Cargo.lock
+      - desktop/**/Cargo.toml
+      - desktop/.cargo/**
+      - desktop/rust-toolchain.toml
+      - desktop/deny.toml
+      - desktop/frontend/package.json
+      - desktop/frontend/package-lock.json
+      - desktop/frontend/.npmrc
+      - desktop/frontend/license-policy.json
+      - desktop/frontend/scripts/**
+      - desktop/frontend/angular.json
+      - android/gradle/**
+      - android/**/*.gradle.kts
+      - android/**/*.gradle
+      - android/build-logic/**
+      - android/config/licenses/**
+      - .github/workflows/supply-chain.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - desktop/Cargo.toml
+      - desktop/Cargo.lock
+      - desktop/**/Cargo.toml
+      - desktop/.cargo/**
+      - desktop/rust-toolchain.toml
+      - desktop/deny.toml
+      - desktop/frontend/package.json
+      - desktop/frontend/package-lock.json
+      - desktop/frontend/.npmrc
+      - desktop/frontend/license-policy.json
+      - desktop/frontend/scripts/**
+      - desktop/frontend/angular.json
+      - android/gradle/**
+      - android/**/*.gradle.kts
+      - android/**/*.gradle
+      - android/build-logic/**
+      - android/config/licenses/**
+      - .github/workflows/supply-chain.yml
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_DENY_VERSION: 0.22.3
+  CARGO_DENY_ARCHIVE_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+
+jobs:
+  cargo:
+    name: Cargo licenses, advisories, bans and sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust toolchain from rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustup show active-toolchain
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: desktop
+          cache-targets: false
+          save-if: ${{ github.ref == 'refs/heads/v2.0.0-AI-agents' }}
+
+      - name: Install cargo-deny
+        run: |
+          set -euo pipefail
+          archive_name="cargo-deny-$CARGO_DENY_VERSION-x86_64-unknown-linux-musl"
+          archive_path="$RUNNER_TEMP/$archive_name.tar.gz"
+          curl --fail --silent --show-error --proto "=https" --tlsv1.2 --location --output "$archive_path" "https://github.com/EmbarkStudios/cargo-deny/releases/download/$CARGO_DENY_VERSION/$archive_name.tar.gz"
+          printf '%s  %s\n' "$CARGO_DENY_ARCHIVE_SHA256" "$archive_path" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/cargo-deny"
+          tar --extract --gzip --file "$archive_path" --directory "$RUNNER_TEMP/cargo-deny" --strip-components 1 "$archive_name/cargo-deny"
+          printf '%s\n' "$RUNNER_TEMP/cargo-deny" >> "$GITHUB_PATH"
+
+      - name: Check licenses, advisories, bans and sources
+        run: cargo deny --locked check
+
+  npm:
+    name: npm licenses and advisories
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: desktop/frontend
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          cache: npm
+          cache-dependency-path: desktop/frontend/package-lock.json
+
+      - name: Install the dependencies without install scripts
+        run: npm ci --ignore-scripts
+
+      - name: Test the license policy
+        run: npm run test:license-policy
+
+      - name: Check the licenses of the lock file
+        run: npm run check:licenses
+
+      - name: Build with the bundle statistics
+        run: npm run build:statistics
+
+      - name: Check the bundle inputs against the production tree exceptions
+        run: npm run check:bundle-inputs
+
+      - name: Audit the production tree
+        run: npm run audit:production
+
+      - name: Audit the development tree
+        continue-on-error: true
+        run: npm run audit:development
+
+  gradle:
+    name: Gradle licenses
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install JDK 17 and JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+
+      - name: Forbid Gradle from downloading JDKs
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.gradle"
+          printf '%s\n' 'org.gradle.java.installations.auto-download=false' 'org.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64' >> "$HOME/.gradle/gradle.properties"
+
+      - name: Set up Gradle with its cache
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+          cache-read-only: ${{ github.ref != 'refs/heads/v2.0.0-AI-agents' }}
+          add-job-summary: on-failure
+
+      - name: Check the shipped and the build and test licenses
+        working-directory: android
+        run: ./gradlew checkLicenses

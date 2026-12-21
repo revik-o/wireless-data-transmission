@@ -68,7 +68,7 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Tests
-        run: cargo test --workspace
+        run: cargo test --workspace --locked
 
   frontend:
     name: Frontend lint, unit and end-to-end tests
@@ -91,7 +91,7 @@ jobs:
           cache-dependency-path: desktop/frontend/package-lock.json
 
       - name: Install the dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Read the Playwright version
         id: playwright

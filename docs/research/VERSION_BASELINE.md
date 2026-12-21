@@ -342,7 +342,8 @@ All rows read from the npm registry. Source [S28]. Checked 2026-12-13.
 | Inter | 4.1 | 2024-11-16 | SIL OFL 1.1 | [S29] | 2026-12-13 | Reserved Font Name "Inter". Bundled in the apps; cannot be sold on its own. Not Apache or MIT, flagged below |
 | JetBrains Mono | 2.304 | 2023-01-14 | SIL OFL 1.1 | [S30] | 2026-12-13 | No newer release since 2023 |
 | Toxiproxy (server and CLI) | 2.13.0 | 2026-10-14 | MIT | [S31] | 2026-12-13 | Faults named in PLANNING_RESEARCH.md are in 2.x |
-| cargo-deny | 0.22.3 | 2026-12-03 | MIT OR Apache-2.0 | [S27] | 2026-12-13 | |
+| cargo-deny | 0.22.3 | 2026-12-03 | MIT OR Apache-2.0 | [S27] | 2026-12-13 | CI downloads the musl release archive and checks its sha256 (WP-0.5b) |
+| Gradle License Report (`com.github.jk1.dependency-license-report`, artifact `com.github.jk1:gradle-license-report`) | 3.1.6 | 2026-12-01 | Apache-2.0 | https://github.com/jk1/Gradle-License-Report | 2026-12-21 | Build-logic classpath only (WP-0.5b, D-70). Limitation: its tasks do not support the configuration cache, so `checkLicenses` discards the cache entry; exit when a release supports it |
 | actionlint (CI workflow linter, wdt-devops-engineer.md) | 1.7.12 | 2026-03-30 | MIT | [S33] | 2026-12-13 | Release is 8 months old; no newer release found |
 | winapp CLI (`@microsoft/winappcli`, Windows package identity for Tauri, wdt-devops-engineer.md) | 0.8.0 | 2026-11-07 | MIT | [S34] | 2026-12-13 | Pre-1.0. Microsoft's Tauri guide is cited in PLANNING_RESEARCH.md |
 | Renovate (`renovate` on npm) | 45.32.2 | 2026-12-13 | AGPL-3.0-only (npm package license field) | [S28], [S32] | 2026-12-13 | Dashboard-only mode (D-24). Run it as the hosted app or a CI tool; do not vendor or link its code |

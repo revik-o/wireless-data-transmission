@@ -65,13 +65,13 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/v2.0.0-AI-agents' }}
 
       - name: Tests
-        run: cargo test --workspace
+        run: cargo test --workspace --locked
 
       - name: Report the symbolic link tests
         run: |
           set -euo pipefail
           output="$RUNNER_TEMP/symbolic-link-tests.txt"
-          cargo test -p wdt-desktop symbolic_link -- --nocapture --test-threads=1 2>&1 | tee "$output"
+          cargo test -p wdt-desktop symbolic_link --locked -- --nocapture --test-threads=1 2>&1 | tee "$output"
           if ! grep --quiet --extended-regexp 'test result: ok\. 3 passed; 0 failed' "$output"; then
             printf '::error::Exactly three symbolic link tests must run and pass; the test names or the filter changed.\n'
             exit 1
@@ -101,7 +101,7 @@ jobs:
 
       - name: Install the frontend dependencies
         working-directory: desktop/frontend
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Restore the Tauri command line tool
         id: tauri-cli

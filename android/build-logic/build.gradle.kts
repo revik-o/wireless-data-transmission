@@ -24,6 +24,7 @@ dependencies {
     implementation(libs.detekt.gradle.plugin)
     implementation(libs.ktlint.gradle.plugin)
     implementation(libs.animalsniffer.gradle.plugin)
+    implementation(libs.license.report.gradle.plugin)
 
     testImplementation(gradleTestKit())
     testImplementation(libs.kotlin.test)
@@ -33,11 +34,13 @@ dependencies {
 class TestKitLocations(
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) val versionCatalogFile: File,
     @get:Internal val gradleUserHomeDirectory: File,
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) val licensePolicyDirectory: File,
 ) : CommandLineArgumentProvider {
     override fun asArguments(): Iterable<String> =
         listOf(
             "-Dwdt.versionCatalogFile=${versionCatalogFile.absolutePath}",
             "-Dwdt.gradleUserHomeDirectory=${gradleUserHomeDirectory.absolutePath}",
+            "-Dwdt.licensePolicyDirectory=${licensePolicyDirectory.absolutePath}",
         )
 }
 
@@ -47,6 +50,7 @@ tasks.test {
         TestKitLocations(
             versionCatalogFile = layout.projectDirectory.file("../gradle/libs.versions.toml").asFile,
             gradleUserHomeDirectory = gradle.gradleUserHomeDir,
+            licensePolicyDirectory = layout.projectDirectory.dir("../config/licenses").asFile,
         ),
     )
 }

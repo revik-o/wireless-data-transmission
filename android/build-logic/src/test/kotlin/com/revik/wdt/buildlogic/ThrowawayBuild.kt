@@ -42,6 +42,14 @@ class ThrowawayBuild(
         return this
     }
 
+    fun licensePolicy(): ThrowawayBuild {
+        val policyDirectory = File(requiredProperty(LICENSE_POLICY_PROPERTY))
+        policyDirectory.listFiles().orEmpty().forEach { policyFile ->
+            file("config/licenses/${policyFile.name}", policyFile.readText())
+        }
+        return this
+    }
+
     fun rootBuildScript(buildScript: String): ThrowawayBuild {
         File(rootDirectory, "build.gradle.kts").writeText(buildScript)
         return this
@@ -105,5 +113,6 @@ class ThrowawayBuild(
     private companion object {
         const val GRADLE_USER_HOME_PROPERTY = "wdt.gradleUserHomeDirectory"
         const val VERSION_CATALOG_PROPERTY = "wdt.versionCatalogFile"
+        const val LICENSE_POLICY_PROPERTY = "wdt.licensePolicyDirectory"
     }
 }

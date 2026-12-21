@@ -1,0 +1,25 @@
+{
+  "shippedLicenses": [
+    "Apache-2.0",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "CC0-1.0",
+    "Unlicense",
+    "Unicode-3.0",
+    "MPL-2.0",
+    "OFL-1.1",
+    "0BSD",
+    "Apache-2.0 WITH LLVM-exception"
+  ],
+  "buildAndTestExtraLicenses": ["EPL-1.0", "EPL-2.0", "CC-BY-4.0", "BlueOak-1.0.0"],
+  "exceptions": [
+    {
+      "packageName": "caniuse-lite",
+      "license": "CC-BY-4.0",
+      "tree": "production"
+    }
+  ]
+}

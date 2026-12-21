@@ -1,0 +1,43 @@
+{
+  "allowedLicenses": [
+    {
+      "moduleLicense": "Apache-2.0"
+    },
+    {
+      "moduleLicense": "MIT"
+    },
+    {
+      "moduleLicense": "BSD-2-Clause"
+    },
+    {
+      "moduleLicense": "BSD-3-Clause"
+    },
+    {
+      "moduleLicense": "ISC"
+    },
+    {
+      "moduleLicense": "Zlib"
+    },
+    {
+      "moduleLicense": "CC0-1.0"
+    },
+    {
+      "moduleLicense": "Unlicense"
+    },
+    {
+      "moduleLicense": "Unicode-3.0"
+    },
+    {
+      "moduleLicense": "MPL-2.0"
+    },
+    {
+      "moduleLicense": "OFL-1.1"
+    },
+    {
+      "moduleLicense": "0BSD"
+    },
+    {
+      "moduleLicense": "Apache-2.0 WITH LLVM-exception"
+    }
+  ]
+}

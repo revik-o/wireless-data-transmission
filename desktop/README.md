@@ -23,7 +23,7 @@ Cargo workspace of the WDT desktop app for Windows 10 and 11 and for Linux (X11 
 
 ## Prerequisites
 
-Rust comes from `rustup` and `desktop/rust-toolchain.toml` pins it. Node.js is needed for the Angular app (see `docs/research/VERSION_BASELINE.md` for the versions). Run `npm ci` once in `frontend/`. The sources of every line below are in `docs/research/DEVELOPER_PREREQUISITES.md`.
+Rust comes from `rustup` and `desktop/rust-toolchain.toml` pins it. Node.js is needed for the Angular app (see `docs/research/VERSION_BASELINE.md` for the versions). Run `npm ci --ignore-scripts` once in `frontend/`. The sources of every line below are in `docs/research/DEVELOPER_PREREQUISITES.md`.
 
 Debian 13:
 

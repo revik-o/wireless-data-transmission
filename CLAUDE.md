@@ -64,6 +64,7 @@ Phase 0 work packages create these commands. When a command changes, the enginee
 | Rust tests and checks | `cd desktop && cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check` |
 | Frontend tests and checks | `cd desktop/frontend && npm run lint && npm test && npm run e2e` |
 | Desktop app dev run | `cd desktop && cargo tauri dev` |
+| Supply chain checks | `cd desktop && cargo deny --locked check`; `cd desktop/frontend && npm run check:licenses && npm run test:license-policy && npm run audit:production && npm run build:statistics && npm run check:bundle-inputs`; `cd android && ./gradlew checkLicenses` (D-70, `docs/architecture/SUPPLY_CHAIN.md`) |
 | Interop suite | `cd desktop && cargo build -p wdt-cli`, then `cd android && ./gradlew :core:interop-tests:test` |
 | Desktop startup performance | `python3 tools/performance-lab/performance_lab.py desktop-startup --binary desktop/target/release/wdt-desktop --runs 20 --display <spare X display, never your own> --output-directory <dir>` (add `--record` for DS5; build with `cd desktop && cargo tauri build --no-bundle`; tests: `cd tools/performance-lab && python3 -B -m unittest discover -s tests -t .`) |
 | Reliability lab, CI scenarios | `python3 tools/transfer-lab/transfer_lab.py run --suite ci` (Linux, needs the network namespace setup in `tools/transfer-lab/README.md`) |
