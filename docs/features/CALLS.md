@@ -1,10 +1,11 @@
 # Feature: calls on the computer
 
-Owner: `wdt-architect`. Decision D-14. Updated on 2026-12-15 with the results of spike WP-0.S4: the Android half (WP-0.S4a, `spikes/S4/android/README.md`, emulator logs in `spikes/S4/android/results/`) and the Linux and Windows research half (WP-0.S4b, `docs/research/spike-S4-calls.md`). No design exists yet, see DESIGN_INVENTORY gaps.
+Owner: `wdt-architect`. Decision D-14. Updated on 2026-12-15 with the results of spike WP-0.S4: the Android half (WP-0.S4a, `spikes/S4/android/README.md`, emulator logs in `spikes/S4/android/results/`) and the Linux and Windows research half (WP-0.S4b, `docs/research/spike-S4-calls.md`). Updated on 2026-12-21 by D-73 (owner request OR-9): several phones on one computer, the "Phone alerts" setting, which settings live on the phone, and Linux hands-free with two phones. Incoming text messages are in `docs/features/MESSAGES.md`. No design exists yet, see DESIGN_INVENTORY gaps.
 
 ## What the user gets
 
 - When the phone rings, every trusted computer with WDT shows the caller: name, number, and photo when available.
+- Several phones at once, for example the owner's two: a computer shows the calls of every trusted phone whose "Phone alerts" is on, each labelled with the phone's name. Incoming text messages from the same phones: MESSAGES.md.
 - From the computer: answer, decline or end the call, or reply with a text message, as far as the phone's Android version allows (matrix below). Silencing the ringer is not offered: Android allows it only to the default phone app or the system.
 - On Linux, with the phone paired over Bluetooth, the conversation itself runs through the computer's microphone and speakers, the way a car kit works.
 - On Windows, answering from the computer answers the call on the phone. The audio stays on the phone or on its own headset. The owner accepted this limit (Q-08).
@@ -50,6 +51,10 @@ When a command is not supported, the phone answers `callCommandResult` with `out
 - Matching the Bluetooth phone to the WDT device: Android hides its own Bluetooth address from apps. So the computer matches by the caller number arriving on both channels within a few seconds, comparing `LineIdentification` with the number from the WDT session after normalisation (spaces, country prefix, and `withheld` for a hidden number). The user can also link them manually on the Devices screen.
 - Packaging: the deb and rpm packages run as normal processes on the session bus (D-63, D-72). Flatpak and Snap stay out, because their sandboxes block the service (D-29).
 - When HFP is unavailable, Linux falls back to the Windows behavior.
+- Two phones (D-73 point 7):
+  - Each phone paired over Bluetooth has its own audio gateway object (`ag0`, `ag1`). The first unambiguous match by number stores a link from the gateway's `Address` to the WDT device, and later calls use the link without matching. A match is ambiguous when two phones without a link ring with the same normalised number within the matching window, or when the number is `withheld`; nothing is stored then, and the user can link them on the Devices screen.
+  - At most one call uses the computer's microphone and speakers at a time. A call on another phone during that time is answered through the WDT session, and its audio is meant to stay on that phone. The call window shows the route that the gateway's transport reports, never an assumed one.
+  - Open, research item of D-73: whether PipeWire and BlueZ keep two phones' HFP connected at once with audio for both on one adapter, how the sink and source are chosen, and whether `AudioGatewayTransport1.RejectSCO` keeps the second phone's audio on that phone. If it does, WDT sets it on the other phones' transports while one call holds the computer's audio. If not, H3 records what happens.
 
 ## Android side
 
@@ -60,9 +65,39 @@ When a command is not supported, the phone answers `callCommandResult` with `out
   - API 37: with `READ_CALL_LOG` the broadcast arrives twice for every state change, once without and once with the number. The service de-duplicates by state.
   - Registration needs `READ_PHONE_STATE` on API 19 and 37 (`SecurityException` without it), but not on API 26, where the listener works without it and delivers states with an empty number. Capability reporting handles both.
 - Answer and end: `acceptRingingCall` (`since="26" deprecated="29"` in `api-versions.xml`) and `endCall` (`since="28" deprecated="29"`) are deprecated since API 29 and still work on API 37. `silenceRinger` (API 23) is not deprecated but needs `MODIFY_PHONE_STATE`, so it is not used.
-- Permissions are requested only when the user turns on "Calls on this computer" for a trusted device, each with a short explanation shown before the system dialog (Google Play prominent disclosure, D-29).
-- SMS reply has its own setting, off by default (Q-14). `SEND_SMS` is requested only when the user turns it on.
-- Events go only to trusted devices that have calls enabled. Contact photos are scaled to fit 32 KiB.
+- Permissions are requested only when the user turns on the switch that needs them for a trusted computer (section "Settings"), each with a short explanation shown before the system dialog (Google Play prominent disclosure, D-29).
+- SMS reply has its own switch, "Text replies from this computer", off by default (Q-14). `SEND_SMS` is requested only when the user turns it on.
+- Events go only to trusted computers that "Calls on this computer" allows and whose subscription is enabled (PROTOCOL.md 6.1). Contact photos are scaled to fit 32 KiB.
+- `phoneAlertState` tells each computer what the phone shares with it and which commands it carries out now. It is sent again when a switch or a permission changes.
+- Missed calls are acknowledged by the computer. The phone keeps an unacknowledged missed call in memory, at most 50 alerts per computer and 10 minutes, and sends it again on the next presence session (PROTOCOL.md 6.1).
+
+## Settings (D-73)
+
+The phone decides what leaves it and what it does. The computer decides what it shows. A permission can only be requested on the phone, so every switch that needs one is on the phone.
+
+| Where | Switch | Default | Effect | Permissions requested when turned on |
+|---|---|---|---|---|
+| Phone, per trusted computer | Calls on this computer | Off | Sends call events to that computer | `READ_PHONE_STATE`, `READ_CALL_LOG`, `READ_CONTACTS` (optional: without it only the number is shown) |
+| Phone, per trusted computer | Answer from this computer | Off | Carries out answer and decline from that computer. Shown on API 26 and later; decline needs API 28 (matrix) | `ANSWER_PHONE_CALLS` |
+| Phone, per trusted computer | Messages on this computer | Off | Sends incoming text messages (MESSAGES.md) | `RECEIVE_SMS`, and `READ_CONTACTS` for names |
+| Phone, per trusted computer | Text replies from this computer | Off (Q-14) | Sends the SMS reply to a call from that computer | `SEND_SMS` |
+| Computer, per trusted phone | Phone alerts: "Show calls and messages from this phone" | On | Subscribes to that phone's calls and messages. Off: the phone sends none, and the computer deletes that phone's alert history | none |
+| Computer | Message text in notifications | On | Off: system notifications say only who sent a message (MESSAGES.md) | none |
+
+- "Phone alerts" appears on the phone's page of the Devices screen, and in a "Phone alerts" group of desktop Settings that lists every trusted device announcing `callEvents` or `messageEvents`, each with its switch. Under each phone a status line says what the phone shares, from its `phoneAlertState`, for example "Calls and messages are off on this phone. Turn them on in WDT on the phone."
+- The computer has no answering or reply switch. Each action appears only when `callCommandsAllowed` lists it.
+- The computer's switch is on by default because the phone's switches start off: a phone sends nothing until its user turns a switch on for that computer.
+- All labels are externalized in English, Russian and Ukrainian (D-33). The work package that adds them writes the Russian and Ukrainian strings, and the owner reviews them (Q-27).
+
+## Several phones (D-73)
+
+- Each phone is independent: its own presence session, settings, subscription and calls. The computer keys a call by the phone's fingerprint and the `callIdentifier`.
+- Every toast, call window, notification and history entry names its phone (the device name the user sees on the Devices screen).
+- Two ringing calls on two phones show two toasts stacked with the newest on top, each with its own actions. There is no queue.
+- An action on one call never touches the other. Answering phone A's call does not decline, silence or hold phone B's call, which keeps ringing until its caller gives up or the user acts on it.
+- Two active calls show two call windows, each with its own route and Hang up.
+- History, in memory only: per phone, the missed calls of the last 7 days, at most 200, grouped by phone with a filter for one phone. A restart of the app clears it, as do "Clear", turning "Phone alerts" off for that phone, and forgetting the device. Messages share the same history (MESSAGES.md).
+- Windows: remote control for each phone. Linux: section "Linux hands-free".
 
 ## Store policy constraints (D-29, D-45)
 
@@ -75,19 +110,24 @@ Google Play is deferred (D-45 point 10, owner answer Q-32): v2.0 ships the Andro
 | `READ_CONTACTS` | Caller name and photo | Allowed with an in-app explanation | Requested when calls are turned on; without it, only the number is shown |
 | `ANSWER_PHONE_CALLS` | Answer and decline | Not in the SMS or call log groups that the restricted policy covers; allowed with an in-app explanation (confirm at the first Play review) | Requested when "allow answering" is turned on |
 | `SEND_SMS` | SMS reply | SMS group limited to default handlers; the same listed exception, declaration and review as `READ_CALL_LOG` | Requested only when SMS replies are turned on |
+| `RECEIVE_SMS` | Incoming messages on the computer (MESSAGES.md, D-73) | SMS group; the same listed exception, declaration and review | Requested only when "Messages on this computer" is turned on |
 
-When Play work starts, the first Play submission declares both permissions under that exception (D-45). If Google Play refuses `READ_CALL_LOG` or `SEND_SMS`, the Play build drops only the refused permission and the feature that needs it (caller number on API 28+, or SMS reply) through a `distributionChannel` flavor dimension added at that time (D-29, D-45). Call state, caller name, answer and decline stay. GitHub Releases and F-Droid keep the full feature set. Every feature already handles a missing permission: the phone reports the capability as unsupported, and the computer hides the action.
+When Play work starts, the first Play submission declares these permissions under that exception (D-45). If Google Play refuses `READ_CALL_LOG`, `SEND_SMS` or `RECEIVE_SMS`, the Play build drops only the refused permission and the feature that needs it (caller number on API 28+, SMS reply, or incoming messages) through a `distributionChannel` flavor dimension added at that time (D-29, D-45). Call state, caller name, answer and decline stay. GitHub Releases and F-Droid keep the full feature set. Every feature already handles a missing permission: the phone reports the capability as unsupported, and the computer hides the action.
 
 ## Desktop UX (needs design)
 
-- Incoming call toast with caller, Answer, Decline, Message.
-- Call window during the call: caller, duration, audio route (computer or phone), Hang up when supported.
-- Missed call notification.
-- Settings per device: show calls, allow answering, SMS replies (off by default).
+- Incoming call toast with the phone's name, caller, and the actions the phone allows: Answer, Decline, Message.
+- Two toasts stacked when two calls ring, and two call windows when two calls are active (section "Several phones").
+- Call window during the call: phone, caller, duration, audio route (computer or phone, as reported), Hang up when supported.
+- Missed call notification with the phone's name.
+- History per phone with a phone filter, shared with messages.
+- Settings: the "Phone alerts" group and the row on the phone's page (section "Settings"). This replaces the earlier per-device "show calls, allow answering, SMS replies" on the computer (D-73 point 2).
 - All call texts in English, Russian and Ukrainian (D-33). Caller names and numbers are shown as received, never translated.
 
 ## Tests
 
 - Emulator: `adb emu gsm call <number>`, `adb emu gsm accept <number>`, `adb emu gsm cancel <number>` on API 19, 26 and 37. The background check runs without instrumentation, because under instrumentation API 19 keeps the process at importance `FOREGROUND` (`spikes/S4/android/README.md`, "Limits of this spike").
 - Linux: the telephony client is tested against a mock `org.pipewire.Telephony` service on a private `dbus-daemon` (`dbus-run-session`, or `dbus-daemon --session --print-address --fork` on CI), never on the session bus of the machine. The mock serves `Call1` objects with the real wire shape, including the `InvalidState` error on a second `Answer`. Where `libspa-bluez5.so` is installed, a contract test compares the mock's introspection XML with the XML embedded in that library. A property-change stream starts with the current value, which the client skips.
-- Manual: checkpoint H3 with a real phone, Linux over Bluetooth, and Windows. H3 also checks that an SMS reply reaches the recipient, which one emulator cannot show.
+- Phone alerts (6.1): no events before the first subscription or while it is disabled, `phoneAlertState` after each switch and permission change, a command outside `callCommandsAllowed` refused as unsupported, a missed call sent again after a reconnect and dropped as a duplicate, the queue limits. Two phones: two `jvm-peer` or `wdt-cli` phones against one computer in the interop suite, two ringing calls, answering one leaves the other ringing.
+- Linux two phones: the mock `org.pipewire.Telephony` serves `ag0` and `ag1` with calls at the same time; the link from `Address` to a device, the ambiguous match that stores nothing, and the route shown from the transport state.
+- Manual: checkpoint H3 with real phones (both of the owner's), Linux over Bluetooth, and Windows. H3 also checks that an SMS reply reaches the recipient, which one emulator cannot show, and calls to both phones at the same time, with both phones' HFP connected to the Linux computer.

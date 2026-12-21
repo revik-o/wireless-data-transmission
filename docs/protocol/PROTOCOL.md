@@ -1,6 +1,6 @@
 # WDT wire protocol, version 1
 
-Status: DRAFT. Owner: `wdt-architect`, who finalizes it in WP-1.1 and freezes it at the end of Phase 1. After the freeze, any change needs a new decision entry and updated vectors in the same work package. Revised on 2026-12-14 (FU-16, D-06 rules 1 to 9, D-08): handshake sizes, deadlines and failure handling (4.2), trust checks and `deviceHello` (4.3), listener and visibility (4.6), simultaneous connections (4.7), record layer minimums (5), limits (8), security considerations (10) and the hostile public key vectors (11). D-35 reaches sections 7 and 8 in WP-1.1. Revised on 2026-12-15 (FU-37, D-64, spike S3): stream start and growth (7 item 2, new 7.10), one chunk at a time per stream and a window per stream (7 item 5), acknowledgement batches per stream defined in bytes (6, 7.1), how the entry digest handles chunks out of order (7.2), and the matching rows of section 8. No record layout or message field changed. Revised on 2026-12-21 (D-68, owner answer Q-48): `transferOffer` carries `clipboardContentKind` in place of `clipboardImage` (6), clipboard transfers get their own rules (new 7.11), with two rows in section 8, a line in section 10 and vector item 16. Revised on 2026-12-21 (D-71, owner answers Q-50 and Q-51): a copy of files is announced by a `clipboardItem` with `contentKind` `files` and pulled with the new `clipboardFilesRequest` (6, 7.11). Section 8 gets new `files` limits, the announcement limits and a request timeout, and sections 10 and 11 item 16 follow.
+Status: DRAFT. Owner: `wdt-architect`, who finalizes it in WP-1.1 and freezes it at the end of Phase 1. After the freeze, any change needs a new decision entry and updated vectors in the same work package. Revised on 2026-12-14 (FU-16, D-06 rules 1 to 9, D-08): handshake sizes, deadlines and failure handling (4.2), trust checks and `deviceHello` (4.3), listener and visibility (4.6), simultaneous connections (4.7), record layer minimums (5), limits (8), security considerations (10) and the hostile public key vectors (11). D-35 reaches sections 7 and 8 in WP-1.1. Revised on 2026-12-15 (FU-37, D-64, spike S3): stream start and growth (7 item 2, new 7.10), one chunk at a time per stream and a window per stream (7 item 5), acknowledgement batches per stream defined in bytes (6, 7.1), how the entry digest handles chunks out of order (7.2), and the matching rows of section 8. No record layout or message field changed. Revised on 2026-12-21 (D-68, owner answer Q-48): `transferOffer` carries `clipboardContentKind` in place of `clipboardImage` (6), clipboard transfers get their own rules (new 7.11), with two rows in section 8, a line in section 10 and vector item 16. Revised on 2026-12-21 (D-71, owner answers Q-50 and Q-51): a copy of files is announced by a `clipboardItem` with `contentKind` `files` and pulled with the new `clipboardFilesRequest` (6, 7.11). Section 8 gets new `files` limits, the announcement limits and a request timeout, and sections 10 and 11 item 16 follow. Revised on 2026-12-21 (D-73, owner request OR-9): phone alerts from several phones and incoming text messages: call and message identifiers (1), the capability `messageEvents` (3), four messages `phoneAlertState`, `phoneAlertSubscription`, `phoneMessage` and `phoneAlertAcknowledgement` (6), their rules in the new 6.1, three rows in section 8, a line in section 10 and vector item 17. WP-1.1 finalizes them with the rest of the draft.
 
 Both implementations (Kotlin in `android/core`, Rust in `desktop/crates`) must follow this document exactly. Where it is unclear, ask the architect and fix the document first.
 
@@ -9,7 +9,7 @@ Both implementations (Kotlin in `android/core`, Rust in `desktop/crates`) must f
 - Integers are unsigned and big-endian unless stated otherwise.
 - Control messages are UTF-8 JSON objects with a `type` field. Field names are camelCase and unabbreviated, like the code. Unknown fields are ignored. An unknown `type` is answered with an `error` of code `unsupportedMessageType` and otherwise ignored.
 - Text is NFC-normalized before it is sent. Timestamps are milliseconds since the Unix epoch (`...AtEpochMilliseconds`).
-- Identifiers of transfers and clipboard items are lowercase UUID version 4 strings.
+- Identifiers of transfers, clipboard items, calls and messages are lowercase UUID version 4 strings.
 - Hex strings are lowercase.
 
 ## 2. Identity
@@ -46,7 +46,7 @@ Payload fields:
 | `visibility` | string | `everyone` or `trustedOnly` (Hidden sends nothing) |
 | `networkMedium` | string | `wifi`, `ethernet`, `unknown` |
 | `wifiBand` | string | Optional: `2.4GHz`, `5GHz`, `6GHz` |
-| `capabilities` | array of string | Subset of `transfer`, `clipboard`, `presence`, `callEvents`, `callAudioHandsFree` |
+| `capabilities` | array of string | Subset of `transfer`, `clipboard`, `presence`, `callEvents`, `callAudioHandsFree`, `messageEvents` (the device can forward incoming text messages, 6.1) |
 | `announcementSequence` | integer | Increments per datagram |
 
 Timing: announce every 3 seconds for 15 seconds after start or a network change, then every 10 seconds. A user refresh sends a query. A peer is stale after 3 missed intervals and is then removed from the live list. A goodbye removes it at once.
@@ -205,7 +205,27 @@ The sender checks the plaintext limit of 65,519 bytes before it encrypts, so an 
 | `callStateChanged` | phone to computer | `callIdentifier`, `callState` = `ringing`, `active`, `held`, `ended` or `missed`, optional `phoneNumber`, optional `contactDisplayName`, optional `contactPhotoJpegBase64` (at most 32 KiB), `startedAtEpochMilliseconds` |
 | `callCommand` | computer to phone | `callIdentifier`, `command` = `answer`, `decline`, `silenceRinger` or `replyWithMessage`, optional `messageText` |
 | `callCommandResult` | phone to computer | `callIdentifier`, `command`, `outcome` = `done`, `unsupported` or `failed`, optional `detail` |
+| `phoneAlertState` | phone to computer | `callEventsShared` (boolean), `messageEventsShared` (boolean), `callCommandsAllowed` (array of distinct values from `answer`, `decline` and `replyWithMessage`, empty when none). See 6.1 |
+| `phoneAlertSubscription` | computer to phone | `enabled` (boolean). See 6.1 |
+| `phoneMessage` | phone to computer | `messageIdentifier`, `senderAddress` (the originating address as the network delivered it: a phone number or an alphanumeric sender name), optional `contactDisplayName`, `messageText`, `textTruncated` (boolean), `receivedAtEpochMilliseconds` (the phone's clock when the message arrived). See 6.1 |
+| `phoneAlertAcknowledgement` | computer to phone | `alertIdentifier`: the `messageIdentifier` of a `phoneMessage`, or the `callIdentifier` of a `callStateChanged` with `callState` `missed`. See 6.1 |
 | `capabilitiesUpdate` | either | `capabilities` |
+
+### 6.1 Phone alerts
+
+A phone alert is an incoming call or an incoming text message that a phone shows on a trusted computer (D-14, D-73). Here "phone" is the device that announces `callEvents` or `messageEvents`, and "computer" is the device that shows its alerts (the desktop app in v2.0; the Android app shows none). Phone alert messages travel only on `presence` sessions, which exist only between trusted devices (4.3).
+
+1. After the `deviceHello` exchange of a presence session, the phone sends `phoneAlertState`, and again whenever one of its fields changes: a switch for this computer, a permission, or what its API level supports. `callCommandsAllowed` lists the commands it would carry out for this computer now.
+2. A computer that shows phone alerts sends `phoneAlertSubscription` after the `deviceHello` exchange to a peer that announces `callEvents` or `messageEvents`, and again whenever its "Phone alerts" setting for that peer changes.
+3. The phone sends `callStateChanged` and `phoneMessage` on a session only while the latest `phoneAlertSubscription` received on that session has `enabled` true, and only the kinds that its latest `phoneAlertState` shares. Before the first subscription arrives, it sends neither.
+4. A `callCommand` whose command is not in `callCommandsAllowed` is answered with `callCommandResult` `outcome` `unsupported`, and nothing happens on the phone.
+5. Identifiers: `callIdentifier` is new for each call and the same in every state of that call; `messageIdentifier` is new for each message. A computer keys calls and messages by the phone's `deviceFingerprint` and the identifier.
+6. Acknowledged alerts: a `phoneMessage`, and a `callStateChanged` with `callState` `missed`.
+   - The computer answers each with `phoneAlertAcknowledgement` once it has recorded the alert, also when it already held that identifier, in which case it records nothing new.
+   - The phone keeps each such alert in memory per computer until it is acknowledged: from the moment the alert happens, when its switch for that kind is on and the last subscription received from that computer was enabled, at most 50 alerts per computer (the oldest is dropped first) and at most 10 minutes each (section 8). The queue is lost when the phone's receiver service stops; it is never written to storage. Turning the switch off, or receiving `enabled` false, drops that computer's queued alerts of the affected kinds.
+   - On each new presence session, after `phoneAlertState` and once an enabled subscription has arrived, the phone sends the kept alerts in the order they happened, then live ones.
+   - Ringing, active, held and ended states are sent live only, never again.
+7. A `phoneMessage` that breaks a limit of section 8 is malformed (`malformedMessage`), and the computer does not acknowledge it.
 
 ## 7. Transfer semantics
 
@@ -389,6 +409,9 @@ A transfer whose `clipboardContentKind` is `image` or `files` carries clipboard 
 | Clipboard file request (7.11) | The matching `transferOffer` arrives within 30 seconds of `clipboardFilesRequest` (proposed); later offers are declined |
 | Pairing token | 120 seconds, single use |
 | Contact photo in call events | 32 KiB |
+| `phoneMessage` (6.1) | `messageText` 0 to 16,384 bytes of UTF-8; the phone cuts a longer text at a character boundary and sets `textTruncated`. `senderAddress` 1 to 256 bytes (proposed) |
+| `contactDisplayName` in `callStateChanged` and `phoneMessage` | At most 256 bytes (proposed) |
+| Unacknowledged phone alerts (6.1) | 50 per computer, each kept at most 10 minutes, in memory only (proposed) |
 
 ## 9. Error codes
 
@@ -407,6 +430,7 @@ Every code belongs to one recovery class in `docs/testing/TRANSFER_RELIABILITY.m
 - File system: path validation and name mapping in 7.8 and 7.9. Check free space before accepting an offer and again while receiving (7.6). Never replace an existing file (7.2).
 - Privacy: Hidden sends nothing and keeps the listener closed, except while the pairing screen is open (4.6). Trusted only omits the device name. Message 2 carries no device details, so a device that only probes learns the fingerprint and nothing else (4.3). The fingerprint in beacons and in message 2 is stable and can be linked on one network. Rotating identifiers are a later improvement.
 - Clipboard: items marked sensitive by the source OS are never sent. Clipboard transfers go only between trusted devices, within the limits of section 8, into a private cache, and prompt neither user (7.11). Copied files move only after a user on the receiving device asks for them. The receiver accepts a `files` transfer only as the answer to its own pending request. The source serves a request only from a trusted device that gets its clipboard items, and only for a copy that is still in its history (D-71).
+- Phone alerts: caller numbers, contact names and message text travel only on presence sessions between trusted devices, and only when the phone's switch for that computer and the computer's subscription both allow it (6.1). The phone keeps unacknowledged alerts in memory for at most 10 minutes; the computer keeps its alert history in memory only (D-73). Message text and phone numbers never appear in logs.
 - No compression in version 1.
 
 ## 11. Conformance vectors (`docs/protocol/vectors/`)
@@ -429,6 +453,7 @@ Created in Phase 1 by `wdt-test-engineer` from this specification:
 14. Hostile public keys (`noise/hostile-public-keys.json`, written by the architect on 2026-12-14): five canonical low-order inputs (`lowOrderKey`), seven non-canonical encodings of low-order values and three non-canonical aliases of ordinary values (`nonCanonicalKey`), one accepted control case from RFC 7748, and each input as the `e` of message 1 (responder fails at `ee` while writing message 2) and of message 2 (initiator fails at `ee` while reading message 2). WP-1.2 adds the cases that need encryption: a hostile static key inside message 2 (`es` on the initiator) and inside message 3 (`se` on the responder).
 15. Handshake limits (WP-1.2): message 1 of 31, 33 and 65,535 bytes, message 2 of 95 and 97 bytes, message 3 of 64 and 321 bytes, a transport frame of 16 bytes, a frame that arrives one byte at a time past its deadline, and tampered messages 2 and 3 (tag flip, truncation, reordering, wrong prologue), each with its expected failure kind.
 16. Clipboard (WP-1.2): a valid `transferOffer` for each `clipboardContentKind`; invalid clipboard offers (`manifestStreaming: true`, a missing total, totals one past each limit, an `image` offer with two items), each with the expected `declined`; valid and invalid `clipboardItem` messages with `contentKind` `files` (21 listed items, `fileItemCount` 0 and 10,001, more listed items than `fileItemCount`, a `displayName` containing `/`); valid and invalid `clipboardFilesRequest` messages; the source's checks of 7.11 step 2 with each expected `transferCancel` reason, and a second request that supersedes the first; the receiver's decision table of 7.11 step 4, including a `files` offer that answers no request, one after the request timeout and one from another fingerprint; a manifest that passes the offered totals, with the expected `transferCancel` reason `limitExceeded`.
+17. Phone alerts (WP-1.2, D-73): valid and invalid `phoneAlertState` (an unknown command, a repeated command), `phoneAlertSubscription`, `phoneMessage` (`messageText` of 0 and 16,384 bytes, 16,385 bytes, a missing `textTruncated`, `senderAddress` empty and of 257 bytes, a `messageIdentifier` that is not a UUID version 4) and `phoneAlertAcknowledgement`; reliability sequences in `reliability/` for 6.1: nothing sent before the first subscription or while it is disabled; a kind that `phoneAlertState` does not share; a command outside `callCommandsAllowed`; kept alerts sent again on the next session and dropped as duplicates by the computer, which still acknowledges them; the 51st alert dropping the oldest; an alert older than 10 minutes dropped; a disabled subscription dropping the queue.
 
 ## 12. Later extensions (not version 1)
 
