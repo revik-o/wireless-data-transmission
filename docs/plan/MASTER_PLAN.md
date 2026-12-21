@@ -129,11 +129,13 @@ Exit: protocol v1 frozen; the Kotlin core on the JVM and `wdt-cli` interoperate 
 - Resolve every open point in PROTOCOL.md using the spike results. Add the exact JSON schema per message and the vector list.
 - Confirm or adjust the reliability rules (sections 7.1 to 7.9 and 8) with the S3 numbers. Define the ports and the input and output events of the transfer state machine (D-25) as a contract both languages implement, and the trace schema.
 - Freeze `clipboardContentKind`, the `files` clipboard item, `clipboardFilesRequest` and section 7.11 (D-68, D-71). List every `transferCancel` reason, including `superseded`, `limitExceeded`, `clipboardItemUnavailable` and `clipboardSyncDisabled`. The security reviewer reads D-71 (a trusted device fetches copied files without a prompt on the source). D-71 point 5 limits are settled first.
+- Freeze the phone alert messages and section 6.1 (D-73).
 - Acceptance: no TODO-like gaps; the security reviewer has read it.
 
 **WP-1.2 Conformance vectors.** Owner: test. Tags: `protocol`. Depends on: WP-1.1.
 - Generate vectors from the specification with an independent generator in `tools/vector-generator` (no comments, full names).
 - Vector item 16 (clipboard, D-68, D-71).
+- Vector item 17 (D-73).
 - Acceptance: vector files for every category in PROTOCOL.md section 11, including name mapping, entry digests, large offsets, fixed-key handshakes and the first reliability scenario vectors, with a README.
 
 **WP-1.3 Rust protocol, crypto and session.** Owner: rust. Tags: `protocol`, `security`. Depends on: WP-1.2.
@@ -167,6 +169,7 @@ Exit: protocol v1 frozen; the Kotlin core on the JVM and `wdt-cli` interoperate 
 - `android/core/jvm-peer`: the Kotlin twin of `wdt-cli` with the same commands, `--json`, `--trace` and test-only options.
 - Interop in all four pairings (Kotlin to Rust, Rust to Kotlin, Rust to Rust, Kotlin to Kotlin) over `127.0.0.1` on Ubuntu and Windows runners: pairing with matching SAS, single file, 10,000 small files, 2 GiB and 5 GiB sparse files, resume after killing either side, cancel, clipboard, call events, a hostile peer (oversized and malformed records).
 - The interop list includes a requested clipboard file copy (D-71).
+- Phone alerts: two phone peers against one computer, subscription off, a missed call sent again after reconnect (D-73).
 - Acceptance: green in CI in under 10 minutes.
 
 **WP-1.11 Reliability simulation suites.** Owner: test. Tags: `protocol`. Depends on: WP-1.6, WP-1.7, WP-0.7.
@@ -193,6 +196,7 @@ Exit: both APKs send and receive with `wdt-cli` and with each other on emulators
 
 **WP-2.1 Android design system.** Owner: android. Tags: `ui`. Depends on: WP-0.6.
 - Compose components and matching legacy View styles: device row (icon tile, status dot, title, subtitle, trailing action or progress ring), cards, filter and action chips, primary, secondary and destructive buttons, switches, segmented control, bottom navigation with pill indicator, navigation rail (tablet), bottom sheet, dialog, progress ring with percentage, linear progress, badges, six-digit code boxes, QR view, selectable list rows.
+- Debug-only catalog in `debug` source sets, plus a release APK test (D-74 point 7); the Settings item lands with WP-2.5 and WP-2.7.
 - Acceptance: a component catalog screen per UI with screenshots; design review passed.
 
 **WP-2.2 Platform networking and receiver service.** Owner: android. Tags: `security`. Depends on: WP-1.5, WP-1.8.
@@ -250,7 +254,7 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 
 **WP-3.1 Angular design system.** Owner: angular. Tags: `ui`. Depends on: WP-0.6.
 - Title bar with window controls, sidebar navigation with counters, search field, visibility pill with countdown, toasts, modal, segmented control, switches, cards, device tiles, drop zone, tables, speed sparkline, QR view, code boxes. Dark, light and system themes.
-- Design system button (OR-10): in non-release builds the title bar shows a "Design system" button next to minimize, which opens the component catalog page with every component and state. Release builds contain neither the button nor the catalog route (Angular production configuration and the Rust `debug_assertions` gate together); a test checks the release bundle for both. The architect records the rule (window chrome D-65, IPC contract) before the WP starts.
+- Design system button (OR-10): in non-release builds the title bar shows a "Design system" button next to minimize, which opens the component catalog page with every component and state. Release builds contain neither the button nor the catalog route (Angular production configuration and the Rust `debug_assertions` gate together); a test checks the release bundle for both. Rule: D-74; acceptance includes the production bundle test of D-74 point 5.
 - Acceptance: a component catalog page with Playwright screenshots; the button appears in a debug build and is absent from a release build; design review passed.
 
 **WP-3.2 Tauri backend.** Owner: rust. Tags: `security`. Depends on: WP-1.9.
@@ -344,18 +348,25 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 
 **WP-6.1 Android call observer and actions.** Owner: android. Tags: `security`. Depends on: WP-0.S4, WP-1.8.
 - Permission flow, call state observer per API level, caller lookup, answer, decline, silence and SMS reply where supported, capability reporting.
+- Phone switches per trusted computer (D-73 point 2), `phoneAlertState`, subscriptions, the queue of unacknowledged alerts.
 - Acceptance: emulator tests with `adb emu gsm call` on API 19, 26 and 37.
 
 **WP-6.2 Desktop call UI.** Owner: angular. Tags: `ui`. Depends on: WP-6.1, design for calls (gap).
 - Incoming call toast and call window: caller, answer, decline, reply, and audio route status.
+- Several phones: labels, stacked toasts, two call windows, history per phone, the Phone alerts group, message toasts (D-73). Also depends on WP-6.5.
 
 **WP-6.3 Linux hands-free audio.** Owner: rust. Depends on: WP-0.S4.
 - PipeWire telephony on D-Bus: detect the paired phone as an audio gateway, answer and hang up through the hands-free link, show audio state. Setup guidance when Bluetooth is not paired. Fallback to remote control.
+- Two audio gateways, the stored gateway link, one call on computer audio (D-73 point 7).
 
 **WP-6.4 Windows remote control.** Owner: rust. Depends on: WP-6.1.
 - Remote answer and decline through WDT. The UI explains that audio stays on the phone.
 
-**Checkpoint H3** (owner, about 45 minutes): calls with Linux hands-free and with Windows remote control, clipboard on all devices (including copying files on each device, picking Copy on the entry on another device, then pasting, D-71), context menus and share targets.
+**WP-6.5 Android incoming messages.** Owner: android. Tags: `security`. Depends on: WP-6.1.
+- SMS receiver registered by the receiver service, the `RECEIVE_SMS` flow, `phoneMessage` (D-73, MESSAGES.md).
+- Acceptance: emulator tests with `adb emu sms send` on API 19, 26 and 37 (MESSAGES.md Tests).
+
+**Checkpoint H3** (owner, about 45 minutes): calls with Linux hands-free and with Windows remote control, simultaneous calls and SMS to both owner phones (D-73), clipboard on all devices (including copying files on each device, picking Copy on the entry on another device, then pasting, D-71), context menus and share targets.
 
 **Promotion P2** (owner): after H3 passes, `/wdt-promote`; the owner merges.
 
