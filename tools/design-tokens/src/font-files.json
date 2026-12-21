@@ -1,0 +1,28 @@
+{
+  "families": [
+    {
+      "family": "Inter",
+      "faces": [
+        { "weight": 400, "androidResource": "inter_regular", "webFile": "Inter-Regular.woff2" },
+        { "weight": 500, "androidResource": "inter_medium", "webFile": "Inter-Medium.woff2" },
+        { "weight": 600, "androidResource": "inter_semibold", "webFile": "Inter-SemiBold.woff2" },
+        { "weight": 700, "androidResource": "inter_bold", "webFile": "Inter-Bold.woff2" }
+      ]
+    },
+    {
+      "family": "JetBrains Mono",
+      "faces": [
+        {
+          "weight": 400,
+          "androidResource": "jetbrains_mono_regular",
+          "webFile": "JetBrainsMono-Regular.woff2"
+        },
+        {
+          "weight": 500,
+          "androidResource": "jetbrains_mono_medium",
+          "webFile": "JetBrainsMono-Medium.woff2"
+        }
+      ]
+    }
+  ]
+}

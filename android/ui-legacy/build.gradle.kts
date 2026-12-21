@@ -10,6 +10,7 @@ android {
 
 dependencies {
     api(project(":localization"))
+    api(project(":design-fonts"))
     api(legacyLibs.androidx.appcompat)
     implementation(legacyLibs.androidx.activity)
     implementation(legacyLibs.androidx.lifecycle.runtime.ktx)

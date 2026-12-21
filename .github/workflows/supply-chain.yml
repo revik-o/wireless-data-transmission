@@ -17,6 +17,8 @@ on:
       - desktop/frontend/license-policy.json
       - desktop/frontend/scripts/**
       - desktop/frontend/angular.json
+      - tools/design-tokens/package.json
+      - tools/design-tokens/package-lock.json
       - android/gradle/**
       - android/**/*.gradle.kts
       - android/**/*.gradle
@@ -39,6 +41,8 @@ on:
       - desktop/frontend/license-policy.json
       - desktop/frontend/scripts/**
       - desktop/frontend/angular.json
+      - tools/design-tokens/package.json
+      - tools/design-tokens/package-lock.json
       - android/gradle/**
       - android/**/*.gradle.kts
       - android/**/*.gradle
@@ -137,6 +141,36 @@ jobs:
 
       - name: Audit the production tree
         run: npm run audit:production
+
+      - name: Audit the development tree
+        continue-on-error: true
+        run: npm run audit:development
+
+  npm-design-tokens:
+    name: npm licenses and advisories of the design token generator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/design-tokens
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          cache: npm
+          cache-dependency-path: tools/design-tokens/package-lock.json
+
+      - name: Install the dependencies without install scripts
+        run: npm ci --ignore-scripts
+
+      - name: Check the licenses and sources of the lock file
+        run: npm run check:licenses
 
       - name: Audit the development tree
         continue-on-error: true

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@style/TextAppearance.Wdt.*">
+    <style name="TextAppearance.Wdt.Display" parent="">
+        <item name="android:textSize">@dimen/typography_display_font_size</item>
+        <item name="fontFamily">@font/inter_bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+    <style name="TextAppearance.Wdt.Headline" parent="">
+        <item name="android:textSize">@dimen/typography_headline_font_size</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:letterSpacing">-0.015</item>
+    </style>
+    <style name="TextAppearance.Wdt.Overline" parent="">
+        <item name="android:textSize">@dimen/typography_overline_font_size</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:letterSpacing">0.06</item>
+    </style>
+    <style name="TextAppearance.Wdt.TitleLarge" parent="">
+        <item name="android:textSize">@dimen/typography_title_large_font_size</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+    <style name="TextAppearance.Wdt.TitleMedium" parent="">
+        <item name="android:textSize">@dimen/typography_title_medium_font_size</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:letterSpacing">-0.005</item>
+    </style>
+    <style name="TextAppearance.Wdt.TitleSmall" parent="">
+        <item name="android:textSize">@dimen/typography_title_small_font_size</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Wdt.BodyLarge" parent="">
+        <item name="android:textSize">@dimen/typography_body_large_font_size</item>
+        <item name="fontFamily">@font/inter_regular</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Wdt.BodyMedium" parent="">
+        <item name="android:textSize">@dimen/typography_body_medium_font_size</item>
+        <item name="fontFamily">@font/inter_regular</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Wdt.BodySmall" parent="">
+        <item name="android:textSize">@dimen/typography_body_small_font_size</item>
+        <item name="fontFamily">@font/inter_regular</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Wdt.LabelLarge" parent="">
+        <item name="android:textSize">@dimen/typography_label_large_font_size</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Wdt.LabelMedium" parent="">
+        <item name="android:textSize">@dimen/typography_label_medium_font_size</item>
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Wdt.LabelSmall" parent="">
+        <item name="android:textSize">@dimen/typography_label_small_font_size</item>
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Wdt.MonoLarge" parent="">
+        <item name="android:textSize">@dimen/typography_mono_large_font_size</item>
+        <item name="fontFamily">@font/jetbrains_mono_medium</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Wdt.MonoMedium" parent="">
+        <item name="android:textSize">@dimen/typography_mono_medium_font_size</item>
+        <item name="fontFamily">@font/jetbrains_mono_regular</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Wdt.MonoSmall" parent="">
+        <item name="android:textSize">@dimen/typography_mono_small_font_size</item>
+        <item name="fontFamily">@font/jetbrains_mono_medium</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+</resources>

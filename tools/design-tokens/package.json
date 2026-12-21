@@ -1,0 +1,19 @@
+{
+  "name": "wdt-design-tokens",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "generate": "node src/generate.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "check:licenses": "node ../../desktop/frontend/scripts/check-licenses.mjs package-lock.json ../../desktop/frontend/license-policy.json",
+    "audit:development": "npm audit --audit-level=high"
+  },
+  "devDependencies": {
+    "style-dictionary": "5.8.1"
+  }
+}

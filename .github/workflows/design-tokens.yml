@@ -1,0 +1,81 @@
+name: Design tokens
+
+on:
+  push:
+    branches:
+      - v2.0.0-AI-agents
+    paths:
+      - design/tokens.json
+      - tools/design-tokens/**
+      - desktop/frontend/src/design-tokens.scss
+      - desktop/frontend/src/design-fonts.scss
+      - desktop/frontend/src/fonts/**
+      - android/ui-modern/src/main/kotlin/com/revik/wdt/modern/designsystem/WdtDesignTokens.kt
+      - android/ui-modern/src/main/res/values/design_tokens_colors.xml
+      - android/ui-legacy/src/main/res/values/design_tokens_*.xml
+      - android/ui-legacy/src/main/res/values-v21/design_tokens_*.xml
+      - android/design-fonts/src/main/res/font/**
+      - .github/workflows/design-tokens.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - design/tokens.json
+      - tools/design-tokens/**
+      - desktop/frontend/src/design-tokens.scss
+      - desktop/frontend/src/design-fonts.scss
+      - desktop/frontend/src/fonts/**
+      - android/ui-modern/src/main/kotlin/com/revik/wdt/modern/designsystem/WdtDesignTokens.kt
+      - android/ui-modern/src/main/res/values/design_tokens_colors.xml
+      - android/ui-legacy/src/main/res/values/design_tokens_*.xml
+      - android/ui-legacy/src/main/res/values-v21/design_tokens_*.xml
+      - android/design-fonts/src/main/res/font/**
+      - .github/workflows/design-tokens.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  staleness:
+    name: Generated token files match design/tokens.json
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/design-tokens
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node and the npm cache
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          cache: npm
+          cache-dependency-path: tools/design-tokens/package-lock.json
+
+      - name: Install the dependencies without install scripts
+        run: npm ci --ignore-scripts
+
+      - name: Test the generator and compare a fresh generation with the committed files
+        run: npm test
+
+      - name: Regenerate the files in the working tree
+        run: npm run generate
+
+      - name: Fail when the regeneration changed or added any file in the working tree
+        working-directory: .
+        run: |
+          set -euo pipefail
+          changes="$(git status --porcelain)"
+          if [ -n "$changes" ]; then
+            printf 'The working tree differs after npm run generate:\n%s\n' "$changes"
+            exit 1
+          fi

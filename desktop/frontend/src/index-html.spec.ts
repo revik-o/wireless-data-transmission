@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 
 const indexHtml = readFileSync(resolve('src/index.html'), 'utf8');
 const stylesheet = readFileSync(resolve('src/styles.scss'), 'utf8');
+const generatedTokens = readFileSync(resolve('src/design-tokens.scss'), 'utf8');
 const applicationIconSource = readFileSync(resolve('src/assets/wdt-application-icon.svg'), 'utf8');
 
 function darkCanvasColor(): string {
@@ -25,7 +26,8 @@ describe('index.html', () => {
 
     expect(backgroundColors).toHaveLength(3);
     expect(new Set(backgroundColors)).toEqual(new Set([canvasColor]));
-    expect(stylesheet).toContain(`--color-canvas: ${canvasColor};`);
+    expect(generatedTokens).toContain(`--color-background-canvas: ${canvasColor};`);
+    expect(stylesheet).toContain('--color-canvas: var(--color-background-canvas);');
   });
 
   test('declares the dark color scheme', () => {
@@ -108,6 +110,7 @@ describe('index.html', () => {
 
     expect(fontStack).toBe('Inter, Roboto, sans-serif');
     expect(indexHtml).toContain(`font-family: ${fontStack};`);
-    expect(stylesheet).toContain(`font-family: ${fontStack};`);
+    expect(generatedTokens).toContain(`--font-family-sans: ${fontStack};`);
+    expect(stylesheet).toContain('font-family: var(--typography-body-large-font-family);');
   });
 });

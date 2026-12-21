@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Wdt" parent="Theme.AppCompat.NoActionBar" />
+    <style name="Theme.Wdt" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/color_background_canvas</item>
+        <item name="android:colorBackground">@color/color_background_canvas</item>
+        <item name="android:textColorPrimary">@color/color_text_primary</item>
+        <item name="android:textColorSecondary">@color/color_text_secondary</item>
+        <item name="colorPrimary">@color/color_accent_primary</item>
+        <item name="colorPrimaryDark">@color/color_background_canvas</item>
+        <item name="colorAccent">@color/color_accent_primary</item>
+    </style>
 </resources>

@@ -2,13 +2,13 @@
 
 Maintained by `wdt-orchestrator` after every commit. A fresh session must be able to resume from this file alone. All work is on `v2.0.0-AI-agents` (D-24).
 
-- Last updated: 2026-12-21
+- Last updated: 2026-12-22
 - Current phase: 0, Foundations and spikes
 - Next ready: WP-0.4h first (owner report: gray first frame on KDE Wayland, placeholder logo), then lane E: WP-0.5c, WP-0.6 after WP-0.5b; researcher batch FU-43, FU-46, FU-50
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E WP-0.6a, docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -36,7 +36,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
 - WP-0.5d and WP-0.5d-fix done; emulator CI green (run 50883889010). Watch item: a warm run's emulator log should show "Successfully loaded snapshot". Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5`.
-- WP-0.6a, wdt-devops-engineer, delegated 2026-12-21, lane E (scope in the brief); next: verify, code review and design review (sonnet), commit. Then WP-0.6b (icons), the OR-6 Android icons WP, FU-58, FU-59; architect batch 5 (FU-57); researcher batch (FU-43, FU-46, FU-50, FU-55).
+- WP-0.6a committed 2026-12-22; watch the design-tokens and supply-chain CI runs. Next: WP-0.6b (icons, lane E), then the OR-6 Android icons WP, FU-58, FU-59, FU-61; FU-60 (lane A); architect batch 5 (FU-57); researcher batch (FU-43, FU-46, FU-50, FU-55).
 - WP-0.5b committed 2026-12-21 as 7527d50, CI green on all five workflows (3 engineer rounds: findings, D-70 config, review fixes; code and security review approve). Next: watch CI, then architect batch 4 (OR-9 two phones and SMS, FU-53).
 - Architect batch 2 done 2026-12-21: 6d1ab2f (D-68 copied files sync, D-69 Windows shell, Q-47 notes, PROTOCOL `clipboardContentKind` and 7.11); plan text applied (WP-1.1, 1.2, 1.10, 3.2, 4.1 to 4.4, 5.1, H3), owner questions Q-50 to Q-52.
 - WP-0.S5b done 2026-12-21, 78bbe7d, style gate CI green. Session stopped by OR-5 rule 9 after the architect batch and WP-0.S5b.
@@ -73,7 +73,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5d | CI extended checks, Android: emulators API 19 and 37, interop and reliability placeholders | devops | 0.5a, 0.5c | done | 5d29240 | first emulator run red on API 19 (KVM race), fixed by 0.5d-fix; 1 code review (sonnet) approve, round 2 fixes confirmed by grep; FU-47 done; FU-59 |
 | 0.5d-fix | Emulator CI: KVM permission race on the API 19 job | devops | 0.5d | done | f3dc3a2 | emulator run 50883889010 green on API 19 and API 37; confirmed by diff (OR-5 rule 3); was: run 50882980995 red on API 19 (`test -w /dev/kvm` after udevadm trigger); API 37 green |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | split | | into 0.6a (colors, dimensions, typography, fonts, staleness check) and 0.6b (icons) |
-| 0.6a | Design tokens: colors, dimensions, typography, fonts | devops | 0.5b, 0.4h, 0.5d-fix | in-progress | | lane E |
+| 0.6a | Design tokens: colors, dimensions, typography, fonts | devops | 0.5b, 0.4h, 0.5d-fix | done | see log | 2 engineer rounds (round 2 interrupted by the usage limit, resumed); code review (round 1 changes, round 2 confirmed by grep), design review approve (sonnet); about 1,730 hand-written lines accepted; new module `:design-fonts`; FU-60, FU-61 |
 | 0.6b | Design tokens: icons for Android and Angular | devops | 0.6a | todo | | |
 | 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | done | d740a9f | 4 review rounds (2 approvals, then post-approval hardening and a CI-case test fix); parser in git-ignored `tools/style-gate/.python-packages`; CI green incl. the new unit test step |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
@@ -163,6 +163,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-22: WP-0.6a committed: `tools/design-tokens` (Style Dictionary 5.8.1, no-comment formats, 46 tests), generated dark tokens for Compose, legacy XML and SCSS, Inter and JetBrains Mono in `:design-fonts` and the desktop, `design-tokens.yml` staleness check, supply-chain scope extended. FU-60, FU-61.
 - 2026-12-21: WP-0.5d-fix committed f3dc3a2 (udevadm settle before the KVM check); emulator CI green on both flavors.
 - 2026-12-21: WP-0.5d committed: android-emulator.yml (API 19 legacy, API 37 modern, KVM, cached AVD snapshot saved only from main and the agent branch), interop and reliability placeholders, manual checklist on Debian (FU-47). FU-59.
 - 2026-12-21: WP-0.5c committed: `desktop-extended.yml` (deb, rpm, NSIS, MSI unsigned artifacts, package dependency check, derived CSP check plus runtime violation check, Windows shell spike job), zbus skip removed. FU-58.
@@ -327,6 +328,9 @@ Newest first. One line per event: date, WP, what happened.
 - FU-58 (lane E, devops, small, after WP-0.5d): harden `tools/package-check`: judge `default-src`, `script-src`, `connect-src`, `img-src` (no `*`, `unsafe-inline`, `unsafe-eval`, bare schemes; `data:` only in img-src) and `object-src 'none'`; a capability gate (no `remote`, no `*` window, no `dangerousRemoteDomainIpcAccess`); a `readelf -d` NEEDED check for appindicator and dbusmenu; artifacts named `*-unsigned`; cargo-tauri cache key or checksummed install.
 - FU-57 extended (architect): from the WP-0.5c security review: `WDT_STARTUP_TRACE` is a diagnostic honored in release builds and the trace writer stays bounded; once the app opens listeners, CI start steps bind loopback only or run in a network namespace; SUPPLY_CHAIN.md: zbus skip removed (only zbus 5.19.0 in the lock), the three RUSTSEC ignores stay; NSIS languages for D-48 in WP-8.4; WP-8.4 path remapping.
 - FU-59 (lane E, with the next cmdline-tools pin change): a composite action under `.github/actions/` for the Android SDK setup shared by android.yml and android-emulator.yml; also decide whether the emulator PR trigger keeps its path filter when required checks are set before P1.
+- FU-60 (lane A, wdt-android-engineer, small): `LegacyLauncherSmokeTest` is flaky on a headless API 19 emulator: each `ActivityScenario.close` takes about 46 s to destroy the activity against the test's 45 s limit, so one of its 3 tests fails at random; the build before WP-0.6a shows the same 46 s destroy. A flaky test is a bug: find why destroy takes 46 s on API 19 (not raise the limit blindly), keep the emulator log.
+- FU-61 (with WP-0.6b): placeholder h1 and h2 line heights from typography tokens; placeholder, title bar and failure view font sizes from tokens; `--color-text-strong` alias to `--color-accent-text`; `styles.scss` alias names (`--space-small`, `--color-surface`) switched to generated names when components change.
+- FU-57 extended (architect): ARCHITECTURE.md row for `:design-fonts`; DESIGN_TOKENS.md still says "Style Dictionary 4" (now 5.8.1) and should describe the generator; DESIGN_INVENTORY: legacy `app:lineHeight` per layout, no letter spacing on API 19 and 20, design gaps (splash, placeholder, failure view, language picker, Android placeholder home); a third-party notices location for the OFL texts in `tools/design-tokens/font-licenses/` (WP-8.4 ships it).
 - OR-7 done 2026-12-21 as D-66 (833db49). OR-7 (owner answer to Q-46 and TASKS.md, 2026-12-21): drop Windows 10 support. Windows 11 is the only supported Windows; Windows 10 may still run the app but is neither tested nor targeted. The main goal is Linux (the owner uses Debian; hobby project). Needs a superseding decision from the architect (platform matrix, CLAUDE.md platform line, OS_INTEGRATION.md, D-65 legend, any Windows 10 rows) and a priority note in MASTER_PLAN.md: Linux first.
 - OR-4 (owner request 2026-12-15, TASKS.md): make the agent team more token efficient; slower development is acceptable. Applied as the token budget rules near the top of this file.
 - FU-26 (wdt-architect, batched): D-44 and the packaging plan per Q-38 (Linux ships deb, rpm and an Arch Linux install script; no AppImage, so the LGPL bundling question disappears); D-60 confirmed by Q-39. WP-8.4 scope changes accordingly.

@@ -13,6 +13,7 @@ android {
 
 dependencies {
     api(project(":localization"))
+    api(project(":design-fonts"))
     api(libs.androidx.activity)
     implementation(libs.androidx.core)
     implementation(libs.androidx.activity.compose)
