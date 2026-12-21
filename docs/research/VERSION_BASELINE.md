@@ -179,6 +179,14 @@ The WP-0.3 host setup found that `sdkmanager` also downloaded an "Android CLI" t
 
 Unverified: whether the `sdkmanager` wrapper reads `~/.androidrc` (the official pages do not say; a third-party issue report says the wrapper rejects `--no-metrics` as an unknown option), whether an older pinned cmdline-tools version avoids the Android CLI download (not stated in any page read), whether anything is sent before the first `--no-metrics` takes effect (not documented), and any environment variable switch (none documented). The project's rule against network calls outside the local network applies to the shipped apps, not to build machines, but the owner may want the CI image to carry `~/.androidrc` and to cache the SDK.
 
+### Emulator CI (WP-0.5d)
+
+| Package | Version | Checked | Notes |
+|---|---|---|---|
+| `emulator` | latest (37.3.10 on 2026-12-21), not pinned | 2026-12-21 | Latest stable per rule 7; API 19 x86 boots under it, so no D-38 pin is needed |
+| `system-images;android-19;default;x86` | r06 | 2026-12-21 | Legacy flavor instrumented tests |
+| `system-images;android-37.0;default;x86_64` | r06 | 2026-12-21 | Modern flavor instrumented tests; AOSP default image (866 MB) instead of the Play Store image the owner's local AVD uses |
+
 ## Other Android and JVM libraries
 
 | Library | Version | Date | License | Works on API 19 (legacy) | Works on API 24+ (modern) | Checked | Source | Notes |

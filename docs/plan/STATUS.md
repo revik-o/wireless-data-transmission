@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E WP-0.5d, docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -35,7 +35,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
-- WP-0.5d, wdt-devops-engineer, delegated 2026-12-21, lane E; next: verify, code review (sonnet), commit, watch the first emulator run. Next: WP-0.5d (lane E), then WP-0.6, the OR-6 Android icons WP, FU-58; architect batch 5 (FU-57); researcher batch (FU-43, FU-46, FU-50, FU-55).
+- WP-0.5d committed 2026-12-21; watch the first emulator push run (and the second, warm run for the snapshot). Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5` (engineer leftovers, deletion blocked by the permission check). Next: WP-0.6 (lane E, design tokens), then the OR-6 Android icons WP, FU-58, FU-59; architect batch 5 (FU-57); researcher batch (FU-43, FU-46, FU-50, FU-55).
 - WP-0.5b committed 2026-12-21 as 7527d50, CI green on all five workflows (3 engineer rounds: findings, D-70 config, review fixes; code and security review approve). Next: watch CI, then architect batch 4 (OR-9 two phones and SMS, FU-53).
 - Architect batch 2 done 2026-12-21: 6d1ab2f (D-68 copied files sync, D-69 Windows shell, Q-47 notes, PROTOCOL `clipboardContentKind` and 7.11); plan text applied (WP-1.1, 1.2, 1.10, 3.2, 4.1 to 4.4, 5.1, H3), owner questions Q-50 to Q-52.
 - WP-0.S5b done 2026-12-21, 78bbe7d, style gate CI green. Session stopped by OR-5 rule 9 after the architect batch and WP-0.S5b.
@@ -69,7 +69,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5a-fix | Windows CI: IPC tests use the Windows application origin | rust | 0.5a | done | eb8c567 | CI green on all three desktop workflows; Windows symlink tests ran (not skipped); real app start on Windows reached mainInterfaceInteractive with no CSP violation |
 | 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | done | 7527d50 | CI green (Android, Desktop Linux, Desktop Windows, Supply chain, Style gate); 3 engineer rounds; code and security review (sonnet) approve; round 3 fixes confirmed by diff (OR-5 rule 3); D-70; FU-53, FU-54 |
 | 0.5c | CI extended checks, desktop: bundles (deb, rpm, NSIS, MSI), package check, CSP smoke | devops | 0.5a, 0.5b, 0.4h | done | 946eeb1 | CI green on all five workflows, Desktop extended run 50877210510 green on its three jobs (Windows installers, Linux packages, Windows shell spike); 2 engineer rounds; code review (round 1 changes, round 2 confirmed by grep and tests), security review approve (sonnet); 811 lines accepted; FU-49 and FU-56 done; FU-58 |
-| 0.5d | CI extended checks, Android: emulators API 19 and 37, interop and reliability placeholders | devops | 0.5a, 0.5c | in-progress | | lane E; plus FU-47 |
+| 0.5d | CI extended checks, Android: emulators API 19 and 37, interop and reliability placeholders | devops | 0.5a, 0.5c | done | see log | 1 code review (sonnet) approve, round 2 fixes confirmed by grep; FU-47 done; FU-59 |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | done | d740a9f | 4 review rounds (2 approvals, then post-approval hardening and a CI-case test fix); parser in git-ignored `tools/style-gate/.python-packages`; CI green incl. the new unit test step |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
@@ -159,6 +159,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-21: WP-0.5d committed: android-emulator.yml (API 19 legacy, API 37 modern, KVM, cached AVD snapshot saved only from main and the agent branch), interop and reliability placeholders, manual checklist on Debian (FU-47). FU-59.
 - 2026-12-21: WP-0.5c committed: `desktop-extended.yml` (deb, rpm, NSIS, MSI unsigned artifacts, package dependency check, derived CSP check plus runtime violation check, Windows shell spike job), zbus skip removed. FU-58.
 - 2026-12-21: WP-0.4h committed: Linux window hidden until the page starts arriving (D-57 point 5 fallback), `windowShown` startup mark, owner's logo in splash, title bar and app icons. DS1 to DS4 medians 98/179/207/403 ms. FU-57.
 - 2026-12-21: Architect batch 4 committed 9533070: D-73 (several phones per computer, incoming SMS via RECEIVE_SMS, "Phone alerts", stacked call toasts, memory-only history), D-74 (Design system entry in non-release builds, desktop and Android, no IPC), SUPPLY_CHAIN.md (FU-53). Plan text, new WP-6.5, Q-56 to Q-58, FU-55, FU-56. Owner report: gray first frame and placeholder logo on KDE Wayland, became WP-0.4h.
@@ -305,7 +306,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-47 extended: `docs/testing/MANUAL_TEST_CHECKLIST.md` line 7 becomes "Workstation (Debian, KDE Plasma on Wayland)", line 34 "Debian (deb package)" (no AppImage, D-63), add the H3 copied-files step (D-68).
 - FU-52 (lane B, trivial, ride with the next S6 touch): `spikes/S6/desktop/README.md:41` says processes are matched by "that exact address"; since WP-0.S5c it is the address followed by end of value or `,`, in both bus variables.
 - FU-46 extended (researcher): `docs/research/ARCH_PACKAGING.md` gets a top line "Superseded by D-72, kept for the record"; the Arch column of DEVELOPER_PREREQUISITES.md stays as unverified build-from-source notes (Q-54 default).
-- FU-47 extended (test): MANUAL_TEST_CHECKLIST line 7 "Workstation (Debian 13, KDE Plasma, Wayland)", line 34 "Debian (deb)".
+- FU-47 done in WP-0.5d. Was extended (test): MANUAL_TEST_CHECKLIST line 7 "Workstation (Debian 13, KDE Plasma, Wayland)", line 34 "Debian (deb)".
 - FU-51 extended: design the D-71 file entry states.
 - FU-53 (wdt-architect, next batch): SUPPLY_CHAIN.md after WP-0.5b reviews: JMH and the five named Gradle entries apply "outside the shipped classpaths" (jk1 cannot filter by configuration); zbus 5 skip wording (the lock has only zbus 5, cargo-deny warns unnecessary-skip: drop the skip or reword); a threat model line (the gates cover license regressions, advisories and sources, not malicious publishers; lock diffs need human review); registry pinning rule (npm `resolved` on registry.npmjs.org, enforced since WP-0.5b round 3); `.cargo/config.toml` and `.npmrc` changes need owner review; D-70 point 5 is a review convention; a Gradle POM with several licenses passes when one is allowed.
 - FU-54 (lane E, devops, later or phase 3 refresh): Gradle supply chain hardening: `exclusiveContent` or content filters on google() and mavenCentral(), Gradle dependency verification (`verification-metadata.xml`), wrapper validation action in CI; Playwright Chromium download has no checksum.
@@ -320,6 +321,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-57 (wdt-architect, batch 5): D-57 status note: Linux, X11 and Wayland, use the point 5 fallback order since WP-0.4h (precautionary: the private software-rendered recordings showed no non-canvas frame; the owner's real-GPU gray frame is the reason); D-57 point 11 and PERFORMANCE.md: `windowShown` mark exists, DS1 should end at it; DESIGN_INVENTORY.md: desktop splash (no reference frame) and the bare-glyph title bar logo (owner request), "v2.0" badge in WP-3.1; a test of the inline splash colors against `design/tokens.json` (with WP-0.6). Residual: 2 to 4 canvas-only frames (30 to 60 ms) between window shown and splash paint; removing them needs a page paint signal (an inline script), which D-57 point 6 forbids.
 - FU-58 (lane E, devops, small, after WP-0.5d): harden `tools/package-check`: judge `default-src`, `script-src`, `connect-src`, `img-src` (no `*`, `unsafe-inline`, `unsafe-eval`, bare schemes; `data:` only in img-src) and `object-src 'none'`; a capability gate (no `remote`, no `*` window, no `dangerousRemoteDomainIpcAccess`); a `readelf -d` NEEDED check for appindicator and dbusmenu; artifacts named `*-unsigned`; cargo-tauri cache key or checksummed install.
 - FU-57 extended (architect): from the WP-0.5c security review: `WDT_STARTUP_TRACE` is a diagnostic honored in release builds and the trace writer stays bounded; once the app opens listeners, CI start steps bind loopback only or run in a network namespace; SUPPLY_CHAIN.md: zbus skip removed (only zbus 5.19.0 in the lock), the three RUSTSEC ignores stay; NSIS languages for D-48 in WP-8.4; WP-8.4 path remapping.
+- FU-59 (lane E, with the next cmdline-tools pin change): a composite action under `.github/actions/` for the Android SDK setup shared by android.yml and android-emulator.yml; also decide whether the emulator PR trigger keeps its path filter when required checks are set before P1.
 - OR-7 done 2026-12-21 as D-66 (833db49). OR-7 (owner answer to Q-46 and TASKS.md, 2026-12-21): drop Windows 10 support. Windows 11 is the only supported Windows; Windows 10 may still run the app but is neither tested nor targeted. The main goal is Linux (the owner uses Debian; hobby project). Needs a superseding decision from the architect (platform matrix, CLAUDE.md platform line, OS_INTEGRATION.md, D-65 legend, any Windows 10 rows) and a priority note in MASTER_PLAN.md: Linux first.
 - OR-4 (owner request 2026-12-15, TASKS.md): make the agent team more token efficient; slower development is acceptable. Applied as the token budget rules near the top of this file.
 - FU-26 (wdt-architect, batched): D-44 and the packaging plan per Q-38 (Linux ships deb, rpm and an Arch Linux install script; no AppImage, so the LGPL bundling question disappears); D-60 confirmed by Q-39. WP-8.4 scope changes accordingly.

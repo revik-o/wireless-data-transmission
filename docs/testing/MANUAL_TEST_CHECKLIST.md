@@ -4,7 +4,7 @@ For the project owner at checkpoints. The orchestrator copies the relevant secti
 
 Steps marked (lab) are guided by `python3 tools/transfer-lab/device_campaign.py --checkpoint H<n>`. It prompts for each physical action, collects traces and diagnostics from every device over adb and `wdt-cli`, and fills in the expected results it can check by itself. Every transfer in these steps must end verified, with no duplicate or partial files left in the destination (`.wdtpart` files are allowed only while a transfer is paused).
 
-Devices: Xperia M2 (Android 4.4.4, legacy APK), a modern Android phone (modern APK), optionally a tablet, ThinkPad (Windows 11), Workstation (Arch Linux).
+Devices: Xperia M2 (Android 4.4.4, legacy APK), a modern Android phone (modern APK), optionally a tablet, ThinkPad (Windows 11), Workstation (Debian 13, KDE Plasma, Wayland).
 
 ## H1: phones (about 45 minutes)
 
@@ -31,7 +31,7 @@ Devices: Xperia M2 (Android 4.4.4, legacy APK), a modern Android phone (modern A
 
 | # | Step | Expected | Pass/Fail | Note |
 |---|---|---|---|---|
-| 2.1 | Install on Windows 11 (installer) and Arch Linux (package or AppImage) | Installs; starts; tray icon visible | | |
+| 2.1 | Install on Windows 11 (installer) and Debian (deb) | Installs; starts; tray icon visible | | |
 | 2.2 | Windows firewall: first start on a private network | No firewall prompt, or a clear one; discovery works | | |
 | 2.3 | Drag a folder onto a phone tile | "Drop to send" highlight; transfer starts | | |
 | 2.4 | Receive from the Xperia while the window is minimized | Notification, and the modal when opened | | |
@@ -60,6 +60,7 @@ Devices: Xperia M2 (Android 4.4.4, legacy APK), a modern Android phone (modern A
 | 3.7 | Linux: pair the phone over Bluetooth, then call the phone | Call shown on the computer; answer there; audio through the computer | | |
 | 3.8 | Windows: call the phone | Call shown; Answer answers on the phone; message explains audio stays on the phone | | |
 | 3.9 | Decline from the computer; reply by SMS (if enabled) | Works, or the action is hidden where unsupported | | |
+| 3.10 | Copy files on one device, pick Copy on the entry on another device, then paste | Nothing transfers at the first copy; after the pick the entry shows progress, then the paste inserts the files (D-71) | | |
 
 ## H4: release candidate (about 2 hours)
 

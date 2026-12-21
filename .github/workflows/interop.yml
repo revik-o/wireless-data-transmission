@@ -1,0 +1,28 @@
+name: Interop
+
+on:
+  push:
+    branches:
+      - v2.0.0-AI-agents
+    paths:
+      - .github/workflows/interop.yml
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  interop:
+    name: Interop suite placeholder
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Name the work package that fills this workflow
+        run: printf '%s\n' 'This workflow is a placeholder. WP-1.10 replaces it with the real interop suite.'
