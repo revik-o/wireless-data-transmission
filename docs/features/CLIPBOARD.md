@@ -1,6 +1,6 @@
 # Feature: clipboard sync
 
-Owner: `wdt-architect`. Decisions D-15, D-67 (Linux monitoring after spike S5a) and D-68 (copied files, owner answer Q-48). References: `android-legacy-phone/07-clipboard.png`, `android-modern-phone/03-clipboard-android-10-plus.png`, `desktop-windows/04-clipboard.png`, tablet Activity panel.
+Owner: `wdt-architect`. Decisions D-15, D-67 (Linux monitoring after spike S5a), D-68 (copied files, owner answer Q-48) and D-71 (copied files move on request, owner answers Q-50 and Q-51). References: `android-legacy-phone/07-clipboard.png`, `android-modern-phone/03-clipboard-android-10-plus.png`, `desktop-windows/04-clipboard.png`, tablet Activity panel.
 
 ## Item kinds
 
@@ -10,9 +10,9 @@ Owner: `wdt-architect`. Decisions D-15, D-67 (Linux monitoring after spike S5a) 
 | Text | any other text | text, Copy and Share |
 | Code | text classified as code by the receiver (multiple lines with code-like structure, or a shell command) | monospace block, Copy and Share |
 | Image | PNG or JPEG, at most 16 MiB | preview, Save and Copy |
-| Files | a copy of files or folders in a file manager, at most 64 MiB and 1,000 entries (section "Copied files") | names, count and total size; Copy, Save, and Share on Android |
+| Files | a copy of files or folders in a file manager, announced to the other devices and sent on request (section "Copied files") | names, count, and total size when known; Copy, Save, and Share on Android, each fetching the files first |
 
-Classification into link, text or code happens on the receiver and only affects display. Images and files travel as clipboard transfers with `clipboardContentKind` `image` or `files` (PROTOCOL.md 7.11).
+Classification into link, text or code happens on the receiver and only affects display. Images travel as clipboard transfers with `clipboardContentKind` `image`. A copy of files travels as a `clipboardItem` of kind `files` that names the items, and its files follow as a clipboard transfer with `clipboardContentKind` `files` when a receiving device asks for them (PROTOCOL.md 7.11).
 
 ## Sending
 
@@ -25,7 +25,7 @@ Classification into link, text or code happens on the receiver and only affects 
 | Linux Wayland, KDE Plasma and wlroots compositors | Automatic through a data-control protocol: `ext_data_control_manager_v1` when the compositor offers it, otherwise `zwlr_data_control_manager_v1` |
 | Linux Wayland, GNOME | GNOME offers no data-control protocol (gnome-shell 48.7 measured), so nothing runs in the background. "Send clipboard" from the window, the tray menu or a global shortcut opens a small focused window that reads and sends. A GNOME Shell extension can add automatic sync later |
 
-The notification action and the tile on Android 10+ open a transparent activity that reads the clipboard while focused, sends it, and closes. Every row also sends copied files (section "Copied files").
+The notification action and the tile on Android 10+ open a transparent activity that reads the clipboard while focused, sends it, and closes. Every row also announces copied files (section "Copied files").
 
 ## Desktop monitoring on Linux (D-67)
 
@@ -44,33 +44,34 @@ Spike S5a measured these backends on Debian 13 (`docs/research/spike-S5-os-integ
 
 ## Receiving
 
-- Write the item to the local clipboard (when sync is on) and add it to the history. On Wayland without data-control (GNOME) a program without keyboard focus cannot set the selection (to be confirmed, research item of D-68), so the item goes to the history, and its notification's Copy action writes it from the focused window.
+- Write the item to the local clipboard (when sync is on) and add it to the history. A copy of files is only added to the history until the user picks an action (section "Copied files"). On Wayland without data-control (GNOME) a program without keyboard focus cannot set the selection (to be confirmed, research item of D-68), so the item goes to the history, and its notification's Copy action writes it from the focused window.
 - Links follow the setting: open in the browser automatically, show a notification, or only copy. Android has "Open links automatically".
 - Loop prevention: remember the hash of the last item written from the network, and ignore the local clipboard change it causes. For files the hash covers the ordered list of locations as written. On Linux a cleared selection ends it (section "Desktop monitoring on Linux").
 
-## Copied files (D-68)
+## Copied files (D-68, D-71)
 
-A copy in a file manager puts references on the clipboard, not content. Clipboard sync sends the files themselves through the transfer engine, as a clipboard transfer (PROTOCOL.md 7.11), and the receiver puts its own copies on its clipboard.
+A copy in a file manager puts references on the clipboard, not content. Clipboard sync announces the copy to the other devices. The files move only when a user on one of them asks for them, as a clipboard transfer on the transfer engine (PROTOCOL.md 7.11), and that device then puts its own copies on its clipboard.
 
 - Recognised: a file list with at least one local file entry. Such a copy is never sent as text or as an image. A URI list without a `file:` entry, such as a copied browser link, follows the text rules. A cut is treated like a copy.
-- Synced only when: clipboard sync and "Sync copied files" (Clipboard group, on by default, needs design) are on; no sensitive signal is present; every entry is a location that can be sent (OS_INTEGRATION.md "Send requests from the system": local, existing, readable, name readable); not every entry lies inside WDT's clipboard cache; and the walk stays within 64 MiB of file data and 1,000 entries with every size known. The walk never follows links to folders and skips special files (PROTOCOL.md 7.7 item 4), and stops at the first limit passed.
-- Not synced: the local history shows the copy as not synced, with one reason (too large, too many items, size unknown, or the reason of the first location that cannot be sent) and "Send…", which opens the send flow with those locations. No notification.
-- Receivers: the devices that get a text item. Each gets one transfer, accepted without a prompt only if it trusts the sender and its own settings allow it. A newer clipboard item cancels an unfinished one to the same device.
-- Receiving: into `<application cache directory>/clipboard/<transferIdentifier>/`, private to the user, never the save folder. Only when every entry is verified does WDT write the top-level items to its clipboard as a copy and add the history entry (Copy, Save, and Share on Android). Clipboard images use the same cache.
-- Cache cleanup: at most 256 MiB of cached files; the oldest items lose their files first, never the newest, and their history entries show "Files no longer available". At start, folders without a history entry are deleted. A paste after that fails in the pasting program as file not found.
+- Announced only when: clipboard sync and "Sync copied files" (Clipboard group, on by default) are on; no sensitive signal is present; every top-level entry is a location that can be sent (OS_INTEGRATION.md "Send requests from the system": local, existing, readable, name readable); and not every entry lies inside WDT's clipboard cache. The announcement goes to the devices that get a text item. It carries the number of top-level items and up to 20 of them, with name, kind and, for a file, size. The source does not walk folders at copy time.
+- Not announced: when a location cannot be sent, the local history shows the copy as not synced, with that location's reason and "Send…", which opens the send flow with the locations. No notification.
+- On the other devices: a history entry with the names, the count, the total size when every item is a listed file, and the source device. Actions: Copy, Save, and Share on Android. Nothing is written to the clipboard and nothing is transferred until the user picks an action. A device with "Sync copied files" off ignores announcements. While a device is Hidden, other devices cannot connect to it, so the actions explain that and do nothing.
+- Request: an action on an entry whose files are not cached asks the source for them, and the entry shows progress with Cancel. The source checks that the requester is trusted and gets its clipboard items, that its own sync and "Sync copied files" are on, that the copy is still in its history, that every location can still be sent, and that the copy stays within 1 GiB and 10,000 entries (proposed, D-71 point 5). It asks its user nothing. A refused request shows one reason on the entry: no longer available, file sync off on that device, or too large, with the hint to use Send on that device. If the source does not start the transfer within 30 seconds, the request fails and can be repeated. A newer request to the same source replaces the older one.
+- Finishing: the files arrive in `<application cache directory>/clipboard/<transferIdentifier>/`, private to the user, never in the save folder. Only when every entry is verified does the action run: Copy writes the top-level items to the clipboard as a copy, Save copies them into the save folder, and Share opens the Android share sheet. An entry whose files are cached runs its action at once.
+- Cache cleanup: at most 256 MiB of cached files. The oldest entries lose their files first, never the newest, so one requested copy may exceed 256 MiB until the next one arrives. An entry whose files were removed requests them again on its next action, while the source still has the copy. At start, folders without a history entry are deleted. A paste after the files are gone fails in the pasting program as file not found.
 
-| Platform | Read on copy | Written on receipt | State |
+| Platform | Read on copy | Written after Copy | State |
 |---|---|---|---|
 | Windows 11 | `CF_HDROP` paths, UNC included; virtual files without `CF_HDROP` (inside a zip folder) are not recognised | `CF_HDROP` with the cached paths, `Preferred DropEffect` copy | D; H3 by hand |
 | Linux X11 | `text/uri-list` (RFC 2483 lines, `#` comments ignored), otherwise `x-special/gnome-copied-files` (first line `copy` or `cut`, then one URI per line); INCR for long lists | WDT owns `CLIPBOARD` through an unmapped window and offers both formats | D; CI on Xvfb |
 | Linux Wayland, data-control | Same formats through the data-control offer | Both formats through a data-control source, no focus needed | D; CI on `kwin_wayland`; H3 on KDE Plasma |
-| Linux Wayland, GNOME | "Send clipboard" in the focused window | The history entry or the notification's Copy action writes from the focused window | Research: background write impossible on GNOME |
-| Android 4.4-9 (API 19-28) | Background listener; `ClipData` items with `content:` or `file:` URIs | `ClipData` with one `content:` URI per top-level file from WDT's `FileProvider` (not exported, `grantUriPermissions`); folders only from the history, where Save keeps the structure | Research: background read of another app's URIs |
+| Linux Wayland, GNOME | "Send clipboard" in the focused window | Written from the focused window when the transfer ends, otherwise by the notification's Copy action | Research: background write impossible on GNOME |
+| Android 4.4-9 (API 19-28) | Background listener; `ClipData` items with `content:` or `file:` URIs | `ClipData` with one `content:` URI per top-level file from WDT's `FileProvider` (not exported, `grantUriPermissions`); folders only through Save, which keeps the structure | Research: background read of another app's URIs, and for how long |
 | Android 10+ (API 29+) | One-tap flows read the URIs while focused | Same as above; the system shows its copy overlay (API 33+) | Research: read access and its lifetime |
 
-Research items for `wdt-researcher` (D-68): on Android, whether the clipboard grants read access to `content:` URIs in a clip that another app wrote (background service on API 19 to 28, focused activity on API 29+) and for how long, whether an app that pastes WDT's `FileProvider` URIs gets read access on API 19 and 37 without an explicit grant, and which common apps write or paste file URIs; on the desktop, whether Firefox and Chromium let a web page write a file list format to the system clipboard, which format each Linux file manager reads on paste (Dolphin, Nautilus, Nemo, Thunar, Caja), and whether a client without focus can set the selection on GNOME Wayland.
+Research items for `wdt-researcher` (D-68, D-71): on Android, whether the clipboard grants read access to `content:` URIs in a clip that another app wrote (background service on API 19 to 28, focused activity on API 29+), and whether that access lasts until a request arrives minutes later, after the one-tap activity has closed; whether an app that pastes WDT's `FileProvider` URIs gets read access on API 19 and 37 without an explicit grant; and which common apps write or paste file URIs. On the desktop: whether Firefox and Chromium let a web page write a file list format to the system clipboard, which format each Linux file manager reads on paste (Dolphin, Nautilus, Nemo, Thunar, Caja), and whether a client without focus can set the selection on GNOME Wayland.
 
-Needs design: the "Sync copied files" settings row, a file item in the history (received, and not synced with "Send…"), "Files no longer available", and whether the filters gain "Files".
+Needs design: the "Sync copied files" settings row; a file entry in each state (announced, requested, in progress with Cancel, available, not synced with "Send…", unavailable with its reason); and whether the filters gain "Files".
 
 ## Sensitive content (never sent)
 
@@ -92,4 +93,4 @@ Fetched by Rust, never by the WebView. Only http and https, no cookies, 5-second
 
 ## Tests
 
-Emulator on API 28 (automatic) and API 37 (one tap). Desktop unit tests per backend, and CI on X11 (Xvfb), on `kwin_wayland --virtual` for `zwlr_data_control_manager_v1`, on a compositor that offers `ext_data_control_manager_v1` (which one CI can run is a research task), and on a compositor without data-control for the focused-window mode. Each run starts its own private session, as the spike S5a harness does (FU-44). Tests cover a cleared selection, an item larger than one X11 transfer (INCR), and a copy marked secret. Copied files: recognition per format (a browser link in `text/uri-list` stays text), each reason for not syncing, the walk stopping at each limit, a cut treated as a copy, the write of each format and its loop prevention, the receiver's decision table (PROTOCOL.md 7.11), all or nothing, a newer item cancelling a running one, cache cleanup at 256 MiB and at start; interop in all four pairings (WP-4.4). Manual at H3, on the owner's Debian KDE Plasma Wayland desktop, Windows 11 and both phones: copy on each device and check every other device, and copy two files and a folder in the file manager and paste them on another computer. GNOME and X11 are covered by CI only (D-66 point 3 status note).
+Emulator on API 28 (automatic) and API 37 (one tap). Desktop unit tests per backend, and CI on X11 (Xvfb), on `kwin_wayland --virtual` for `zwlr_data_control_manager_v1`, on a compositor that offers `ext_data_control_manager_v1` (which one CI can run is a research task), and on a compositor without data-control for the focused-window mode. Each run starts its own private session, as the spike S5a harness does (FU-44). Tests cover a cleared selection, an item larger than one X11 transfer (INCR), and a copy marked secret. Copied files: recognition per format (a browser link in `text/uri-list` stays text), each reason for not announcing, a cut treated as a copy, the announcement with 1, 20 and 21 items, each check of the source with its refusal reason, the walk stopping at each limit, the request timeout, a newer request replacing an older one, a newer clipboard item not cancelling a requested transfer, an unsolicited `files` offer declined, the write of each format and its loop prevention, all or nothing, each action on a cached and an uncached entry, cache cleanup at 256 MiB and at start, and a request again after cleanup; interop in all four pairings (WP-4.4). Manual at H3, on the owner's Debian KDE Plasma Wayland desktop, Windows 11 and both phones: copy on each device and check every other device, and copy two files and a folder in the file manager, pick Copy on that entry on another computer, and paste them there. GNOME and X11 are covered by CI only (D-66 point 3 status note).

@@ -1,6 +1,6 @@
 # WDT wire protocol, version 1
 
-Status: DRAFT. Owner: `wdt-architect`, who finalizes it in WP-1.1 and freezes it at the end of Phase 1. After the freeze, any change needs a new decision entry and updated vectors in the same work package. Revised on 2026-12-14 (FU-16, D-06 rules 1 to 9, D-08): handshake sizes, deadlines and failure handling (4.2), trust checks and `deviceHello` (4.3), listener and visibility (4.6), simultaneous connections (4.7), record layer minimums (5), limits (8), security considerations (10) and the hostile public key vectors (11). D-35 reaches sections 7 and 8 in WP-1.1. Revised on 2026-12-15 (FU-37, D-64, spike S3): stream start and growth (7 item 2, new 7.10), one chunk at a time per stream and a window per stream (7 item 5), acknowledgement batches per stream defined in bytes (6, 7.1), how the entry digest handles chunks out of order (7.2), and the matching rows of section 8. No record layout or message field changed. Revised on 2026-12-21 (D-68, owner answer Q-48): `transferOffer` carries `clipboardContentKind` in place of `clipboardImage` (6), clipboard transfers get their own rules (new 7.11), with two rows in section 8, a line in section 10 and vector item 16.
+Status: DRAFT. Owner: `wdt-architect`, who finalizes it in WP-1.1 and freezes it at the end of Phase 1. After the freeze, any change needs a new decision entry and updated vectors in the same work package. Revised on 2026-12-14 (FU-16, D-06 rules 1 to 9, D-08): handshake sizes, deadlines and failure handling (4.2), trust checks and `deviceHello` (4.3), listener and visibility (4.6), simultaneous connections (4.7), record layer minimums (5), limits (8), security considerations (10) and the hostile public key vectors (11). D-35 reaches sections 7 and 8 in WP-1.1. Revised on 2026-12-15 (FU-37, D-64, spike S3): stream start and growth (7 item 2, new 7.10), one chunk at a time per stream and a window per stream (7 item 5), acknowledgement batches per stream defined in bytes (6, 7.1), how the entry digest handles chunks out of order (7.2), and the matching rows of section 8. No record layout or message field changed. Revised on 2026-12-21 (D-68, owner answer Q-48): `transferOffer` carries `clipboardContentKind` in place of `clipboardImage` (6), clipboard transfers get their own rules (new 7.11), with two rows in section 8, a line in section 10 and vector item 16. Revised on 2026-12-21 (D-71, owner answers Q-50 and Q-51): a copy of files is announced by a `clipboardItem` with `contentKind` `files` and pulled with the new `clipboardFilesRequest` (6, 7.11). Section 8 gets new `files` limits, the announcement limits and a request timeout, and sections 10 and 11 item 16 follow.
 
 Both implementations (Kotlin in `android/core`, Rust in `desktop/crates`) must follow this document exactly. Where it is unclear, ask the architect and fix the document first.
 
@@ -40,7 +40,7 @@ Payload fields:
 | `deviceName` | string | Omitted when visibility is `trustedOnly`. At most 64 characters |
 | `deviceKind` | string | `phone`, `tablet`, `laptop`, `desktop` |
 | `platform` | string | `android`, `windows`, `linux` |
-| `operatingSystemVersion` | string | For example `Android 4.4.4`, `Windows 11`, `Arch Linux` |
+| `operatingSystemVersion` | string | For example `Android 4.4.4`, `Windows 11`, `Debian 13` |
 | `applicationVersion` | string | Semantic version |
 | `tcpPort` | integer | Session port |
 | `visibility` | string | `everyone` or `trustedOnly` (Hidden sends nothing) |
@@ -156,7 +156,7 @@ The rule, applied by each side when the `deviceHello` exchange of the newer sess
 
 1. Same initiator: the newest session wins, and the older one is closed (7.3 step 7).
 2. Different initiators, because both devices connected to each other at the same moment: the session whose initiator has the smaller `deviceFingerprint` survives. Fingerprints are compared as 32 bytes, unsigned, from the first byte. The other session is closed gracefully with `error` code `duplicateSession`. Both sides compute the same answer, so exactly one session survives.
-3. A request that was waiting on the closed session (a `transferOffer` or a `pairingRequest`) is sent again on the surviving session. Offers are idempotent by `transferIdentifier` (7.5), and a repeated `pairingRequest` within one pairing attempt is ignored.
+3. A request that was waiting on the closed session (a `transferOffer`, a `pairingRequest` or a `clipboardFilesRequest`) is sent again on the surviving session. Offers are idempotent by `transferIdentifier` (7.5), and so are clipboard file requests (7.11 step 2). A repeated `pairingRequest` within one pairing attempt is ignored.
 
 Sessions count toward "Concurrent sessions per peer" (section 8) only after these rules have run, so duplicates cannot fill the limit. A new session beyond the limit is refused with `error` code `limitExceeded`.
 
@@ -199,7 +199,8 @@ The sender checks the plaintext limit of 65,519 bytes before it encrypts, so an 
 | `resumeState` | receiver to sender | `transferIdentifier`, `completedEntryIndexRanges`, `failedEntryIndexRanges`, `partialEntries` (array of `entryIndex`, `verifiedChunkIndexRanges`) |
 | `transferCancel` | either | `transferIdentifier`, `reason` |
 | `transferCompleted` | receiver to sender | `transferIdentifier`, `verifiedEntryCount`, `failedEntryCount`, `receivedBytes` |
-| `clipboardItem` | either | `clipboardItemIdentifier`, `contentKind` = `text` or `link`, `text`, `createdAtEpochMilliseconds`, `sourceDeviceName`. Images and copied files travel as clipboard transfers (7.11) |
+| `clipboardItem` | either | `clipboardItemIdentifier`, `contentKind` = `text`, `link` or `files`, `createdAtEpochMilliseconds`, `sourceDeviceName`. With `text` and `link`: `text`. With `files`: `fileItemCount` (1 to 10,000, the top-level items of the copy) and `fileItems` (1 to 20 entries and at most `fileItemCount`, each `displayName`, `itemKind` = `file` or `folder`, optional `sizeBytes` for a file). A `displayName` that is not a valid path component (7.8) makes the message malformed. Images travel as clipboard transfers, and the files of a `files` item only on request (7.11) |
+| `clipboardFilesRequest` | receiver of a `files` clipboard item to its source | `clipboardItemIdentifier`, `transferIdentifier` (new for each request). Answered by a `transferOffer` or a `transferCancel` with that `transferIdentifier` (7.11 step 2) |
 | `presenceStatus` | either | `visibility`, optional `batteryPercent`, optional `charging` |
 | `callStateChanged` | phone to computer | `callIdentifier`, `callState` = `ringing`, `active`, `held`, `ended` or `missed`, optional `phoneNumber`, optional `contactDisplayName`, optional `contactPhotoJpegBase64` (at most 32 KiB), `startedAtEpochMilliseconds` |
 | `callCommand` | computer to phone | `callIdentifier`, `command` = `answer`, `decline`, `silenceRinger` or `replyWithMessage`, optional `messageText` |
@@ -321,18 +322,29 @@ Only the sender decides how many streams carry a transfer. The count runs from t
 
 ### 7.11 Clipboard transfers
 
-A transfer whose `clipboardContentKind` is `image` or `files` carries clipboard content (D-15, D-68). Sections 7 to 7.10 apply, with these rules. A transfer with `none` is an ordinary transfer.
+A transfer whose `clipboardContentKind` is `image` or `files` carries clipboard content (D-15, D-68, D-71). Sections 7 to 7.10 apply, with these rules. A transfer with `none` is an ordinary transfer.
 
-1. Offer: `manifestStreaming` is false, and `totalBytesEstimate` and `totalEntryCountEstimate` are present and exact. The totals are within section 8. An `image` offer has one item of kind `file`.
-2. Decision: the receiver answers without asking its user and never shows an incoming request. It answers `accepted` only when the sender is trusted, the receiver's clipboard sync is on, for `files` also its setting "Sync copied files", and the offer meets step 1. It answers `insufficientStorage` when the totals do not fit (7.6) and `declined` in every other case. The sender treats `declined` and `insufficientStorage` as not delivered and shows no error.
-3. Destination: the receiver's clipboard cache (D-68), never the save folder. 7.8 and 7.9 apply with the cache folder as the save folder.
-4. Enforcement: when the manifest or the received data passes the offered totals or a limit of section 8, the receiver sends `transferCancel` with reason `limitExceeded` and deletes the transfer's data.
-5. All or nothing: the receiver writes the content to its clipboard only after `transferCompleted` with `failedEntryCount` 0, and for `image` only when the file decodes as PNG or JPEG. Otherwise it deletes the transfer's data.
-6. Newest wins: when the sender has a newer clipboard item for the same receiver, it sends `transferCancel` with reason `superseded` for every unfinished clipboard transfer to that receiver.
-7. Restarts: a clipboard transfer resumes after a network loss (7.3), but not after a restart of either side. A sender that restarts sends `transferCancel` with reason `superseded` when it reaches the receiver again. A receiver that restarts deletes the data of its unfinished clipboard transfers and answers a later `transferResumeRequest` for one with `error` code `transferExpired`.
-8. The `transferIdentifier` is also the clipboard item identifier in both histories.
+1. Start. An `image` transfer is pushed: the device where the image was copied sends it to each device that gets its text items, with the clipboard item identifier as `transferIdentifier`. A `files` transfer is pulled: the device where the files were copied (the source) only sends a `clipboardItem` with `contentKind` `files`. It starts the transfer when a device that received that item (the requester) asks for it with `clipboardFilesRequest`, and uses the request's `transferIdentifier`. The requester chooses a new `transferIdentifier` for each request.
+2. Request. The requester sends `clipboardFilesRequest` on the session that carries its clipboard items with the source (the presence session, ARCHITECTURE.md section 4), or on a `control` session that it opens when no session is open. The source runs these checks in order. At the first that fails, it sends `transferCancel` with the request's `transferIdentifier` and the reason given, on the session that carried the request:
+   1. the requester is trusted, the source would send it a text clipboard item now, and `clipboardItemIdentifier` names a file copy made on the source that is still in its clipboard history; otherwise `clipboardItemUnavailable`;
+   2. the source's clipboard sync and its setting "Sync copied files" are on; otherwise `clipboardSyncDisabled`;
+   3. every top-level location of the copy can still be sent (D-67 point 4); otherwise `clipboardItemUnavailable`;
+   4. the walk (7.7 item 4) ends within the `files` limits of section 8, with every size known; otherwise `limitExceeded`.
 
-`superseded` and `limitExceeded` are values of the `transferCancel` reason; WP-1.1 lists every reason value.
+   When all checks pass, the source opens its own `control` session to the requester and sends `transferOffer` (7 item 1). Items that the walk skips (7.7 item 4) are left out, and the source's user is not told. Before it serves a request, the source cancels its unfinished `files` transfer to the same requester, if there is one, with reason `superseded`. A repeated request with the `transferIdentifier` of a transfer that the source already serves changes nothing. A `transferCancel` whose `transferIdentifier` names a pending request, not a transfer, ends that request.
+3. Offer: `manifestStreaming` is false, and `totalBytesEstimate` and `totalEntryCountEstimate` are present and exact. The totals are within section 8. An `image` offer has one item of kind `file`.
+4. Decision: the receiver answers without asking its user and never shows an incoming request.
+   - `image`: `accepted` only when the sender is trusted, the receiver's clipboard sync is on, and the offer meets step 3.
+   - `files`: `accepted` only when the offer meets step 3 and its `transferIdentifier` names a request with three properties: this receiver sent it to the sender's fingerprint, less than the request timeout of section 8 ago, and its user has not cancelled it. A `files` offer that answers no such request is declined.
+   - Both kinds: `insufficientStorage` when the totals do not fit (7.6), and `declined` in every other case. The sender of an `image` treats `declined` and `insufficientStorage` as not delivered and shows no error. For `files`, the requester shows the outcome on its history entry.
+5. Destination: the receiver's clipboard cache (D-68), never the save folder. 7.8 and 7.9 apply with the cache folder as the save folder.
+6. Enforcement: when the manifest or the received data passes the offered totals or a limit of section 8, the receiver sends `transferCancel` with reason `limitExceeded` and deletes the transfer's data.
+7. All or nothing: the receiver uses the content only after `transferCompleted` with `failedEntryCount` 0, and an `image` only when the file decodes as PNG or JPEG. It writes an `image` to its clipboard. For `files` it runs the action its user chose (D-71 point 4). Otherwise it deletes the transfer's data.
+8. Newest wins: when the sender of an `image` has a newer clipboard item for the same receiver, it sends `transferCancel` with reason `superseded` for every unfinished `image` transfer to that receiver. A newer clipboard item never cancels a `files` transfer; step 2 allows one per requester.
+9. Restarts: a clipboard transfer resumes after a network loss (7.3), but not after a restart of either side. A sender that restarts sends `transferCancel` with reason `superseded` when it reaches the receiver again. A receiver that restarts deletes the data of its unfinished clipboard transfers and forgets its pending requests. It answers a later `transferResumeRequest` for such a transfer with `error` code `transferExpired`. The requester may send a new request.
+10. Identifiers: for an `image`, the `transferIdentifier` is also the clipboard item identifier in both histories. A `files` transfer is linked to its clipboard item by the request.
+
+`superseded`, `limitExceeded`, `clipboardItemUnavailable` and `clipboardSyncDisabled` are values of the `transferCancel` reason; WP-1.1 lists every reason value.
 
 ## 8. Limits and timeouts
 
@@ -372,7 +384,9 @@ A transfer whose `clipboardContentKind` is `image` or `files` carries clipboard 
 | `entryEndBatch` and `entryCompletionBatch` | every 250 ms or every 64 entries |
 | Path depth | 128 components |
 | Clipboard transfer with `clipboardContentKind` `image` (7.11) | One file item and one entry, at most 16 MiB (16,777,216 bytes) |
-| Clipboard transfer with `clipboardContentKind` `files` (7.11) | At most 64 MiB (67,108,864 bytes) of file data and 1,000 entries, files and directories together |
+| Clipboard transfer with `clipboardContentKind` `files` (7.11) | At most 1 GiB (1,073,741,824 bytes) of file data and 10,000 entries, files and directories together (proposed, D-71 point 5) |
+| `clipboardItem` with `contentKind` `files` (6) | `fileItemCount` 1 to 10,000; `fileItems` 1 to 20 |
+| Clipboard file request (7.11) | The matching `transferOffer` arrives within 30 seconds of `clipboardFilesRequest` (proposed); later offers are declined |
 | Pairing token | 120 seconds, single use |
 | Contact photo in call events | 32 KiB |
 
@@ -392,7 +406,7 @@ Every code belongs to one recovery class in `docs/testing/TRANSFER_RELIABILITY.m
 - Keys and secrets: private keys are wiped from memory after use and never appear in errors, logs or traces. Release builds never log the handshake hash, the SAS or the pairing token. The pairing token is compared in constant time (D-06 rule 7).
 - File system: path validation and name mapping in 7.8 and 7.9. Check free space before accepting an offer and again while receiving (7.6). Never replace an existing file (7.2).
 - Privacy: Hidden sends nothing and keeps the listener closed, except while the pairing screen is open (4.6). Trusted only omits the device name. Message 2 carries no device details, so a device that only probes learns the fingerprint and nothing else (4.3). The fingerprint in beacons and in message 2 is stable and can be linked on one network. Rotating identifiers are a later improvement.
-- Clipboard: items marked sensitive by the source OS are never sent. Clipboard transfers are accepted only from trusted devices, within the limits of section 8, into a private cache, and never prompt the receiver's user (7.11).
+- Clipboard: items marked sensitive by the source OS are never sent. Clipboard transfers go only between trusted devices, within the limits of section 8, into a private cache, and prompt neither user (7.11). Copied files move only after a user on the receiving device asks for them. The receiver accepts a `files` transfer only as the answer to its own pending request. The source serves a request only from a trusted device that gets its clipboard items, and only for a copy that is still in its history (D-71).
 - No compression in version 1.
 
 ## 11. Conformance vectors (`docs/protocol/vectors/`)
@@ -414,7 +428,7 @@ Created in Phase 1 by `wdt-test-engineer` from this specification:
 13. Frames and handshakes with fixed keys: the exact bytes of all three handshake messages and the first transport records for given static and ephemeral keys and payloads (CROSS_LANGUAGE_NETWORKING.md).
 14. Hostile public keys (`noise/hostile-public-keys.json`, written by the architect on 2026-12-14): five canonical low-order inputs (`lowOrderKey`), seven non-canonical encodings of low-order values and three non-canonical aliases of ordinary values (`nonCanonicalKey`), one accepted control case from RFC 7748, and each input as the `e` of message 1 (responder fails at `ee` while writing message 2) and of message 2 (initiator fails at `ee` while reading message 2). WP-1.2 adds the cases that need encryption: a hostile static key inside message 2 (`es` on the initiator) and inside message 3 (`se` on the responder).
 15. Handshake limits (WP-1.2): message 1 of 31, 33 and 65,535 bytes, message 2 of 95 and 97 bytes, message 3 of 64 and 321 bytes, a transport frame of 16 bytes, a frame that arrives one byte at a time past its deadline, and tampered messages 2 and 3 (tag flip, truncation, reordering, wrong prologue), each with its expected failure kind.
-16. Clipboard transfers (WP-1.2): a valid `transferOffer` for each `clipboardContentKind`; invalid clipboard offers (`manifestStreaming: true`, a missing total, totals one past each limit, an `image` offer with two items), each with the expected `declined`; the decision table of 7.11 step 2; a manifest that passes the offered totals, with the expected `transferCancel` reason `limitExceeded`.
+16. Clipboard (WP-1.2): a valid `transferOffer` for each `clipboardContentKind`; invalid clipboard offers (`manifestStreaming: true`, a missing total, totals one past each limit, an `image` offer with two items), each with the expected `declined`; valid and invalid `clipboardItem` messages with `contentKind` `files` (21 listed items, `fileItemCount` 0 and 10,001, more listed items than `fileItemCount`, a `displayName` containing `/`); valid and invalid `clipboardFilesRequest` messages; the source's checks of 7.11 step 2 with each expected `transferCancel` reason, and a second request that supersedes the first; the receiver's decision table of 7.11 step 4, including a `files` offer that answers no request, one after the request timeout and one from another fingerprint; a manifest that passes the offered totals, with the expected `transferCancel` reason `limitExceeded`.
 
 ## 12. Later extensions (not version 1)
 

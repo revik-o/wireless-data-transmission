@@ -48,7 +48,7 @@ When a command is not supported, the phone answers `callCommandResult` with `out
 - What the client uses: it watches the service on the session bus, follows `InterfacesAdded`, `InterfacesRemoved` and `PropertiesChanged` from `/org/pipewire/Telephony` and its audio gateway objects (`ag0`, ...), reads `State` and `LineIdentification` of `org.pipewire.Telephony.Call1`, and calls `Answer` (valid only in state `incoming`) or `Hangup`. PipeWire routes the audio to the computer by itself. Audio routing with a real phone is checked at H3.
 - BlueZ `org.bluez.Telephony1` (BlueZ 5.86 and later) is not used in v2.0: it is experimental (`bluetoothd` needs `Experimental = true`), it competes with PipeWire's own HFP code for the same phone, and Debian 13 has BlueZ 5.82 without it. Its `Call1` object has the same shape, so the Rust client sits behind a trait, and a BlueZ backend can be added later.
 - Matching the Bluetooth phone to the WDT device: Android hides its own Bluetooth address from apps. So the computer matches by the caller number arriving on both channels within a few seconds, comparing `LineIdentification` with the number from the WDT session after normalisation (spaces, country prefix, and `withheld` for a hidden number). The user can also link them manually on the Devices screen.
-- Packaging: the deb, rpm and Arch packages run as normal processes on the session bus (D-63). Flatpak and Snap stay out, because their sandboxes block the service (D-29).
+- Packaging: the deb and rpm packages run as normal processes on the session bus (D-63, D-72). Flatpak and Snap stay out, because their sandboxes block the service (D-29).
 - When HFP is unavailable, Linux falls back to the Windows behavior.
 
 ## Android side
