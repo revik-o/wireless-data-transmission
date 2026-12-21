@@ -19,7 +19,7 @@ Checked 2026-12-14 and 2026-12-15 on this host (Debian 13, PipeWire 1.4.2, WireP
 
 Introduction. PipeWire release notes: "A new Telephony D-BUS API compatible with ofono was added" in 1.3.82 (2025-02-06, the 1.4 release candidate) and 1.4.0 (2025-03-06); 1.5.81 (2025-10-16) lists "Telephony improvements" ([P1]). The service code in `spa/plugins/bluez5/telephony.c` has the same switch in 1.4.0, 1.4.2 and 1.6.12 (`service_enabled = true` by default, checked in each tag) ([P2]).
 
-Where it runs. The service lives inside the SPA bluez5 plugin, which WirePlumber loads. On this host `busctl --user list` shows `org.pipewire.Telephony` owned by the `wireplumber` process, and `GetModems()` returns an empty array because no phone is connected. It is on the session bus by default.
+Where it runs. The service lives inside the SPA bluez5 plugin, which WirePlumber loads. On this host `busctl --user list` shows `org.pipewire.Telephony` owned by the `wireplumber` process, and `GetModems()` returns an empty dictionary because no phone is connected. It is on the session bus by default.
 
 Configuration (WirePlumber 0.5 `monitor.bluez.properties`, template `wireplumber.conf.d.examples/bluetooth.conf`; keys read in `telephony.c` and `bluez5-dbus.c`) ([P2], [P3]):
 
@@ -38,7 +38,7 @@ Interfaces (read from the installed `libspa-bluez5.so` 1.4.2, introspection XML 
 
 | Object | Path | Interfaces |
 |---|---|---|
-| Manager | `/org/pipewire/Telephony` | `org.ofono.Manager` (`GetModems`, signals `ModemAdded`, `ModemRemoved`), `org.freedesktop.DBus.ObjectManager`, `Introspectable` (verified live) |
+| Manager | `/org/pipewire/Telephony` | `org.ofono.Manager` (`GetModems` with signature `a{oa{sv}}` on 1.4.2, a dictionary, not ofono's `a(oa{sv})`: WP-0.S4c found this on the live bus; signals `ModemAdded`, `ModemRemoved`), `org.freedesktop.DBus.ObjectManager`, `Introspectable` (verified live) |
 | Audio gateway (one per connected phone) | `/org/pipewire/Telephony/ag0`, `ag1`, ... | `org.pipewire.Telephony.AudioGateway1` and `org.ofono.VoiceCallManager`, `ObjectManager`, `Properties` |
 | Call | `/org/pipewire/Telephony/ag0/call0`, ... | `org.pipewire.Telephony.Call1` and `org.ofono.VoiceCall`, `Properties` |
 | Transport (audio) | under the AG | `org.pipewire.Telephony.AudioGatewayTransport1` |
@@ -103,6 +103,13 @@ signal state=disconnected
 - zbus 6.6.0 API notes learned from the compile errors: `connection::Builder::address`, `.name` and `.serve_at` are not `Result`-returning, and `#[proxy(...)]` rejects `gen_blocking`. The first value of a property-change stream was the current value, not a change, so the client must skip it.
 - CI: the Linux runner has `dbus-daemon`, so the test spawns it with `dbus-daemon --session --print-address --fork` (or uses `dbus-run-session`) and passes the address to both sides; no session bus of the runner is touched. On a developer machine with a real `org.pipewire.Telephony` running (like this host), a private bus avoids the name clash.
 - Contract test between the mock and the real interface: compare the mock's introspection XML with the XML embedded in `libspa-bluez5.so`; the strings are extractable with `strings` (done by hand here, not automated).
+
+### Rust client prototype (WP-0.S4c, 2026-12-21)
+
+- `spikes/S4/desktop/`: a zbus 6.8.0 client whose `subscribe()` returns a `Stream` of typed events (service appeared or gone, audio gateway added or removed, call added with line identification, call state changed, call removed), `answer` and `hang_up` on `Call1`, and the typed `InvalidState` error in both wire forms. Owner changes and the snapshot race are decided by a pure function (`owner_decision.rs`) with unit tests. Review: `docs/plan/reviews/WP-0.S4c.md`.
+- Tested against a zbus mock on a private `dbus-daemon --nofork --print-address --config-file=<minimal config without service directories> --address=unix:path=<temporary directory>/bus`; 36 tests, repeated runs stable. A read-only probe on this host (PipeWire 1.4.2, no phone): service present, `GetModems` returns 0 modems.
+- Linux rows now measured (M) against the mock: incoming call with number and state, answer, answer on an active call (InvalidState), hang up, gateway loss, service loss and return. Still for checkpoint H3: a real phone over Bluetooth, real call objects, audio routing.
+- For WP-6.3: signals queued during a snapshot apply after it (state briefly stale); the zbus `MessageStream` queue limit and overflow behaviour are unexamined (set `max_queued` and test a burst).
 
 ## Windows 10 and 11
 

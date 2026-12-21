@@ -33,3 +33,16 @@ Non-blocking:
 - Non-blocking fixed: `expect_initial_state` asserts the first events; mock `remove_audio_gateway` leaves calls served so the scenario proves the cascade end to end; mock `calls` list removed; private daemon uses a minimal `--config-file`; bon builders for `MockCall`, `MockTelephonyService`, `PrivateBus`; DRY via `service_owner::current_owner`, `proxy::list_modem_paths`, `object_paths::is_below` (also fixes `ag1` matching `ag10`); `standard_output`; `CLOCK_TICKS_PER_SECOND` used; README WP-6.3 notes.
 - Not changed: the `FDO(Failed)` branch is live: removing it failed `answering_an_active_call_fails_with_invalid_state_when_failed_carries_the_text` (`src/error.rs:26-29`).
 - Commands: 36 tests pass (plus 6 repeated runs), clippy, fmt clean; real style gate 26 files, no problems.
+
+## wdt-code-reviewer, round 2 (confirmation)
+
+Verdict: APPROVE
+
+- `owner_decision.rs:9-23` and `watcher.rs:142-166`: race (a) closed (queued `"" -> X` after announcement ignored; leave inside the window ignored; X -> Y gives Gone, reset, Appeared). `snapshot_failure_is_harmless` (`owner_decision.rs:25-27`, applied at `watcher.rs:199-207`) closes race (b). 9 unit tests cover every branch.
+- `FDO(Failed)` branch is live: zbus 6.8.0 converts error replies through `fdo::Error`; round 1 note withdrawn.
+- Non-blocking items done: `object_paths::is_below` (fixes `ag1`/`ag10`), shared `sorted` and `current_owner`, mock keeps calls served after gateway removal so the cascade is proven over a real bus, minimal daemon config, `expect_initial_state`, builders, names; no comments.
+- Remaining note: the mock leaving calls served after gateway removal is a deliberate test device (the real service probably removes them first); worth a README line.
+
+## Outcome
+
+Approved by wdt-code-reviewer round 2. Security review not run: spike code with no shipped surface (as for WP-0.S2b, WP-0.S6).

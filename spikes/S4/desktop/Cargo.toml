@@ -1,0 +1,30 @@
+[package]
+name = "wdt-spike-s4-telephony"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[lib]
+name = "wdt_spike_s4_telephony"
+path = "src/lib.rs"
+
+[[bin]]
+name = "s4-telephony-probe"
+path = "src/bin/probe.rs"
+
+[dependencies]
+bon = "3.10.3"
+futures = "0.3.34"
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "sync", "time"] }
+tokio-stream = "0.1.19"
+zbus = { version = "6.8.0", default-features = false, features = ["tokio", "proxy", "service", "object-manager"] }
+
+[dev-dependencies]
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "sync", "time", "process", "io-util"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[workspace]
