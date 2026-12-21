@@ -70,6 +70,9 @@ jobs:
       - name: Install the grammars
         run: python -m pip install --requirement tools/style-gate/requirements.txt
 
+      - name: Unit tests of the style gate
+        run: python -B -m unittest discover -s tools/style-gate/tests
+
       - name: Unit tests of the workflow scripts
         run: python -B -m unittest discover -s .github/scripts/tests
 

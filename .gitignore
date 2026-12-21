@@ -21,6 +21,7 @@ spikes/**/build/
 spikes/**/target/
 lab-reports/
 __pycache__/
+tools/style-gate/.python-packages/
 *.pyc
 .DS_Store
 Thumbs.db

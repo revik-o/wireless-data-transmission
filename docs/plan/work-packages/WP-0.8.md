@@ -23,7 +23,7 @@ The style gate must never pass silently when it could not check. Today, without 
 3. `style_gate.py:477`: report files checked and files skipped by exclusion separately, for example "0 files checked, 59 skipped by exclusions, no problems found". When every file in scope was excluded, say so in plain words.
 4. Tests with Python `unittest` in `tools/style-gate/tests/` (no new dependency): simulate a missing `tree_sitter` (for example by putting a blocker into `sys.modules` or `importlib` hooks in the test, not by uninstalling), and assert the exit code and message of `check`, `post-tool-use` and `subagent-stop`; assert the checked and skipped counts for a scope that is fully excluded and one that is partly excluded; one positive test that a real comment in a temporary `.rs` file is still found when the parser is present (skip that one only if `tree_sitter` is missing, and print that it was skipped; CI installs it).
 5. `tools/style-gate/README.md`: the exit codes per mode and the new output line. Also add the documented way to check spike code for real (a scratch copy of the configuration without `spikes/**`), since three spikes needed it.
-6. If `.github/workflows/style-gate.yml` should run the new tests, report the exact step to add under SHARED FILE CHANGES PROPOSED; you may edit `.github/workflows/style-gate.yml` yourself (lane E) to add one step that runs `python -m unittest discover -s tools/style-gate/tests -t .` after the requirements install.
+6. If `.github/workflows/style-gate.yml` should run the new tests, report the exact step to add under SHARED FILE CHANGES PROPOSED; you may edit `.github/workflows/style-gate.yml` yourself (lane E) to add one step that runs `python -m unittest discover -s tools/style-gate/tests` (corrected after the WP: `-t .` fails on the hyphen) after the requirements install.
 
 ## Out of scope
 
@@ -50,7 +50,7 @@ The style gate must never pass silently when it could not check. Today, without 
 ## Commands to run
 
 - Install `tools/style-gate/requirements.txt` into the scratchpad (this host has no pip system-wide; see LESSONS_LEARNED.md) and set `PYTHONPATH`.
-- `python3 -m unittest discover -s tools/style-gate/tests -t .` with and without `PYTHONPATH` pointing at the parser.
+- `python3 -B -m unittest discover -s tools/style-gate/tests` (corrected after the WP) with and without `PYTHONPATH` pointing at the parser.
 - `python3 tools/style-gate/style_gate.py check --all` with the parser.
 - `python3 tools/style-gate/style_gate.py check --changed --scope=tools/style-gate`
 

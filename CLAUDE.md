@@ -67,7 +67,7 @@ Phase 0 work packages create these commands. When a command changes, the enginee
 | Interop suite | `cd desktop && cargo build -p wdt-cli`, then `cd android && ./gradlew :core:interop-tests:test` |
 | Desktop startup performance | `python3 tools/performance-lab/performance_lab.py desktop-startup --binary desktop/target/release/wdt-desktop --runs 20 --display <spare X display, never your own> --output-directory <dir>` (add `--record` for DS5; build with `cd desktop && cargo tauri build --no-bundle`; tests: `cd tools/performance-lab && python3 -B -m unittest discover -s tests -t .`) |
 | Reliability lab, CI scenarios | `python3 tools/transfer-lab/transfer_lab.py run --suite ci` (Linux, needs the network namespace setup in `tools/transfer-lab/README.md`) |
-| Style gate | `python3 tools/style-gate/style_gate.py check --changed --scope=<your lane path>` (this host has no pip: install `tools/style-gate/requirements.txt` into the scratchpad and set `PYTHONPATH`, see LESSONS_LEARNED.md) |
+| Style gate | `python3 tools/style-gate/style_gate.py check --changed --scope=<your lane path>` (the parser loads from the git-ignored `tools/style-gate/.python-packages`, see its README Setup; tests: `python3 -B -m unittest discover -s tools/style-gate/tests`) |
 | Branch guard dry run | `python3 tools/branch-guard/branch_guard.py check "<command>"` |
 
 ## Workflow

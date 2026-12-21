@@ -13,10 +13,14 @@ from pathlib import Path
 CONFIGURATION_FILE_PATH = Path(__file__).with_name("configuration.json")
 AGENT_LANES_FILE_PATH = Path(__file__).resolve().parent.parent / "agent-lanes.json"
 REQUIREMENTS_FILE_PATH = Path(__file__).with_name("requirements.txt")
+LOCAL_PACKAGES_DIRECTORY_PATH = Path(__file__).with_name(".python-packages")
 EXIT_CODE_SUCCESS = 0
 EXIT_CODE_VIOLATIONS_FOR_CONTINUOUS_INTEGRATION = 1
 EXIT_CODE_FEEDBACK_FOR_CLAUDE = 2
 EXIT_CODE_MISSING_DEPENDENCIES = 3
+FILE_CLASSIFICATION_CHECKED = "checked"
+FILE_CLASSIFICATION_EXCLUDED = "excluded"
+FILE_CLASSIFICATION_IGNORED = "ignored"
 
 COMMENT_NODE_TYPES_BY_LANGUAGE = {
     "kotlin": {"line_comment", "block_comment"},
@@ -124,9 +128,26 @@ def load_configuration() -> dict:
         return json.load(configuration_file)
 
 
-def load_tree_sitter_language(language_name: str):
+def append_local_packages_directory_to_search_path() -> None:
+    if not LOCAL_PACKAGES_DIRECTORY_PATH.is_dir():
+        return
+    local_packages_directory_text = str(LOCAL_PACKAGES_DIRECTORY_PATH)
+    if local_packages_directory_text not in sys.path:
+        sys.path.append(local_packages_directory_text)
+
+
+def import_tree_sitter():
+    append_local_packages_directory_to_search_path()
     try:
         import tree_sitter
+    except ImportError as import_error:
+        raise MissingStyleGateDependencies(str(import_error)) from import_error
+    return tree_sitter
+
+
+def load_tree_sitter_language(language_name: str):
+    tree_sitter = import_tree_sitter()
+    try:
         import tree_sitter_css
         import tree_sitter_html
         import tree_sitter_javascript
@@ -154,8 +175,7 @@ def load_tree_sitter_language(language_name: str):
 
 
 def parse_source(language_name: str, source_bytes: bytes):
-    import tree_sitter
-
+    tree_sitter = import_tree_sitter()
     parser = tree_sitter.Parser(load_tree_sitter_language(language_name))
     return parser.parse(source_bytes)
 
@@ -326,10 +346,18 @@ def detect_language(file_path: Path, configuration: dict):
     return configuration["checkedExtensions"].get(file_path.suffix.lower())
 
 
+def classify_file(file_path: Path, repository_root: Path, configuration: dict) -> str:
+    if detect_language(file_path, configuration) is None or not file_path.is_file():
+        return FILE_CLASSIFICATION_IGNORED
+    if is_excluded(file_path, repository_root, configuration):
+        return FILE_CLASSIFICATION_EXCLUDED
+    return FILE_CLASSIFICATION_CHECKED
+
+
 def check_file(file_path: Path, repository_root: Path, configuration: dict, include_naming: bool) -> list:
-    language_name = detect_language(file_path, configuration)
-    if language_name is None or not file_path.is_file() or is_excluded(file_path, repository_root, configuration):
+    if classify_file(file_path, repository_root, configuration) != FILE_CLASSIFICATION_CHECKED:
         return []
+    language_name = detect_language(file_path, configuration)
     source_bytes = file_path.read_bytes()
     violations = find_comment_violations(file_path, language_name, source_bytes)
     if include_naming:
@@ -454,6 +482,16 @@ def handle_subagent_stop(configuration: dict) -> int:
     return EXIT_CODE_FEEDBACK_FOR_CLAUDE
 
 
+def describe_clean_run(checked_file_count: int, excluded_file_count: int) -> str:
+    summary = (
+        f"WDT style gate: {checked_file_count} files checked, "
+        f"{excluded_file_count} skipped by exclusions, no problems found."
+    )
+    if checked_file_count == 0 and excluded_file_count > 0:
+        return summary + " Every source file in scope is excluded, so nothing was checked."
+    return summary
+
+
 def handle_check(configuration: dict, arguments: list) -> int:
     repository_root = find_repository_root(Path.cwd())
     include_naming = "--no-naming" not in arguments
@@ -468,13 +506,16 @@ def handle_check(configuration: dict, arguments: list) -> int:
     candidate_files = [
         candidate_file for candidate_file in candidate_files if is_inside_scope(candidate_file, repository_root, scope_path_prefixes)
     ]
+    classifications = [classify_file(candidate_file, repository_root, configuration) for candidate_file in candidate_files]
+    checked_file_count = classifications.count(FILE_CLASSIFICATION_CHECKED)
+    excluded_file_count = classifications.count(FILE_CLASSIFICATION_EXCLUDED)
     violations = [
         violation
         for candidate_file in candidate_files
         for violation in check_file(candidate_file, repository_root, configuration, include_naming)
     ]
     if not violations:
-        print(f"WDT style gate: {len(candidate_files)} files checked, no problems found.")
+        print(describe_clean_run(checked_file_count, excluded_file_count))
         return EXIT_CODE_SUCCESS
     report(violations, repository_root, f"WDT style gate: {len(violations)} problems found:")
     return EXIT_CODE_VIOLATIONS_FOR_CONTINUOUS_INTEGRATION
@@ -498,6 +539,7 @@ def main(arguments: list) -> int:
         if command_name == "post-tool-use":
             return EXIT_CODE_FEEDBACK_FOR_CLAUDE
         if command_name == "subagent-stop":
+            print("WDT style gate WARNING: the parser is missing, so the check stopped early and the agent was allowed to finish.", file=sys.stderr)
             return EXIT_CODE_SUCCESS
         return EXIT_CODE_MISSING_DEPENDENCIES
 
