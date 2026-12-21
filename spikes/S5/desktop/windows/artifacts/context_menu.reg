@@ -1,0 +1,25 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Classes\*\shell\WDTSend]
+@="Send with WDT"
+"Icon"="\"C:\\Users\\Example\\AppData\\Local\\Wireless Data Transmission\\wdt-desktop.exe\",0"
+"MultiSelectModel"="Player"
+
+[HKEY_CURRENT_USER\Software\Classes\*\shell\WDTSend\command]
+@="\"C:\\Users\\Example\\AppData\\Local\\Wireless Data Transmission\\wdt-desktop.exe\" send -- \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\shell\WDTSend]
+@="Send with WDT"
+"Icon"="\"C:\\Users\\Example\\AppData\\Local\\Wireless Data Transmission\\wdt-desktop.exe\",0"
+"MultiSelectModel"="Player"
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\shell\WDTSend\command]
+@="\"C:\\Users\\Example\\AppData\\Local\\Wireless Data Transmission\\wdt-desktop.exe\" send -- \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\Background\shell\WDTSend]
+@="Send with WDT"
+"Icon"="\"C:\\Users\\Example\\AppData\\Local\\Wireless Data Transmission\\wdt-desktop.exe\",0"
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\Background\shell\WDTSend\command]
+@="\"C:\\Users\\Example\\AppData\\Local\\Wireless Data Transmission\\wdt-desktop.exe\" send -- \"%V\""
+

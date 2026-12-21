@@ -49,6 +49,27 @@ M = measured, D = documented, H2 = needs a real desktop at checkpoint H2.
 
 ## 5. Open for the architect and later work packages
 
-- Thunar: OS_INTEGRATION.md says Send To and never edit `uca.xml`; Send To launches twice for a mixed selection. Decide which entry ships (FU-45).
-- CLIPBOARD.md and OS_INTEGRATION.md: protocol names, the GNOME limit, the Nautilus URI rule, Dolphin `Type=Application`, Nemo `Quote=double`, the lossy single-instance path (FU-45).
+- Thunar: OS_INTEGRATION.md says Send To and never edit `uca.xml`; Send To launches twice for a mixed selection. Decided in D-67: Thunar keeps Send To; the merge window joins the two launches.
+- CLIPBOARD.md and OS_INTEGRATION.md: protocol names, the GNOME limit, the Nautilus URI rule, Dolphin `Type=Application`, Nemo `Quote=double`, the lossy single-instance path: folded in by D-67.
 - A cleared selection (`Selection` with no offer) is dropped silently by the Wayland watcher; WP-4.2 must report it.
+
+## 6. Windows 11 (WP-0.S5b)
+
+Target: Windows 11 x64 only (D-66). The workstation has no Windows machine. This half is documented artifacts plus a parser that compiles for `x86_64-pc-windows-msvc` and is unit tested on Linux. Full matrices with a source per cell are in `spikes/S5/desktop/windows/README.md` (Matrix 1 to 5).
+
+- Context menu: per-user verbs under `HKCU\Software\Classes` for `*`, `Directory` and `Directory\Background`, written as an NSIS fragment (`artifacts/shell_entries.nsh`, install and uninstall macros) and a `.reg` file. If no `MultiSelectModel` is set, Windows uses `Document`, and the entry disappears above 15 selected items. The artifacts set `Player`, which raises the limit to 100 items (Microsoft, verb selection model). Whether Explorer starts one process per item with `%1` is not stated by Microsoft: H2.
+- Send To: a shortcut in `$SENDTO` running `wdt-desktop.exe send --`. That all paths arrive in one call is not confirmed by any Microsoft source: H2 (OS_INTEGRATION.md still says "one call").
+- Command-line length: `CreateProcessW` allows 32,767 characters, but the static verb page limits verbs to 2,000. The two conflict: H2.
+- `"%V"` at a drive root becomes `"C:\"`, and the trailing backslash swallows the following arguments under the C runtime parsing rules. Candidate fix `"%V\."`: H2.
+- Parser (D-67 point 1): M by unit tests. `file://host/share/x` maps to the UNC path `\\host\share\x` on Windows, while the Linux half refuses other hosts. Open question for WP-5.1.
+- Hand-over loss: tauri-plugin-single-instance 2.5.5 (`src/platform_impl/windows.rs`) converts the arguments (line 128) and the working folder (line 124) with `to_string_lossy`, and the receiver decodes with `from_utf8_lossy` (line 217). An unpaired surrogate therefore becomes U+FFFD, which D-67 reports as "name could not be read". Valid Unicode and `file://` URIs survive. On a 10 s timeout or a missing window the plugin only logs a warning and exits (lines 37, 148, 154, 160), so the send request is lost silently. WP-5.1 or WP-3.2 must handle this.
+- Sparse package (optional Phase 5): manifest, `IExplorerCommand` COM handler, signing and development certificate steps documented. The whole row is D, with H2 for a later trial. No COM code.
+- A `windows-latest` CI job (lane E) could turn several D cells into CI-W: the crate tests including the surrogate test, `makensis` on the fragment, `reg import` followed by `reg query`, and a `ShellExecute` launch with 20 paths. Explorer menus and Send To stay H2.
+
+## 7. Notes for WP-5.1 from the WP-0.S5b review
+
+- `file://C:/x` (a drive letter in the host slot) becomes the bogus UNC path `\\C:\x`. Refuse a host that contains `:`, and decide this together with the UNC question.
+- `%5C` and `%2F` decode into path separators, and the UNC host is neither decoded nor validated. Canonicalization and the "not found" reason must cover both.
+- The NSIS macro writes `$0` without `Push` and `Pop`. Save the register or use a named variable.
+- `$SENDTO` has no all-users variant. Use the current-user install mode (D-48). Cite the NSIS "Constants" reference.
+- The tests for relative names and UNC paths are near-tautological on Linux. Test `\foo` and `C:foo` on a Windows runner.
