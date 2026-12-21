@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B none, E WP-0.5c, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -33,7 +33,8 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.4h committed 2026-12-21; waiting for CI and for the owner to confirm on KDE Wayland that the gray first frame is gone. Next: lane E WP-0.5c (with FU-56 zbus skip, FU-47), then WP-0.6, then the OR-6 Android icons WP; architect batch 5 for FU-57.
+- WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
+- WP-0.5c, wdt-devops-engineer, delegated 2026-12-21, lane E (scope in the brief); next: verify, code and security review (sonnet), commit.
 - WP-0.5b committed 2026-12-21 as 7527d50, CI green on all five workflows (3 engineer rounds: findings, D-70 config, review fixes; code and security review approve). Next: watch CI, then architect batch 4 (OR-9 two phones and SMS, FU-53).
 - Architect batch 2 done 2026-12-21: 6d1ab2f (D-68 copied files sync, D-69 Windows shell, Q-47 notes, PROTOCOL `clipboardContentKind` and 7.11); plan text applied (WP-1.1, 1.2, 1.10, 3.2, 4.1 to 4.4, 5.1, H3), owner questions Q-50 to Q-52.
 - WP-0.S5b done 2026-12-21, 78bbe7d, style gate CI green. Session stopped by OR-5 rule 9 after the architect batch and WP-0.S5b.
@@ -60,13 +61,13 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.3d | Android gate cleanup after WP-0.3c (was FU-30), Codex trial | codex | 0.3c | done | see log | 3 Codex runs (two compile errors reported as working), 1 Claude review round, approved |
 | 0.4g | Frontend startup test cleanup after WP-0.4f (was FU-32), Copilot trial | copilot | 0.4f | done | see log | 2 Copilot runs, 2 Claude review rounds; Copilot tested its own work and its reports matched the reruns |
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | done | see log | 2 code, 2 design rounds, narrow security check; DS1-DS4 medians 118/215/246/434 ms (warm, X11, debug); no CI yet |
-| 0.4h | Desktop splash: owner's logo from the first frame, no gray window (owner report) | rust | 0.4c, 0.4f, 0.4e | done | see log | 2 code rounds, 1 design round (sonnet), approve; Linux window hidden until `PageLoadEvent::Started` or 1,000 ms (D-57 point 5 fallback), `windowShown` mark; owner's logo in splash, title bar, icons; gray frame not reproduced without a GPU, owner to confirm; FU-57 |
+| 0.4h | Desktop splash: owner's logo from the first frame, no gray window (owner report) | rust | 0.4c, 0.4f, 0.4e | done | 2822759 | CI green (Desktop Windows, Desktop Linux, Style gate); 2 code rounds, 1 design round (sonnet), approve; Linux window hidden until `PageLoadEvent::Started` or 1,000 ms (D-57 point 5 fallback), `windowShown` mark; owner's logo in splash, title bar, icons; gray frame not reproduced without a GPU, owner to confirm; FU-57 |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c, 0.4f | done | see log | 2 review rounds; baseline DS1-DS4 medians 114/211/242/433 ms (release, Xephyr, software rendering); DS5 0 light frames |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | split | | into 0.5a (push checks), 0.5b (supply chain), 0.5c (desktop extended: bundles, package check, CSP smoke), 0.5d (Android emulators, interop and reliability placeholders) |
 | 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | done | 7c66e5b | CI: Android, Desktop Linux, Style gate green; Desktop Windows red (6 IPC tests use the Linux origin), fix is 0.5a-fix |
 | 0.5a-fix | Windows CI: IPC tests use the Windows application origin | rust | 0.5a | done | eb8c567 | CI green on all three desktop workflows; Windows symlink tests ran (not skipped); real app start on Windows reached mainInterfaceInteractive with no CSP violation |
 | 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | done | 7527d50 | CI green (Android, Desktop Linux, Desktop Windows, Supply chain, Style gate); 3 engineer rounds; code and security review (sonnet) approve; round 3 fixes confirmed by diff (OR-5 rule 3); D-70; FU-53, FU-54 |
-| 0.5c | CI extended checks, desktop: bundles (deb, rpm, NSIS, MSI), package check, CSP smoke | devops | 0.5a, 0.5b, 0.4h | todo | | brief committed; plus FU-56, optional FU-49; starts after WP-0.4h CI is green |
+| 0.5c | CI extended checks, desktop: bundles (deb, rpm, NSIS, MSI), package check, CSP smoke | devops | 0.5a, 0.5b, 0.4h | in-progress | | lane E; plus FU-56, optional FU-49 |
 | 0.5d | CI extended checks, Android: emulators API 19 and 37, interop and reliability placeholders | devops | 0.5a | todo | | plus FU-47 (test lane, or with WP-0.5d) |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | done | d740a9f | 4 review rounds (2 approvals, then post-approval hardening and a CI-case test fix); parser in git-ignored `tools/style-gate/.python-packages`; CI green incl. the new unit test step |
