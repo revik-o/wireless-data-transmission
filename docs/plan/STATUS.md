@@ -33,7 +33,7 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.5b committed 2026-12-21 (3 engineer rounds: findings, D-70 config, review fixes; code and security review approve). Next: watch CI, then architect batch 4 (OR-9 two phones and SMS, FU-53).
+- WP-0.5b committed 2026-12-21 as 7527d50, CI green on all five workflows (3 engineer rounds: findings, D-70 config, review fixes; code and security review approve). Next: watch CI, then architect batch 4 (OR-9 two phones and SMS, FU-53).
 - Architect batch 2 done 2026-12-21: 6d1ab2f (D-68 copied files sync, D-69 Windows shell, Q-47 notes, PROTOCOL `clipboardContentKind` and 7.11); plan text applied (WP-1.1, 1.2, 1.10, 3.2, 4.1 to 4.4, 5.1, H3), owner questions Q-50 to Q-52.
 - WP-0.S5b done 2026-12-21, 78bbe7d, style gate CI green. Session stopped by OR-5 rule 9 after the architect batch and WP-0.S5b.
 - Architect batch done 2026-12-21: 833db49 (D-66, D-67); CLAUDE.md, README, MASTER_PLAN point 9 applied in the status commit. Owner questions Q-47 to Q-49.
@@ -63,7 +63,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | split | | into 0.5a (push checks), 0.5b (supply chain), 0.5c (extended: bundles, emulators, placeholders) |
 | 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | done | 7c66e5b | CI: Android, Desktop Linux, Style gate green; Desktop Windows red (6 IPC tests use the Linux origin), fix is 0.5a-fix |
 | 0.5a-fix | Windows CI: IPC tests use the Windows application origin | rust | 0.5a | done | eb8c567 | CI green on all three desktop workflows; Windows symlink tests ran (not skipped); real app start on Windows reached mainInterfaceInteractive with no CSP violation |
-| 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | done | see log | 3 engineer rounds; code and security review (sonnet) approve; round 3 fixes confirmed by diff (OR-5 rule 3); D-70; FU-53, FU-54 |
+| 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | done | 7527d50 | CI green (Android, Desktop Linux, Desktop Windows, Supply chain, Style gate); 3 engineer rounds; code and security review (sonnet) approve; round 3 fixes confirmed by diff (OR-5 rule 3); D-70; FU-53, FU-54 |
 | 0.5c | CI extended checks: bundles (deb, rpm, NSIS, MSI), emulators, placeholders, CSP smoke | devops | 0.5a | todo | | no Arch package (D-72) |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | done | d740a9f | 4 review rounds (2 approvals, then post-approval hardening and a CI-case test fix); parser in git-ignored `tools/style-gate/.python-packages`; CI green incl. the new unit test step |
