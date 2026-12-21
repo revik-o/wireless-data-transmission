@@ -16,13 +16,13 @@ Android does not let ordinary apps capture or inject call audio. The only standa
 1. The WDT session (presence connection) carries call events and commands, with rich data such as contact names.
 2. Bluetooth HFP carries audio, and also standard answer and hang-up commands. The computer acts as the hands-free unit.
 
-On Windows, v2.0 uses channel 1 only ("remote control only", Q-08): the phone sends call events over the WDT session, the computer sends answer and hang-up commands, and the audio stays on the phone or its headset. This works on every Windows build and needs no packaging change. Windows does document an API for the hands-free role: `PhoneLineTransportDevice` (Windows 10 1903 and later) with `PhoneLine` and `PhoneCall`. It is not used, because:
+On Windows, v2.0 uses channel 1 only ("remote control only", Q-08): the phone sends call events over the WDT session, the computer sends answer and hang-up commands, and the audio stays on the phone or its headset. This works on every Windows 11 build (the only supported Windows, D-66) and needs no packaging change. Windows does document an API for the hands-free role: `PhoneLineTransportDevice`, available on every Windows 11 build, with `PhoneLine` and `PhoneCall`. It is not used, because:
 
 - it needs the restricted capability `phoneLineTransportManagement` and package identity, which an NSIS or MSI installation does not have; it would need an MSIX or sparse package;
 - one app holds the registration of a phone (Phone Link may already hold it), and the Windows privacy setting "Phone calls" must allow it;
 - reports from 2026 show unexplained `DeniedBySystem` and `E_ACCESSDENIED` failures on current Windows 11 builds, while one third-party app is reported working on Windows 11 21H2.
 
-The documentation does not say that third-party apps are refused. The API is a possible later feature, behind a real-hardware test on Windows 10 22H2, Windows 11 23H2 and a current Windows 11 build, with an MSIX or sparse package. Nothing on Windows was run in WP-0.S4b (no Windows host); the sources are in `docs/research/spike-S4-calls.md`.
+The documentation does not say that third-party apps are refused. The API is a possible later feature, behind a real-hardware test on the oldest Windows 11 feature update still in service and on a current Windows 11 build, with an MSIX or sparse package. Nothing on Windows was run in WP-0.S4b (no Windows host); the sources are in `docs/research/spike-S4-calls.md`.
 
 ## Capability matrix
 
