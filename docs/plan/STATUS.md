@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-21
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.S5 (lane B, after 0.S6), WP-0.S4c (lane B), then lane E: WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle)
+- Next ready: WP-0.S4c or WP-0.S5 (lane B); lane E: FU-39 (style gate fix), WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle); docs: FU-40 (architect)
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-43, Q-44 open; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B WP-0.S6, E none, docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,7 +28,7 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.S6 | wdt-rust-engineer | fix round 1 after code review REQUEST_CHANGES (6 blocking); resumed by a fresh engineer 2026-12-21 after the first fix session was lost | `spikes/S6/desktop/` (staged as new files) and `docs/plan/reviews/WP-0.S6.md` | then code review round 2 (confirmation) and design review (tag ui)
+- No open item. Next: FU-40 to wdt-architect (docs lane), then the next lane B or lane E WP.
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -70,7 +70,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S4a | Spike S4: Android calls on API 19, 26, 37 | android | 0.3 | done | see log | 2 code rounds; matrix in spikes/S4/android/README.md goes to CALLS.md (architect, FU-27) |
 | 0.S4b | Spike S4: Linux PipeWire telephony and Windows hands-free research | researcher | | done | see log | docs/research/spike-S4-calls.md; Windows stays remote control only; CALLS.md wording for the architect with the S4a matrix |
 | 0.S5 | Spike: OS integration feasibility | rust, devops | 0.4 | todo | | |
-| 0.S6 | Spike: desktop window chrome | rust, angular | 0.4 | in-progress | | D-31, blocks 3.1; lane B, spikes/S6/desktop |
+| 0.S6 | Spike: desktop window chrome | rust | 0.4 | done | 6a517a4 | 5 code rounds (naming the spike-excluded gate could not see), 2 design rounds; D-31 and D-46 hold on Linux, Windows rows H1; D-59 amendment pending (FU-40); research note docs/research/spike-S6-window-chrome.md; CI green |
 | 1.1 | Protocol v1 final | architect | Phase 0 | todo | | |
 | 1.2 | Conformance vectors | test | 1.1 | todo | | |
 | 1.3 | Rust protocol, crypto, session | rust | 1.2 | todo | | |
@@ -139,6 +139,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-21: WP-0.S6 committed as 6a517a4 after 5 code rounds and 2 design rounds; CI Style gate green. First fix session was lost; a fresh engineer resumed from the review file. Pre-existing style gate defect found (FU-39).
 - 2026-12-15: architect batch FU-36/FU-37 committed: D-64 transfer tuning from spike S3, PROTOCOL.md sections 6 to 8 and 11 updated without wire format changes, spike S3 research note. The branch guard kept the architect out of docs/research, so the orchestrator placed the note.
 
 - 2026-12-15: WP-0.S3b committed after 2 review rounds (the orchestrator restored the original key in four captured result files after a sed rename). Spike S3 is complete; architect batch FU-37 takes the recommendations.
@@ -225,6 +226,10 @@ Newest first. One line per event: date, WP, what happened.
 - 2026-12-13: Planning kit installed on `v2.0.0-AI-agents`.
 
 ## Follow-ups
+
+- FU-39 (lane E, wdt-devops-engineer): `tools/style-gate/style_gate.py:157` imports `tree_sitter` before the guarded imports, so a missing parser crashes with exit 1 instead of `MissingStyleGateDependencies` exit 3; the post-tool-use hook treats exit 1 as non-blocking, so local edits pass unchecked. Also `style_gate.py:477` counts excluded files as checked. Fix both with tests. CI installs the requirements and is not affected.
+- FU-40 (wdt-architect, docs lane): from spike S6: amend D-59 to allow the Windows `unsafe` surface (26 `#[expect(unsafe_code)]` items: thin Win32 wrappers, the `SUBCLASSPROC` callback, the reference-data helpers), naming the production crate `wdt-window-chrome`, not the spike path; confirm D-31 and D-46 (4 px drag threshold, no Linux shadow, button layout source order portal, `kwinrc`, GNOME key, default); fill the "Desktop window" table of `docs/features/OS_INTEGRATION.md` from `docs/research/spike-S6-window-chrome.md`.
+- FU-41 (WP-3.1 brief, and DESIGN_INVENTORY.md gap G9): design review notes from WP-0.S6 (`docs/plan/reviews/WP-0.S6.md`, design reviewer round 1): `-webkit-user-select`, tokens and `design/icons`, drag area excluding controls, wider resize band, pressed and inactive states, caption button Tab order, localized labels and tooltips, divider; design gaps: left-aligned layout, caption button state tokens, restore icon, inactive title bar, focus ring token, minimum width. Production notes: oneshot instead of blocking main-thread hop, handle newtype.
 
 - FU-34 (lane E, small, batch; Copilot candidate): performance-lab `_release_recorder` narrows `except Exception`; read the spawn clock inside `_spawn` right before `Popen`; `frame_recorder.start()` stops FFmpeg on `KeyboardInterrupt`; regenerate the 20-run baseline label (WebKitGTK development package) at the next baseline run.
 - FU-36 and FU-37 done 2026-12-15: D-62 point 4 note updated; D-64 (amends D-07, D-26) sets 8 MiB chunks, 2 streams growing to 4 by a measured rule, 16 MiB acknowledgement batches per stream, hashing in a stream worker, and the PROTOCOL.md 7.2 hash list instead of a whole-file hash. Research note docs/research/spike-S3-throughput.md. Owner questions Q-43, Q-44.
