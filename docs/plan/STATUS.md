@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E WP-0.5b, docs none
+- In progress by lane: A none, B none, E WP-0.5b (round 2), docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -33,7 +33,7 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.5b, wdt-devops-engineer, delegated 2026-12-21, lane E (scope in the brief); next: verify report, code review (default opus? no: lane E tooling, sonnet; plus security review sonnet, tag security), commit.
+- WP-0.5b, wdt-devops-engineer, delegated 2026-12-21, lane E (scope in the brief); engineer reported 2026-12-21 (19 paths uncommitted: `.github/workflows/supply-chain.yml`, `desktop/deny.toml`, `desktop/frontend/{package.json,license-policy.json,scripts/*license*}`, `android/{build.gradle.kts,gradle/libs.versions.toml,config/licenses/*,build-logic/...License*}`), all checks pass, about 843 lines. Architect batch 3 committed b27636a (D-70, D-71, D-72). Round 2 sent to the same engineer: D-70 config changes, bundle-input check, `npm ci --ignore-scripts` (scope widened to desktop-linux.yml, desktop-windows.yml, desktop/README.md). Next: verify, code and security review (sonnet), commit.
 - Architect batch 2 done 2026-12-21: 6d1ab2f (D-68 copied files sync, D-69 Windows shell, Q-47 notes, PROTOCOL `clipboardContentKind` and 7.11); plan text applied (WP-1.1, 1.2, 1.10, 3.2, 4.1 to 4.4, 5.1, H3), owner questions Q-50 to Q-52.
 - WP-0.S5b done 2026-12-21, 78bbe7d, style gate CI green. Session stopped by OR-5 rule 9 after the architect batch and WP-0.S5b.
 - Architect batch done 2026-12-21: 833db49 (D-66, D-67); CLAUDE.md, README, MASTER_PLAN point 9 applied in the status commit. Owner questions Q-47 to Q-49.
@@ -60,11 +60,11 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.4g | Frontend startup test cleanup after WP-0.4f (was FU-32), Copilot trial | copilot | 0.4f | done | see log | 2 Copilot runs, 2 Claude review rounds; Copilot tested its own work and its reports matched the reruns |
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | done | see log | 2 code, 2 design rounds, narrow security check; DS1-DS4 medians 118/215/246/434 ms (warm, X11, debug); no CI yet |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c, 0.4f | done | see log | 2 review rounds; baseline DS1-DS4 medians 114/211/242/433 ms (release, Xephyr, software rendering); DS5 0 light frames |
-| 0.5 | CI pipelines | devops | 0.3, 0.4 | split | | into 0.5a (push checks), 0.5b (supply chain), 0.5c (extended: bundles, PKGBUILD, emulators, placeholders) |
+| 0.5 | CI pipelines | devops | 0.3, 0.4 | split | | into 0.5a (push checks), 0.5b (supply chain), 0.5c (extended: bundles, emulators, placeholders) |
 | 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | done | 7c66e5b | CI: Android, Desktop Linux, Style gate green; Desktop Windows red (6 IPC tests use the Linux origin), fix is 0.5a-fix |
 | 0.5a-fix | Windows CI: IPC tests use the Windows application origin | rust | 0.5a | done | eb8c567 | CI green on all three desktop workflows; Windows symlink tests ran (not skipped); real app start on Windows reached mainInterfaceInteractive with no CSP violation |
 | 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | in-progress | | lane E; brief folds in the follow-up additions (license lists, zbus pair, caniuse-lite, junit, install scripts) |
-| 0.5c | CI extended checks: bundles, Arch PKGBUILD, emulators, placeholders, CSP smoke | devops | 0.5a | todo | | Arch packaging research done (`docs/research/ARCH_PACKAGING.md`) |
+| 0.5c | CI extended checks: bundles (deb, rpm, NSIS, MSI), emulators, placeholders, CSP smoke | devops | 0.5a | todo | | no Arch package (D-72) |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | done | d740a9f | 4 review rounds (2 approvals, then post-approval hardening and a CI-case test fix); parser in git-ignored `tools/style-gate/.python-packages`; CI green incl. the new unit test step |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
@@ -154,6 +154,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-21: Architect batch 3 committed b27636a: D-70 (license gaps: 0BSD and LLVM-exception shipped, BlueOak build-and-test, five named Gradle tool exceptions, caniuse-lite the only production-tree exception with a bundle-input check, advisory and install-script rules, SUPPLY_CHAIN.md register), D-71 (copied files announced, sent only when the other device requests them; proposed limit 1 GiB and 10,000 entries), D-72 (no Arch package). Plan text applied. Q-53, Q-54.
+- 2026-12-21: Owner answered Q-50 (copied files sync only when the other device requests them), Q-51 (yes), Q-52 (ignore Arch).
 - 2026-12-21: WP-0.S5c committed db8b0a4 (FU-44: S6 bus match with `,guid=` and starter variable, S5 runtime folder guards, Rust prefix-safe matching, stub-only guard test). CI style gate green. FU-52.
 - 2026-12-21: Architect batch 2 committed 6d1ab2f: D-68 (copied files sync as clipboard transfers on the transfer engine, 64 MiB and 1,000 entries, trusted devices only, private cache), D-69 (Windows verbs `Player` 100 items, `"%V\."`, `file:` URIs local hosts only, owners WP-3.2 and WP-5.1). Plan text, HOW_TO_START, Q-50 to Q-52. FU-50, FU-51.
 - 2026-12-21: Owner answered Q-47 (Debian, KDE, Wayland; any distro must work), Q-48 (yes, sync copied files too; overrides D-67 default), Q-49 (no).
@@ -293,6 +295,9 @@ Newest first. One line per event: date, WP, what happened.
 - FU-51 (design gap, DESIGN_INVENTORY): the "Sync copied files" setting row, file items in the clipboard history (received, not synced, "Files no longer available"), a possible "Files" filter (D-68); for the owner's Figma or the design reviewer's defaults before WP-4.3.
 - FU-47 extended: `docs/testing/MANUAL_TEST_CHECKLIST.md` line 7 becomes "Workstation (Debian, KDE Plasma on Wayland)", line 34 "Debian (deb package)" (no AppImage, D-63), add the H3 copied-files step (D-68).
 - FU-52 (lane B, trivial, ride with the next S6 touch): `spikes/S6/desktop/README.md:41` says processes are matched by "that exact address"; since WP-0.S5c it is the address followed by end of value or `,`, in both bus variables.
+- FU-46 extended (researcher): `docs/research/ARCH_PACKAGING.md` gets a top line "Superseded by D-72, kept for the record"; the Arch column of DEVELOPER_PREREQUISITES.md stays as unverified build-from-source notes (Q-54 default).
+- FU-47 extended (test): MANUAL_TEST_CHECKLIST line 7 "Workstation (Debian 13, KDE Plasma, Wayland)", line 34 "Debian (deb)".
+- FU-51 extended: design the D-71 file entry states.
 - OR-7 done 2026-12-21 as D-66 (833db49). OR-7 (owner answer to Q-46 and TASKS.md, 2026-12-21): drop Windows 10 support. Windows 11 is the only supported Windows; Windows 10 may still run the app but is neither tested nor targeted. The main goal is Linux (the owner uses Debian; hobby project). Needs a superseding decision from the architect (platform matrix, CLAUDE.md platform line, OS_INTEGRATION.md, D-65 legend, any Windows 10 rows) and a priority note in MASTER_PLAN.md: Linux first.
 - OR-4 (owner request 2026-12-15, TASKS.md): make the agent team more token efficient; slower development is acceptable. Applied as the token budget rules near the top of this file.
 - FU-26 (wdt-architect, batched): D-44 and the packaging plan per Q-38 (Linux ships deb, rpm and an Arch Linux install script; no AppImage, so the LGPL bundling question disappears); D-60 confirmed by Q-39. WP-8.4 scope changes accordingly.

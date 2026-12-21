@@ -72,7 +72,7 @@ WP-0.1 and WP-0.2 can run in parallel. Spike code lives in `spikes/<id>/`, is ex
 - Acceptance: 20 warm runs produce the report; a 300 ms delay injected before window creation fails DS1; a white window background injected in a test build fails DS5; a `style` attribute placed in a component template of a test build fails the run.
 
 **WP-0.5 CI pipelines.** Owner: devops. Depends on: WP-0.3, WP-0.4.
-- Workflows: Android (both flavors: build, unit tests, lint), emulator (API 19 and 37, nightly, on pull requests into `main`, and by `workflow_dispatch`), desktop on Linux and Windows (fmt, clippy, tests, frontend lint and tests, bundle: NSIS and MSI on Windows; deb, rpm and the Arch `PKGBUILD` with its `archlinux` container test on Linux (D-63), in the extended checks), interop (placeholder until WP-1.10), reliability lab (placeholder until WP-0.7), style gate on the pushed commits, supply chain (`cargo deny`, `npm audit`, Gradle license report). Triggers: push to `v2.0.0-AI-agents`, pull requests into `main`, nightly schedule, `workflow_dispatch`. Path filters skip builds for documentation-only pushes.
+- Workflows: Android (both flavors: build, unit tests, lint), emulator (API 19 and 37, nightly, on pull requests into `main`, and by `workflow_dispatch`), desktop on Linux and Windows (fmt, clippy, tests, frontend lint and tests, bundle: NSIS and MSI on Windows; deb and rpm on Linux (D-63, D-72), in the extended checks), interop (placeholder until WP-1.10), reliability lab (placeholder until WP-0.7), style gate on the pushed commits, supply chain (`cargo deny`, `npm audit`, Gradle license report). Triggers: push to `v2.0.0-AI-agents`, pull requests into `main`, nightly schedule, `workflow_dispatch`. Path filters skip builds for documentation-only pushes.
 - Acceptance: a push to `v2.0.0-AI-agents` shows every push check; `gh workflow run` on `v2.0.0-AI-agents` shows the extended checks; the push pipeline finishes in under 25 minutes with warm caches.
 
 **WP-0.6 Design token pipeline.** Owner: devops. Tags: `ui`. Depends on: WP-0.3, WP-0.4.
@@ -128,12 +128,12 @@ Exit: protocol v1 frozen; the Kotlin core on the JVM and `wdt-cli` interoperate 
 **WP-1.1 Protocol v1 final.** Owner: architect. Tags: `protocol`. Depends on: Phase 0.
 - Resolve every open point in PROTOCOL.md using the spike results. Add the exact JSON schema per message and the vector list.
 - Confirm or adjust the reliability rules (sections 7.1 to 7.9 and 8) with the S3 numbers. Define the ports and the input and output events of the transfer state machine (D-25) as a contract both languages implement, and the trace schema.
-- Freeze `clipboardContentKind` and section 7.11 (D-68); list every `transferCancel` reason, including `superseded` and `limitExceeded`. The security reviewer reads D-68 (copied files arrive from trusted devices without a prompt).
+- Freeze `clipboardContentKind`, the `files` clipboard item, `clipboardFilesRequest` and section 7.11 (D-68, D-71). List every `transferCancel` reason, including `superseded`, `limitExceeded`, `clipboardItemUnavailable` and `clipboardSyncDisabled`. The security reviewer reads D-71 (a trusted device fetches copied files without a prompt on the source). D-71 point 5 limits are settled first.
 - Acceptance: no TODO-like gaps; the security reviewer has read it.
 
 **WP-1.2 Conformance vectors.** Owner: test. Tags: `protocol`. Depends on: WP-1.1.
 - Generate vectors from the specification with an independent generator in `tools/vector-generator` (no comments, full names).
-- Vector item 16 (clipboard transfers, D-68).
+- Vector item 16 (clipboard, D-68, D-71).
 - Acceptance: vector files for every category in PROTOCOL.md section 11, including name mapping, entry digests, large offsets, fixed-key handshakes and the first reliability scenario vectors, with a README.
 
 **WP-1.3 Rust protocol, crypto and session.** Owner: rust. Tags: `protocol`, `security`. Depends on: WP-1.2.
@@ -166,7 +166,7 @@ Exit: protocol v1 frozen; the Kotlin core on the JVM and `wdt-cli` interoperate 
 **WP-1.10 Interop suite and jvm-peer.** Owner: test. Depends on: WP-1.7, WP-1.9.
 - `android/core/jvm-peer`: the Kotlin twin of `wdt-cli` with the same commands, `--json`, `--trace` and test-only options.
 - Interop in all four pairings (Kotlin to Rust, Rust to Kotlin, Rust to Rust, Kotlin to Kotlin) over `127.0.0.1` on Ubuntu and Windows runners: pairing with matching SAS, single file, 10,000 small files, 2 GiB and 5 GiB sparse files, resume after killing either side, cancel, clipboard, call events, a hostile peer (oversized and malformed records).
-- The interop list includes a clipboard file copy (D-68).
+- The interop list includes a requested clipboard file copy (D-71).
 - Acceptance: green in CI in under 10 minutes.
 
 **WP-1.11 Reliability simulation suites.** Owner: test. Tags: `protocol`. Depends on: WP-1.6, WP-1.7, WP-0.7.
@@ -299,21 +299,21 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 
 **WP-4.1 Android clipboard.** Owner: android. Tags: `ui`, `security`. Depends on: Phase 2.
 - Automatic sync on API 28 and lower; one-tap flows on API 29+ (button, notification action, Quick Settings tile on modern, text selection entry); receiving with link handling setting; sensitive items skipped; screens legacy 07, modern 03, tablet clipboard panel.
-- Copied files (D-68): send URI clips automatically on API 19 to 28 and by one tap on 29 and later; receive into the clipboard cache with `FileProvider` URIs; history Save and Share.
+- Copied files (D-68, D-71): announce file clips (API 19 to 28 automatically, API 29 and later by one tap); Copy, Save and Share on an entry request the files into the clipboard cache with `FileProvider` URIs.
 - Acceptance: emulator tests on API 28 and 37; screenshots match.
 
 **WP-4.2 Desktop clipboard monitoring.** Owner: rust. Tags: `security`. Depends on: Phase 3, WP-0.S5.
 - Windows listener with exclusion formats; Linux X11; Wayland data-control; GNOME fallback; images; link handling; never sync passwords.
-- File lists (D-68): read and write `CF_HDROP`, `text/uri-list` and `x-special/gnome-copied-files`; an X11 selection owner window; the clipboard file cache and its cleanup.
+- File lists (D-68): read and write `CF_HDROP`, `text/uri-list` and `x-special/gnome-copied-files`; an X11 selection owner window; announcements and serving requests (D-71); the clipboard file cache and its cleanup.
 - Acceptance: unit tests per backend; CI tests on X11 (Xvfb) and on a Wayland compositor with data-control.
 
 **WP-4.3 Desktop clipboard screen.** Owner: angular. Tags: `ui`, `security`. Depends on: WP-4.2.
 - List with filters, detail pane, link preview (opt-in, fetched by Rust with size and time limits), "When a link arrives" options.
-- File items and not-synced entries with "Send…"; the "Sync copied files" settings row (D-68).
+- File entries in every D-71 state, with progress and actions; the "Sync copied files" settings row (D-68, D-71).
 - Acceptance: matches `desktop-windows/04`.
 
 **WP-4.4 Clipboard interop tests.** Owner: test. Depends on: WP-4.1, WP-4.3.
-- File copies in all four pairings, over the limit, and declined by setting (D-68).
+- Requested copy in all four pairings; over the limit; file sync off on the source; files moved; unsolicited and late offers declined; a newer request wins (D-71).
 
 ---
 
@@ -354,7 +354,7 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 **WP-6.4 Windows remote control.** Owner: rust. Depends on: WP-6.1.
 - Remote answer and decline through WDT. The UI explains that audio stays on the phone.
 
-**Checkpoint H3** (owner, about 45 minutes): calls with Linux hands-free and with Windows remote control, clipboard on all devices (including copying files on each device and pasting them on another, D-68), context menus and share targets.
+**Checkpoint H3** (owner, about 45 minutes): calls with Linux hands-free and with Windows remote control, clipboard on all devices (including copying files on each device, picking Copy on the entry on another device, then pasting, D-71), context menus and share targets.
 
 **Promotion P2** (owner): after H3 passes, `/wdt-promote`; the owner merges.
 
@@ -412,7 +412,7 @@ Profiling and optimisation come first (WP-8.1a to WP-8.1g, then Gate P). Hardeni
 
 **WP-8.2 Soak and real-device reliability campaign.** Owner: test. Depends on: Gate P. The 12-hour soak on the owner's workstation, `device_campaign.py` with every L4 step of TRANSFER_RELIABILITY.md, one million files in one transfer, and the final service level report. Most failure handling was built and tested since Phase 0 (D-25); this WP proves it at scale on real hardware.
 **WP-8.3 Accessibility and localization.** TalkBack, keyboard-only use, screen readers on desktop (NVDA, Orca), contrast. All strings externalized; languages per Q-11.
-**WP-8.4 Packaging and signing.** Release workflow, APK signing with the owner's key from CI secrets, Windows installers (signed once SignPath approves), Linux deb and rpm, and the Arch `PKGBUILD` filled in with the release deb's version and SHA-256 (D-63), all with the D-44 package check, F-Droid metadata, checksums, SBOM, release notes.
+**WP-8.4 Packaging and signing.** Release workflow, APK signing with the owner's key from CI secrets, Windows installers (signed once SignPath approves), Linux deb and rpm (D-63, D-72), all with the D-44 package check, F-Droid metadata, checksums, SBOM, release notes.
 **WP-8.5 Documentation.** User guide, README, CONTRIBUTING (including the style gate), SECURITY.md.
 **WP-8.6 Final security review** of the whole system. Tags: `security`.
 
@@ -499,7 +499,7 @@ Applied on top of the work package text above; the brief of each listed WP must 
 
 ## Amendments from FU-15, FU-16 and Q-37 (2026-12-14)
 
-- WP-0.5: `cargo deny` bans `snow` below 0.10.2, `curve25519-dalek` below 5.1.0 and `serde_json` below 1.0.157 (D-06 rule 8). Linux bundles are deb, rpm and the Arch `PKGBUILD`; no AppImage (D-63). No netem scenarios in GitHub CI (Q-37).
+- WP-0.5: `cargo deny` bans `snow` below 0.10.2, `curve25519-dalek` below 5.1.0 and `serde_json` below 1.0.157 (D-06 rule 8). Linux bundles are deb and rpm; no AppImage, no Arch package (D-63, D-72). No netem scenarios in GitHub CI (Q-37).
 - WP-0.7, WP-1.12 and the reliability lab: the netem (loss and reordering) scenarios run only locally on the owner's workstation, never in GitHub CI (Q-37); the lab reports them as "local only" in CI runs.
 - WP-1.1: review the FU-16 text in PROTOCOL.md 4.2 to 4.7, 5, 8 and 10, and confirm the numbers marked "proposed": 5 s per handshake frame; 10 connections per 10 s per address; 4 and 16 pending handshakes; 1 and 4 unknown sessions.
 - WP-1.2: generate the hostile static-key cases (`es` on the initiator in message 2, `se` on the responder in message 3) and the handshake-limit vectors (PROTOCOL.md section 11 item 15). Copy the official Noise vectors with their MIT notice.
@@ -510,7 +510,7 @@ Applied on top of the work package text above; the brief of each listed WP must 
 - WP-3.2: the tray uses the `tray-icon` crate with `default-features = false` and `ksni` on both systems. No manifest section enables Tauri's `tray-icon` feature, and `tauri.conf.json` has no `trayIcon`. The tray is created inside `catch_unwind`; a failure means no tray. Without a tray, launch at sign-in starts minimized and every tray action stays in the window. First step: check the tray on KDE Plasma (X11 and Wayland), on GNOME with and without the AppIndicator extension, and on Windows on Tauri's main-thread event loop; if Windows fails, use the `--features` fallback of D-44. Acceptance adds: with the AppIndicator library blocked (the FU-19 `LD_PRELOAD` method) the app starts and runs without a tray, and the built deb and rpm name no AppIndicator or dbusmenu package.
 - WP-0.5: the Unlicense joins the `cargo deny` allow list (D-44).
 - WP-8.1a: keep `panic = "unwind"` in release builds while the tray relies on `catch_unwind`.
-- WP-8.4: the third-party notices carry the D-06 rule 9 attributions and the Unlicense text of `ksni`. The D-44 Linux package check fails when deb `Depends` or `Recommends`, rpm `Requires`, or the Arch `PKGBUILD` `depends` or `optdepends` names an AppIndicator or dbusmenu package. No AppImage (Q-38, D-63).
+- WP-8.4: the third-party notices carry the D-06 rule 9 attributions and the Unlicense text of `ksni`. The D-44 Linux package check fails when deb `Depends` or `Recommends`, or rpm `Requires` names an AppIndicator or dbusmenu package. No AppImage (Q-38, D-63).
 - WP-8.6: the final security review checks D-06 rules 1 to 10.
 
 ## Amendments from FU-21 (2026-12-14)
