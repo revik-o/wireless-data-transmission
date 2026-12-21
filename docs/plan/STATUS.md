@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-43, Q-44 open; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B WP-0.S4c, E none, docs FU-40 (architect)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,7 +28,8 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- No open item. Next: FU-40 to wdt-architect (docs lane), then the next lane B or lane E WP.
+- WP-0.S4c | wdt-rust-engineer | implementing | `spikes/S4/desktop/` | then code review; README results go into docs/research/spike-S4-calls.md
+- FU-40 | wdt-architect | D-59 amendment, D-31/D-46 confirmation, OS_INTEGRATION desktop window table | `docs/architecture/`, `docs/features/OS_INTEGRATION.md` | commit as docs: when it reports
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -66,6 +67,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S3 | Spike: transfer throughput | rust, android | 0.S1 | done | | into 0.S3a (rust peer, lane B) and 0.S3b (kotlin JVM and emulators, lane A); one shared wire contract |
 | 0.S3a | Spike S3: Rust throughput peer and Rust-to-Rust numbers | rust | 0.S1a | done | see log | 2 review rounds; recommends 8 MiB chunks, 2 streams (up to 4), flush per acknowledgement batch sized in bytes after Android results; D-07, D-26 unchanged |
 | 0.S3b | Spike S3: Kotlin JVM and API 19/37 emulators against the Rust peer | android | 0.S3a | done | see log | 2 review rounds; API 19 limit is Bouncy Castle ChaCha20-Poly1305 at about 5.5 MiB/s per core (H1 on a real KitKat phone); recommends 8 MiB chunks, 2 streams, flush per 16 MiB batch per stream |
+| 0.S4c | Spike S4: Rust telephony client against a mocked PipeWire bus | rust | 0.4, 0.S4b | in-progress | | lane B, spikes/S4/desktop; brief WP-0.S4c.md |
 | 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | split | | into 0.S4a (android), 0.S4b (research: PipeWire telephony, Windows hands-free), 0.S4c (rust mocked bus, after 0.4f) |
 | 0.S4a | Spike S4: Android calls on API 19, 26, 37 | android | 0.3 | done | see log | 2 code rounds; matrix in spikes/S4/android/README.md goes to CALLS.md (architect, FU-27) |
 | 0.S4b | Spike S4: Linux PipeWire telephony and Windows hands-free research | researcher | | done | see log | docs/research/spike-S4-calls.md; Windows stays remote control only; CALLS.md wording for the architect with the S4a matrix |
