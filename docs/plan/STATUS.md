@@ -5,10 +5,10 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Last updated: 2026-12-21
 - Current phase: 0, Foundations and spikes
 - Next ready: WP-0.S4c or WP-0.S5 (lane B); lane E: FU-39 (style gate fix), WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle); docs: FU-40 (architect)
-- Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-43, Q-44 open; Q-32 before any Play upload)
+- Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-43 to Q-46 open; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B WP-0.S4c, E none, docs FU-40 (architect)
+- In progress by lane: A none, B WP-0.S4c, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,8 +28,7 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.S4c | wdt-rust-engineer | implementing | `spikes/S4/desktop/` | then code review; README results go into docs/research/spike-S4-calls.md
-- FU-40 | wdt-architect | D-59 amendment, D-31/D-46 confirmation, OS_INTEGRATION desktop window table | `docs/architecture/`, `docs/features/OS_INTEGRATION.md` | commit as docs: when it reports
+- WP-0.S4c | wdt-rust-engineer | fix round 1 reported | `spikes/S4/desktop/`, `docs/plan/reviews/WP-0.S4c.md` | code review round 2 (confirmation); README results go into docs/research/spike-S4-calls.md
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -141,6 +140,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-21: FU-40 committed (D-65 desktop window chrome after spike S6, D-59 amended for `wdt-window-chrome` Windows unsafe). Owner questions Q-45, Q-46. WP-0.S4c review round 1 REQUEST_CHANGES (name-owner races), fix round 1 reported.
 - 2026-12-21: WP-0.S6 committed as 6a517a4 after 5 code rounds and 2 design rounds; CI Style gate green. First fix session was lost; a fresh engineer resumed from the review file. Pre-existing style gate defect found (FU-39).
 - 2026-12-15: architect batch FU-36/FU-37 committed: D-64 transfer tuning from spike S3, PROTOCOL.md sections 6 to 8 and 11 updated without wire format changes, spike S3 research note. The branch guard kept the architect out of docs/research, so the orchestrator placed the note.
 
@@ -230,8 +230,9 @@ Newest first. One line per event: date, WP, what happened.
 ## Follow-ups
 
 - FU-39 (lane E, wdt-devops-engineer): `tools/style-gate/style_gate.py:157` imports `tree_sitter` before the guarded imports, so a missing parser crashes with exit 1 instead of `MissingStyleGateDependencies` exit 3; the post-tool-use hook treats exit 1 as non-blocking, so local edits pass unchecked. Also `style_gate.py:477` counts excluded files as checked. Fix both with tests. CI installs the requirements and is not affected.
-- FU-40 (wdt-architect, docs lane): from spike S6: amend D-59 to allow the Windows `unsafe` surface (26 `#[expect(unsafe_code)]` items: thin Win32 wrappers, the `SUBCLASSPROC` callback, the reference-data helpers), naming the production crate `wdt-window-chrome`, not the spike path; confirm D-31 and D-46 (4 px drag threshold, no Linux shadow, button layout source order portal, `kwinrc`, GNOME key, default); fill the "Desktop window" table of `docs/features/OS_INTEGRATION.md` from `docs/research/spike-S6-window-chrome.md`.
-- FU-41 (WP-3.1 brief, and DESIGN_INVENTORY.md gap G9): design review notes from WP-0.S6 (`docs/plan/reviews/WP-0.S6.md`, design reviewer round 1): `-webkit-user-select`, tokens and `design/icons`, drag area excluding controls, wider resize band, pressed and inactive states, caption button Tab order, localized labels and tooltips, divider; design gaps: left-aligned layout, caption button state tokens, restore icon, inactive title bar, focus ring token, minimum width. Production notes: oneshot instead of blocking main-thread hop, handle newtype.
+- FU-40 done 2026-12-21 (D-65 new; D-59 point 6 note; D-31, D-46, D-57 status notes; OS_INTEGRATION desktop window table). Open: checkpoint label H1 vs H2 and Windows 10 coverage (Q-46); the table legend says H1 until Q-46 is answered. Was (wdt-architect): from spike S6: amend D-59 to allow the Windows `unsafe` surface (26 `#[expect(unsafe_code)]` items: thin Win32 wrappers, the `SUBCLASSPROC` callback, the reference-data helpers), naming the production crate `wdt-window-chrome`, not the spike path; confirm D-31 and D-46 (4 px drag threshold, no Linux shadow, button layout source order portal, `kwinrc`, GNOME key, default); fill the "Desktop window" table of `docs/features/OS_INTEGRATION.md` from `docs/research/spike-S6-window-chrome.md`.
+- FU-42 (WP-3.2 brief): D-65 points 6, 7, 9; D-59 lint, guard list, the no-unsafe-outside-src/windows test and ARCHITECTURE "Unsafe code" rows with the first `unsafe` block; remove unused skeleton types such as `ResizeBorderHitTest`. H2 checkpoint brief: D-65 point 10 manual list and the spike S6 nine-step Windows script.
+- FU-41 (WP-3.1 brief, and DESIGN_INVENTORY.md gap G9): D-65 points 1 to 4 replace the WP-0.4f title bar `data-tauri-drag-region="deep"`, its `detail` 2 handler and tests; design review notes from WP-0.S6 (`docs/plan/reviews/WP-0.S6.md`, design reviewer round 1): `-webkit-user-select`, tokens and `design/icons`, drag area excluding controls, wider resize band, pressed and inactive states, caption button Tab order, localized labels and tooltips, divider; design gaps: left-aligned layout, caption button state tokens, restore icon, inactive title bar, focus ring token, minimum width. Production notes: oneshot instead of blocking main-thread hop, handle newtype.
 
 - FU-34 (lane E, small, batch; Copilot candidate): performance-lab `_release_recorder` narrows `except Exception`; read the spawn clock inside `_spawn` right before `Popen`; `frame_recorder.start()` stops FFmpeg on `KeyboardInterrupt`; regenerate the 20-run baseline label (WebKitGTK development package) at the next baseline run.
 - FU-36 and FU-37 done 2026-12-15: D-62 point 4 note updated; D-64 (amends D-07, D-26) sets 8 MiB chunks, 2 streams growing to 4 by a measured rule, 16 MiB acknowledgement batches per stream, hashing in a stream worker, and the PROTOCOL.md 7.2 hash list instead of a whole-file hash. Research note docs/research/spike-S3-throughput.md. Owner questions Q-43, Q-44.
