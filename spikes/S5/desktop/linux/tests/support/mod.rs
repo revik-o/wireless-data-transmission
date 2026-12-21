@@ -241,23 +241,46 @@ fn terminate(child: &mut Child) {
     let _ = child.wait();
 }
 
+pub fn command_line_names_runtime_directory(command_line: &[u8], runtime_directory: &Path) -> bool {
+    let runtime_text = runtime_directory.to_string_lossy();
+    if !runtime_directory.is_absolute() || runtime_directory.parent().is_none() {
+        return false;
+    }
+    let command_line_text = String::from_utf8_lossy(command_line);
+    command_line_text.split('\0').any(|argument| {
+        argument
+            .match_indices(runtime_text.as_ref())
+            .any(|(start, matched)| {
+                let remainder = &argument[start + matched.len()..];
+                remainder.is_empty() || remainder.starts_with('/')
+            })
+    })
+}
+
+pub fn process_belongs_to_session(
+    environment: &[u8],
+    command_line: &[u8],
+    bus_address: &str,
+    runtime_directory: &Path,
+) -> bool {
+    environment_belongs_to_bus(environment, bus_address)
+        || command_line_names_runtime_directory(command_line, runtime_directory)
+}
+
 fn session_process_identifiers(bus_address: &str, runtime_directory: &Path) -> Vec<u32> {
     let Ok(entries) = std::fs::read_dir("/proc") else {
         return Vec::new();
     };
-    let runtime_text = runtime_directory.to_string_lossy().into_owned();
     entries
         .filter_map(Result::ok)
         .filter_map(|entry| entry.file_name().to_string_lossy().parse::<u32>().ok())
         .filter(|process_identifier| *process_identifier != std::process::id())
         .filter(|process_identifier| {
-            let environment_matches = std::fs::read(format!("/proc/{process_identifier}/environ"))
-                .map(|environment| environment_belongs_to_bus(&environment, bus_address))
-                .unwrap_or(false);
-            let command_line_matches = std::fs::read(format!("/proc/{process_identifier}/cmdline"))
-                .map(|command_line| String::from_utf8_lossy(&command_line).contains(&runtime_text))
-                .unwrap_or(false);
-            environment_matches || command_line_matches
+            let environment =
+                std::fs::read(format!("/proc/{process_identifier}/environ")).unwrap_or_default();
+            let command_line =
+                std::fs::read(format!("/proc/{process_identifier}/cmdline")).unwrap_or_default();
+            process_belongs_to_session(&environment, &command_line, bus_address, runtime_directory)
         })
         .collect()
 }

@@ -74,7 +74,16 @@ list_private_session_processes() {
     list_bus_environment_processes
 }
 
+runtime_directory_is_safe() {
+    case "${runtime_directory:-}" in
+        "" | "/") return 1 ;;
+        /*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 list_runtime_directory_processes() {
+    runtime_directory_is_safe || return 0
     for command_line_file in /proc/[0-9]*/cmdline; do
         candidate="${command_line_file#/proc/}"
         candidate="${candidate%/cmdline}"
@@ -87,6 +96,7 @@ list_runtime_directory_processes() {
 
 unmount_runtime_directory_mounts() {
     local mount_point
+    runtime_directory_is_safe || return 0
     while read -r _ mount_point _; do
         case "$mount_point" in
             "$runtime_directory"/*) fusermount3 -u -z "$mount_point" >/dev/null 2>&1 || true ;;

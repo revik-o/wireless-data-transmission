@@ -35,6 +35,18 @@ require_private_session() {
     fi
 }
 
+environment_names_private_bus() {
+    local line
+    while IFS= read -r line; do
+        case "$line" in
+            "DBUS_SESSION_BUS_ADDRESS=$S6_PRIVATE_BUS_ADDRESS" | "DBUS_SESSION_BUS_ADDRESS=$S6_PRIVATE_BUS_ADDRESS,"* | "DBUS_STARTER_ADDRESS=$S6_PRIVATE_BUS_ADDRESS" | "DBUS_STARTER_ADDRESS=$S6_PRIVATE_BUS_ADDRESS,"*)
+                return 0
+                ;;
+        esac
+    done < <(tr '\0' '\n' <"$1" 2>/dev/null)
+    return 1
+}
+
 list_private_session_processes() {
     require_private_session || return 3
     for environment_file in /proc/[0-9]*/environ; do
@@ -42,7 +54,7 @@ list_private_session_processes() {
         candidate="${candidate%/environ}"
         [ "$candidate" = "$$" ] && continue
         [ "$candidate" = "$S6_PRIVATE_BUS_PROCESS" ] && continue
-        if tr '\0' '\n' <"$environment_file" 2>/dev/null | grep -qx "DBUS_SESSION_BUS_ADDRESS=$S6_PRIVATE_BUS_ADDRESS"; then
+        if environment_names_private_bus "$environment_file"; then
             echo "$candidate"
         fi
     done 2>/dev/null
