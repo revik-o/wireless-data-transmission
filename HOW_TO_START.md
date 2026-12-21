@@ -30,7 +30,7 @@ Agents work only on `v2.0.0-AI-agents` (your repository's default branch is `mai
 
 ## One-time setup
 
-Run Claude Code on the Arch Linux workstation if you can. Android emulators need KVM, and the hooks use bash. Windows builds run in GitHub Actions.
+Run Claude Code on the Linux workstation if you can. Android emulators need KVM, and the hooks use bash. Windows builds run in GitHub Actions.
 
 1. Install: Claude Code (latest), git, GitHub CLI (`gh auth login`), a JDK as required by the current Android Gradle Plugin (17 or newer), Android command-line tools with the emulator and system images for API 19 (x86) and API 37 (x86_64), Rust through rustup, Node.js Active LTS, Tauri's Linux packages (WebKitGTK 4.1, libayatana-appindicator, librsvg), Python 3, `jq`, `iproute2`, `nftables` or `iptables`, and the Toxiproxy release binary (MIT) for the reliability lab.
 2. In your repository:

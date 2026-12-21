@@ -61,7 +61,7 @@ Target: Windows 11 x64 only (D-66). The workstation has no Windows machine. This
 - Send To: a shortcut in `$SENDTO` running `wdt-desktop.exe send --`. That all paths arrive in one call is not confirmed by any Microsoft source: H2 (OS_INTEGRATION.md still says "one call").
 - Command-line length: `CreateProcessW` allows 32,767 characters, but the static verb page limits verbs to 2,000. The two conflict: H2.
 - `"%V"` at a drive root becomes `"C:\"`, and the trailing backslash swallows the following arguments under the C runtime parsing rules. Candidate fix `"%V\."`: H2.
-- Parser (D-67 point 1): M by unit tests. `file://host/share/x` maps to the UNC path `\\host\share\x` on Windows, while the Linux half refuses other hosts. Open question for WP-5.1.
+- Parser (D-67 point 1): M by unit tests. `file://host/share/x` maps to the UNC path `\\host\share\x` on Windows, while the Linux half refuses other hosts. Resolved by D-69: both systems refuse any host other than empty or `localhost`, and no URI becomes a UNC path.
 - Hand-over loss: tauri-plugin-single-instance 2.5.5 (`src/platform_impl/windows.rs`) converts the arguments (line 128) and the working folder (line 124) with `to_string_lossy`, and the receiver decodes with `from_utf8_lossy` (line 217). An unpaired surrogate therefore becomes U+FFFD, which D-67 reports as "name could not be read". Valid Unicode and `file://` URIs survive. On a 10 s timeout or a missing window the plugin only logs a warning and exits (lines 37, 148, 154, 160), so the send request is lost silently. WP-5.1 or WP-3.2 must handle this.
 - Sparse package (optional Phase 5): manifest, `IExplorerCommand` COM handler, signing and development certificate steps documented. The whole row is D, with H2 for a later trial. No COM code.
 - A `windows-latest` CI job (lane E) could turn several D cells into CI-W: the crate tests including the surrogate test, `makensis` on the fragment, `reg import` followed by `reg query`, and a `ShellExecute` launch with 20 paths. Explorer menus and Send To stay H2.
@@ -71,5 +71,5 @@ Target: Windows 11 x64 only (D-66). The workstation has no Windows machine. This
 - `file://C:/x` (a drive letter in the host slot) becomes the bogus UNC path `\\C:\x`. Refuse a host that contains `:`, and decide this together with the UNC question.
 - `%5C` and `%2F` decode into path separators, and the UNC host is neither decoded nor validated. Canonicalization and the "not found" reason must cover both.
 - The NSIS macro writes `$0` without `Push` and `Pop`. Save the register or use a named variable.
-- `$SENDTO` has no all-users variant. Use the current-user install mode (D-48). Cite the NSIS "Constants" reference.
+- `$SENDTO` has no all-users variant. Use a per-user install; WP-5.1 decides per-user entries for an MSI install together with WP-8.4 (D-69). Cite the NSIS "Constants" reference.
 - The tests for relative names and UNC paths are near-tautological on Linux. Test `\foo` and `C:foo` on a Windows runner.

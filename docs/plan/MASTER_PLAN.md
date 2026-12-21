@@ -128,10 +128,12 @@ Exit: protocol v1 frozen; the Kotlin core on the JVM and `wdt-cli` interoperate 
 **WP-1.1 Protocol v1 final.** Owner: architect. Tags: `protocol`. Depends on: Phase 0.
 - Resolve every open point in PROTOCOL.md using the spike results. Add the exact JSON schema per message and the vector list.
 - Confirm or adjust the reliability rules (sections 7.1 to 7.9 and 8) with the S3 numbers. Define the ports and the input and output events of the transfer state machine (D-25) as a contract both languages implement, and the trace schema.
+- Freeze `clipboardContentKind` and section 7.11 (D-68); list every `transferCancel` reason, including `superseded` and `limitExceeded`. The security reviewer reads D-68 (copied files arrive from trusted devices without a prompt).
 - Acceptance: no TODO-like gaps; the security reviewer has read it.
 
 **WP-1.2 Conformance vectors.** Owner: test. Tags: `protocol`. Depends on: WP-1.1.
 - Generate vectors from the specification with an independent generator in `tools/vector-generator` (no comments, full names).
+- Vector item 16 (clipboard transfers, D-68).
 - Acceptance: vector files for every category in PROTOCOL.md section 11, including name mapping, entry digests, large offsets, fixed-key handshakes and the first reliability scenario vectors, with a README.
 
 **WP-1.3 Rust protocol, crypto and session.** Owner: rust. Tags: `protocol`, `security`. Depends on: WP-1.2.
@@ -164,6 +166,7 @@ Exit: protocol v1 frozen; the Kotlin core on the JVM and `wdt-cli` interoperate 
 **WP-1.10 Interop suite and jvm-peer.** Owner: test. Depends on: WP-1.7, WP-1.9.
 - `android/core/jvm-peer`: the Kotlin twin of `wdt-cli` with the same commands, `--json`, `--trace` and test-only options.
 - Interop in all four pairings (Kotlin to Rust, Rust to Kotlin, Rust to Rust, Kotlin to Kotlin) over `127.0.0.1` on Ubuntu and Windows runners: pairing with matching SAS, single file, 10,000 small files, 2 GiB and 5 GiB sparse files, resume after killing either side, cancel, clipboard, call events, a hostile peer (oversized and malformed records).
+- The interop list includes a clipboard file copy (D-68).
 - Acceptance: green in CI in under 10 minutes.
 
 **WP-1.11 Reliability simulation suites.** Owner: test. Tags: `protocol`. Depends on: WP-1.6, WP-1.7, WP-0.7.
@@ -251,6 +254,7 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 
 **WP-3.2 Tauri backend.** Owner: rust. Tags: `security`. Depends on: WP-1.9.
 - `wdt-node` composition, commands, Channels and events, settings, single instance, tray (D-44: the `tray-icon` crate with `ksni`, optional on Linux), launch at sign-in, notifications, window state, `send <paths>` from the command line, least-privilege capabilities and strict CSP, sleep prevention during transfers (Windows `SetThreadExecutionState`, Linux logind inhibitor), network change notices to the engine, network self-test.
+- D-69 point 5: the hand-over callback only records the request; check the adopted single-instance plugin on both systems for a failure signal, then either show a native message or record the loss as a known limit.
 - Acceptance: Rust tests; IPC contract tests from the frontend with real bindings.
 
 **WP-3.3 Shell layout and Nearby.** Owner: angular. Tags: `ui`. Depends on: WP-3.1, WP-3.2.
@@ -285,7 +289,7 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 - Nightly on Linux and Windows runners, as trends: DS1 to DS5 with the real shell, DU1 (the 400,000-entry table during a transfer from `wdt-cli`), DU2 to DU6. DS5 on Windows runs only once a runner proves that `gdigrab` can capture; until then it is checked on RD-W at H2.
 - Acceptance: the nightly job is green on both systems; the H2 brief includes the device report step.
 
-**Checkpoint H2** (owner, about 60 minutes): desktop app on the ThinkPad (Windows 11) and the workstation (Arch Linux) with both phones. Full transfer matrix, UI walkthrough, H2 reliability steps (laptop lid closed during a transfer, router restart, Windows on a Public network), first impressions on code readability (owner skims three WP commits). Performance: `device-report` on the ThinkPad and the Linux workstation, including one cold start after a restart on each.
+**Checkpoint H2** (owner, about 60 minutes): desktop app on the ThinkPad (Windows 11) and the workstation (Debian, KDE Plasma on Wayland; Q-47) with both phones. Full transfer matrix, UI walkthrough, H2 reliability steps (laptop lid closed during a transfer, router restart, Windows on a Public network), first impressions on code readability (owner skims three WP commits). Performance: `device-report` on the ThinkPad and the Linux workstation, including one cold start after a restart on each.
 
 **Promotion P1** (owner): after H2 passes, `/wdt-promote` opens the pull request from `v2.0.0-AI-agents` into `main`; the owner merges it.
 
@@ -295,17 +299,21 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 
 **WP-4.1 Android clipboard.** Owner: android. Tags: `ui`, `security`. Depends on: Phase 2.
 - Automatic sync on API 28 and lower; one-tap flows on API 29+ (button, notification action, Quick Settings tile on modern, text selection entry); receiving with link handling setting; sensitive items skipped; screens legacy 07, modern 03, tablet clipboard panel.
+- Copied files (D-68): send URI clips automatically on API 19 to 28 and by one tap on 29 and later; receive into the clipboard cache with `FileProvider` URIs; history Save and Share.
 - Acceptance: emulator tests on API 28 and 37; screenshots match.
 
 **WP-4.2 Desktop clipboard monitoring.** Owner: rust. Tags: `security`. Depends on: Phase 3, WP-0.S5.
 - Windows listener with exclusion formats; Linux X11; Wayland data-control; GNOME fallback; images; link handling; never sync passwords.
+- File lists (D-68): read and write `CF_HDROP`, `text/uri-list` and `x-special/gnome-copied-files`; an X11 selection owner window; the clipboard file cache and its cleanup.
 - Acceptance: unit tests per backend; CI tests on X11 (Xvfb) and on a Wayland compositor with data-control.
 
 **WP-4.3 Desktop clipboard screen.** Owner: angular. Tags: `ui`, `security`. Depends on: WP-4.2.
 - List with filters, detail pane, link preview (opt-in, fetched by Rust with size and time limits), "When a link arrives" options.
+- File items and not-synced entries with "Send…"; the "Sync copied files" settings row (D-68).
 - Acceptance: matches `desktop-windows/04`.
 
 **WP-4.4 Clipboard interop tests.** Owner: test. Depends on: WP-4.1, WP-4.3.
+- File copies in all four pairings, over the limit, and declined by setting (D-68).
 
 ---
 
@@ -313,6 +321,7 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 
 **WP-5.1 Windows shell.** Owner: rust. Depends on: WP-0.S5, Phase 3.
 - Classic context menu for files, folders and folder background ("Send with WDT"); Send To shortcut; installer registration and clean removal; global shortcut "Send clipboard"; firewall rule for the app in the installer.
+- D-69 points 1 to 4 and 6 with its H2 list; save `$0` in the NSIS macro; decide per-user entries for an MSI install together with WP-8.4.
 - Acceptance: tested on the Windows CI runner (registry and shortcut present, arguments reach the running app); manual check at H3.
 
 **WP-5.2 Linux desktop integration.** Owner: rust. Depends on: WP-0.S5, Phase 3.
@@ -345,7 +354,7 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 **WP-6.4 Windows remote control.** Owner: rust. Depends on: WP-6.1.
 - Remote answer and decline through WDT. The UI explains that audio stays on the phone.
 
-**Checkpoint H3** (owner, about 45 minutes): calls with Linux hands-free and with Windows remote control, clipboard on all devices, context menus and share targets.
+**Checkpoint H3** (owner, about 45 minutes): calls with Linux hands-free and with Windows remote control, clipboard on all devices (including copying files on each device and pasting them on another, D-68), context menus and share targets.
 
 **Promotion P2** (owner): after H3 passes, `/wdt-promote`; the owner merges.
 
