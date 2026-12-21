@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-21
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.S5 (lane B); lane E: FU-39 (style gate fix), WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle); docs: FU-40 (architect)
+- Next ready: WP-0.S5 (lane B, split per platform); lane E: WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle)
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-43 to Q-46 open; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E WP-0.8 (A and B wait), docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,7 +28,7 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.8 | wdt-devops-engineer | implementing | `tools/style-gate/`, maybe `.github/workflows/style-gate.yml` | then code review; then WP-0.S5 (lane B)
+- No open item. Next: WP-0.S5 brief (lane B).
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -56,7 +56,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | todo | | brief additions in Follow-ups (license lists, bans, zbus pair, caniuse-lite, junit) |
 | 0.5c | CI extended checks: bundles, Arch PKGBUILD, emulators, placeholders, CSP smoke | devops | 0.5a | todo | | Arch packaging research done (`docs/research/ARCH_PACKAGING.md`) |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
-| 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | in-progress | | lane E, tools/style-gate |
+| 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | done | d740a9f | 4 review rounds (2 approvals, then post-approval hardening and a CI-case test fix); parser in git-ignored `tools/style-gate/.python-packages`; CI green incl. the new unit test step |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
 | 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | done | b9fa1b3 | report docs/research/spike-S1-noise.md |
 | 0.S1a | Spike S1: Rust snow peer and Rust throughput | rust | 0.4a | done | d187fa7 | 2 code rounds, security approve |
@@ -141,6 +141,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-21: WP-0.8 committed as d740a9f; CI Style gate green with the new unit test step. The post-tool-use hook now checks parsed files for real on this host (parser in `tools/style-gate/.python-packages`). CLAUDE.md style gate row and LESSONS_LEARNED tooling line updated.
 - 2026-12-21: WP-0.S4c approved in review round 2 and committed as 3f7bf25; spike S4 complete. zbus resolves to 6.8.0 in the spike while VERSION_BASELINE lists 6.6.0 (FU-43).
 - 2026-12-21: FU-40 committed (D-65 desktop window chrome after spike S6, D-59 amended for `wdt-window-chrome` Windows unsafe). Owner questions Q-45, Q-46. WP-0.S4c review round 1 REQUEST_CHANGES (name-owner races), fix round 1 reported.
 - 2026-12-21: WP-0.S6 committed as 6a517a4 after 5 code rounds and 2 design rounds; CI Style gate green. First fix session was lost; a fresh engineer resumed from the review file. Pre-existing style gate defect found (FU-39).
