@@ -1,0 +1,3 @@
+# Reviews: WP-0.6a-fix, Frontend unit tests leak a loaded locale between spec files
+
+One-line configuration fix (`"isolate": true` in the unit-test builder options of `desktop/frontend/angular.json`), confirmed by the orchestrator with git diff under OR-5 rule 3. Cause (predates WP-0.6a): Angular caches a component's translated template on first render; with shared modules between spec files in one worker (CI's few-core runner), the locale rendered first leaked into later files. Reproduced with two specs and `VITEST_MAX_WORKERS=1`. A first fix through Angular's private `ɵcmp.tView` was replaced by isolation (KISS). Cost: about 1.5 s on `npm test` (168 tests). lint, unit (twice) and e2e (26) pass.

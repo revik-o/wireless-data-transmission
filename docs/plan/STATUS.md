@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E WP-0.6a-fix (desktop frontend tests), docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -74,7 +74,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5d-fix | Emulator CI: KVM permission race on the API 19 job | devops | 0.5d | done | f3dc3a2 | emulator run 50883889010 green on API 19 and API 37; confirmed by diff (OR-5 rule 3); was: run 50882980995 red on API 19 (`test -w /dev/kvm` after udevadm trigger); API 37 green |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | split | | into 0.6a (colors, dimensions, typography, fonts, staleness check) and 0.6b (icons) |
 | 0.6a | Design tokens: colors, dimensions, typography, fonts | devops | 0.5b, 0.4h, 0.5d-fix | done | see log | 2 engineer rounds (round 2 interrupted by the usage limit, resumed); code review (round 1 changes, round 2 confirmed by grep), design review approve (sonnet); about 1,730 hand-written lines accepted; new module `:design-fonts`; FU-60, FU-61 |
-| 0.6a-fix | Frontend unit tests leak a loaded locale between spec files | devops | 0.6a | in-progress | | stop-the-line: Desktop Linux run 50921143764 red (placeholder spec got Russian strings); Windows green |
+| 0.6a-fix | Frontend unit tests leak a loaded locale between spec files | devops | 0.6a | done | see log | `isolate: true` for unit tests; cause predates WP-0.6a (Angular caches translated templates per worker); confirmed by diff |
 | 0.6b | Design tokens: icons for Android and Angular | devops | 0.6a | todo | | |
 | 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | done | d740a9f | 4 review rounds (2 approvals, then post-approval hardening and a CI-case test fix); parser in git-ignored `tools/style-gate/.python-packages`; CI green incl. the new unit test step |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
@@ -164,6 +164,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-22: WP-0.6a-fix committed: unit-test file isolation fixes the order-dependent locale leak (Desktop Linux red on 6adc0c1).
 - 2026-12-22: WP-0.6a committed: `tools/design-tokens` (Style Dictionary 5.8.1, no-comment formats, 46 tests), generated dark tokens for Compose, legacy XML and SCSS, Inter and JetBrains Mono in `:design-fonts` and the desktop, `design-tokens.yml` staleness check, supply-chain scope extended. FU-60, FU-61.
 - 2026-12-21: WP-0.5d-fix committed f3dc3a2 (udevadm settle before the KVM check); emulator CI green on both flavors.
 - 2026-12-21: WP-0.5d committed: android-emulator.yml (API 19 legacy, API 37 modern, KVM, cached AVD snapshot saved only from main and the agent branch), interop and reliability placeholders, manual checklist on Debian (FU-47). FU-59.
