@@ -1,0 +1,23 @@
+[package]
+name = "wdt-spike-s6-fake-input"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[[bin]]
+name = "s6-fake-input"
+path = "src/main.rs"
+
+[dependencies]
+wayland-client = "0.31.15"
+wayland-protocols-plasma = { version = "0.3.12", features = ["client"] }
+thiserror = "2.0.21"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[workspace]
+
+[profile.release]
+debug = false

@@ -1,0 +1,19 @@
+html, body { margin: 0; height: 100%; background: #14161a; color: #e6e8ec; font: 14px sans-serif; overflow: hidden; }
+#title-bar { position: fixed; top: 0; left: 0; right: 0; height: 40px; display: flex; align-items: stretch; background: #1c1f26; user-select: none; -webkit-user-select: none; }
+#title-text { flex: 1; display: flex; align-items: center; padding: 0 12px; }
+.button-group { display: flex; }
+.window-button { width: 46px; border: 0; background: transparent; color: inherit; font-size: 16px; cursor: default; }
+.window-button:hover, .window-button.is-hovered { background: #2c313c; }
+.window-button:focus-visible { outline: 2px solid #6ea8fe; outline-offset: -2px; }
+.window-button[data-button="close"]:hover { background: #c42b1c; }
+#content { position: fixed; top: 40px; left: 0; right: 0; bottom: 0; padding: 16px; }
+.resize-handle { position: fixed; z-index: 10; }
+.resize-handle[data-direction="North"] { top: 0; left: 8px; right: 8px; height: 5px; cursor: n-resize; }
+.resize-handle[data-direction="South"] { bottom: 0; left: 8px; right: 8px; height: 5px; cursor: s-resize; }
+.resize-handle[data-direction="West"] { left: 0; top: 8px; bottom: 8px; width: 5px; cursor: w-resize; }
+.resize-handle[data-direction="East"] { right: 0; top: 8px; bottom: 8px; width: 5px; cursor: e-resize; }
+.resize-handle[data-direction="NorthWest"] { top: 0; left: 0; width: 8px; height: 8px; cursor: nw-resize; }
+.resize-handle[data-direction="NorthEast"] { top: 0; right: 0; width: 8px; height: 8px; cursor: ne-resize; }
+.resize-handle[data-direction="SouthWest"] { bottom: 0; left: 0; width: 8px; height: 8px; cursor: sw-resize; }
+.resize-handle[data-direction="SouthEast"] { bottom: 0; right: 0; width: 8px; height: 8px; cursor: se-resize; }
+body.is-maximized .resize-handle { display: none; }
