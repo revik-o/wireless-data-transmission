@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-21
 - Current phase: 0, Foundations and spikes
-- Next ready: lane E: WP-0.5b, WP-0.5c, WP-0.6 (A and B idle); researcher batch FU-43, FU-46, FU-50; lane E: WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle)
+- Next ready: lane E: WP-0.5c, WP-0.6 after WP-0.5b; researcher batch FU-43, FU-46, FU-50
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B none, E WP-0.5b, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -25,7 +25,7 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 6. Reports stay under 40 lines: no pasted logs, only command, result and the failing excerpt.
 7. Briefs cite document sections, not whole documents. Documentation follow-ups for the architect or researcher are batched, at most one request per phase step.
 8. The orchestrator reads verdict lines and finding lists, never source files or full logs, and writes short messages to agents.
-9. Long orchestrator sessions are expensive because every turn resends the whole conversation. After two committed WPs, or when the session has run long, the orchestrator updates the Resume point and stops with the fifteen-line summary, so the owner can start a fresh session (`claude --agent wdt-orchestrator`, then "continue").
+9. (OR-8, owner 2026-12-21: the owner runs sessions with auto-compaction, so the orchestrator continues in the same session and keeps the Resume point current instead of stopping after two WPs.) Long orchestrator sessions are expensive because every turn resends the whole conversation. After two committed WPs, or when the session has run long, the orchestrator updates the Resume point and stops with the fifteen-line summary, so the owner can start a fresh session (`claude --agent wdt-orchestrator`, then "continue").
 10. Mechanical Rust work goes to Codex (Q-41 answer B: it may build and test with `--add-dir ~/.cargo`), small frontend and Android work to Copilot, as in the routing note above. Protocol, crypto, pairing and reliability stay with Claude engineers.
 11. An interrupted agent is resumed with SendMessage when it is still reachable; a fresh agent is told which findings are already fixed.
 
@@ -33,12 +33,12 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- Session stopped 2026-12-21 (OR-5 rule 9) after architect batch 2 and WP-0.S5c (db8b0a4, CI green). No WP in progress.
+- WP-0.5b, wdt-devops-engineer, delegated 2026-12-21, lane E (scope in the brief); next: verify report, code review (default opus? no: lane E tooling, sonnet; plus security review sonnet, tag security), commit.
 - Architect batch 2 done 2026-12-21: 6d1ab2f (D-68 copied files sync, D-69 Windows shell, Q-47 notes, PROTOCOL `clipboardContentKind` and 7.11); plan text applied (WP-1.1, 1.2, 1.10, 3.2, 4.1 to 4.4, 5.1, H3), owner questions Q-50 to Q-52.
 - WP-0.S5b done 2026-12-21, 78bbe7d, style gate CI green. Session stopped by OR-5 rule 9 after the architect batch and WP-0.S5b.
 - Architect batch done 2026-12-21: 833db49 (D-66, D-67); CLAUDE.md, README, MASTER_PLAN point 9 applied in the status commit. Owner questions Q-47 to Q-49.
 - Owner's session still holds WP-0.S5a leftovers for the owner to decide: 12 `xdg-desktop-portal-kde` (pids 80828 80991 81097 81215 81405 81514 81623 81733 82446 82616 82785 82959), `gvfsd-trash` (65441), `/tmp/s5-*` folders, DrKonqi records of 2026-12-21 10:26 to 11:15.
-- Next, in order (one agent at a time, OR-5): (1) lane E, one at a time: WP-0.5b, WP-0.5c (add FU-49 Windows spike job, optional), WP-0.6, then the OR-6 logo WP; FU-47 (manual checklist, test) can ride with WP-0.5c; researcher batch FU-43, FU-46, FU-50 when a docs slot fits; (3) lane E: WP-0.5b, WP-0.5c, WP-0.6, then the OR-6 logo WP; FU-44 as a small lane B WP.
+- Next, in order (one agent at a time, OR-5): (1) lane E, one at a time after WP-0.5b: WP-0.5c (add FU-49 Windows spike job, optional), WP-0.6, then the OR-6 logo WP; FU-47 (manual checklist, test) can ride with WP-0.5c; researcher batch FU-43, FU-46, FU-50 when a docs slot fits;
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -63,7 +63,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | split | | into 0.5a (push checks), 0.5b (supply chain), 0.5c (extended: bundles, PKGBUILD, emulators, placeholders) |
 | 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | done | 7c66e5b | CI: Android, Desktop Linux, Style gate green; Desktop Windows red (6 IPC tests use the Linux origin), fix is 0.5a-fix |
 | 0.5a-fix | Windows CI: IPC tests use the Windows application origin | rust | 0.5a | done | eb8c567 | CI green on all three desktop workflows; Windows symlink tests ran (not skipped); real app start on Windows reached mainInterfaceInteractive with no CSP violation |
-| 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | todo | | brief additions in Follow-ups (license lists, bans, zbus pair, caniuse-lite, junit) |
+| 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | in-progress | | lane E; brief folds in the follow-up additions (license lists, zbus pair, caniuse-lite, junit, install scripts) |
 | 0.5c | CI extended checks: bundles, Arch PKGBUILD, emulators, placeholders, CSP smoke | devops | 0.5a | todo | | Arch packaging research done (`docs/research/ARCH_PACKAGING.md`) |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | done | d740a9f | 4 review rounds (2 approvals, then post-approval hardening and a CI-case test fix); parser in git-ignored `tools/style-gate/.python-packages`; CI green incl. the new unit test step |
