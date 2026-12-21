@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-43 to Q-46 open; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B WP-0.S5a, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,7 +28,7 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- No open item. Next: WP-0.S5 brief (lane B).
+- WP-0.S5a | wdt-rust-engineer | implementing | `spikes/S5/desktop/linux/` | then code review; README results go into docs/research/spike-S5-os-integration.md
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -71,7 +71,9 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S4 | Spike: calls feasibility | android, rust, researcher | 0.3, 0.4 | done | | into 0.S4a (android), 0.S4b (research: PipeWire telephony, Windows hands-free), 0.S4c (rust mocked bus, after 0.4f) |
 | 0.S4a | Spike S4: Android calls on API 19, 26, 37 | android | 0.3 | done | see log | 2 code rounds; matrix in spikes/S4/android/README.md goes to CALLS.md (architect, FU-27) |
 | 0.S4b | Spike S4: Linux PipeWire telephony and Windows hands-free research | researcher | | done | see log | docs/research/spike-S4-calls.md; Windows stays remote control only; CALLS.md wording for the architect with the S4a matrix |
-| 0.S5 | Spike: OS integration feasibility | rust, devops | 0.4 | todo | | |
+| 0.S5 | Spike: OS integration feasibility | rust, devops | 0.4 | split | | into 0.S5a (Linux file manager actions, clipboard monitoring) and 0.S5b (Windows shell entries, Send To, sparse package) |
+| 0.S5a | Spike S5: Linux file manager actions and clipboard monitoring | rust | 0.4 | in-progress | | lane B, spikes/S5/desktop/linux |
+| 0.S5b | Spike S5: Windows shell entries, Send To, path forwarding, sparse package | rust, devops | 0.4 | todo | | after 0.S5a |
 | 0.S6 | Spike: desktop window chrome | rust | 0.4 | done | 6a517a4 | 5 code rounds (naming the spike-excluded gate could not see), 2 design rounds; D-31 and D-46 hold on Linux, Windows rows H1; D-59 amendment pending (FU-40); research note docs/research/spike-S6-window-chrome.md; CI green |
 | 1.1 | Protocol v1 final | architect | Phase 0 | todo | | |
 | 1.2 | Conformance vectors | test | 1.1 | todo | | |
