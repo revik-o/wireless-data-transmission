@@ -4,7 +4,7 @@ Audience: the orchestrator agent, every subagent, and the project owner. Status 
 
 ## 1. Goal
 
-Ship WDT v2.0.0: a fast, private, device-to-device way to move files, folders, clipboard items and call events between Android (4.4 to 17), Windows and Linux. No accounts, no cloud, no messenger in the middle. Everything in `app-refs/` is in scope, plus calls on the computer and deep integration with each operating system.
+Ship WDT v2.0.0: a fast, private, device-to-device way to move files, folders, clipboard items and call events between Android (4.4 to 17), Linux and Windows 11. No accounts, no cloud, no messenger in the middle. Everything in `app-refs/` is in scope, plus calls on the computer and deep integration with each operating system.
 
 ## 2. Feature scope
 
@@ -31,6 +31,7 @@ Ship WDT v2.0.0: a fast, private, device-to-device way to move files, folders, c
 6. One branch (D-24). Agents work only on `v2.0.0-AI-agents`; each reviewed work package becomes one commit. `main` receives code only through promotion pull requests P1 to P3, opened after the owner passes H2, H3 and H4, and merged by the owner. H1 is a test-only checkpoint without promotion.
 7. Reliability is built in, not added at the end (D-25). The transfer lab grows with the engine, and its exit criteria (`docs/testing/TRANSFER_RELIABILITY.md` section 9) are part of every phase exit from Phase 0 on.
 8. Performance is measured from the first runnable build, not only at the end (D-58). Budgets live in `docs/architecture/PERFORMANCE.md`; nightly trend checks start with WP-1.13; checkpoints H1, H2 and H4 report the budgets on the owner's devices; Gate P closes the profiling and optimisation work before the soak and the release work.
+9. Linux first (D-66). Linux is the primary desktop platform and Windows 11 the only Windows. Within a phase, Linux work comes first: a work package that covers both systems builds, tests and reviews its Linux half first, and a Windows-only package starts after the Linux work it mirrors; optional Windows-only work (WP-5.5) comes last. Windows 11 stays a release platform: its CI jobs are required on every push and it is checked by hand at H2 to H4.
 
 Critical path: Phase 0, then Phase 1, then Phases 2 and 3 in parallel, then H1 and H2, then Phase 4, then Phases 5 and 6 in parallel, then H3, Phase 7, Phase 8 (profiling and optimisation up to Gate P, then hardening and release) and H4.
 

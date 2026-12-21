@@ -1,6 +1,6 @@
 # WDT — Wireless Data Transmission (v2.0.0)
 
-Open-source, AirDrop-style app: send files, folders, clipboard and call events directly between devices on the local network. No accounts, no cloud, end-to-end encrypted. Platforms: Android 4.4 (API 19) through Android 17 (API 37), phones and tablets; desktop on Windows 10/11 and Linux (X11 and Wayland).
+Open-source, AirDrop-style app: send files, folders, clipboard and call events directly between devices on the local network. No accounts, no cloud, end-to-end encrypted. Platforms: Android 4.4 (API 19) through Android 17 (API 37), phones and tablets; desktop on Linux (X11 and Wayland), the primary desktop, and Windows 11 (D-66).
 
 This file is loaded by every agent. Keep it short. Details live in `docs/`.
 

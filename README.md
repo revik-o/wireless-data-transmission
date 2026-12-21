@@ -5,7 +5,7 @@ Open-source, AirDrop-style app: send files, folders, clipboard and call events d
 ## Platforms
 
 - Android 4.4 (API 19) to Android 17 (API 37), phones and tablets
-- Windows 10 and 11
+- Windows 11
 - Linux, X11 and Wayland
 
 ## Status
