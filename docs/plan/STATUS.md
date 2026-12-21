@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-21
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.S5 (lane B, split per platform); lane E: WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle)
+- Next ready: WP-0.S5b (lane B); docs: FU-45 (architect); lane E: WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle)
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-43 to Q-46 open; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B WP-0.S5a, E none, docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,7 +28,7 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.S5a | wdt-rust-engineer | implementing | `spikes/S5/desktop/linux/` | then code review; README results go into docs/research/spike-S5-os-integration.md
+- No open item. Waiting for the owner: 12 leftover `xdg-desktop-portal-kde` processes (pids 80828 to 82959) and `gvfsd-trash` (pid 65441) in the owner's session, `/tmp/s5-*` folders, DrKonqi records of 2026-12-21 10:26 to 11:15. Next: FU-45 to the architect, WP-0.S5b brief.
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -72,7 +72,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S4a | Spike S4: Android calls on API 19, 26, 37 | android | 0.3 | done | see log | 2 code rounds; matrix in spikes/S4/android/README.md goes to CALLS.md (architect, FU-27) |
 | 0.S4b | Spike S4: Linux PipeWire telephony and Windows hands-free research | researcher | | done | see log | docs/research/spike-S4-calls.md; Windows stays remote control only; CALLS.md wording for the architect with the S4a matrix |
 | 0.S5 | Spike: OS integration feasibility | rust, devops | 0.4 | split | | into 0.S5a (Linux file manager actions, clipboard monitoring) and 0.S5b (Windows shell entries, Send To, sparse package) |
-| 0.S5a | Spike S5: Linux file manager actions and clipboard monitoring | rust | 0.4 | in-progress | | lane B, spikes/S5/desktop/linux |
+| 0.S5a | Spike S5: Linux file manager actions and clipboard monitoring | rust | 0.4 | done | see log | 3 review rounds; the engineer touched the owner's session three times during development (see log); research note docs/research/spike-S5-os-integration.md |
 | 0.S5b | Spike S5: Windows shell entries, Send To, path forwarding, sparse package | rust, devops | 0.4 | todo | | after 0.S5a |
 | 0.S6 | Spike: desktop window chrome | rust | 0.4 | done | 6a517a4 | 5 code rounds (naming the spike-excluded gate could not see), 2 design rounds; D-31 and D-46 hold on Linux, Windows rows H1; D-59 amendment pending (FU-40); research note docs/research/spike-S6-window-chrome.md; CI green |
 | 1.1 | Protocol v1 final | architect | Phase 0 | todo | | |
@@ -143,6 +143,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-21: WP-0.S5a approved in review round 3 and committed as 3f6efc3. Incidents during development: Xephyr opened a window on the owner's display (about a minute); file manager `--version` runs wrote into the owner's home and started `gvfsd-trash` on the owner's bus; two test runs started portal services under the owner's runtime folder (12 still running, crash records in DrKonqi). A reviewer test run later leaked `xdg-document-portal` with a FUSE mount from a private session; the orchestrator stopped it (SIGKILL needed). Cleanup rules now in LESSONS_LEARNED. Owner asked about the leftovers.
 - 2026-12-21: WP-0.8 committed as d740a9f; CI Style gate green with the new unit test step. The post-tool-use hook now checks parsed files for real on this host (parser in `tools/style-gate/.python-packages`). CLAUDE.md style gate row and LESSONS_LEARNED tooling line updated.
 - 2026-12-21: WP-0.S4c approved in review round 2 and committed as 3f7bf25; spike S4 complete. zbus resolves to 6.8.0 in the spike while VERSION_BASELINE lists 6.6.0 (FU-43).
 - 2026-12-21: FU-40 committed (D-65 desktop window chrome after spike S6, D-59 amended for `wdt-window-chrome` Windows unsafe). Owner questions Q-45, Q-46. WP-0.S4c review round 1 REQUEST_CHANGES (name-owner races), fix round 1 reported.
@@ -236,7 +237,9 @@ Newest first. One line per event: date, WP, what happened.
 
 - FU-39 became WP-0.8. Was (lane E, wdt-devops-engineer): `tools/style-gate/style_gate.py:157` imports `tree_sitter` before the guarded imports, so a missing parser crashes with exit 1 instead of `MissingStyleGateDependencies` exit 3; the post-tool-use hook treats exit 1 as non-blocking, so local edits pass unchecked. Also `style_gate.py:477` counts excluded files as checked. Fix both with tests. CI installs the requirements and is not affected.
 - FU-40 done 2026-12-21 (D-65 new; D-59 point 6 note; D-31, D-46, D-57 status notes; OS_INTEGRATION desktop window table). Open: checkpoint label H1 vs H2 and Windows 10 coverage (Q-46); the table legend says H1 until Q-46 is answered. Was (wdt-architect): from spike S6: amend D-59 to allow the Windows `unsafe` surface (26 `#[expect(unsafe_code)]` items: thin Win32 wrappers, the `SUBCLASSPROC` callback, the reference-data helpers), naming the production crate `wdt-window-chrome`, not the spike path; confirm D-31 and D-46 (4 px drag threshold, no Linux shadow, button layout source order portal, `kwinrc`, GNOME key, default); fill the "Desktop window" table of `docs/features/OS_INTEGRATION.md` from `docs/research/spike-S6-window-chrome.md`.
-- FU-43 (wdt-researcher, next baseline pass): VERSION_BASELINE.md rows behind the registry: zbus 6.8.0 (2026-12-19, baseline 6.6.0), tokio 1.55.0 (1.54.2), bon 3.11.0 (3.10.3); found by WP-0.S4c. Include in the Phase 0 exit dependency refresh.
+- FU-44 (lane B, small): harden the private-session scripts of both spikes: `spikes/S6/desktop/scripts/private_session.sh` has the exact-address cleanup match that misses `,guid=` (fixed in S5 only); in `spikes/S5/desktop/linux/scripts/private_session.sh` add direct guards against an empty runtime folder value in `list_runtime_directory_processes` and `unmount_runtime_directory_mounts`; `session_process_identifiers` in `spikes/S5/desktop/linux/tests/support/mod.rs` should match the runtime path followed by `/`. WP-5.2 and WP-4.2 test harnesses must start from the S5 version.
+- FU-45 (wdt-architect): from spike S5a (`docs/research/spike-S5-os-integration.md`): Thunar Send To (launches twice for a mixed selection) versus the `uca.xml` custom action that OS_INTEGRATION.md forbids; OS_INTEGRATION.md entries per file manager (Dolphin `Type=Application`, Nautilus URIs from `NAUTILUS_SCRIPT_SELECTED_URIS`, Nemo `Quote=double`), launch merge window and the U+FFFD path rule for WP-5.2, single-instance hand-over lossy for non-UTF-8 paths (D-62); CLIPBOARD.md: both `ext_data_control_manager_v1` and `zwlr_data_control_manager_v1`, GNOME has no data-control (focused-window send only), cleared selection reporting.
+- FU-43 (wdt-researcher, next baseline pass): VERSION_BASELINE.md rows behind the registry: zbus 6.8.0 (2026-12-19, baseline 6.6.0), tokio 1.55.0 (1.54.2), bon 3.11.0 (3.10.3); found by WP-0.S4c. Add rows for x11rb 0.14.0, wayland-protocols-wlr 0.3.12 and the wayland-client 0.31.15 row (WP-0.S5a). Include in the Phase 0 exit dependency refresh.
 - FU-42 (WP-3.2 brief): D-65 points 6, 7, 9; D-59 lint, guard list, the no-unsafe-outside-src/windows test and ARCHITECTURE "Unsafe code" rows with the first `unsafe` block; remove unused skeleton types such as `ResizeBorderHitTest`. H2 checkpoint brief: D-65 point 10 manual list and the spike S6 nine-step Windows script.
 - FU-41 (WP-3.1 brief, and DESIGN_INVENTORY.md gap G9): D-65 points 1 to 4 replace the WP-0.4f title bar `data-tauri-drag-region="deep"`, its `detail` 2 handler and tests; design review notes from WP-0.S6 (`docs/plan/reviews/WP-0.S6.md`, design reviewer round 1): `-webkit-user-select`, tokens and `design/icons`, drag area excluding controls, wider resize band, pressed and inactive states, caption button Tab order, localized labels and tooltips, divider; design gaps: left-aligned layout, caption button state tokens, restore icon, inactive title bar, focus ring token, minimum width. Production notes: oneshot instead of blocking main-thread hop, handle newtype.
 
