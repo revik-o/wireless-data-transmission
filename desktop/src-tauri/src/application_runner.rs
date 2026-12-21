@@ -27,12 +27,17 @@ impl ApplicationRunner {
         let state = ApplicationState::new(startup_marks.clone());
         let sequence = StartupSequence::new(state.clone(), DebugStartupHooks::from_process_environment());
         let page_load_marks = startup_marks.clone();
+        let window_reveal = state.window_reveal();
         let builder = tauri::Builder::default()
             .plugin(tauri_plugin_single_instance::init(handle_second_launch))
             .on_page_load(move |webview, payload| {
-                if webview.label() == MainWindowFactory::LABEL && payload.event() == PageLoadEvent::Started {
+                if webview.label() != MainWindowFactory::LABEL {
+                    return;
+                }
+                if payload.event() == PageLoadEvent::Started {
                     page_load_marks.record(StartupMark::PageLoadStarted);
                 }
+                window_reveal.reveal_on_page_load(payload.event(), &webview.window());
             });
         state
             .install_into(builder)

@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use wdt_ipc_contract::{ContentSecurityPolicyViolationReport, FirstContentfulPaintReport};
 
-use crate::{ApplicationError, MonotonicClock, StartupMark, StartupTraceEntry, StartupTraceFile};
+use crate::{ApplicationError, MonotonicClock, StartupMark, StartupTraceEntry, StartupTraceFile, WindowRevealTrigger};
 
 const NANOSECONDS_PER_MICROSECOND: u64 = 1_000;
 
@@ -56,6 +56,21 @@ impl StartupMarks {
                 .monotonic_nanoseconds(monotonic_nanoseconds)
                 .build(),
         );
+    }
+
+    pub fn record_window_shown(&self, trigger: WindowRevealTrigger) {
+        match self.clock.now_nanoseconds() {
+            Ok(monotonic_nanoseconds) => {
+                self.append(
+                    StartupTraceEntry::builder()
+                        .mark(StartupMark::WindowShown)
+                        .monotonic_nanoseconds(monotonic_nanoseconds)
+                        .revealed_by(trigger.as_text().to_owned())
+                        .build(),
+                );
+            }
+            Err(failure) => tracing::warn!(%failure, "the window shown mark was dropped"),
+        }
     }
 
     pub fn record_first_contentful_paint(&self, report: &FirstContentfulPaintReport) {

@@ -10,6 +10,7 @@ pub struct MainWindowFactory;
 impl MainWindowFactory {
     pub const LABEL: &'static str = "main";
     pub const TITLE: &'static str = ProductName::DISPLAY_NAME;
+    pub const VISIBLE_AT_CREATION: bool = cfg!(target_os = "windows");
 
     pub fn start_path(language: DisplayLanguage) -> String {
         format!("index.html?language={}", language.code())
@@ -26,6 +27,7 @@ impl MainWindowFactory {
         tracing::debug!(%start_path, "creating the main window");
         let builder = WebviewWindowBuilder::new(manager, Self::LABEL, WebviewUrl::App(start_path.into()))
             .title(Self::TITLE)
+            .visible(Self::VISIBLE_AT_CREATION)
             .decorations(false)
             .shadow(true)
             .background_color(CanvasColor::as_tauri_color())
@@ -83,5 +85,9 @@ mod tests {
         assert!(!window.is_decorated().unwrap());
         assert!(application.get_webview_window("main").is_some());
         assert!(window.url().unwrap().as_str().contains("language=ru"));
+    }
+    #[test]
+    fn only_windows_creates_the_window_visible_so_that_linux_shows_no_frame_before_the_splash() {
+        assert_eq!(MainWindowFactory::VISIBLE_AT_CREATION, cfg!(target_os = "windows"));
     }
 }

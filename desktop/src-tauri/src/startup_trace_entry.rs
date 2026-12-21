@@ -11,6 +11,8 @@ pub struct StartupTraceEntry {
     violated_directive: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     blocked_resource: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    revealed_by: Option<String>,
 }
 
 #[cfg(test)]
@@ -61,6 +63,20 @@ mod tests {
                 "violatedDirective": "style-src-attr",
                 "blockedResource": "inline"
             })
+        );
+    }
+
+    #[test]
+    fn a_window_shown_entry_names_what_revealed_the_window() {
+        let entry = StartupTraceEntry::builder()
+            .mark(StartupMark::WindowShown)
+            .monotonic_nanoseconds(5)
+            .revealed_by("fallbackTimer".to_owned())
+            .build();
+
+        assert_eq!(
+            serde_json::to_value(&entry).unwrap(),
+            json!({"mark": "windowShown", "monotonicNanoseconds": 5, "revealedBy": "fallbackTimer"})
         );
     }
 }

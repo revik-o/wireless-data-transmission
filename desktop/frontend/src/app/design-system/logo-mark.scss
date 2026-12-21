@@ -3,18 +3,10 @@
 }
 
 svg {
-  width: 1.25rem;
+  width: 0.75rem;
   height: 1.25rem;
 }
 
-circle {
-  fill: var(--color-logo);
-}
-
 path {
-  fill: none;
-  stroke: var(--color-canvas);
-  stroke-width: 0.875;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: var(--color-logo);
 }

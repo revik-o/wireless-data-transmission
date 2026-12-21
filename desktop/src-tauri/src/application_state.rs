@@ -3,7 +3,7 @@ use std::sync::Arc;
 use tauri::{Builder, Runtime};
 
 use crate::{
-    BackendReadinessState, FrontendReportState, StartupMarks, application_information_command,
+    BackendReadinessState, FrontendReportState, StartupMarks, WindowReveal, application_information_command,
     backend_readiness_command, frontend_startup_report_commands, transfer_progress_command,
 };
 
@@ -12,6 +12,7 @@ pub struct ApplicationState {
     readiness: Arc<BackendReadinessState>,
     frontend_report: Arc<FrontendReportState>,
     startup_marks: Arc<StartupMarks>,
+    window_reveal: Arc<WindowReveal>,
 }
 
 impl ApplicationState {
@@ -19,6 +20,7 @@ impl ApplicationState {
         Self {
             readiness: Arc::new(BackendReadinessState::starting()),
             frontend_report: Arc::new(FrontendReportState::pending()),
+            window_reveal: Arc::new(WindowReveal::new(startup_marks.clone())),
             startup_marks,
         }
     }
@@ -33,6 +35,10 @@ impl ApplicationState {
 
     pub fn startup_marks(&self) -> Arc<StartupMarks> {
         self.startup_marks.clone()
+    }
+
+    pub fn window_reveal(&self) -> Arc<WindowReveal> {
+        self.window_reveal.clone()
     }
 
     pub fn install_into<RuntimeKind: Runtime>(&self, builder: Builder<RuntimeKind>) -> Builder<RuntimeKind> {

@@ -8,6 +8,7 @@ pub enum StartupMark {
     SettingsRead,
     WindowCreated,
     PageLoadStarted,
+    WindowShown,
     NodeReady,
     TranslationsLoaded,
     ApplicationBootstrapped,
@@ -41,6 +42,7 @@ mod tests {
             StartupMark::SettingsRead,
             StartupMark::WindowCreated,
             StartupMark::PageLoadStarted,
+            StartupMark::WindowShown,
             StartupMark::NodeReady,
             StartupMark::FirstContentfulPaint,
             StartupMark::ContentSecurityPolicyViolation,
@@ -56,6 +58,7 @@ mod tests {
                 "\"settingsRead\"",
                 "\"windowCreated\"",
                 "\"pageLoadStarted\"",
+                "\"windowShown\"",
                 "\"nodeReady\"",
                 "\"firstContentfulPaint\"",
                 "\"contentSecurityPolicyViolation\""

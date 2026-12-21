@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 
 const indexHtml = readFileSync(resolve('src/index.html'), 'utf8');
 const stylesheet = readFileSync(resolve('src/styles.scss'), 'utf8');
+const applicationIconSource = readFileSync(resolve('src/assets/wdt-application-icon.svg'), 'utf8');
 
 function darkCanvasColor(): string {
   expect(tokens.theme.dark.background.canvas.$value).toBe('{primitive.color.gray.950}');
@@ -64,6 +65,23 @@ describe('index.html', () => {
     expect(splashDocument.querySelector('wdt-application-root')?.getAttribute('ngCspNonce')).toBe(
       '__TAURI_STYLE_NONCE__',
     );
+  });
+
+  test('draws the owner launcher icon as inline svg above the product name', () => {
+    const logo = splashDocument.getElementById('startup-splash-logo');
+    const iconDocument = new DOMParser().parseFromString(applicationIconSource, 'image/svg+xml');
+    const pathData = (root: ParentNode | null | undefined) =>
+      [...(root?.querySelectorAll('path') ?? [])].map((path) => path.getAttribute('d'));
+
+    expect(logo?.tagName.toLowerCase()).toBe('svg');
+    expect(logo?.getAttribute('aria-hidden')).toBe('true');
+    expect(logo?.getAttribute('viewBox')).toBe('0 0 108 108');
+    expect(pathData(logo)).toHaveLength(4);
+    expect(pathData(logo)).toEqual(pathData(iconDocument));
+    expect(logo?.querySelector('rect')?.getAttribute('fill')).toBe('#191919');
+    expect(logo?.querySelector('g[fill]')?.getAttribute('fill')).toBe('#ffffff');
+    expect(logo?.nextElementSibling?.id).toBe('startup-splash-name');
+    expect(logo?.querySelectorAll('[style]')).toHaveLength(0);
   });
 
   test('shows the product name and an empty status line for the slow start notice', () => {

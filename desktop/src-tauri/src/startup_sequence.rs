@@ -1,12 +1,12 @@
 use std::path::Path;
 
 use futures::StreamExt;
-use tauri::{App, Emitter, Runtime};
+use tauri::{App, Emitter, Runtime, WebviewWindow};
 
 use crate::{
     ApplicationError, ApplicationState, DebugStartupHooks, DialogStartupStallPresenter, IpcEventNames,
     MainWindowFactory, MonitorBounds, NodeStartup, SettingsFile, StartupMark, StartupSupervisionOutcome,
-    StartupSupervisor, StartupWatchdog, WindowGeometrySaver,
+    StartupSupervisor, StartupWatchdog, WindowGeometrySaver, WindowReveal,
 };
 
 pub struct StartupSequence {
@@ -36,6 +36,7 @@ impl StartupSequence {
         self.hooks.wait_before_window_creation();
         let window = MainWindowFactory::build(application, &settings.window, monitors, language)?;
         startup_marks.record(StartupMark::WindowCreated);
+        self.spawn_window_reveal_fallback(&window);
 
         application.handle().plugin(tauri_plugin_dialog::init())?;
         WindowGeometrySaver::attach(&window, settings_file);
@@ -43,6 +44,16 @@ impl StartupSequence {
         self.spawn_supervisor(application);
         self.spawn_node_startup();
         Ok(())
+    }
+
+    fn spawn_window_reveal_fallback<RuntimeKind: Runtime>(&self, window: &WebviewWindow<RuntimeKind>) {
+        let window_reveal = self.state.window_reveal();
+        let revealable_window = window.as_ref().window();
+        tauri::async_runtime::spawn(async move {
+            window_reveal
+                .reveal_after(WindowReveal::FALLBACK_DELAY, &revealable_window)
+                .await;
+        });
     }
 
     fn spawn_readiness_forwarder<RuntimeKind: Runtime>(&self, application: &App<RuntimeKind>) {

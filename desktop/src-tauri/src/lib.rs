@@ -60,6 +60,8 @@ mod visible_window_position;
 mod window_geometry;
 mod window_geometry_saver;
 mod window_position;
+mod window_reveal;
+mod window_reveal_trigger;
 #[cfg(test)]
 mod windows_symbolic_link;
 
@@ -113,5 +115,7 @@ pub(crate) use visible_window_position::VisibleWindowPosition;
 pub(crate) use window_geometry::WindowGeometry;
 pub(crate) use window_geometry_saver::WindowGeometrySaver;
 pub(crate) use window_position::WindowPosition;
+pub(crate) use window_reveal::WindowReveal;
+pub(crate) use window_reveal_trigger::WindowRevealTrigger;
 #[cfg(all(test, windows))]
 pub(crate) use windows_symbolic_link::WindowsSymbolicLink;

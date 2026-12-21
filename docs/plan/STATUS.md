@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B WP-0.4h, E none, docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -33,7 +33,7 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.4h, wdt-rust-engineer, delegated 2026-12-21, scope `desktop/src-tauri/`, `desktop/frontend/src/index.html` and spec, title bar logo, e2e baselines; next: verify, code review and design review (sonnet; splash vs owner's ic_launcher.webp), commit. Architect batch 4 committed 9533070.
+- WP-0.4h committed 2026-12-21; waiting for CI and for the owner to confirm on KDE Wayland that the gray first frame is gone. Next: lane E WP-0.5c (with FU-56 zbus skip, FU-47), then WP-0.6, then the OR-6 Android icons WP; architect batch 5 for FU-57.
 - WP-0.5b committed 2026-12-21 as 7527d50, CI green on all five workflows (3 engineer rounds: findings, D-70 config, review fixes; code and security review approve). Next: watch CI, then architect batch 4 (OR-9 two phones and SMS, FU-53).
 - Architect batch 2 done 2026-12-21: 6d1ab2f (D-68 copied files sync, D-69 Windows shell, Q-47 notes, PROTOCOL `clipboardContentKind` and 7.11); plan text applied (WP-1.1, 1.2, 1.10, 3.2, 4.1 to 4.4, 5.1, H3), owner questions Q-50 to Q-52.
 - WP-0.S5b done 2026-12-21, 78bbe7d, style gate CI green. Session stopped by OR-5 rule 9 after the architect batch and WP-0.S5b.
@@ -60,7 +60,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.3d | Android gate cleanup after WP-0.3c (was FU-30), Codex trial | codex | 0.3c | done | see log | 3 Codex runs (two compile errors reported as working), 1 Claude review round, approved |
 | 0.4g | Frontend startup test cleanup after WP-0.4f (was FU-32), Copilot trial | copilot | 0.4f | done | see log | 2 Copilot runs, 2 Claude review rounds; Copilot tested its own work and its reports matched the reruns |
 | 0.4f | Desktop skeleton: in-window splash and frontend handover (D-57) | angular | 0.4c | done | see log | 2 code, 2 design rounds, narrow security check; DS1-DS4 medians 118/215/246/434 ms (warm, X11, debug); no CI yet |
-| 0.4h | Desktop splash: owner's logo from the first frame, no gray window (owner report) | rust | 0.4c, 0.4f, 0.4e | in-progress | | lane B; desktop part of OR-6 |
+| 0.4h | Desktop splash: owner's logo from the first frame, no gray window (owner report) | rust | 0.4c, 0.4f, 0.4e | done | see log | 2 code rounds, 1 design round (sonnet), approve; Linux window hidden until `PageLoadEvent::Started` or 1,000 ms (D-57 point 5 fallback), `windowShown` mark; owner's logo in splash, title bar, icons; gray frame not reproduced without a GPU, owner to confirm; FU-57 |
 | 0.4e | Desktop startup measurement (D-58) | test | 0.4c, 0.4f | done | see log | 2 review rounds; baseline DS1-DS4 medians 114/211/242/433 ms (release, Xephyr, software rendering); DS5 0 light frames |
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | split | | into 0.5a (push checks), 0.5b (supply chain), 0.5c (extended: bundles, emulators, placeholders) |
 | 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | done | 7c66e5b | CI: Android, Desktop Linux, Style gate green; Desktop Windows red (6 IPC tests use the Linux origin), fix is 0.5a-fix |
@@ -156,6 +156,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-21: WP-0.4h committed: Linux window hidden until the page starts arriving (D-57 point 5 fallback), `windowShown` startup mark, owner's logo in splash, title bar and app icons. DS1 to DS4 medians 98/179/207/403 ms. FU-57.
 - 2026-12-21: Architect batch 4 committed 9533070: D-73 (several phones per computer, incoming SMS via RECEIVE_SMS, "Phone alerts", stacked call toasts, memory-only history), D-74 (Design system entry in non-release builds, desktop and Android, no IPC), SUPPLY_CHAIN.md (FU-53). Plan text, new WP-6.5, Q-56 to Q-58, FU-55, FU-56. Owner report: gray first frame and placeholder logo on KDE Wayland, became WP-0.4h.
 - 2026-12-21: WP-0.5b committed: supply-chain workflow (cargo deny --locked, npm licenses split by tree, lock source pinning, bundle-input check, production audit, Gradle shipped vs build-and-test license check with a missing-classpath guard), `npm ci --ignore-scripts` and `cargo test --locked` in the desktop workflows. Owner answered Q-53 (yes) and Q-54 (keep Arch notes; the owner checks Arch in a VM and before release). OR-9 recorded.
 - 2026-12-21: Architect batch 3 committed b27636a: D-70 (license gaps: 0BSD and LLVM-exception shipped, BlueOak build-and-test, five named Gradle tool exceptions, caniuse-lite the only production-tree exception with a bundle-input check, advisory and install-script rules, SUPPLY_CHAIN.md register), D-71 (copied files announced, sent only when the other device requests them; proposed limit 1 GiB and 10,000 entries), D-72 (no Arch package). Plan text applied. Q-53, Q-54.
@@ -312,6 +313,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-55 (wdt-researcher, batch with FU-43, FU-46, FU-50): D-73 and D-74 research: PipeWire 1.4+ and BlueZ with two phones' HFP connected at once (two SCO links, sink and source choice, `AudioGatewayTransport1.RejectSCO`); Android 13+ restricted settings for `RECEIVE_SMS`, `SEND_SMS`, `READ_CALL_LOG` on sideloaded and F-Droid installs; Android 16+ withholding one-time-code SMS from non-default SMS apps; multipart SMS in one broadcast on API 19 to 37 and the dual-SIM extra; whether Tauri 2 sets `TAURI_ENV_DEBUG` for `beforeBuildCommand` on `cargo tauri build --debug`.
 - FU-56 (lane E, next WP there): drop the `zbus@5` skip from `desktop/deny.toml` and its SUPPLY_CHAIN.md row (D-70 status note); the WP that brings zbus 6 into the lock re-adds it.
 - FU-51 extended: design gaps for D-73 (message toast, stacked call toasts, history per phone, Phone alerts rows, the phone's four switches) and D-74 (Design system button and Settings item).
+- FU-57 (wdt-architect, batch 5): D-57 status note: Linux, X11 and Wayland, use the point 5 fallback order since WP-0.4h (precautionary: the private software-rendered recordings showed no non-canvas frame; the owner's real-GPU gray frame is the reason); D-57 point 11 and PERFORMANCE.md: `windowShown` mark exists, DS1 should end at it; DESIGN_INVENTORY.md: desktop splash (no reference frame) and the bare-glyph title bar logo (owner request), "v2.0" badge in WP-3.1; a test of the inline splash colors against `design/tokens.json` (with WP-0.6). Residual: 2 to 4 canvas-only frames (30 to 60 ms) between window shown and splash paint; removing them needs a page paint signal (an inline script), which D-57 point 6 forbids.
 - OR-7 done 2026-12-21 as D-66 (833db49). OR-7 (owner answer to Q-46 and TASKS.md, 2026-12-21): drop Windows 10 support. Windows 11 is the only supported Windows; Windows 10 may still run the app but is neither tested nor targeted. The main goal is Linux (the owner uses Debian; hobby project). Needs a superseding decision from the architect (platform matrix, CLAUDE.md platform line, OS_INTEGRATION.md, D-65 legend, any Windows 10 rows) and a priority note in MASTER_PLAN.md: Linux first.
 - OR-4 (owner request 2026-12-15, TASKS.md): make the agent team more token efficient; slower development is acceptable. Applied as the token budget rules near the top of this file.
 - FU-26 (wdt-architect, batched): D-44 and the packaging plan per Q-38 (Linux ships deb, rpm and an Arch Linux install script; no AppImage, so the LGPL bundling question disappears); D-60 confirmed by Q-39. WP-8.4 scope changes accordingly.
