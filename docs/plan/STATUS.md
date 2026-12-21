@@ -4,7 +4,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-21
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.S5b (lane B, Windows 11 only, D-66 and D-67); lane E: WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle)
+- Next ready: phase 0 spikes all done; FU-44 (lane B, small); architect batch later (FU-48 with other phase 0 doc items); lane E: WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
@@ -33,9 +33,10 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
+- WP-0.S5b done 2026-12-21, 78bbe7d, style gate CI green. Session stopped by OR-5 rule 9 after the architect batch and WP-0.S5b.
 - Architect batch done 2026-12-21: 833db49 (D-66, D-67); CLAUDE.md, README, MASTER_PLAN point 9 applied in the status commit. Owner questions Q-47 to Q-49.
 - Owner's session still holds WP-0.S5a leftovers for the owner to decide: 12 `xdg-desktop-portal-kde` (pids 80828 80991 81097 81215 81405 81514 81623 81733 82446 82616 82785 82959), `gvfsd-trash` (65441), `/tmp/s5-*` folders, DrKonqi records of 2026-12-21 10:26 to 11:15.
-- Next, in order (one agent at a time, OR-5): (1) WP-0.S5b brief (Windows 11 only per D-66; include a check of what the Windows hand-over loses, D-67; keep it small); (3) lane E: WP-0.5b, WP-0.5c, WP-0.6, then the OR-6 logo WP; FU-44 as a small lane B WP.
+- Next, in order (one agent at a time, OR-5): (1) FU-44 (lane B, small, Codex candidate: shell and Rust test harness hardening); (3) lane E: WP-0.5b, WP-0.5c, WP-0.6, then the OR-6 logo WP; FU-44 as a small lane B WP.
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -80,7 +81,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S4b | Spike S4: Linux PipeWire telephony and Windows hands-free research | researcher | | done | see log | docs/research/spike-S4-calls.md; Windows stays remote control only; CALLS.md wording for the architect with the S4a matrix |
 | 0.S5 | Spike: OS integration feasibility | rust, devops | 0.4 | split | | into 0.S5a (Linux file manager actions, clipboard monitoring) and 0.S5b (Windows shell entries, Send To, sparse package) |
 | 0.S5a | Spike S5: Linux file manager actions and clipboard monitoring | rust | 0.4 | done | see log | 3 review rounds; the engineer touched the owner's session three times during development (see log); research note docs/research/spike-S5-os-integration.md |
-| 0.S5b | Spike S5: Windows shell entries, Send To, path forwarding, sparse package | rust, devops | 0.4 | todo | | after 0.S5a |
+| 0.S5b | Spike S5: Windows 11 shell entries, Send To, path forwarding, sparse package | rust | 0.4, 0.S5a | done | 78bbe7d | CI style gate green; 1 review round (sonnet), approve; 7 non-blocking findings carried to WP-5.1 (research note section 7); 848 lines without Cargo.lock, cap overrun accepted; Windows part in docs/research/spike-S5-os-integration.md |
 | 0.S6 | Spike: desktop window chrome | rust | 0.4 | done | 6a517a4 | 5 code rounds (naming the spike-excluded gate could not see), 2 design rounds; D-31 and D-46 hold on Linux, Windows rows H1; D-59 amendment pending (FU-40); research note docs/research/spike-S6-window-chrome.md; CI green |
 | 1.1 | Protocol v1 final | architect | Phase 0 | todo | | |
 | 1.2 | Conformance vectors | test | 1.1 | todo | | |
@@ -150,6 +151,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-21: WP-0.S5b committed: Windows 11 shell spike (registry verbs, NSIS fragment, Send To, D-67 parser, plugin hand-over loss to U+FFFD, sparse package documented). Follow-ups FU-48, FU-49.
 - 2026-12-21: Architect batch committed 833db49: D-66 (Windows 11 only, Linux first; supersedes the Windows line of D-02), D-67 (spike S5a: file manager entries, `wdt-desktop send --`, Thunar keeps Send To, merge window 300 ms/2 s, U+FFFD paths listed as not sendable, clipboard data-control order). CLAUDE.md platform line, README, MASTER_PLAN point 9 updated. Q-47 to Q-49 added.
 - 2026-12-21: Owner answered Q-42 (keep the opted-out Android CLI), Q-43 and Q-44 (ignore until the app is complete; the owner tests the Xperia M2 then), Q-45 (default), Q-46 (drop Windows 10, OR-7). TASKS.md read and deleted: OR-5 token budget, OR-6 owner's logo, OR-7 Windows 11 only and Linux first.
 - 2026-12-21: WP-0.S5a approved in review round 3 and committed as 3f6efc3. Incidents during development: Xephyr opened a window on the owner's display (about a minute); file manager `--version` runs wrote into the owner's home and started `gvfsd-trash` on the owner's bus; two test runs started portal services under the owner's runtime folder (12 still running, crash records in DrKonqi). A reviewer test run later leaked `xdg-document-portal` with a FUSE mount from a private session; the orchestrator stopped it (SIGKILL needed). Cleanup rules now in LESSONS_LEARNED. Owner asked about the leftovers.
@@ -279,6 +281,8 @@ Newest first. One line per event: date, WP, what happened.
 - OR-6 (owner request 2026-12-21, TASKS.md): use the owner's existing logo, not a new one: `git show origin/v.2.0.0:Android/app/src/main/res/mipmap-hdpi/ic_launcher.webp`; vector sources on the same branch: `Android/app/src/main/res/drawable/app_logo_100.xml`, `drawable/ic_launcher_foreground.xml`, `drawable/ic_launcher_foreground_16_9.xml`, `mipmap-anydpi-v26/ic_launcher.xml`. Adapt it for the modern apps: Android adaptive and legacy launcher icons for both flavors, desktop window, tray and installer icons, splash (D-57, Q-36), and `design/`. Becomes a lane E WP after WP-0.6 (design tokens); FIGMA_HANDOFF.md and DESIGN_INVENTORY.md mention the current logo and must follow.
 - FU-46 (wdt-researcher, next batch): D-66 follow-ups: `docs/research/DEVELOPER_PREREQUISITES.md` lines 55 (heading), 61, 95 and `DESKTOP_STARTUP.md` line 33 still say Windows 10; research which Windows 11 feature updates are serviced at release, the hosted Windows CI runner build, and a compositor CI can run that offers `ext_data_control_manager_v1`.
 - FU-47 (lane E, test, small): `docs/testing/MANUAL_TEST_CHECKLIST.md` line 34 still lists AppImage, which D-63 dropped; check for Windows 10 rows too (D-66).
+- FU-48 (wdt-architect, next batch): from WP-0.S5b: OS_INTEGRATION.md line 25 says Send To passes all paths in one call (unverified, H2); add the 100-item `MultiSelectModel Player` limit and the `%V` drive-root hazard; decide whether Windows maps `file://host/share` to UNC or refuses other hosts like Linux; the plugin's silent loss on hand-over timeout (owner WP-3.2 or WP-5.1).
+- FU-49 (lane E, devops, small): a `windows-latest` CI job for `spikes/S5/desktop/windows` (crate tests with the surrogate test, `makensis` on the fragment, `reg import` and `reg query`) to turn D cells into CI-W; optional, before WP-5.1.
 - OR-7 done 2026-12-21 as D-66 (833db49). OR-7 (owner answer to Q-46 and TASKS.md, 2026-12-21): drop Windows 10 support. Windows 11 is the only supported Windows; Windows 10 may still run the app but is neither tested nor targeted. The main goal is Linux (the owner uses Debian; hobby project). Needs a superseding decision from the architect (platform matrix, CLAUDE.md platform line, OS_INTEGRATION.md, D-65 legend, any Windows 10 rows) and a priority note in MASTER_PLAN.md: Linux first.
 - OR-4 (owner request 2026-12-15, TASKS.md): make the agent team more token efficient; slower development is acceptable. Applied as the token budget rules near the top of this file.
 - FU-26 (wdt-architect, batched): D-44 and the packaging plan per Q-38 (Linux ships deb, rpm and an Arch Linux install script; no AppImage, so the LGPL bundling question disappears); D-60 confirmed by Q-39. WP-8.4 scope changes accordingly.
