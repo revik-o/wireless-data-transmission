@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E WP-0.5d-fix, docs none
+- In progress by lane: A none, B none, E WP-0.6a, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -35,7 +35,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
-- WP-0.5d committed 2026-12-21; watch the first emulator push run (and the second, warm run for the snapshot). Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5` (engineer leftovers, deletion blocked by the permission check). Next: WP-0.6 (lane E, design tokens), then the OR-6 Android icons WP, FU-58, FU-59; architect batch 5 (FU-57); researcher batch (FU-43, FU-46, FU-50, FU-55).
+- WP-0.5d and WP-0.5d-fix done; emulator CI green (run 50883889010). Watch item: a warm run's emulator log should show "Successfully loaded snapshot". Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5`.
+- WP-0.6a, wdt-devops-engineer, delegated 2026-12-21, lane E (scope in the brief); next: verify, code review and design review (sonnet), commit. Then WP-0.6b (icons), the OR-6 Android icons WP, FU-58, FU-59; architect batch 5 (FU-57); researcher batch (FU-43, FU-46, FU-50, FU-55).
 - WP-0.5b committed 2026-12-21 as 7527d50, CI green on all five workflows (3 engineer rounds: findings, D-70 config, review fixes; code and security review approve). Next: watch CI, then architect batch 4 (OR-9 two phones and SMS, FU-53).
 - Architect batch 2 done 2026-12-21: 6d1ab2f (D-68 copied files sync, D-69 Windows shell, Q-47 notes, PROTOCOL `clipboardContentKind` and 7.11); plan text applied (WP-1.1, 1.2, 1.10, 3.2, 4.1 to 4.4, 5.1, H3), owner questions Q-50 to Q-52.
 - WP-0.S5b done 2026-12-21, 78bbe7d, style gate CI green. Session stopped by OR-5 rule 9 after the architect batch and WP-0.S5b.
@@ -69,10 +70,10 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5a-fix | Windows CI: IPC tests use the Windows application origin | rust | 0.5a | done | eb8c567 | CI green on all three desktop workflows; Windows symlink tests ran (not skipped); real app start on Windows reached mainInterfaceInteractive with no CSP violation |
 | 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | done | 7527d50 | CI green (Android, Desktop Linux, Desktop Windows, Supply chain, Style gate); 3 engineer rounds; code and security review (sonnet) approve; round 3 fixes confirmed by diff (OR-5 rule 3); D-70; FU-53, FU-54 |
 | 0.5c | CI extended checks, desktop: bundles (deb, rpm, NSIS, MSI), package check, CSP smoke | devops | 0.5a, 0.5b, 0.4h | done | 946eeb1 | CI green on all five workflows, Desktop extended run 50877210510 green on its three jobs (Windows installers, Linux packages, Windows shell spike); 2 engineer rounds; code review (round 1 changes, round 2 confirmed by grep and tests), security review approve (sonnet); 811 lines accepted; FU-49 and FU-56 done; FU-58 |
-| 0.5d | CI extended checks, Android: emulators API 19 and 37, interop and reliability placeholders | devops | 0.5a, 0.5c | done | see log | 1 code review (sonnet) approve, round 2 fixes confirmed by grep; FU-47 done; FU-59 |
-| 0.5d-fix | Emulator CI: KVM permission race on the API 19 job | devops | 0.5d | in-progress | | lane E stop-the-line fix: run 50882980995 red on API 19 (`test -w /dev/kvm` after udevadm trigger); API 37 green |
+| 0.5d | CI extended checks, Android: emulators API 19 and 37, interop and reliability placeholders | devops | 0.5a, 0.5c | done | 5d29240 | first emulator run red on API 19 (KVM race), fixed by 0.5d-fix; 1 code review (sonnet) approve, round 2 fixes confirmed by grep; FU-47 done; FU-59 |
+| 0.5d-fix | Emulator CI: KVM permission race on the API 19 job | devops | 0.5d | done | f3dc3a2 | emulator run 50883889010 green on API 19 and API 37; confirmed by diff (OR-5 rule 3); was: run 50882980995 red on API 19 (`test -w /dev/kvm` after udevadm trigger); API 37 green |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | split | | into 0.6a (colors, dimensions, typography, fonts, staleness check) and 0.6b (icons) |
-| 0.6a | Design tokens: colors, dimensions, typography, fonts | devops | 0.5b, 0.4h, 0.5d-fix | todo | | brief committed; starts after WP-0.5d-fix is green |
+| 0.6a | Design tokens: colors, dimensions, typography, fonts | devops | 0.5b, 0.4h, 0.5d-fix | in-progress | | lane E |
 | 0.6b | Design tokens: icons for Android and Angular | devops | 0.6a | todo | | |
 | 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | done | d740a9f | 4 review rounds (2 approvals, then post-approval hardening and a CI-case test fix); parser in git-ignored `tools/style-gate/.python-packages`; CI green incl. the new unit test step |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
@@ -162,6 +163,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-21: WP-0.5d-fix committed f3dc3a2 (udevadm settle before the KVM check); emulator CI green on both flavors.
 - 2026-12-21: WP-0.5d committed: android-emulator.yml (API 19 legacy, API 37 modern, KVM, cached AVD snapshot saved only from main and the agent branch), interop and reliability placeholders, manual checklist on Debian (FU-47). FU-59.
 - 2026-12-21: WP-0.5c committed: `desktop-extended.yml` (deb, rpm, NSIS, MSI unsigned artifacts, package dependency check, derived CSP check plus runtime violation check, Windows shell spike job), zbus skip removed. FU-58.
 - 2026-12-21: WP-0.4h committed: Linux window hidden until the page starts arriving (D-57 point 5 fallback), `windowShown` startup mark, owner's logo in splash, title bar and app icons. DS1 to DS4 medians 98/179/207/403 ms. FU-57.
