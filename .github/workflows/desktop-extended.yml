@@ -1,0 +1,299 @@
+name: Desktop extended
+
+on:
+  push:
+    branches:
+      - v2.0.0-AI-agents
+    paths:
+      - .github/workflows/desktop-extended.yml
+      - tools/package-check/**
+      - desktop/src-tauri/tauri.conf.json
+      - desktop/frontend/src/index.html
+  pull_request:
+    branches:
+      - main
+    paths:
+      - desktop/**
+      - design/tokens.json
+      - spikes/S5/desktop/windows/**
+      - tools/package-check/**
+      - tools/performance-lab/startup_trace.py
+      - .github/scripts/**
+      - .github/workflows/desktop-extended.yml
+  schedule:
+    - cron: "47 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+  TAURI_CLI_VERSION: 2.13.1
+  ARTIFACT_RETENTION_DAYS: 7
+
+jobs:
+  linux-packages:
+    name: Linux packages, package dependency check and policy smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the system packages
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends pkg-config build-essential curl wget file libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libdbus-1-dev libssl-dev libxdo-dev rpm xvfb dbus-daemon
+
+      - name: Install the Rust toolchain from rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustup show active-toolchain
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: desktop
+          cache-bin: false
+          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v2.0.0-AI-agents' }}
+
+      - name: Install Node and the npm cache
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          cache: npm
+          cache-dependency-path: desktop/frontend/package-lock.json
+
+      - name: Install Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install the frontend dependencies
+        working-directory: desktop/frontend
+        run: npm ci --ignore-scripts
+
+      - name: Test the package and policy checks
+        working-directory: .
+        run: python -B -m unittest discover -s tools/package-check/tests
+
+      - name: Build the frontend
+        working-directory: desktop/frontend
+        run: npm run build
+
+      - name: Check the content security policy of the release build
+        working-directory: .
+        run: python -B tools/package-check/derived_policy_check.py --configuration desktop/src-tauri/tauri.conf.json --index desktop/frontend/dist/wdt-frontend/browser/index.html
+
+      - name: Restore the Tauri command line tool
+        id: tauri-cli
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-tauri
+          key: cargo-tauri-${{ runner.os }}-${{ env.TAURI_CLI_VERSION }}
+
+      - name: Install the Tauri command line tool
+        if: steps.tauri-cli.outputs.cache-hit != 'true'
+        run: cargo install tauri-cli --version "$TAURI_CLI_VERSION" --locked
+
+      - name: Build the deb and rpm packages
+        run: cargo tauri build --bundles deb,rpm
+
+      - name: Check the package dependencies
+        working-directory: .
+        run: python -B tools/package-check/package_check.py desktop/target/release/bundle/deb/*.deb desktop/target/release/bundle/rpm/*.rpm
+
+      - name: Start the release build and verify its startup trace
+        working-directory: .
+        env:
+          WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: dbus-run-session -- xvfb-run --auto-servernum --server-args="-screen 0 1280x800x24" python -B .github/scripts/verify_startup_trace.py --trace-path "$RUNNER_TEMP/startup-trace.jsonl" --timeout-seconds 120 -- desktop/target/release/wdt-desktop
+
+      - name: Keep the packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-packages
+          path: |
+            desktop/target/release/bundle/deb/*.deb
+            desktop/target/release/bundle/rpm/*.rpm
+          if-no-files-found: error
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+
+      - name: Keep the startup trace
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-startup-trace
+          path: ${{ runner.temp }}/startup-trace.jsonl
+          if-no-files-found: ignore
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+
+  windows-installers:
+    name: Windows installers and policy smoke
+    runs-on: windows-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust toolchain from rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustup show active-toolchain
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: desktop
+          cache-bin: false
+          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v2.0.0-AI-agents' }}
+
+      - name: Install Node and the npm cache
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          cache: npm
+          cache-dependency-path: desktop/frontend/package-lock.json
+
+      - name: Install Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install the frontend dependencies
+        working-directory: desktop/frontend
+        run: npm ci --ignore-scripts
+
+      - name: Test the policy check
+        working-directory: .
+        run: python -B -m unittest discover -s tools/package-check/tests -p "test_derived_policy_check.py"
+
+      - name: Build the frontend
+        working-directory: desktop/frontend
+        run: npm run build
+
+      - name: Check the content security policy of the release build
+        working-directory: .
+        run: python -B tools/package-check/derived_policy_check.py --configuration desktop/src-tauri/tauri.conf.json --index desktop/frontend/dist/wdt-frontend/browser/index.html
+
+      - name: Restore the Tauri command line tool
+        id: tauri-cli
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-tauri.exe
+          key: cargo-tauri-${{ runner.os }}-${{ env.TAURI_CLI_VERSION }}
+
+      - name: Install the Tauri command line tool
+        if: steps.tauri-cli.outputs.cache-hit != 'true'
+        run: cargo install tauri-cli --version "$TAURI_CLI_VERSION" --locked
+
+      - name: Build the NSIS installer and the MSI
+        run: cargo tauri build --bundles nsis,msi
+
+      - name: Start the release build and verify its startup trace
+        working-directory: .
+        run: python -B .github/scripts/verify_startup_trace.py --trace-path "$RUNNER_TEMP/startup-trace.jsonl" --timeout-seconds 120 -- desktop/target/release/wdt-desktop.exe
+
+      - name: Keep the installers
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-installers
+          path: |
+            desktop/target/release/bundle/nsis/*.exe
+            desktop/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+
+      - name: Keep the startup trace
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-startup-trace
+          path: ${{ runner.temp }}/startup-trace.jsonl
+          if-no-files-found: ignore
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+
+  windows-shell-spike:
+    name: Windows shell spike, tests, NSIS fragment and registry entries
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: spikes/S5/desktop/windows
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust toolchain of the desktop workspace
+        run: |
+          set -euo pipefail
+          channel="$(sed -n 's/^channel = "\(.*\)"$/\1/p' ../../../../desktop/rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal
+          printf 'RUSTUP_TOOLCHAIN=%s\n' "$channel" >> "$GITHUB_ENV"
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: spikes/S5/desktop/windows
+          cache-bin: false
+          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v2.0.0-AI-agents' }}
+
+      - name: Tests, including the unpaired surrogate test
+        run: cargo test --locked
+
+      - name: Install NSIS
+        run: choco install nsis --version 3.13.0 --yes --no-progress
+
+      - name: Compile the shell entries fragment
+        env:
+          MSYS_NO_PATHCONV: "1"
+        run: |
+          set -euo pipefail
+          fragment_path="$(cygpath --windows "$PWD/artifacts/shell_entries.nsh")"
+          output_path="$(cygpath --windows "$RUNNER_TEMP/shell-entries-test.exe")"
+          wrapper_path="$RUNNER_TEMP/shell-entries-test.nsi"
+          printf '%s\n' 'Unicode true' 'RequestExecutionLevel user' 'OutFile "${OUTPUT_PATH}"' 'InstallDir "$LOCALAPPDATA\WdtShellEntriesTest"' '!include "${FRAGMENT_PATH}"' 'Section' '!insertmacro WdtShellEntriesInstall' '!insertmacro WdtShellEntriesUninstall' 'SectionEnd' > "$wrapper_path"
+          "/c/Program Files (x86)/NSIS/makensis.exe" -V2 "-DFRAGMENT_PATH=$fragment_path" "-DOUTPUT_PATH=$output_path" "$(cygpath --windows "$wrapper_path")"
+          test -s "$RUNNER_TEMP/shell-entries-test.exe"
+
+      - name: Import, query and delete the registry entries
+        env:
+          MSYS_NO_PATHCONV: "1"
+        run: |
+          set -euo pipefail
+          class_keys=('HKCU\Software\Classes\*\shell\WDTSend' 'HKCU\Software\Classes\Directory\shell\WDTSend' 'HKCU\Software\Classes\Directory\Background\shell\WDTSend')
+          reg.exe import "$(cygpath --windows "$PWD/artifacts/context_menu.reg")"
+          for class_key in "${class_keys[@]}"; do
+            reg.exe query "$class_key\\command" /ve | grep --fixed-strings 'send --'
+          done
+          for class_key in "${class_keys[@]}"; do
+            reg.exe delete "$class_key" /f
+          done
+          for class_key in "${class_keys[@]}"; do
+            if reg.exe query "$class_key" > /dev/null 2>&1; then
+              printf '::error::The key %s is still present after the delete.\n' "$class_key"
+              exit 1
+            fi
+          done

@@ -38,9 +38,6 @@ unused-allowed-license = "allow"
 multiple-versions = "warn"
 wildcards = "deny"
 allow-wildcard-paths = true
-skip = [
-    { crate = "zbus@5", reason = "ksni 0.3.9 and tauri-plugin-single-instance 2.5.5 need zbus 5 while the baseline is zbus 6; revisit at the phase 3 dependency refresh" },
-]
 
 [sources]
 unknown-registry = "deny"
