@@ -250,7 +250,8 @@ Runs in parallel with Phase 2 after Phase 1. Exit: all six desktop references pa
 
 **WP-3.1 Angular design system.** Owner: angular. Tags: `ui`. Depends on: WP-0.6.
 - Title bar with window controls, sidebar navigation with counters, search field, visibility pill with countdown, toasts, modal, segmented control, switches, cards, device tiles, drop zone, tables, speed sparkline, QR view, code boxes. Dark, light and system themes.
-- Acceptance: a component catalog page with Playwright screenshots; design review passed.
+- Design system button (OR-10): in non-release builds the title bar shows a "Design system" button next to minimize, which opens the component catalog page with every component and state. Release builds contain neither the button nor the catalog route (Angular production configuration and the Rust `debug_assertions` gate together); a test checks the release bundle for both. The architect records the rule (window chrome D-65, IPC contract) before the WP starts.
+- Acceptance: a component catalog page with Playwright screenshots; the button appears in a debug build and is absent from a release build; design review passed.
 
 **WP-3.2 Tauri backend.** Owner: rust. Tags: `security`. Depends on: WP-1.9.
 - `wdt-node` composition, commands, Channels and events, settings, single instance, tray (D-44: the `tray-icon` crate with `ksni`, optional on Linux), launch at sign-in, notifications, window state, `send <paths>` from the command line, least-privilege capabilities and strict CSP, sleep prevention during transfers (Windows `SetThreadExecutionState`, Linux logind inhibitor), network change notices to the engine, network self-test.

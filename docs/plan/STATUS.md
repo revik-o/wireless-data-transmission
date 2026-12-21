@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E WP-0.5b (round 2), docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -33,7 +33,7 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.5b, wdt-devops-engineer, delegated 2026-12-21, lane E (scope in the brief); engineer reported 2026-12-21 (19 paths uncommitted: `.github/workflows/supply-chain.yml`, `desktop/deny.toml`, `desktop/frontend/{package.json,license-policy.json,scripts/*license*}`, `android/{build.gradle.kts,gradle/libs.versions.toml,config/licenses/*,build-logic/...License*}`), all checks pass, about 843 lines. Architect batch 3 committed b27636a (D-70, D-71, D-72). Round 2 sent to the same engineer: D-70 config changes, bundle-input check, `npm ci --ignore-scripts` (scope widened to desktop-linux.yml, desktop-windows.yml, desktop/README.md). Next: verify, code and security review (sonnet), commit.
+- WP-0.5b committed 2026-12-21 (3 engineer rounds: findings, D-70 config, review fixes; code and security review approve). Next: watch CI, then architect batch 4 (OR-9 two phones and SMS, FU-53).
 - Architect batch 2 done 2026-12-21: 6d1ab2f (D-68 copied files sync, D-69 Windows shell, Q-47 notes, PROTOCOL `clipboardContentKind` and 7.11); plan text applied (WP-1.1, 1.2, 1.10, 3.2, 4.1 to 4.4, 5.1, H3), owner questions Q-50 to Q-52.
 - WP-0.S5b done 2026-12-21, 78bbe7d, style gate CI green. Session stopped by OR-5 rule 9 after the architect batch and WP-0.S5b.
 - Architect batch done 2026-12-21: 833db49 (D-66, D-67); CLAUDE.md, README, MASTER_PLAN point 9 applied in the status commit. Owner questions Q-47 to Q-49.
@@ -63,7 +63,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5 | CI pipelines | devops | 0.3, 0.4 | split | | into 0.5a (push checks), 0.5b (supply chain), 0.5c (extended: bundles, emulators, placeholders) |
 | 0.5a | CI push checks: Android, desktop Linux and Windows, style gate | devops | 0.3d, 0.4g | done | 7c66e5b | CI: Android, Desktop Linux, Style gate green; Desktop Windows red (6 IPC tests use the Linux origin), fix is 0.5a-fix |
 | 0.5a-fix | Windows CI: IPC tests use the Windows application origin | rust | 0.5a | done | eb8c567 | CI green on all three desktop workflows; Windows symlink tests ran (not skipped); real app start on Windows reached mainInterfaceInteractive with no CSP violation |
-| 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | in-progress | | lane E; brief folds in the follow-up additions (license lists, zbus pair, caniuse-lite, junit, install scripts) |
+| 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | done | see log | 3 engineer rounds; code and security review (sonnet) approve; round 3 fixes confirmed by diff (OR-5 rule 3); D-70; FU-53, FU-54 |
 | 0.5c | CI extended checks: bundles (deb, rpm, NSIS, MSI), emulators, placeholders, CSP smoke | devops | 0.5a | todo | | no Arch package (D-72) |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
 | 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | done | d740a9f | 4 review rounds (2 approvals, then post-approval hardening and a CI-case test fix); parser in git-ignored `tools/style-gate/.python-packages`; CI green incl. the new unit test step |
@@ -154,6 +154,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-21: WP-0.5b committed: supply-chain workflow (cargo deny --locked, npm licenses split by tree, lock source pinning, bundle-input check, production audit, Gradle shipped vs build-and-test license check with a missing-classpath guard), `npm ci --ignore-scripts` and `cargo test --locked` in the desktop workflows. Owner answered Q-53 (yes) and Q-54 (keep Arch notes; the owner checks Arch in a VM and before release). OR-9 recorded.
 - 2026-12-21: Architect batch 3 committed b27636a: D-70 (license gaps: 0BSD and LLVM-exception shipped, BlueOak build-and-test, five named Gradle tool exceptions, caniuse-lite the only production-tree exception with a bundle-input check, advisory and install-script rules, SUPPLY_CHAIN.md register), D-71 (copied files announced, sent only when the other device requests them; proposed limit 1 GiB and 10,000 entries), D-72 (no Arch package). Plan text applied. Q-53, Q-54.
 - 2026-12-21: Owner answered Q-50 (copied files sync only when the other device requests them), Q-51 (yes), Q-52 (ignore Arch).
 - 2026-12-21: WP-0.S5c committed db8b0a4 (FU-44: S6 bus match with `,guid=` and starter variable, S5 runtime folder guards, Rust prefix-safe matching, stub-only guard test). CI style gate green. FU-52.
@@ -298,6 +299,11 @@ Newest first. One line per event: date, WP, what happened.
 - FU-46 extended (researcher): `docs/research/ARCH_PACKAGING.md` gets a top line "Superseded by D-72, kept for the record"; the Arch column of DEVELOPER_PREREQUISITES.md stays as unverified build-from-source notes (Q-54 default).
 - FU-47 extended (test): MANUAL_TEST_CHECKLIST line 7 "Workstation (Debian 13, KDE Plasma, Wayland)", line 34 "Debian (deb)".
 - FU-51 extended: design the D-71 file entry states.
+- FU-53 (wdt-architect, next batch): SUPPLY_CHAIN.md after WP-0.5b reviews: JMH and the five named Gradle entries apply "outside the shipped classpaths" (jk1 cannot filter by configuration); zbus 5 skip wording (the lock has only zbus 5, cargo-deny warns unnecessary-skip: drop the skip or reword); a threat model line (the gates cover license regressions, advisories and sources, not malicious publishers; lock diffs need human review); registry pinning rule (npm `resolved` on registry.npmjs.org, enforced since WP-0.5b round 3); `.cargo/config.toml` and `.npmrc` changes need owner review; D-70 point 5 is a review convention; a Gradle POM with several licenses passes when one is allowed.
+- FU-54 (lane E, devops, later or phase 3 refresh): Gradle supply chain hardening: `exclusiveContent` or content filters on google() and mavenCentral(), Gradle dependency verification (`verification-metadata.xml`), wrapper validation action in CI; Playwright Chromium download has no checksum.
+- Note: the supply-chain workflow's nightly `schedule` runs only from the default branch, so it starts after promotion P1.
+- OR-9 (owner request 2026-12-21, next architect batch, right after the WP-0.5b commit): with two of the owner's phones connected, the laptop shows incoming calls and incoming SMS from both. A per-phone setting on the computer marks which phones may send them (owner: "accept calls device list", better name wanted; orchestrator proposal: "Phone alerts", "Show calls and messages from this phone"). Today CALLS.md covers calls per device but not two phones at once (simultaneous calls, which phone a call belongs to, Linux HFP with two phones: research), and incoming SMS display is not in scope (only SMS reply, Q-14): needs a new decision (`RECEIVE_SMS` and `READ_SMS` or a notification listener, Play restricted SMS group, API 19 to 37 matrix, privacy), plan text (Phase 6 calls WPs), and owner questions.
+- OR-10 (owner request 2026-12-21): a "Design system" button next to minimize in the desktop title bar, non-release builds only, opening the component catalog with all UI elements. Written into MASTER_PLAN WP-3.1; the architect adds the rule to D-65 or a new decision in batch 4 (button side and order with the window buttons, compiled out of release, catalog route absent from release). Android equivalent: Q-55.
 - OR-7 done 2026-12-21 as D-66 (833db49). OR-7 (owner answer to Q-46 and TASKS.md, 2026-12-21): drop Windows 10 support. Windows 11 is the only supported Windows; Windows 10 may still run the app but is neither tested nor targeted. The main goal is Linux (the owner uses Debian; hobby project). Needs a superseding decision from the architect (platform matrix, CLAUDE.md platform line, OS_INTEGRATION.md, D-65 legend, any Windows 10 rows) and a priority note in MASTER_PLAN.md: Linux first.
 - OR-4 (owner request 2026-12-15, TASKS.md): make the agent team more token efficient; slower development is acceptable. Applied as the token budget rules near the top of this file.
 - FU-26 (wdt-architect, batched): D-44 and the packaging plan per Q-38 (Linux ships deb, rpm and an Arch Linux install script; no AppImage, so the LGPL bundling question disappears); D-60 confirmed by Q-39. WP-8.4 scope changes accordingly.
