@@ -2,13 +2,13 @@
 
 Maintained by `wdt-orchestrator` after every commit. A fresh session must be able to resume from this file alone. All work is on `v2.0.0-AI-agents` (D-24).
 
-- Last updated: 2026-12-15
+- Last updated: 2026-12-21
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.4e (lane E, test), WP-0.S2, WP-0.S3, WP-0.S5, WP-0.S6, WP-0.S4c; WP-0.5 unblocked (GitHub CLI logged in 2026-12-15)
-- Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-23, Q-28, Q-29 matter first; Q-32 before any Play upload)
+- Next ready: WP-0.S5 (lane B, after 0.S6), WP-0.S4c (lane B), then lane E: WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle)
+- Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-43, Q-44 open; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-0.S2b, B WP-0.S3a, E none (WP-0.5a first CI run being watched), docs none
+- In progress by lane: A none, B WP-0.S6, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,8 +28,7 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-0.S2b | wdt-android-engineer | implementing | `spikes/S2/android/` | then code review; README results go into docs/research/spike-S2-discovery.md
-- WP-0.S3a | wdt-rust-engineer | fix round 1 (window rule, timed interval without the digest, batch-8 chunk rows, matrix rerun) | `spikes/S3/desktop/` | review file docs/plan/reviews/WP-0.S3a.md
+- WP-0.S6 | wdt-rust-engineer | fix round 1 after code review REQUEST_CHANGES (6 blocking); resumed by a fresh engineer 2026-12-21 after the first fix session was lost | `spikes/S6/desktop/` (staged as new files) and `docs/plan/reviews/WP-0.S6.md` | then code review round 2 (confirmation) and design review (tag ui)
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
