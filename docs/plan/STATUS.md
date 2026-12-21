@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-43 to Q-46 open; Q-32 before any Play upload)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B none, E WP-0.8 (A and B wait), docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -28,7 +28,7 @@ The owner prefers slower progress over hitting usage limits. Every orchestrator 
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- No open item. Next: lane E FU-39 (style gate fix) while A and B are idle, or WP-0.S5 in lane B.
+- WP-0.8 | wdt-devops-engineer | implementing | `tools/style-gate/`, maybe `.github/workflows/style-gate.yml` | then code review; then WP-0.S5 (lane B)
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -56,6 +56,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | todo | | brief additions in Follow-ups (license lists, bans, zbus pair, caniuse-lite, junit) |
 | 0.5c | CI extended checks: bundles, Arch PKGBUILD, emulators, placeholders, CSP smoke | devops | 0.5a | todo | | Arch packaging research done (`docs/research/ARCH_PACKAGING.md`) |
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
+| 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | in-progress | | lane E, tools/style-gate |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
 | 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | done | b9fa1b3 | report docs/research/spike-S1-noise.md |
 | 0.S1a | Spike S1: Rust snow peer and Rust throughput | rust | 0.4a | done | d187fa7 | 2 code rounds, security approve |
@@ -230,7 +231,7 @@ Newest first. One line per event: date, WP, what happened.
 
 ## Follow-ups
 
-- FU-39 (lane E, wdt-devops-engineer): `tools/style-gate/style_gate.py:157` imports `tree_sitter` before the guarded imports, so a missing parser crashes with exit 1 instead of `MissingStyleGateDependencies` exit 3; the post-tool-use hook treats exit 1 as non-blocking, so local edits pass unchecked. Also `style_gate.py:477` counts excluded files as checked. Fix both with tests. CI installs the requirements and is not affected.
+- FU-39 became WP-0.8. Was (lane E, wdt-devops-engineer): `tools/style-gate/style_gate.py:157` imports `tree_sitter` before the guarded imports, so a missing parser crashes with exit 1 instead of `MissingStyleGateDependencies` exit 3; the post-tool-use hook treats exit 1 as non-blocking, so local edits pass unchecked. Also `style_gate.py:477` counts excluded files as checked. Fix both with tests. CI installs the requirements and is not affected.
 - FU-40 done 2026-12-21 (D-65 new; D-59 point 6 note; D-31, D-46, D-57 status notes; OS_INTEGRATION desktop window table). Open: checkpoint label H1 vs H2 and Windows 10 coverage (Q-46); the table legend says H1 until Q-46 is answered. Was (wdt-architect): from spike S6: amend D-59 to allow the Windows `unsafe` surface (26 `#[expect(unsafe_code)]` items: thin Win32 wrappers, the `SUBCLASSPROC` callback, the reference-data helpers), naming the production crate `wdt-window-chrome`, not the spike path; confirm D-31 and D-46 (4 px drag threshold, no Linux shadow, button layout source order portal, `kwinrc`, GNOME key, default); fill the "Desktop window" table of `docs/features/OS_INTEGRATION.md` from `docs/research/spike-S6-window-chrome.md`.
 - FU-43 (wdt-researcher, next baseline pass): VERSION_BASELINE.md rows behind the registry: zbus 6.8.0 (2026-12-19, baseline 6.6.0), tokio 1.55.0 (1.54.2), bon 3.11.0 (3.10.3); found by WP-0.S4c. Include in the Phase 0 exit dependency refresh.
 - FU-42 (WP-3.2 brief): D-65 points 6, 7, 9; D-59 lint, guard list, the no-unsafe-outside-src/windows test and ARCHITECTURE "Unsafe code" rows with the first `unsafe` block; remove unused skeleton types such as `ResizeBorderHitTest`. H2 checkpoint brief: D-65 point 10 manual list and the spike S6 nine-step Windows script.
