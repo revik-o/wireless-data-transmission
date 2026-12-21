@@ -4,8 +4,8 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-21
 - Current phase: 0, Foundations and spikes
-- Next ready: WP-0.S5b (lane B); docs: FU-45 (architect); lane E: WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle)
-- Waiting for the owner: see `DECISIONS_NEEDED.md` (Q-43 to Q-46 open; Q-32 before any Play upload)
+- Next ready: architect batch (OR-7, FU-45); WP-0.S5b (lane B); lane E: WP-0.5b, WP-0.5c, WP-0.6 (need A and B idle)
+- Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
 - In progress by lane: A none, B none, E none, docs none
@@ -15,20 +15,26 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 Outside code agents (Q-40). Copilot: `copilot -p "<prompt>" -C <repo> --allow-tool 'write(<absolute path>)' (one per briefed file) --allow-tool 'shell(npm run)' --allow-tool 'shell(npm test)' --deny-tool 'shell(git)' --deny-tool 'shell(npm install)' --deny-tool 'shell(npm i)' --deny-tool 'shell(npx)'`; non-interactive mode refuses everything else. Codex is run by the orchestrator with `codex exec -m gpt-6-luna --sandbox workspace-write -C <repo> -o <scratchpad file> "<prompt>"`; for Rust work add `--add-dir ~/.cargo` and tell Codex to call `/home/oleg-dev-2/.cargo/bin/cargo ... --offline` (Q-41 B, probe 2026-12-15: `cargo test` works). Gradle does not run in the Codex sandbox even with `--add-dir ~/.gradle`, because it needs a local network socket for file locks and the sandbox blocks all network; Android work goes to Copilot or a Claude engineer, not Codex. Routing: Rust mechanical work to Codex, frontend and Android small work to Copilot, protocol, crypto, pairing and reliability work to Claude engineers. Before the run, note `git rev-parse HEAD` and `git branch -a`; afterwards both must be unchanged, and `git status` must show changes only in the brief's paths. The brief repeats the hard rules (no git writes, no comments, full names, named lambda parameters), because Codex does not read CLAUDE.md.
 
-The owner prefers slower progress over hitting usage limits. Every orchestrator session follows these:
+The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5) a five-hour limit ran out after about one hour; the owner wants four to five hours of steady work instead, even if progress is slower. Every orchestrator session follows these:
 
-1. At most two agents run at once (one engineer per lane, or one engineer plus one reviewer). Reviewers of one WP run one after another when another lane is busy.
-2. Review rounds 2 and later are confirmation rounds: the reviewer gets the previous findings and the list of changed files, and checks those, not the whole WP again. The security reviewer re-runs only when it raised blocking findings or the fix touches its surface.
-3. Engineers iterate with targeted tests and run the full lane commands once before reporting. Reports stay under 80 lines: no pasted logs, only command, result and the failing excerpt.
-4. Briefs cite document sections, not whole documents. Small documentation follow-ups for the architect or researcher are batched into one request.
-5. An interrupted agent is resumed with SendMessage when it is still reachable; a fresh agent is told which findings are already fixed (file times after the review commit) so it does not redo work.
-6. The orchestrator reads verdict lines and finding lists, never source files or full logs.
+1. One agent at a time. No engineer and reviewer in parallel, no docs agent next to an engineer.
+2. Reviewer model by risk: `model: sonnet` for spikes, lane E tooling, scripts and documentation reviews; the default (opus) only for production code tagged protocol, security or reliability, and for phase exits.
+3. A reviewer returns every finding at once, blocking and non-blocking, and the engineer fixes all of them in one pass unless a fix is large. Confirmation rounds check only the listed findings. For mechanical fixes (names, builders, wording) the orchestrator confirms with `git diff` and grep instead of another review round.
+4. Design review only for production UI (Phase 2, 3 and later), never for spikes.
+5. Size caps: a spike brief is at most M (800 changed lines). The engineer stops and reports before passing it, with what is left; the orchestrator splits. Production WPs follow the 1,500 line rule.
+6. Reports stay under 40 lines: no pasted logs, only command, result and the failing excerpt.
+7. Briefs cite document sections, not whole documents. Documentation follow-ups for the architect or researcher are batched, at most one request per phase step.
+8. The orchestrator reads verdict lines and finding lists, never source files or full logs, and writes short messages to agents.
+9. Long orchestrator sessions are expensive because every turn resends the whole conversation. After two committed WPs, or when the session has run long, the orchestrator updates the Resume point and stops with the fifteen-line summary, so the owner can start a fresh session (`claude --agent wdt-orchestrator`, then "continue").
+10. Mechanical Rust work goes to Codex (Q-41 answer B: it may build and test with `--add-dir ~/.cargo`), small frontend and Android work to Copilot, as in the routing note above. Protocol, crypto, pairing and reliability stay with Claude engineers.
+11. An interrupted agent is resumed with SendMessage when it is still reachable; a fresh agent is told which findings are already fixed.
 
 ## Resume point
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- No open item. Waiting for the owner: 12 leftover `xdg-desktop-portal-kde` processes (pids 80828 to 82959) and `gvfsd-trash` (pid 65441) in the owner's session, `/tmp/s5-*` folders, DrKonqi records of 2026-12-21 10:26 to 11:15. Next: FU-45 to the architect, WP-0.S5b brief.
+- No WP in progress. Owner's session still holds WP-0.S5a leftovers for the owner to decide: 12 `xdg-desktop-portal-kde` (pids 80828 80991 81097 81215 81405 81514 81623 81733 82446 82616 82785 82959), `gvfsd-trash` (65441), `/tmp/s5-*` folders, DrKonqi records of 2026-12-21 10:26 to 11:15.
+- Next, in order (one agent at a time, OR-5): (1) wdt-architect batch: OR-7 superseding decision (Windows 11 only, Linux first) with CLAUDE.md platform line and MASTER_PLAN priority note proposed for the orchestrator, plus FU-45 (spike S5a into OS_INTEGRATION.md and CLIPBOARD.md, Thunar conflict); (2) WP-0.S5b brief (Windows 11 only now; keep it small, mostly documented); (3) lane E: WP-0.5b, WP-0.5c, WP-0.6, then the OR-6 logo WP; FU-44 as a small lane B WP.
 - Untracked, not ours: `.idea/` (owner's IDE files; never commit; WP-0.5 adds it to `.gitignore`)
 
 ## Work packages
@@ -143,6 +149,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-21: Owner answered Q-42 (keep the opted-out Android CLI), Q-43 and Q-44 (ignore until the app is complete; the owner tests the Xperia M2 then), Q-45 (default), Q-46 (drop Windows 10, OR-7). TASKS.md read and deleted: OR-5 token budget, OR-6 owner's logo, OR-7 Windows 11 only and Linux first.
 - 2026-12-21: WP-0.S5a approved in review round 3 and committed as 3f6efc3. Incidents during development: Xephyr opened a window on the owner's display (about a minute); file manager `--version` runs wrote into the owner's home and started `gvfsd-trash` on the owner's bus; two test runs started portal services under the owner's runtime folder (12 still running, crash records in DrKonqi). A reviewer test run later leaked `xdg-document-portal` with a FUSE mount from a private session; the orchestrator stopped it (SIGKILL needed). Cleanup rules now in LESSONS_LEARNED. Owner asked about the leftovers.
 - 2026-12-21: WP-0.8 committed as d740a9f; CI Style gate green with the new unit test step. The post-tool-use hook now checks parsed files for real on this host (parser in `tools/style-gate/.python-packages`). CLAUDE.md style gate row and LESSONS_LEARNED tooling line updated.
 - 2026-12-21: WP-0.S4c approved in review round 2 and committed as 3f7bf25; spike S4 complete. zbus resolves to 6.8.0 in the spike while VERSION_BASELINE lists 6.6.0 (FU-43).
@@ -266,6 +273,9 @@ Newest first. One line per event: date, WP, what happened.
 
 - FU-28 (from the architect batch, 2026-12-15): MANUAL_TEST_CHECKLIST.md step 2.1 drops "or AppImage" (with FU-1, lane E); DEVELOPER_PREREQUISITES.md line 110 AppImage tools go (researcher, batch); ANDROID_PLATFORM_MATRIX.md lines 86-91 take the S4 results (architect, next batch); PROTOCOL.md `callCommand` drops `silenceRinger` and its vectors (no phone can do it; S4a), in WP-1.1. A researcher checks the Tauri pacman target before the WP-0.5 Arch job (D-63). The `PKGBUILD` lives in `desktop/packaging/`, written by lane E (devops).
 
+- OR-5 (owner request 2026-12-21, TASKS.md, deleted as asked): the five-hour usage limit ran out after about one hour; aim for four to five hours of steady work, slower progress is acceptable. Applied as the token budget rules above.
+- OR-6 (owner request 2026-12-21, TASKS.md): use the owner's existing logo, not a new one: `git show origin/v.2.0.0:Android/app/src/main/res/mipmap-hdpi/ic_launcher.webp`; vector sources on the same branch: `Android/app/src/main/res/drawable/app_logo_100.xml`, `drawable/ic_launcher_foreground.xml`, `drawable/ic_launcher_foreground_16_9.xml`, `mipmap-anydpi-v26/ic_launcher.xml`. Adapt it for the modern apps: Android adaptive and legacy launcher icons for both flavors, desktop window, tray and installer icons, splash (D-57, Q-36), and `design/`. Becomes a lane E WP after WP-0.6 (design tokens); FIGMA_HANDOFF.md and DESIGN_INVENTORY.md mention the current logo and must follow.
+- OR-7 (owner answer to Q-46 and TASKS.md, 2026-12-21): drop Windows 10 support. Windows 11 is the only supported Windows; Windows 10 may still run the app but is neither tested nor targeted. The main goal is Linux (the owner uses Debian; hobby project). Needs a superseding decision from the architect (platform matrix, CLAUDE.md platform line, OS_INTEGRATION.md, D-65 legend, any Windows 10 rows) and a priority note in MASTER_PLAN.md: Linux first.
 - OR-4 (owner request 2026-12-15, TASKS.md): make the agent team more token efficient; slower development is acceptable. Applied as the token budget rules near the top of this file.
 - FU-26 (wdt-architect, batched): D-44 and the packaging plan per Q-38 (Linux ships deb, rpm and an Arch Linux install script; no AppImage, so the LGPL bundling question disappears); D-60 confirmed by Q-39. WP-8.4 scope changes accordingly.
 
