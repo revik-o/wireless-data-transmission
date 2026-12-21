@@ -70,7 +70,9 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5b | CI supply chain: cargo deny, npm audit and licenses, Gradle license report | devops | 0.5a | done | 7527d50 | CI green (Android, Desktop Linux, Desktop Windows, Supply chain, Style gate); 3 engineer rounds; code and security review (sonnet) approve; round 3 fixes confirmed by diff (OR-5 rule 3); D-70; FU-53, FU-54 |
 | 0.5c | CI extended checks, desktop: bundles (deb, rpm, NSIS, MSI), package check, CSP smoke | devops | 0.5a, 0.5b, 0.4h | done | 946eeb1 | CI green on all five workflows, Desktop extended run 50877210510 green on its three jobs (Windows installers, Linux packages, Windows shell spike); 2 engineer rounds; code review (round 1 changes, round 2 confirmed by grep and tests), security review approve (sonnet); 811 lines accepted; FU-49 and FU-56 done; FU-58 |
 | 0.5d | CI extended checks, Android: emulators API 19 and 37, interop and reliability placeholders | devops | 0.5a, 0.5c | done | see log | 1 code review (sonnet) approve, round 2 fixes confirmed by grep; FU-47 done; FU-59 |
-| 0.6 | Design token pipeline | devops | 0.3, 0.4 | todo | | |
+| 0.6 | Design token pipeline | devops | 0.3, 0.4 | split | | into 0.6a (colors, dimensions, typography, fonts, staleness check) and 0.6b (icons) |
+| 0.6a | Design tokens: colors, dimensions, typography, fonts | devops | 0.5b, 0.4h | todo | | brief committed; starts after the WP-0.5d CI run |
+| 0.6b | Design tokens: icons for Android and Angular | devops | 0.6a | todo | | |
 | 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | done | d740a9f | 4 review rounds (2 approvals, then post-approval hardening and a CI-case test fix); parser in git-ignored `tools/style-gate/.python-packages`; CI green incl. the new unit test step |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
 | 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | done | b9fa1b3 | report docs/research/spike-S1-noise.md |
