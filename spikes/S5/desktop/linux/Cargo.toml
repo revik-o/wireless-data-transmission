@@ -1,0 +1,43 @@
+[package]
+name = "wdt-spike-s5-linux"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[lib]
+name = "wdt_spike_s5_linux"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wdt-desktop"
+path = "src/bin/wdt_desktop.rs"
+
+[[bin]]
+name = "s5-install-entries"
+path = "src/bin/install_entries.rs"
+
+[[bin]]
+name = "s5-x11-clipboard"
+path = "src/bin/x11_clipboard.rs"
+
+[[bin]]
+name = "s5-wayland-clipboard"
+path = "src/bin/wayland_clipboard.rs"
+
+[dependencies]
+bon = "3.10.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", features = ["rt", "sync", "macros", "time"] }
+tokio-stream = "0.1.19"
+wayland-client = "0.31.15"
+wayland-protocols-wlr = { version = "0.3.12", features = ["client"] }
+x11rb = { version = "0.14.0", features = ["xfixes"] }
+zbus = { version = "6.8.0", features = ["tokio"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[workspace]
