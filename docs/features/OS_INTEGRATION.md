@@ -1,6 +1,6 @@
 # Feature: operating system integration
 
-Owner: `wdt-architect`. Decision D-16. Goal: WDT appears wherever data is (files, folders, text, clipboard), so sending takes one or two clicks.
+Owner: `wdt-architect`. Decision D-16, amended by D-67 (Linux, spike S5a) and D-69 (Windows, spike S5b). Goal: WDT appears wherever data is (files, folders, text, clipboard), so sending takes one or two clicks.
 
 ## Android
 
@@ -21,9 +21,9 @@ Windows 11 on x64 only (D-66). Windows 10 is not a target: nothing below is buil
 
 | Entry point | How | Phase |
 |---|---|---|
-| Context menu on files, folders and folder background | Per-user registry verbs under `HKCU\Software\Classes` (`*`, `Directory`, `Directory\Background`). On Windows 11 they appear under "Show more options" | 5 |
-| Send To | Shortcut in the user's SendTo folder that runs `wdt-desktop send --`. Passes all selected paths in one call | 5 |
-| Single instance | Every launch forwards its locations and working folder to the running app, which joins them with the merge window and opens the send flow (section "Send requests from the system", D-62, D-67) | 3 and 5 |
+| Context menu on files, folders and folder background | Per-user registry verbs under `HKCU\Software\Classes` (`*`, `Directory`, `Directory\Background`). On Windows 11 they appear under "Show more options". `MultiSelectModel` is `Player` on `*` and `Directory`, so the entry is offered for up to 100 selected items (15 with the default `Document`); above 100 Windows hides it, and the user guide names Send To, drag and drop and the send sheet. Commands: `"<exe>" send -- "%1"` on `*` and `Directory`; `"<exe>" send -- "%V\."` on the background, because `"%V"` at a drive root is `"C:\"`, whose backslash escapes the closing quote under the C runtime rules. H2: one process per item with `%1` and the spread of the launches for 15 and 100 items (merge window), `"%V\."` at a drive root, a normal folder and a name with a space, the `Icon` value (D-69) | 5 |
+| Send To | Shortcut in the user's SendTo folder (`$SENDTO`, no all-users variant) that runs `wdt-desktop send --`; Explorer appends the selected paths. No Microsoft source says that every path arrives in one call: H2, and the merge window joins several calls. Length limit: 32,767 UTF-16 units for `CreateProcessW` against 2,000 on the static verb page, H2 with 400 files of 100-character names (D-69) | 5 |
+| Single instance | Every launch forwards its locations and working folder to the running app, which joins them with the merge window and opens the send flow (section "Send requests from the system", D-62, D-67). tauri-plugin-single-instance 2.5.5 sends them by `WM_COPYDATA` to a hidden window and converts them with `to_string_lossy`, so an unpaired surrogate arrives as U+FFFD and the location is listed as "name could not be read" (D-69 point 6, WP-5.1). On a 10-second timeout or a missing window the second process only logs a warning and exits, so the request is lost (D-69 point 5, WP-3.2). Elevated first instance with a normal second one: H2 | 3 and 5 |
 | Tray icon and menu | Visibility, Send clipboard, Open, Quit | 3 |
 | Global shortcut | "Send clipboard" | 5 |
 | Launch at sign-in | Autostart entry, starts minimized to tray | 3 |
@@ -60,14 +60,17 @@ Linux is the primary desktop platform (D-66). The file manager entries follow D-
 - Flatpak and Snap packaging are out of scope for v2.0, because their sandboxes block file manager integration and the Bluetooth telephony service (D-29, confirmed by the owner in Q-26).
 - Labels of context menu entries, desktop entries and file manager actions are translated into Russian and Ukrainian (D-33): `Name[ru]` and `Name[uk]` in Linux files, the active language in Windows registry verbs and in the file names of Nautilus and Caja scripts, rewritten or renamed when the language changes. Wording of entries such as "Send with WDT" follows D-27.
 
-## Send requests from the system (D-62, D-67)
+## Send requests from the system (D-62, D-67, D-69)
 
 Context menus, Send To, file manager actions and Open With all start the app with a send request. The rules are the same on Windows and Linux.
 
-- Command: `wdt-desktop send -- <location>...`, one location per argument. A location is an absolute path or a `file://` URI. A relative path is resolved against the working folder of that launch. Every other URI scheme (`sftp`, `smb`, `trash`, `recent` and the rest) is refused as not local. Arguments without `send` select nothing. The parser reads the operating system's raw arguments on a first launch; the hand-over to a running instance carries strings (Linux: see "Single instance" above).
+- Command: `wdt-desktop send -- <location>...`, one location per argument. A location is an absolute path or a `file://` URI. A relative path is resolved against the working folder of that launch. Every other URI scheme (`sftp`, `smb`, `trash`, `recent` and the rest) is refused as not local. Arguments without `send` select nothing. The parser reads the operating system's raw arguments on a first launch; the hand-over to a running instance carries strings (see "Single instance" above).
+- `file:` URIs (D-69 point 4): the host must be empty or `localhost`; any other host, a drive letter in the host slot (`file://C:/x`) included, is refused as not local, and no URI is mapped to a UNC path. Percent-decoding happens once; a segment that decodes to NUL, `/` or, on Windows, `\` is refused as not found. On Windows `file:///C:/x` is `C:\x`.
+- Windows paths: a UNC path or a mapped network drive that arrives as a path is accepted when it canonicalizes to a readable location, as a mounted network share is on Linux. A rooted path without a drive (`\x`) and a drive-relative path (`C:x`) are refused as not found.
 - Merge window: the running instance collects the locations of every send request, its own first launch and each hand-over, into one pending selection. It opens the send flow when no request has arrived for 300 ms, and at the latest 2 seconds after the first request. A later request starts a new selection. This joins Thunar's two launches for a mixed selection and Windows launches that come one per file. How the send flow shows a second selection while one is open is a design question for WP-5.3 ("Needs design").
 - Not sendable: a location that does not canonicalize to an existing, readable file or folder is listed in the send flow with its name and one reason: the name could not be read (it contains U+FFFD), not found, not readable, or not local. It is never dropped silently and never matched to a similar name. A file whose real name contains U+FFFD is sent normally. The reasons are stable error codes in the IPC contract.
 - No send request starts a transfer, changes trust or settings: the send flow waits for the user (D-62 point 5).
+- A lost hand-over (D-69 point 5, WP-3.2): the callback only records the request, so the plugin's 10-second timeout can only hit a blocked first instance. If the adopted plugin version reports a failed hand-over, the second process shows a native message and exits with a non-zero code. If it does not, this is a known limit of v2.0: a request sent while the first instance hangs, or while it is starting or quitting, opens nothing, and the user tries again.
 - Owners: `src-tauri` parses the command (WP-3.2), receives the hand-over and runs the merge window (WP-5.2, reused by WP-5.1). The merge window is a pure function of the arrival times on the monotonic clock, unit tested without a process.
 
 ## Desktop window (D-31, D-46, D-65, D-66)
@@ -76,7 +79,7 @@ The custom title bar from `app-refs/desktop-windows/01-nearby.png` is used on Wi
 
 - M: measured by WP-0.S6. GNOME: headless `gnome-shell` 48.7 on Wayland. KDE: `kwin_wayland` 6.3.6, virtual. X11: a GDK X11 client under KWin's rootless Xwayland, a proxy and not an X11 window manager.
 - D: documented or set in the configuration, not run on that system.
-- H2: open. It needs a real desktop and is checked by hand at checkpoint H2 on the owner's Windows 11 and Linux computers (D-65 point 10 with the spike README's nine-step Windows script, D-66 point 4). The spike note labels these cells H1. A Linux cell is checked on the desktops the owner's computers run; a cell for another desktop stays open until a checkpoint covers it. Windows 10 has no column, because it is not a target (D-66).
+- H2: open. It needs a real desktop and is checked by hand at checkpoint H2 on the owner's Windows 11 computer and the owner's Linux computer, Debian with KDE Plasma on Wayland (D-65 point 10 with the spike README's nine-step Windows script, D-66 point 4 and the point 3 status note). The spike note labels these cells H1. The KDE Wayland column is checked by hand; an H2 cell in the GNOME Wayland or X11 column stays open until a CI job or a checkpoint on such a desktop covers it. Windows 10 has no column, because it is not a target (D-66).
 - none: the system has no such feature, so nothing is expected.
 
 | Check | Windows 11 | GNOME Wayland | KDE Wayland | X11 desktop |

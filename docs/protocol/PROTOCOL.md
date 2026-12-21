@@ -1,6 +1,6 @@
 # WDT wire protocol, version 1
 
-Status: DRAFT. Owner: `wdt-architect`, who finalizes it in WP-1.1 and freezes it at the end of Phase 1. After the freeze, any change needs a new decision entry and updated vectors in the same work package. Revised on 2026-12-14 (FU-16, D-06 rules 1 to 9, D-08): handshake sizes, deadlines and failure handling (4.2), trust checks and `deviceHello` (4.3), listener and visibility (4.6), simultaneous connections (4.7), record layer minimums (5), limits (8), security considerations (10) and the hostile public key vectors (11). D-35 reaches sections 7 and 8 in WP-1.1. Revised on 2026-12-15 (FU-37, D-64, spike S3): stream start and growth (7 item 2, new 7.10), one chunk at a time per stream and a window per stream (7 item 5), acknowledgement batches per stream defined in bytes (6, 7.1), how the entry digest handles chunks out of order (7.2), and the matching rows of section 8. No record layout or message field changed.
+Status: DRAFT. Owner: `wdt-architect`, who finalizes it in WP-1.1 and freezes it at the end of Phase 1. After the freeze, any change needs a new decision entry and updated vectors in the same work package. Revised on 2026-12-14 (FU-16, D-06 rules 1 to 9, D-08): handshake sizes, deadlines and failure handling (4.2), trust checks and `deviceHello` (4.3), listener and visibility (4.6), simultaneous connections (4.7), record layer minimums (5), limits (8), security considerations (10) and the hostile public key vectors (11). D-35 reaches sections 7 and 8 in WP-1.1. Revised on 2026-12-15 (FU-37, D-64, spike S3): stream start and growth (7 item 2, new 7.10), one chunk at a time per stream and a window per stream (7 item 5), acknowledgement batches per stream defined in bytes (6, 7.1), how the entry digest handles chunks out of order (7.2), and the matching rows of section 8. No record layout or message field changed. Revised on 2026-12-21 (D-68, owner answer Q-48): `transferOffer` carries `clipboardContentKind` in place of `clipboardImage` (6), clipboard transfers get their own rules (new 7.11), with two rows in section 8, a line in section 10 and vector item 16.
 
 Both implementations (Kotlin in `android/core`, Rust in `desktop/crates`) must follow this document exactly. Where it is unclear, ask the architect and fix the document first.
 
@@ -185,7 +185,7 @@ The sender checks the plaintext limit of 65,519 bytes before it encrypts, so an 
 | `pairingRequest` | the device that started pairing | `pairingToken` (optional, present for QR pairing) |
 | `pairingConfirmation` | either | `sasConfirmed` (boolean) |
 | `pairingResult` | either | `trusted` (boolean) |
-| `transferOffer` | sender to receiver | `transferIdentifier`, `title`, `items` (array of `itemIndex`, `displayName`, `itemKind` = `file` or `folder`, optional `sizeBytes`, optional `entryCountEstimate`), optional `totalBytesEstimate`, optional `totalEntryCountEstimate`, `manifestStreaming` (boolean), `clipboardImage` (boolean), `sentAtEpochMilliseconds` |
+| `transferOffer` | sender to receiver | `transferIdentifier`, `title`, `items` (array of `itemIndex`, `displayName`, `itemKind` = `file` or `folder`, optional `sizeBytes`, optional `entryCountEstimate`), optional `totalBytesEstimate`, optional `totalEntryCountEstimate`, `manifestStreaming` (boolean), `clipboardContentKind` = `none`, `image` or `files` (7.11), `sentAtEpochMilliseconds` |
 | `transferDecision` | receiver to sender | `transferIdentifier`, `decision` = `accepted`, `declined`, `busy` or `insufficientStorage`, `trustSender` (boolean), `maximumParallelStreams` (1 to 4), optional `requiredBytes` and `availableBytes` (with `insufficientStorage`) |
 | `manifestBatch` | sender to receiver | `transferIdentifier`, `entries` (array of `entryIndex`, `itemIndex`, `relativePath`, `entryKind` = `file` or `directory`, `sizeBytes`, `modifiedAtEpochMilliseconds`), `manifestComplete` (boolean). At most 500 entries per batch |
 | `chunkAcknowledgementBatch` | receiver to sender | `transferIdentifier`, `acknowledgements` (array of `entryIndex`, `chunkIndexRanges` as `[first, last]` pairs). Sent when a stream's acknowledgement batch closes (7.1), on the session of that stream, and names only chunks that stream carried |
@@ -199,7 +199,7 @@ The sender checks the plaintext limit of 65,519 bytes before it encrypts, so an 
 | `resumeState` | receiver to sender | `transferIdentifier`, `completedEntryIndexRanges`, `failedEntryIndexRanges`, `partialEntries` (array of `entryIndex`, `verifiedChunkIndexRanges`) |
 | `transferCancel` | either | `transferIdentifier`, `reason` |
 | `transferCompleted` | receiver to sender | `transferIdentifier`, `verifiedEntryCount`, `failedEntryCount`, `receivedBytes` |
-| `clipboardItem` | either | `clipboardItemIdentifier`, `contentKind` = `text` or `link`, `text`, `createdAtEpochMilliseconds`, `sourceDeviceName`. Images travel as a transfer with `clipboardImage: true` |
+| `clipboardItem` | either | `clipboardItemIdentifier`, `contentKind` = `text` or `link`, `text`, `createdAtEpochMilliseconds`, `sourceDeviceName`. Images and copied files travel as clipboard transfers (7.11) |
 | `presenceStatus` | either | `visibility`, optional `batteryPercent`, optional `charging` |
 | `callStateChanged` | phone to computer | `callIdentifier`, `callState` = `ringing`, `active`, `held`, `ended` or `missed`, optional `phoneNumber`, optional `contactDisplayName`, optional `contactPhotoJpegBase64` (at most 32 KiB), `startedAtEpochMilliseconds` |
 | `callCommand` | computer to phone | `callIdentifier`, `command` = `answer`, `decline`, `silenceRinger` or `replyWithMessage`, optional `messageText` |
@@ -208,7 +208,7 @@ The sender checks the plaintext limit of 65,519 bytes before it encrypts, so an 
 
 ## 7. Transfer semantics
 
-1. The sender opens a `control` session and sends `transferOffer`. The receiver answers `transferDecision`. Trusted senders can be accepted automatically when the receiver's setting allows it. When the known total size does not fit (7.6), the decision is `insufficientStorage`.
+1. The sender opens a `control` session and sends `transferOffer`. The receiver answers `transferDecision`. Trusted senders can be accepted automatically when the receiver's setting allows it. When the known total size does not fit (7.6), the decision is `insufficientStorage`. Clipboard transfers are decided by 7.11.
 2. The agreed maximum is `min(own maximum, decision maximum)` streams. The control session carries data as stream 0, and every further stream is a `transferData` session with `streamIndex` 1 to 3. The sender starts with two streams, or one when the agreed maximum is 1, and adds more only by the growth rule of 7.10. The receiver accepts any number of streams up to the agreed maximum and does not take part in the rule.
 3. The sender walks the selected items and sends `manifestBatch` messages while it walks. Sending of chunks starts before the walk is finished. `manifestComplete: true` marks the last batch.
 4. Files are split into chunks of 8,388,608 bytes. The last chunk may be shorter. A zero-byte file has one chunk of length 0 whose digest is BLAKE3 of empty input. Offsets are 64-bit: `chunkIndex * 8388608` no longer fits in 32 bits from chunk index 512.
@@ -319,6 +319,21 @@ Only the sender decides how many streams carry a transfer. The count runs from t
 4. When the rate R of the current count is known and the count is below the agreed maximum, the sender opens one more stream. If the rate of the new count is at least 1.15 times R, the stream stays and this step repeats. Otherwise, the sender gives the newest stream no new chunks, closes it gracefully after its last acknowledgement, and opens no more streams. The receiver treats that close as the normal end of the stream (7.1).
 5. A reconnect of the control session (7.3) starts the rule again from two streams. When a lost data stream reopens (7.4 step 5), the rule does not restart; only the current window is discarded.
 
+### 7.11 Clipboard transfers
+
+A transfer whose `clipboardContentKind` is `image` or `files` carries clipboard content (D-15, D-68). Sections 7 to 7.10 apply, with these rules. A transfer with `none` is an ordinary transfer.
+
+1. Offer: `manifestStreaming` is false, and `totalBytesEstimate` and `totalEntryCountEstimate` are present and exact. The totals are within section 8. An `image` offer has one item of kind `file`.
+2. Decision: the receiver answers without asking its user and never shows an incoming request. It answers `accepted` only when the sender is trusted, the receiver's clipboard sync is on, for `files` also its setting "Sync copied files", and the offer meets step 1. It answers `insufficientStorage` when the totals do not fit (7.6) and `declined` in every other case. The sender treats `declined` and `insufficientStorage` as not delivered and shows no error.
+3. Destination: the receiver's clipboard cache (D-68), never the save folder. 7.8 and 7.9 apply with the cache folder as the save folder.
+4. Enforcement: when the manifest or the received data passes the offered totals or a limit of section 8, the receiver sends `transferCancel` with reason `limitExceeded` and deletes the transfer's data.
+5. All or nothing: the receiver writes the content to its clipboard only after `transferCompleted` with `failedEntryCount` 0, and for `image` only when the file decodes as PNG or JPEG. Otherwise it deletes the transfer's data.
+6. Newest wins: when the sender has a newer clipboard item for the same receiver, it sends `transferCancel` with reason `superseded` for every unfinished clipboard transfer to that receiver.
+7. Restarts: a clipboard transfer resumes after a network loss (7.3), but not after a restart of either side. A sender that restarts sends `transferCancel` with reason `superseded` when it reaches the receiver again. A receiver that restarts deletes the data of its unfinished clipboard transfers and answers a later `transferResumeRequest` for one with `error` code `transferExpired`.
+8. The `transferIdentifier` is also the clipboard item identifier in both histories.
+
+`superseded` and `limitExceeded` are values of the `transferCancel` reason; WP-1.1 lists every reason value.
+
 ## 8. Limits and timeouts
 
 | Item | Limit |
@@ -356,6 +371,8 @@ Only the sender decides how many streams carry a transfer. The count runs from t
 | Final move retries on Windows | up to 15 seconds with backoff |
 | `entryEndBatch` and `entryCompletionBatch` | every 250 ms or every 64 entries |
 | Path depth | 128 components |
+| Clipboard transfer with `clipboardContentKind` `image` (7.11) | One file item and one entry, at most 16 MiB (16,777,216 bytes) |
+| Clipboard transfer with `clipboardContentKind` `files` (7.11) | At most 64 MiB (67,108,864 bytes) of file data and 1,000 entries, files and directories together |
 | Pairing token | 120 seconds, single use |
 | Contact photo in call events | 32 KiB |
 
@@ -375,7 +392,7 @@ Every code belongs to one recovery class in `docs/testing/TRANSFER_RELIABILITY.m
 - Keys and secrets: private keys are wiped from memory after use and never appear in errors, logs or traces. Release builds never log the handshake hash, the SAS or the pairing token. The pairing token is compared in constant time (D-06 rule 7).
 - File system: path validation and name mapping in 7.8 and 7.9. Check free space before accepting an offer and again while receiving (7.6). Never replace an existing file (7.2).
 - Privacy: Hidden sends nothing and keeps the listener closed, except while the pairing screen is open (4.6). Trusted only omits the device name. Message 2 carries no device details, so a device that only probes learns the fingerprint and nothing else (4.3). The fingerprint in beacons and in message 2 is stable and can be linked on one network. Rotating identifiers are a later improvement.
-- Clipboard: items marked sensitive by the source OS are never sent.
+- Clipboard: items marked sensitive by the source OS are never sent. Clipboard transfers are accepted only from trusted devices, within the limits of section 8, into a private cache, and never prompt the receiver's user (7.11).
 - No compression in version 1.
 
 ## 11. Conformance vectors (`docs/protocol/vectors/`)
@@ -397,6 +414,7 @@ Created in Phase 1 by `wdt-test-engineer` from this specification:
 13. Frames and handshakes with fixed keys: the exact bytes of all three handshake messages and the first transport records for given static and ephemeral keys and payloads (CROSS_LANGUAGE_NETWORKING.md).
 14. Hostile public keys (`noise/hostile-public-keys.json`, written by the architect on 2026-12-14): five canonical low-order inputs (`lowOrderKey`), seven non-canonical encodings of low-order values and three non-canonical aliases of ordinary values (`nonCanonicalKey`), one accepted control case from RFC 7748, and each input as the `e` of message 1 (responder fails at `ee` while writing message 2) and of message 2 (initiator fails at `ee` while reading message 2). WP-1.2 adds the cases that need encryption: a hostile static key inside message 2 (`es` on the initiator) and inside message 3 (`se` on the responder).
 15. Handshake limits (WP-1.2): message 1 of 31, 33 and 65,535 bytes, message 2 of 95 and 97 bytes, message 3 of 64 and 321 bytes, a transport frame of 16 bytes, a frame that arrives one byte at a time past its deadline, and tampered messages 2 and 3 (tag flip, truncation, reordering, wrong prologue), each with its expected failure kind.
+16. Clipboard transfers (WP-1.2): a valid `transferOffer` for each `clipboardContentKind`; invalid clipboard offers (`manifestStreaming: true`, a missing total, totals one past each limit, an `image` offer with two items), each with the expected `declined`; the decision table of 7.11 step 2; a manifest that passes the offered totals, with the expected `transferCancel` reason `limitExceeded`.
 
 ## 12. Later extensions (not version 1)
 
