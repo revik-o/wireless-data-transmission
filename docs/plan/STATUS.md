@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B none, E WP-0.6b, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -36,7 +36,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
 - WP-0.5d and WP-0.5d-fix done; emulator CI green (run 50883889010). Watch item: a warm run's emulator log should show "Successfully loaded snapshot". Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5`.
-- WP-0.6a committed 2026-12-22 (6569474, plus 6adc0c1 for a missed e2e file); CI: Android, Design tokens, Supply chain, Desktop Windows green; Desktop Linux red (locale leak between spec files), fix is WP-0.6a-fix in progress with the same engineer. Next: WP-0.6b (icons, lane E), then the OR-6 Android icons WP, FU-58, FU-59, FU-61; FU-60 (lane A); architect batch 5 (FU-57); researcher batch (FU-43, FU-46, FU-50, FU-55).
+- WP-0.6a and WP-0.6a-fix done; CI green on 9ae4586 (Desktop Linux, Desktop Windows, Supply chain). WP-0.6b, wdt-devops-engineer, delegated 2026-12-22, lane E (scope in the brief, includes FU-61); next: verify, code review and design review (sonnet), commit. Then the OR-6 Android icons WP, FU-58, FU-59; FU-60 (lane A, can run beside lane E only when E is idle); architect batch 5 (FU-57); researcher batch (FU-43, FU-46, FU-50, FU-55).
 - WP-0.5b committed 2026-12-21 as 7527d50, CI green on all five workflows (3 engineer rounds: findings, D-70 config, review fixes; code and security review approve). Next: watch CI, then architect batch 4 (OR-9 two phones and SMS, FU-53).
 - Architect batch 2 done 2026-12-21: 6d1ab2f (D-68 copied files sync, D-69 Windows shell, Q-47 notes, PROTOCOL `clipboardContentKind` and 7.11); plan text applied (WP-1.1, 1.2, 1.10, 3.2, 4.1 to 4.4, 5.1, H3), owner questions Q-50 to Q-52.
 - WP-0.S5b done 2026-12-21, 78bbe7d, style gate CI green. Session stopped by OR-5 rule 9 after the architect batch and WP-0.S5b.
@@ -75,7 +75,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | split | | into 0.6a (colors, dimensions, typography, fonts, staleness check) and 0.6b (icons) |
 | 0.6a | Design tokens: colors, dimensions, typography, fonts | devops | 0.5b, 0.4h, 0.5d-fix | done | see log | 2 engineer rounds (round 2 interrupted by the usage limit, resumed); code review (round 1 changes, round 2 confirmed by grep), design review approve (sonnet); about 1,730 hand-written lines accepted; new module `:design-fonts`; FU-60, FU-61 |
 | 0.6a-fix | Frontend unit tests leak a loaded locale between spec files | devops | 0.6a | done | see log | `isolate: true` for unit tests; cause predates WP-0.6a (Angular caches translated templates per worker); confirmed by diff |
-| 0.6b | Design tokens: icons for Android and Angular | devops | 0.6a | todo | | |
+| 0.6b | Design tokens: icons for Android and Angular | devops | 0.6a | in-progress | | lane E; includes FU-61; renames `:design-fonts` to `:design-resources` |
 | 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | done | d740a9f | 4 review rounds (2 approvals, then post-approval hardening and a CI-case test fix); parser in git-ignored `tools/style-gate/.python-packages`; CI green incl. the new unit test step |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
 | 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | done | b9fa1b3 | report docs/research/spike-S1-noise.md |
@@ -164,6 +164,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-22: WP-0.6a-fix CI green (run on 9ae4586). WP-0.6b delegated.
 - 2026-12-22: WP-0.6a-fix committed: unit-test file isolation fixes the order-dependent locale leak (Desktop Linux red on 6adc0c1).
 - 2026-12-22: WP-0.6a committed: `tools/design-tokens` (Style Dictionary 5.8.1, no-comment formats, 46 tests), generated dark tokens for Compose, legacy XML and SCSS, Inter and JetBrains Mono in `:design-fonts` and the desktop, `design-tokens.yml` staleness check, supply-chain scope extended. FU-60, FU-61.
 - 2026-12-21: WP-0.5d-fix committed f3dc3a2 (udevadm settle before the KVM check); emulator CI green on both flavors.
