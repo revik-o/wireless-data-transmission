@@ -181,6 +181,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-22: architect batch 7 committed (D-73 owner answers, D-75 Accepted, D-55 done by WP-0.8f, PROTOCOL: unknown capability strings ignored and section 12 SMS reply extension; netem local only in ARCHITECTURE); MASTER_PLAN amendment for Q-56 to Q-62; FU-71 D-55 note and FU-73 done. WP-0.7b-fix2 CI green (run 50971001014: netem `localOnly`, FAT32 4 GiB expectedFailure with fault evidence). Open: `spikes/README.md` should point to D-75 (lane A or B, small, with the next spike-touching WP).
 - 2026-12-22: WP-0.7b-fix2 committed: netem scenarios local only (Q-37), `localOnly` in CI; owner runs `python3 tools/transfer-lab/transfer_lab.py run --suite netem` before each promotion.
 - 2026-12-22: owner answered Q-56 to Q-62 (all defaults except Q-62: no CODEOWNERS; Q-57 reply wanted after v2.0); FU-73.
 - 2026-12-22: WP-0.7b-fix committed: netem without `seed` support runs unseeded (report says so) instead of skipping.

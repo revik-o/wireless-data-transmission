@@ -43,7 +43,7 @@ Tags on work packages decide the review gates: `security` adds the security revi
 
 Exit: both platforms build in CI, the style gate runs in CI, version baseline written, every spike answered, the reliability lab runs its smoke scenario in CI, and decisions updated by the architect.
 
-WP-0.1 and WP-0.2 can run in parallel. Spike code lives in `spikes/<id>/`, is excluded from the style gate, and is deleted after the decision, or rewritten to the rules if it is promoted into a real module.
+WP-0.1 and WP-0.2 can run in parallel. Spike code lives in `spikes/<id>/`, is excluded from the style gate, and is deleted by the work package that replaces its last use (D-75, owner answer Q-59), or rewritten to the rules if it is promoted into a real module.
 
 **WP-0.1 Repository restructure.** Owner: devops.
 - Remove `Android/` and `Windows/` from this branch. They stay in history and under tag `WDT-v2.0.0-dev`.
@@ -543,3 +543,9 @@ Applied on top of the work package text above; the brief of each listed WP must 
 - WP-8.4: the desktop entry name and installer codes follow D-60. (confirmed by the owner, Q-39)
 - The D-35 retention-time WP adds `SystemUptimeClock` to `wdt-platform-clock` with its "Unsafe code" row.
 
+## Amendments from owner answers Q-56 to Q-62 (2026-12-22)
+
+- Spikes: each `spikes/<id>/` folder is deleted by the WP that replaces its last use (D-75 accepted, Q-59). The reliability lab keeps driving the S3 peer until the production engine replaces it (WP-1.12); the Windows shell check keeps S5 until WP-5.x.
+- Phone alerts (D-73): history in memory only (Q-56); the four per-computer switches on the phone, off by default (Q-58); the Android 17 one-time-code hold is accepted and the computer shows a short note (Q-61).
+- After v2.0: replying to an incoming SMS from the computer (Q-57: "No for now, but in future yes"). PROTOCOL.md section 12 describes how a later version adds it; v2.0 ignores unknown capability strings.
+- No CODEOWNERS file (Q-62).
