@@ -1,4 +1,4 @@
-package com.revik.wdt.legacy
+package com.revik.wdt.uilegacy
 
 import android.view.View
 import android.widget.TextView

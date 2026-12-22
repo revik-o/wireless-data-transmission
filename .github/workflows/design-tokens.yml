@@ -11,14 +11,14 @@ on:
       - desktop/frontend/src/design-tokens.scss
       - desktop/frontend/src/design-fonts.scss
       - desktop/frontend/src/fonts/**
-      - android/ui-modern/src/main/kotlin/com/revik/wdt/modern/designsystem/WdtDesignTokens.kt
+      - android/ui-modern/src/main/kotlin/com/revik/wdt/uimodern/designsystem/WdtDesignTokens.kt
       - android/ui-modern/src/main/res/values/design_tokens_colors.xml
       - android/ui-legacy/src/main/res/values/design_tokens_*.xml
       - android/ui-legacy/src/main/res/values-v21/design_tokens_*.xml
       - android/design-resources/src/main/res/font/**
       - android/design-resources/src/main/res/drawable/icon_*.xml
       - android/design-resources/src/main/res/values/design_resources_icons.xml
-      - android/ui-modern/src/main/kotlin/com/revik/wdt/modern/designsystem/WdtIcons.kt
+      - android/ui-modern/src/main/kotlin/com/revik/wdt/uimodern/designsystem/WdtIcons.kt
       - desktop/frontend/src/app/design-system/icon-paths.ts
       - .github/workflows/design-tokens.yml
   pull_request:
@@ -31,14 +31,14 @@ on:
       - desktop/frontend/src/design-tokens.scss
       - desktop/frontend/src/design-fonts.scss
       - desktop/frontend/src/fonts/**
-      - android/ui-modern/src/main/kotlin/com/revik/wdt/modern/designsystem/WdtDesignTokens.kt
+      - android/ui-modern/src/main/kotlin/com/revik/wdt/uimodern/designsystem/WdtDesignTokens.kt
       - android/ui-modern/src/main/res/values/design_tokens_colors.xml
       - android/ui-legacy/src/main/res/values/design_tokens_*.xml
       - android/ui-legacy/src/main/res/values-v21/design_tokens_*.xml
       - android/design-resources/src/main/res/font/**
       - android/design-resources/src/main/res/drawable/icon_*.xml
       - android/design-resources/src/main/res/values/design_resources_icons.xml
-      - android/ui-modern/src/main/kotlin/com/revik/wdt/modern/designsystem/WdtIcons.kt
+      - android/ui-modern/src/main/kotlin/com/revik/wdt/uimodern/designsystem/WdtIcons.kt
       - desktop/frontend/src/app/design-system/icon-paths.ts
       - .github/workflows/design-tokens.yml
   workflow_dispatch:

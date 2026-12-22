@@ -1,4 +1,4 @@
-package com.revik.wdt.interop
+package com.revik.wdt.interoptests
 
 import com.revik.wdt.jvmpeer.JvmPeerCommandLine
 import java.io.ByteArrayOutputStream

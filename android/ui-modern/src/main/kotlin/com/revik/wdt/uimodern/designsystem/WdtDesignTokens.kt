@@ -1,4 +1,4 @@
-package com.revik.wdt.modern.designsystem
+package com.revik.wdt.uimodern.designsystem
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.graphics.Color

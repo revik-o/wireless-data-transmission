@@ -1,4 +1,4 @@
-package com.revik.wdt.legacy
+package com.revik.wdt.uilegacy
 
 import android.os.Bundle
 import android.view.ViewGroup

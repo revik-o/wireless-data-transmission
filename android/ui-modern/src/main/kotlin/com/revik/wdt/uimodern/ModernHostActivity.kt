@@ -1,4 +1,4 @@
-package com.revik.wdt.modern
+package com.revik.wdt.uimodern
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

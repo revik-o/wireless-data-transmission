@@ -1,10 +1,10 @@
 import { formatKotlinColor } from '../color.mjs';
+import { DESIGN_SYSTEM_PACKAGE } from '../design-system-package.mjs';
 import { findFontFamily } from '../font-catalog.mjs';
 import { formatKotlinFloat, formatKotlinScaledNumber } from '../measure.mjs';
 import { buildTokenModel, findScope, listMemberWords } from '../token-model.mjs';
 import { toCamelCase, toSnakeCase } from '../words.mjs';
 
-const PACKAGE_NAME = 'com.revik.wdt.modern.designsystem';
 const OBJECT_NAME = 'WdtDesignTokens';
 const INDENT = '    ';
 const CONSTANT_KINDS = new Set(['duration', 'number']);
@@ -131,7 +131,7 @@ export function renderComposeTokenObject(tokens) {
   );
   const body = renderedGroups.flatMap((lines, index) => (index === 0 ? lines : ['', ...lines]));
   return [
-    `package ${PACKAGE_NAME}`,
+    `package ${DESIGN_SYSTEM_PACKAGE}`,
     '',
     ...IMPORTS.map((importName) => `import ${importName}`),
     '',

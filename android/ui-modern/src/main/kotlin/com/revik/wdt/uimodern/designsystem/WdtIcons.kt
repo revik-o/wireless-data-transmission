@@ -1,4 +1,4 @@
-package com.revik.wdt.modern.designsystem
+package com.revik.wdt.uimodern.designsystem
 
 import androidx.annotation.DrawableRes
 import com.revik.wdt.designresources.R

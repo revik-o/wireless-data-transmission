@@ -1,3 +1,4 @@
+import { DESIGN_SYSTEM_PACKAGE } from '../design-system-package.mjs';
 import { expandIconWords } from '../icons/expand-icon-words.mjs';
 import { toCamelCase } from '../words.mjs';
 import { toDrawableName } from './android-icon-drawables.mjs';
@@ -33,7 +34,7 @@ const HARD_KEYWORDS = new Set([
   'while',
 ]);
 
-export const ICON_ACCESSOR_PACKAGE = 'com.revik.wdt.modern.designsystem';
+export const ICON_ACCESSOR_PACKAGE = DESIGN_SYSTEM_PACKAGE;
 export const ICON_ACCESSOR_OBJECT = 'WdtIcons';
 
 function toMemberName(icon) {

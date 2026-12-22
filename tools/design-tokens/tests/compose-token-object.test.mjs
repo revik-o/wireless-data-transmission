@@ -6,7 +6,7 @@ import { fixtureTokens } from './fixture-tokens.mjs';
 const source = renderComposeTokenObject(fixtureTokens);
 
 test('declares one object in the design system package', () => {
-  assert.ok(source.startsWith('package com.revik.wdt.modern.designsystem\n'));
+  assert.ok(source.startsWith('package com.revik.wdt.uimodern.designsystem\n'));
   assert.match(source, /\nobject WdtDesignTokens \{\n/);
 });
 

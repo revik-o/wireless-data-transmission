@@ -1,4 +1,4 @@
-package com.revik.wdt.modern
+package com.revik.wdt.uimodern
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed

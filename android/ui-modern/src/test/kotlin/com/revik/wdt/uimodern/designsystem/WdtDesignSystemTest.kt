@@ -1,4 +1,4 @@
-package com.revik.wdt.modern.designsystem
+package com.revik.wdt.uimodern.designsystem
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp

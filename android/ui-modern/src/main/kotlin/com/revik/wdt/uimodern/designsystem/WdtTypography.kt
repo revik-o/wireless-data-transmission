@@ -1,4 +1,4 @@
-package com.revik.wdt.modern.designsystem
+package com.revik.wdt.uimodern.designsystem
 
 import androidx.compose.material3.Typography
 

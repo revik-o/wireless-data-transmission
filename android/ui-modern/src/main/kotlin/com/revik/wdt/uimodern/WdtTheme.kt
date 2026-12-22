@@ -1,12 +1,12 @@
-package com.revik.wdt.modern
+package com.revik.wdt.uimodern
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.revik.wdt.modern.designsystem.WdtColorScheme
-import com.revik.wdt.modern.designsystem.WdtTypography
+import com.revik.wdt.uimodern.designsystem.WdtColorScheme
+import com.revik.wdt.uimodern.designsystem.WdtTypography
 
 @Composable
 fun WdtTheme(content: @Composable () -> Unit) {

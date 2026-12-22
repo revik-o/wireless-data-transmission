@@ -20,7 +20,7 @@ class LegacyHomeStatusUpdateTest {
     @Test
     fun `rendered session status changes after a new status is reported`() {
         val launcherActivity = Robolectric.buildActivity(LauncherActivity::class.java).setup().get()
-        val sessionStatusView = launcherActivity.findViewById<TextView>(com.revik.wdt.legacy.R.id.home_session_status)
+        val sessionStatusView = launcherActivity.findViewById<TextView>(com.revik.wdt.uilegacy.R.id.home_session_status)
         assertEquals("Session idle", sessionStatusView.text.toString())
 
         applicationGraph.currentSessionStatus.report(SessionStatus.Connecting(peerName = "Laptop"))

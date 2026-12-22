@@ -1,4 +1,4 @@
-package com.revik.wdt.modern
+package com.revik.wdt.uimodern
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

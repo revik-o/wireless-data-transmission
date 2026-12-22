@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { DESIGN_SYSTEM_DIRECTORY } from './design-system-package.mjs';
 
 export const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -15,7 +16,7 @@ const relativeOutputTargets = [
   },
   {
     name: 'android-modern',
-    buildPath: 'android/ui-modern/src/main/kotlin/com/revik/wdt/modern/designsystem/',
+    buildPath: DESIGN_SYSTEM_DIRECTORY,
     files: [{ destination: 'WdtDesignTokens.kt', format: 'wdt/compose/token-object' }],
   },
   {

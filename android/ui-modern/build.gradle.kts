@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.revik.wdt.modern"
+    namespace = "com.revik.wdt.uimodern"
     defaultConfig {
         minSdk = 24
     }

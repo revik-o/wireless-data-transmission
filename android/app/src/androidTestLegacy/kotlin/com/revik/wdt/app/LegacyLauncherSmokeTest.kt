@@ -4,10 +4,10 @@ import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.revik.wdt.legacy.R
 import com.revik.wdt.protocol.ProtocolVersion
 import com.revik.wdt.session.SessionStatus
 import com.revik.wdt.session.SessionStatusDescriber
+import com.revik.wdt.uilegacy.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

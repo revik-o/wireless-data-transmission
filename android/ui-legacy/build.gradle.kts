@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.revik.wdt.legacy"
+    namespace = "com.revik.wdt.uilegacy"
 }
 
 dependencies {
