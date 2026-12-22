@@ -33,21 +33,12 @@ impl RegularFileOpening {
 
 #[cfg(test)]
 mod tests {
-    use std::path::PathBuf;
-
     use super::RegularFileOpening;
-
-    fn empty_directory(name: &str) -> PathBuf {
-        let directory = std::env::temp_dir().join(format!("wdt-regular-open-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&directory);
-        std::fs::create_dir_all(&directory).unwrap();
-        directory
-    }
 
     #[test]
     fn a_regular_file_opens_for_reading_and_truncation() {
-        let directory = empty_directory("regular");
-        let path = directory.join("file.txt");
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("file.txt");
         std::fs::write(&path, "content").unwrap();
 
         RegularFileOpening::for_reading(&path).unwrap();
@@ -59,9 +50,9 @@ mod tests {
 
     #[test]
     fn a_missing_path_is_an_ordinary_not_found_failure() {
-        let directory = empty_directory("missing");
+        let directory = tempfile::tempdir().unwrap();
 
-        let failure = RegularFileOpening::for_reading(&directory.join("absent")).unwrap_err();
+        let failure = RegularFileOpening::for_reading(&directory.path().join("absent")).unwrap_err();
 
         assert_eq!(failure.kind(), std::io::ErrorKind::NotFound);
         assert!(!RegularFileOpening::is_refusal(&failure));
@@ -69,19 +60,19 @@ mod tests {
 
     #[test]
     fn a_directory_is_refused() {
-        let directory = empty_directory("directory");
+        let directory = tempfile::tempdir().unwrap();
 
-        assert!(RegularFileOpening::for_reading(&directory).is_err());
-        assert!(RegularFileOpening::for_truncation(&directory).is_err());
+        assert!(RegularFileOpening::for_reading(directory.path()).is_err());
+        assert!(RegularFileOpening::for_truncation(directory.path()).is_err());
     }
 
     #[cfg(target_os = "linux")]
     #[test]
     fn a_symbolic_link_is_refused_for_reading_and_truncation_and_its_target_stays_untouched() {
-        let directory = empty_directory("link");
-        let target = directory.join("target.txt");
+        let directory = tempfile::tempdir().unwrap();
+        let target = directory.path().join("target.txt");
         std::fs::write(&target, "precious").unwrap();
-        let link = directory.join("link.txt");
+        let link = directory.path().join("link.txt");
         std::os::unix::fs::symlink(&target, &link).unwrap();
 
         assert!(RegularFileOpening::for_reading(&link).is_err());
@@ -93,8 +84,8 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn a_pipe_is_refused_without_blocking_and_a_pipe_with_no_reader_does_not_block_truncation() {
-        let directory = empty_directory("pipe");
-        let path = directory.join("pipe");
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("pipe");
         assert!(
             std::process::Command::new("mkfifo")
                 .arg(&path)

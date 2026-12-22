@@ -1,8 +1,7 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrowserFakeIpcTransport } from '../bridge/browser-fake-ipc-transport';
-import { ipcCommandNames } from '../bridge/ipc-command-names';
-import { ipcEventNames } from '../bridge/ipc-event-names';
+import { ipcCommandNames, ipcEventNames } from '../bridge/generated/ipc-contract';
 import { ipcTransportToken } from '../bridge/ipc-transport-token';
 import { PlaceholderScreen } from './placeholder-screen';
 

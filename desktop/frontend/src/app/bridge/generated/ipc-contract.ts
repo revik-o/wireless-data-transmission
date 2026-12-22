@@ -53,3 +53,19 @@ export type TransferSummary = {
 	itemCount: number,
 	totalBytes: number,
 };
+
+export const ipcCommandNames = {
+	getApplicationInformation: "get_application_information",
+	getBackendReadiness: "get_backend_readiness",
+	reportContentSecurityPolicyViolation: "report_content_security_policy_violation",
+	reportFirstContentfulPaint: "report_first_contentful_paint",
+	reportFrontendStartupFailure: "report_frontend_startup_failure",
+	reportFrontendStartupMark: "report_frontend_startup_mark",
+	sendFiles: "send_files",
+	watchTransferProgress: "watch_transfer_progress",
+} as const;
+
+export const ipcEventNames = {
+	backendReadinessChanged: "backend-readiness-changed",
+	transferStateChanged: "transfer-state-changed",
+} as const;

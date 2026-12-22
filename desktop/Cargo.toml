@@ -37,6 +37,7 @@ tauri = "=2.13.1"
 tauri-build = "=2.8.1"
 tauri-plugin-dialog = "2.9.0"
 tauri-plugin-single-instance = "2.5.5"
+tempfile = "3.27.0"
 thiserror = "2.0.21"
 tokio = "1.54.2"
 tokio-stream = { version = "0.1.19", features = ["sync"] }

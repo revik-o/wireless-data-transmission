@@ -60,46 +60,10 @@ impl ApplicationState {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
-
-    use super::ApplicationState;
-    use crate::application_origin::PROTOCOL_ORIGIN_URL;
-    use crate::{IpcCommandNames, ManualMonotonicClock, StartupMark, StartupMarks};
-    use serde_json::{Value, json};
-    use tauri::ipc::{CallbackFn, InvokeBody};
-    use tauri::test::{MockRuntime, get_ipc_response, mock_builder, mock_context, noop_assets};
-    use tauri::webview::InvokeRequest;
-    use tauri::{WebviewUrl, WebviewWindow, WebviewWindowBuilder};
-    use wdt_ipc_contract::{ApplicationInformation, ApplicationPlatform, BackendReadiness};
-
-    fn application_with_window() -> (ApplicationState, tauri::App<MockRuntime>, WebviewWindow<MockRuntime>) {
-        let clock = Arc::new(ManualMonotonicClock::starting_at(2_000_000_000));
-        let state = ApplicationState::new(Arc::new(StartupMarks::in_memory(clock)));
-        let application = state
-            .install_into(mock_builder())
-            .build(mock_context(noop_assets()))
-            .unwrap();
-        let window = WebviewWindowBuilder::new(&application, "main", WebviewUrl::default())
-            .build()
-            .unwrap();
-        (state, application, window)
-    }
-
-    fn invoke(window: &WebviewWindow<MockRuntime>, command: &str, body: Value) -> Result<Value, Value> {
-        get_ipc_response(
-            window,
-            InvokeRequest {
-                cmd: command.to_owned(),
-                callback: CallbackFn(0),
-                error: CallbackFn(1),
-                url: PROTOCOL_ORIGIN_URL.parse().unwrap(),
-                body: InvokeBody::Json(body),
-                headers: tauri::http::HeaderMap::default(),
-                invoke_key: tauri::test::INVOKE_KEY.to_string(),
-            },
-        )
-        .map(|response| response.deserialize::<Value>().unwrap())
-    }
+    use crate::StartupMark;
+    use crate::ipc_command_probe::{application_with_window, invoke};
+    use serde_json::json;
+    use wdt_ipc_contract::{ApplicationInformation, ApplicationPlatform, BackendReadiness, IpcCommandNames};
 
     #[test]
     fn the_application_information_command_round_trips_a_typed_result() {
@@ -109,14 +73,7 @@ mod tests {
 
         let information: ApplicationInformation = serde_json::from_value(response).unwrap();
         assert_eq!(information.version(), "2.0.0");
-        assert_eq!(
-            information.platform(),
-            if cfg!(target_os = "windows") {
-                ApplicationPlatform::Windows
-            } else {
-                ApplicationPlatform::Linux
-            }
-        );
+        assert_eq!(information.platform(), ApplicationPlatform::current());
     }
 
     #[test]
@@ -223,12 +180,5 @@ mod tests {
         );
 
         assert!(outcome.is_err());
-    }
-
-    #[test]
-    fn an_unregistered_command_is_rejected() {
-        let (_state, _application, window) = application_with_window();
-
-        assert!(invoke(&window, "send_files", json!({})).is_err());
     }
 }

@@ -4,7 +4,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { clearTranslations } from '@angular/localize';
 import { ApplicationRoot } from './application-root';
 import { BrowserFakeIpcTransport } from './bridge/browser-fake-ipc-transport';
-import { ipcCommandNames } from './bridge/ipc-command-names';
+import { ipcCommandNames } from './bridge/generated/ipc-contract';
 import { ipcTransportToken } from './bridge/ipc-transport-token';
 import { createApplicationConfiguration } from './create-application-configuration';
 import { PlaceholderScreen } from './placeholder/placeholder-screen';

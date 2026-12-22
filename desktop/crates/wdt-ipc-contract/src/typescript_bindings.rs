@@ -5,7 +5,7 @@ use specta_typescript::{Exporter, Typescript};
 
 use crate::{
     ApplicationInformation, BackendReadiness, CommandFailure, ContentSecurityPolicyViolationReport, ContractError,
-    FirstContentfulPaintReport, FrontendStartupFailureReport, FrontendStartupMark, SendFilesRequest,
+    FirstContentfulPaintReport, FrontendStartupFailureReport, FrontendStartupMark, IpcNameConstants, SendFilesRequest,
     TransferProgressMessage, TransferState, TransferStateChanged, TransferSummary,
 };
 
@@ -33,7 +33,8 @@ impl TypescriptBindings {
             .register::<TransferState>()
             .register::<TransferProgressMessage>();
         let exporter: Exporter = Typescript::default().into();
-        Ok(exporter.framework_prelude("").export(&types, specta_serde::Format)?)
+        let exported_types = exporter.framework_prelude("").export(&types, specta_serde::Format)?;
+        Ok(format!("{exported_types}\n{}", IpcNameConstants::render()))
     }
 
     pub fn write_committed_file() -> Result<(), ContractError> {

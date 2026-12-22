@@ -212,12 +212,6 @@ mod tests {
         }
     }
 
-    fn trace_path(name: &str) -> PathBuf {
-        let path = std::env::temp_dir().join(format!("wdt-trace-{name}-{}.jsonl", std::process::id()));
-        let _ = std::fs::remove_file(&path);
-        path
-    }
-
     fn marks_at(nanoseconds: u64) -> (StartupMarks, Arc<ManualMonotonicClock>) {
         let clock = Arc::new(ManualMonotonicClock::starting_at(nanoseconds));
         (StartupMarks::in_memory(clock.clone()), clock)
@@ -244,7 +238,8 @@ mod tests {
 
     #[test]
     fn an_attached_trace_file_receives_the_earlier_marks_first_and_then_every_new_mark() {
-        let path = trace_path("lines");
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("trace.jsonl");
         let (marks, clock) = marks_at(7);
         marks.record(StartupMark::ProcessEntered);
 
@@ -280,9 +275,10 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_symbolic_link_as_trace_path_is_refused_and_its_target_stays_unwritten() {
-        let path = trace_path("link-target");
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("target.jsonl");
         std::fs::write(&path, "precious").unwrap();
-        let link = trace_path("link");
+        let link = directory.path().join("link.jsonl");
         std::os::unix::fs::symlink(&path, &link).unwrap();
         let (marks, _clock) = marks_at(1);
 
@@ -291,7 +287,6 @@ mod tests {
 
         assert!(outcome.is_err());
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "precious");
-        let _ = std::fs::remove_file(&link);
     }
 
     #[test]
@@ -311,7 +306,8 @@ mod tests {
 
     #[test]
     fn a_policy_violation_is_written_with_its_directive_and_blocked_resource() {
-        let path = trace_path("violation");
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("trace.jsonl");
         let (marks, _clock) = marks_at(5);
         marks.attach_trace_file(&path).unwrap();
 
@@ -329,7 +325,8 @@ mod tests {
 
     #[test]
     fn the_trace_keeps_at_most_the_maximum_number_of_entries_and_counts_the_rest() {
-        let path = trace_path("cap");
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("trace.jsonl");
         let (marks, _clock) = marks_at(1);
         marks.attach_trace_file(&path).unwrap();
 

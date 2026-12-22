@@ -1,5 +1,5 @@
 import { RecordingIpcTransport } from '../../testing/recording-ipc-transport';
-import { ipcCommandNames } from '../bridge/ipc-command-names';
+import { ipcCommandNames } from '../bridge/generated/ipc-contract';
 import { StartupReporter } from './startup-reporter';
 
 describe('StartupReporter', () => {

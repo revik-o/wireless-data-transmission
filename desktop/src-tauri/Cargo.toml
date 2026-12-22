@@ -20,6 +20,7 @@ path = "src/main.rs"
 
 [build-dependencies]
 tauri-build.workspace = true
+wdt-ipc-contract.workspace = true
 
 [dependencies]
 bon.workspace = true
@@ -46,5 +47,6 @@ rustix = { workspace = true, features = ["fs"] }
 windows-sys = { workspace = true, features = ["Win32_Storage_FileSystem"] }
 
 [dev-dependencies]
+tempfile.workspace = true
 tauri = { workspace = true, features = ["test"] }
 tokio = { workspace = true, features = ["macros", "rt", "test-util", "time"] }

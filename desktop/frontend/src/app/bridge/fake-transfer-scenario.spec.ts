@@ -1,9 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { BrowserFakeIpcTransport } from './browser-fake-ipc-transport';
 import { FakeTransferScenario } from './fake-transfer-scenario';
-import { TransferState, TransferSummary } from './generated/ipc-contract';
-import { ipcCommandNames } from './ipc-command-names';
-import { ipcEventNames } from './ipc-event-names';
+import {
+  TransferState,
+  TransferSummary,
+  ipcCommandNames,
+  ipcEventNames,
+} from './generated/ipc-contract';
 
 describe('FakeTransferScenario', () => {
   test('send_files answers with a summary of the requested files and publishes the states in order', async () => {

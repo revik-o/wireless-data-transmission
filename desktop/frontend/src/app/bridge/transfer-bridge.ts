@@ -7,10 +7,10 @@ import {
   TransferState,
   TransferStateChanged,
   TransferSummary,
+  ipcCommandNames,
+  ipcEventNames,
 } from './generated/ipc-contract';
-import { ipcCommandNames } from './ipc-command-names';
 import { IpcError } from './ipc-error';
-import { ipcEventNames } from './ipc-event-names';
 import { ipcTransportToken } from './ipc-transport-token';
 import { SendFilesState } from './send-files-state';
 

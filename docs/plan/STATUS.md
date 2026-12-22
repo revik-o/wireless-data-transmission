@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B WP-0.8c, E none, docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -36,7 +36,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
 - WP-0.5d and WP-0.5d-fix done; emulator CI green (run 50883889010). Watch item: a warm run's emulator log should show "Successfully loaded snapshot". Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5`.
-- Phase 0 exit recorded 2026-12-22 (docs/plan/reviews/PHASE-0-EXIT.md): drift check d917edf (proposed D-75; Q-59, Q-60 with defaults), whole-phase code review (no bug, 13 findings), reliability criterion met (WP-0.7a2, run 50949808830), dependency scan 162018a. Phase 0 follow-ups WP-0.8a to 0.8g and WP-0.7b run alongside early Phase 1. Next: WP-0.8c (lane B, rust) and WP-0.8g (lane A), then lane E 0.8e (dependency refresh), 0.8a, 0.8b, 0.8d, 0.8f; WP-1.1 (architect, protocol final; Q-57 default applies); researcher batch (FU-46, FU-50, FU-55, turmoil and coroutines-test evaluation). Watch item: LegacyBundledFontsTest hang on API 19, if it recurs keep traces. Rule: every change to `tools/package-check/release-policy.json` or `release_policy.py` gets a security review. Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, `~/.cache/wp06c-avd/`, `~/.cache/fu60-avd`, `~/.cache/fu60-tmp`, `/tmp/claude-1001/s/814461128545/scratchpad/avd/`.
+- Phase 0 exit recorded 2026-12-22 (docs/plan/reviews/PHASE-0-EXIT.md): drift check d917edf (proposed D-75; Q-59, Q-60 with defaults), whole-phase code review (no bug, 13 findings), reliability criterion met (WP-0.7a2, run 50949808830), dependency scan 162018a. Phase 0 follow-ups WP-0.8a to 0.8g and WP-0.7b run alongside early Phase 1. WP-0.8c committed (watch Supply chain for cargo deny). Next: WP-0.8g (lane A), then lane E 0.8e (dependency refresh), 0.8a, 0.8b, 0.8d, 0.8f; WP-1.1 (architect, protocol final; Q-57 default applies); researcher batch (FU-46, FU-50, FU-55, turmoil and coroutines-test evaluation). Watch item: LegacyBundledFontsTest hang on API 19, if it recurs keep traces. Rule: every change to `tools/package-check/release-policy.json` or `release_policy.py` gets a security review. Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, `~/.cache/wp06c-avd/`, `~/.cache/fu60-avd`, `~/.cache/fu60-tmp`, `/tmp/claude-1001/s/814461128545/scratchpad/avd/`.
 - WP-0.5b committed 2026-12-21 as 7527d50, CI green on all five workflows (3 engineer rounds: findings, D-70 config, review fixes; code and security review approve). Next: watch CI, then architect batch 4 (OR-9 two phones and SMS, FU-53).
 - Architect batch 2 done 2026-12-21: 6d1ab2f (D-68 copied files sync, D-69 Windows shell, Q-47 notes, PROTOCOL `clipboardContentKind` and 7.11); plan text applied (WP-1.1, 1.2, 1.10, 3.2, 4.1 to 4.4, 5.1, H3), owner questions Q-50 to Q-52.
 - WP-0.S5b done 2026-12-21, 78bbe7d, style gate CI green. Session stopped by OR-5 rule 9 after the architect batch and WP-0.S5b.
@@ -86,7 +86,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.7a2 | Reliability lab: rootless namespaces, Toxiproxy, runner, I1 to I6 checker, schemas, smoke scenario in CI | test | 0.7a | done | see log | code review round 1 changes (vacuous I3 pass, SIGTERM orphans, tests), round 2 confirmed by the orchestrator's own run; the Phase 0 exit criterion |
 | 0.8a | Phase 0 cleanup: Python tool helpers and performance-lab tests in CI (D1, X2, CI part of S1) | devops | 0 exit | todo | | whole-phase review |
 | 0.8b | Phase 0 cleanup: composite CI actions (rust, tauri-cli, gradle), license and permission consistency test (D2, D3) | devops | 0 exit | todo | | whole-phase review |
-| 0.8c | Phase 0 cleanup: IPC names from wdt-ipc-contract, one platform enum, test temp dirs, dead resize-border code (D4, D5, X1, X3) | rust | 0 exit | in-progress | | whole-phase review; lane B |
+| 0.8c | Phase 0 cleanup: IPC names from wdt-ipc-contract, one platform enum, test temp dirs, dead resize-border code (D4, D5, X1, X3) | rust | 0 exit | done | see log | code review approve (sonnet), follow-ups confirmed by grep; `get_application_information` kept, provisional for WP-3.1 |
 | 0.8d | Phase 0 cleanup: design token colors generated once into :design-resources (D6) | devops | 0 exit | todo | | whole-phase review |
 | 0.8e | Dependency refresh: 14 updates, npm 12, try Gradle 9.9.4, pin rows G5 | devops | 0 exit | todo | | researcher scan 162018a |
 | 0.8f | Android release builds with R8, unsigned release APKs in CI, legacy single-dex check (D-55, FU-64) | devops | 0 exit | todo | | drift check |
@@ -178,6 +178,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-22: WP-0.8c committed: IPC command and event names generated from `wdt-ipc-contract` with coverage tests (provisional: `send_files`, `transfer-state-changed` for WP-3.2; `get_application_information` caller for WP-3.1), one `ApplicationPlatform`, `tempfile` test dirs, dead resize-border code removed.
 - 2026-12-22: Phase 0 exit recorded: drift check (d917edf, proposed D-75, Q-59, Q-60), whole-phase code review (no bug; WP-0.8a to 0.8d), reliability criterion met, dependency refresh WP-0.8e planned; release build WP-0.8f, package rename WP-0.8g.
 - 2026-12-22: WP-0.7a2 committed: reliability lab foundation (namespaces, Toxiproxy, runner, I1 to I6 checker, trace and scenario schemas, smoke scenario and resume-disabled self-test in CI).
 - 2026-12-22: WP-0.7a committed: S3 prototype resume and trace writing; a parallel-only race (terminal event not last) found by the orchestrator and fixed at the source.

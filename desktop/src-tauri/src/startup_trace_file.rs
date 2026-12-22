@@ -30,21 +30,12 @@ impl StartupTraceFile {
 
 #[cfg(test)]
 mod tests {
-    use std::path::PathBuf;
-
     use super::StartupTraceFile;
-
-    fn empty_directory(name: &str) -> PathBuf {
-        let directory = std::env::temp_dir().join(format!("wdt-trace-file-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&directory);
-        std::fs::create_dir_all(&directory).unwrap();
-        directory
-    }
 
     #[test]
     fn a_missing_path_is_created() {
-        let directory = empty_directory("create");
-        let path = directory.join("trace.jsonl");
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("trace.jsonl");
 
         StartupTraceFile::open(&path).unwrap();
 
@@ -53,8 +44,8 @@ mod tests {
 
     #[test]
     fn an_existing_regular_file_is_truncated() {
-        let directory = empty_directory("truncate");
-        let path = directory.join("trace.jsonl");
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("trace.jsonl");
         std::fs::write(&path, "old content").unwrap();
 
         StartupTraceFile::open(&path).unwrap();
@@ -65,10 +56,10 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_symbolic_link_is_refused_and_its_target_stays_untouched() {
-        let directory = empty_directory("symlink");
-        let target = directory.join("target.txt");
+        let directory = tempfile::tempdir().unwrap();
+        let target = directory.path().join("target.txt");
         std::fs::write(&target, "precious").unwrap();
-        let link = directory.join("trace.jsonl");
+        let link = directory.path().join("trace.jsonl");
         std::os::unix::fs::symlink(&target, &link).unwrap();
 
         let outcome = StartupTraceFile::open(&link);
@@ -80,9 +71,9 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_dangling_symbolic_link_is_refused_and_nothing_is_created_behind_the_link() {
-        let directory = empty_directory("dangling");
-        let target = directory.join("not-created.txt");
-        let link = directory.join("trace.jsonl");
+        let directory = tempfile::tempdir().unwrap();
+        let target = directory.path().join("not-created.txt");
+        let link = directory.path().join("trace.jsonl");
         std::os::unix::fs::symlink(&target, &link).unwrap();
 
         let outcome = StartupTraceFile::open(&link);
@@ -94,10 +85,10 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn a_symbolic_link_is_refused_on_windows_and_its_target_stays_untouched() {
-        let directory = empty_directory("windows-symlink");
-        let target = directory.join("target.txt");
+        let directory = tempfile::tempdir().unwrap();
+        let target = directory.path().join("target.txt");
         std::fs::write(&target, "precious").unwrap();
-        let link = directory.join("trace.jsonl");
+        let link = directory.path().join("trace.jsonl");
         if !crate::WindowsSymbolicLink::create_or_skip(&target, &link) {
             return;
         }
@@ -111,8 +102,8 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn a_pipe_is_refused_without_blocking() {
-        let directory = empty_directory("pipe");
-        let path = directory.join("trace.jsonl");
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("trace.jsonl");
         assert!(
             std::process::Command::new("mkfifo")
                 .arg(&path)
@@ -128,9 +119,9 @@ mod tests {
 
     #[test]
     fn a_directory_is_refused() {
-        let directory = empty_directory("directory");
+        let directory = tempfile::tempdir().unwrap();
 
-        let outcome = StartupTraceFile::open(&directory);
+        let outcome = StartupTraceFile::open(directory.path());
 
         assert!(outcome.is_err());
     }

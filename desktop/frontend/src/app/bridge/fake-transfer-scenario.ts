@@ -1,8 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { SendFilesRequest, TransferState, TransferSummary } from './generated/ipc-contract';
+import {
+  SendFilesRequest,
+  TransferState,
+  TransferSummary,
+  ipcCommandNames,
+  ipcEventNames,
+} from './generated/ipc-contract';
 import { BrowserFakeIpcTransport } from './browser-fake-ipc-transport';
-import { ipcCommandNames } from './ipc-command-names';
-import { ipcEventNames } from './ipc-event-names';
 
 const fakeTransferIdentifier = 'fake-transfer';
 const fakeBytesPerFile = 1_048_576;

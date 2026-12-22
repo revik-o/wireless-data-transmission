@@ -2,11 +2,12 @@ use std::path::Path;
 
 use futures::StreamExt;
 use tauri::{App, Emitter, Runtime, WebviewWindow};
+use wdt_ipc_contract::IpcEventNames;
 
 use crate::{
-    ApplicationError, ApplicationState, DebugStartupHooks, DialogStartupStallPresenter, IpcEventNames,
-    MainWindowFactory, MonitorBounds, NodeStartup, SettingsFile, StartupMark, StartupSupervisionOutcome,
-    StartupSupervisor, StartupWatchdog, WindowGeometrySaver, WindowReveal,
+    ApplicationError, ApplicationState, DebugStartupHooks, DialogStartupStallPresenter, MainWindowFactory,
+    MonitorBounds, NodeStartup, SettingsFile, StartupMark, StartupSupervisionOutcome, StartupSupervisor,
+    StartupWatchdog, WindowGeometrySaver, WindowReveal,
 };
 
 pub struct StartupSequence {
@@ -95,13 +96,14 @@ impl StartupSequence {
 
 #[cfg(test)]
 mod tests {
-    use std::path::PathBuf;
     use std::sync::mpsc;
     use std::time::Duration;
 
     use tauri::test::{mock_builder, mock_context, noop_assets};
     use tauri::{Listener, Manager};
     use wdt_ipc_contract::BackendReadiness;
+
+    use wdt_ipc_contract::IpcEventNames;
 
     use super::StartupSequence;
     use crate::{
@@ -111,16 +113,14 @@ mod tests {
 
     const WAIT: Duration = Duration::from_secs(5);
 
-    fn settings_directory(name: &str, language: LanguagePreference) -> PathBuf {
-        let directory = std::env::temp_dir().join(format!("wdt-sequence-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&directory);
-        std::fs::create_dir_all(&directory).unwrap();
+    fn settings_directory(language: LanguagePreference) -> tempfile::TempDir {
+        let directory = tempfile::tempdir().unwrap();
         let settings = ApplicationSettings {
             language,
             ..ApplicationSettings::default()
         };
         std::fs::write(
-            directory.join(SettingsFile::FILE_NAME),
+            directory.path().join(SettingsFile::FILE_NAME),
             serde_json::to_vec(&settings).unwrap(),
         )
         .unwrap();
@@ -128,7 +128,6 @@ mod tests {
     }
 
     fn started_application(
-        name: &str,
         language: LanguagePreference,
         behavior: NodeStartBehavior,
     ) -> (
@@ -143,7 +142,7 @@ mod tests {
             .build(mock_context(noop_assets()))
             .unwrap();
         let (event_sender, event_receiver) = mpsc::channel();
-        application.listen(crate::IpcEventNames::BACKEND_READINESS_CHANGED, move |event| {
+        application.listen(IpcEventNames::BACKEND_READINESS_CHANGED, move |event| {
             let _ = event_sender.send(event.payload().to_owned());
         });
         let hooks = DebugStartupHooks::builder()
@@ -151,7 +150,7 @@ mod tests {
             .watchdog_timeout(Duration::from_secs(3600))
             .build();
         StartupSequence::new(state.clone(), hooks)
-            .run(&mut application, &settings_directory(name, language), &[])
+            .run(&mut application, settings_directory(language).path(), &[])
             .unwrap();
         (application, state, event_receiver)
     }
@@ -168,7 +167,6 @@ mod tests {
     #[test]
     fn the_window_exists_with_the_saved_language_in_its_start_url_before_the_node_is_ready() {
         let (application, state, _events) = started_application(
-            "url",
             LanguagePreference::Ukrainian,
             NodeStartBehavior::DelayedBy(Duration::from_secs(3600)),
         );
@@ -205,7 +203,7 @@ mod tests {
         StartupSequence::new(state, hooks)
             .run(
                 &mut application,
-                &settings_directory("plugin-order", LanguagePreference::English),
+                settings_directory(LanguagePreference::English).path(),
                 &[],
             )
             .unwrap();
@@ -218,7 +216,7 @@ mod tests {
     #[test]
     fn a_trivial_node_reaches_ready_and_the_event_reaches_listeners() {
         let (_application, state, events) =
-            started_application("ready", LanguagePreference::English, NodeStartBehavior::Immediate);
+            started_application(LanguagePreference::English, NodeStartBehavior::Immediate);
 
         wait_for_payload(&events, "{\"type\":\"ready\"}");
 
@@ -234,7 +232,6 @@ mod tests {
     #[test]
     fn a_failing_node_reaches_failed_and_the_event_carries_the_code() {
         let (_application, state, events) = started_application(
-            "failed",
             LanguagePreference::English,
             NodeStartBehavior::FailsWith("nodeStartFailed".to_owned()),
         );

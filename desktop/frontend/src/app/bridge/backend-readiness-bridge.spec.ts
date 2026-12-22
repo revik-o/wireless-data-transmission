@@ -2,9 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Observable, Subject, throwError } from 'rxjs';
 import { BackendReadinessBridge } from './backend-readiness-bridge';
 import { BrowserFakeIpcTransport } from './browser-fake-ipc-transport';
-import { BackendReadiness } from './generated/ipc-contract';
-import { ipcCommandNames } from './ipc-command-names';
-import { ipcEventNames } from './ipc-event-names';
+import { BackendReadiness, ipcCommandNames, ipcEventNames } from './generated/ipc-contract';
 import { IpcListenSignal } from './ipc-listen-signal';
 import { ipcTransportToken } from './ipc-transport-token';
 

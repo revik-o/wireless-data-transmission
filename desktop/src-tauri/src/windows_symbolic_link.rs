@@ -27,23 +27,14 @@ impl WindowsSymbolicLink {
 
 #[cfg(test)]
 mod tests {
-    use std::path::PathBuf;
-
     use super::WindowsSymbolicLink;
-
-    fn empty_directory(name: &str) -> PathBuf {
-        let directory = std::env::temp_dir().join(format!("wdt-windows-link-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&directory);
-        std::fs::create_dir_all(&directory).unwrap();
-        directory
-    }
 
     #[test]
     fn a_created_symbolic_link_reads_through_to_its_target() {
-        let directory = empty_directory("reads-through");
-        let target = directory.join("target.txt");
+        let directory = tempfile::tempdir().unwrap();
+        let target = directory.path().join("target.txt");
         std::fs::write(&target, "content").unwrap();
-        let link = directory.join("link.txt");
+        let link = directory.path().join("link.txt");
 
         if !WindowsSymbolicLink::create_or_skip(&target, &link) {
             return;

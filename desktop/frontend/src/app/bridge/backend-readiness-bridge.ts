@@ -2,9 +2,7 @@ import { Injectable, Signal, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, from, mergeMap, of, scan } from 'rxjs';
 import { advanceBackendReadiness } from './advance-backend-readiness';
-import { BackendReadiness } from './generated/ipc-contract';
-import { ipcCommandNames } from './ipc-command-names';
-import { ipcEventNames } from './ipc-event-names';
+import { BackendReadiness, ipcCommandNames, ipcEventNames } from './generated/ipc-contract';
 import { ipcTransportToken } from './ipc-transport-token';
 
 const startingReadiness: BackendReadiness = { type: 'starting' };

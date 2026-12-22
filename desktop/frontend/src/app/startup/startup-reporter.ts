@@ -1,6 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { FrontendStartupMark } from '../bridge/generated/ipc-contract';
-import { ipcCommandNames } from '../bridge/ipc-command-names';
+import { FrontendStartupMark, ipcCommandNames } from '../bridge/generated/ipc-contract';
 import { IpcArgument, IpcTransport } from '../bridge/ipc-transport';
 
 const microsecondsPerMillisecond = 1_000;

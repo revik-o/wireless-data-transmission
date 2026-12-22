@@ -5,9 +5,9 @@ import {
   SendFilesRequest,
   TransferProgressMessage,
   TransferSummary,
+  ipcCommandNames,
+  ipcEventNames,
 } from './generated/ipc-contract';
-import { ipcCommandNames } from './ipc-command-names';
-import { ipcEventNames } from './ipc-event-names';
 import { ipcTransportToken } from './ipc-transport-token';
 import { TransferBridge } from './transfer-bridge';
 

@@ -1,18 +1,10 @@
 use wdt_ipc_contract::{ApplicationInformation, ApplicationPlatform, CommandFailure};
 
-pub fn current_platform() -> ApplicationPlatform {
-    if cfg!(target_os = "windows") {
-        ApplicationPlatform::Windows
-    } else {
-        ApplicationPlatform::Linux
-    }
-}
-
 #[tauri::command]
 pub async fn get_application_information() -> Result<ApplicationInformation, CommandFailure> {
     Ok(ApplicationInformation::new(
         env!("CARGO_PKG_VERSION").to_owned(),
-        current_platform(),
+        ApplicationPlatform::current(),
     ))
 }
 

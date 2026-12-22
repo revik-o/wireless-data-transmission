@@ -109,57 +109,48 @@ impl SettingsFile {
 
 #[cfg(test)]
 mod tests {
-    use std::path::PathBuf;
-
     use super::SettingsFile;
     use crate::{ApplicationSettings, LanguagePreference, WindowGeometry};
 
-    fn empty_directory(name: &str) -> PathBuf {
-        let directory = std::env::temp_dir().join(format!("wdt-settings-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&directory);
-        std::fs::create_dir_all(&directory).unwrap();
-        directory
-    }
-
     #[test]
     fn a_missing_file_gives_the_defaults() {
-        let directory = empty_directory("missing");
+        let directory = tempfile::tempdir().unwrap();
 
-        let settings = SettingsFile::in_directory(&directory).read();
+        let settings = SettingsFile::in_directory(directory.path()).read();
 
         assert_eq!(settings, ApplicationSettings::default());
     }
 
     #[test]
     fn a_corrupt_file_gives_the_defaults() {
-        let directory = empty_directory("corrupt");
-        std::fs::write(directory.join(SettingsFile::FILE_NAME), "{ this is not json").unwrap();
+        let directory = tempfile::tempdir().unwrap();
+        std::fs::write(directory.path().join(SettingsFile::FILE_NAME), "{ this is not json").unwrap();
 
-        let settings = SettingsFile::in_directory(&directory).read();
+        let settings = SettingsFile::in_directory(directory.path()).read();
 
         assert_eq!(settings, ApplicationSettings::default());
     }
 
     #[test]
     fn a_file_with_a_wrong_field_type_gives_the_defaults() {
-        let directory = empty_directory("wrong-type");
-        std::fs::write(directory.join(SettingsFile::FILE_NAME), "{\"language\": 7}").unwrap();
+        let directory = tempfile::tempdir().unwrap();
+        std::fs::write(directory.path().join(SettingsFile::FILE_NAME), "{\"language\": 7}").unwrap();
 
-        let settings = SettingsFile::in_directory(&directory).read();
+        let settings = SettingsFile::in_directory(directory.path()).read();
 
         assert_eq!(settings, ApplicationSettings::default());
     }
 
     #[test]
     fn an_implausible_saved_window_size_is_replaced_by_the_default_size() {
-        let directory = empty_directory("implausible");
+        let directory = tempfile::tempdir().unwrap();
         std::fs::write(
-            directory.join(SettingsFile::FILE_NAME),
+            directory.path().join(SettingsFile::FILE_NAME),
             "{\"language\": \"ukrainian\", \"window\": {\"widthLogicalPixels\": 3}}",
         )
         .unwrap();
 
-        let settings = SettingsFile::in_directory(&directory).read();
+        let settings = SettingsFile::in_directory(directory.path()).read();
 
         assert_eq!(settings.language, LanguagePreference::Ukrainian);
         assert_eq!(
@@ -170,7 +161,7 @@ mod tests {
 
     #[test]
     fn written_settings_are_read_back_unchanged() {
-        let directory = empty_directory("round-trip");
+        let directory = tempfile::tempdir().unwrap();
         let settings = ApplicationSettings {
             language: LanguagePreference::Russian,
             window: WindowGeometry::builder()
@@ -179,7 +170,7 @@ mod tests {
                 .is_maximized(true)
                 .build(),
         };
-        let file = SettingsFile::in_directory(&directory);
+        let file = SettingsFile::in_directory(directory.path());
 
         file.write_atomically(&settings).unwrap();
 
@@ -188,19 +179,20 @@ mod tests {
 
     #[test]
     fn writing_creates_the_missing_directory() {
-        let directory = empty_directory("nested").join("deeper");
+        let directory = tempfile::tempdir().unwrap();
+        let nested = directory.path().join("deeper");
 
-        SettingsFile::in_directory(&directory)
+        SettingsFile::in_directory(&nested)
             .write_atomically(&ApplicationSettings::default())
             .unwrap();
 
-        assert!(directory.join(SettingsFile::FILE_NAME).is_file());
+        assert!(nested.join(SettingsFile::FILE_NAME).is_file());
     }
 
     #[test]
     fn updating_the_window_keeps_the_language_that_the_file_holds_now() {
-        let directory = empty_directory("keeps-language");
-        let file = SettingsFile::in_directory(&directory);
+        let directory = tempfile::tempdir().unwrap();
+        let file = SettingsFile::in_directory(directory.path());
         file.write_atomically(&ApplicationSettings {
             language: LanguagePreference::English,
             window: WindowGeometry::default(),
@@ -222,8 +214,8 @@ mod tests {
 
     #[test]
     fn updating_the_language_keeps_the_window_that_the_file_holds_now() {
-        let directory = empty_directory("keeps-window");
-        let file = SettingsFile::in_directory(&directory);
+        let directory = tempfile::tempdir().unwrap();
+        let file = SettingsFile::in_directory(directory.path());
         file.update_window(|_| WindowGeometry::builder().width_logical_pixels(999).build())
             .unwrap();
 
@@ -239,40 +231,44 @@ mod tests {
 
     #[test]
     fn a_file_over_the_size_limit_gives_the_defaults() {
-        let directory = empty_directory("too-large");
+        let directory = tempfile::tempdir().unwrap();
         let padding = " ".repeat(usize::try_from(SettingsFile::MAXIMUM_BYTES).unwrap());
         std::fs::write(
-            directory.join(SettingsFile::FILE_NAME),
+            directory.path().join(SettingsFile::FILE_NAME),
             format!("{{\"language\": \"russian\"}}{padding}"),
         )
         .unwrap();
 
         assert_eq!(
-            SettingsFile::in_directory(&directory).read(),
+            SettingsFile::in_directory(directory.path()).read(),
             ApplicationSettings::default()
         );
     }
 
     #[test]
     fn a_file_exactly_at_the_size_limit_is_still_read() {
-        let directory = empty_directory("at-limit");
+        let directory = tempfile::tempdir().unwrap();
         let content = "{\"language\": \"russian\"}";
         let padding = " ".repeat(usize::try_from(SettingsFile::MAXIMUM_BYTES).unwrap() - content.len());
-        std::fs::write(directory.join(SettingsFile::FILE_NAME), format!("{content}{padding}")).unwrap();
+        std::fs::write(
+            directory.path().join(SettingsFile::FILE_NAME),
+            format!("{content}{padding}"),
+        )
+        .unwrap();
 
         assert_eq!(
-            SettingsFile::in_directory(&directory).read().language,
+            SettingsFile::in_directory(directory.path()).read().language,
             LanguagePreference::Russian
         );
     }
 
     #[test]
     fn a_directory_at_the_settings_path_gives_the_defaults() {
-        let directory = empty_directory("directory-at-path");
-        std::fs::create_dir(directory.join(SettingsFile::FILE_NAME)).unwrap();
+        let directory = tempfile::tempdir().unwrap();
+        std::fs::create_dir(directory.path().join(SettingsFile::FILE_NAME)).unwrap();
 
         assert_eq!(
-            SettingsFile::in_directory(&directory).read(),
+            SettingsFile::in_directory(directory.path()).read(),
             ApplicationSettings::default()
         );
     }
@@ -280,13 +276,13 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_pipe_at_the_settings_path_gives_the_defaults_without_blocking() {
-        let directory = empty_directory("pipe-at-path");
-        let path = directory.join(SettingsFile::FILE_NAME);
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join(SettingsFile::FILE_NAME);
         let status = std::process::Command::new("mkfifo").arg(&path).status().unwrap();
         assert!(status.success());
 
         assert_eq!(
-            SettingsFile::in_directory(&directory).read(),
+            SettingsFile::in_directory(directory.path()).read(),
             ApplicationSettings::default()
         );
     }
@@ -294,13 +290,13 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_symbolic_link_at_the_settings_path_gives_the_defaults() {
-        let directory = empty_directory("link-at-path");
-        let target = directory.join("elsewhere.json");
+        let directory = tempfile::tempdir().unwrap();
+        let target = directory.path().join("elsewhere.json");
         std::fs::write(&target, "{\"language\": \"russian\"}").unwrap();
-        std::os::unix::fs::symlink(&target, directory.join(SettingsFile::FILE_NAME)).unwrap();
+        std::os::unix::fs::symlink(&target, directory.path().join(SettingsFile::FILE_NAME)).unwrap();
 
         assert_eq!(
-            SettingsFile::in_directory(&directory).read(),
+            SettingsFile::in_directory(directory.path()).read(),
             ApplicationSettings::default()
         );
     }
@@ -308,15 +304,15 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn a_symbolic_link_at_the_settings_path_gives_the_defaults_on_windows_and_its_target_stays_untouched() {
-        let directory = empty_directory("windows-link-at-path");
-        let target = directory.join("elsewhere.json");
+        let directory = tempfile::tempdir().unwrap();
+        let target = directory.path().join("elsewhere.json");
         std::fs::write(&target, "{\"language\": \"russian\"}").unwrap();
-        if !crate::WindowsSymbolicLink::create_or_skip(&target, &directory.join(SettingsFile::FILE_NAME)) {
+        if !crate::WindowsSymbolicLink::create_or_skip(&target, &directory.path().join(SettingsFile::FILE_NAME)) {
             return;
         }
 
         assert_eq!(
-            SettingsFile::in_directory(&directory).read(),
+            SettingsFile::in_directory(directory.path()).read(),
             ApplicationSettings::default()
         );
         assert_eq!(std::fs::read_to_string(&target).unwrap(), "{\"language\": \"russian\"}");
@@ -325,10 +321,10 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_stale_temporary_symbolic_link_is_replaced_and_its_target_stays_untouched() {
-        let directory = empty_directory("temporary-link");
-        let target = directory.join("victim.txt");
+        let directory = tempfile::tempdir().unwrap();
+        let target = directory.path().join("victim.txt");
         std::fs::write(&target, "precious").unwrap();
-        let file = SettingsFile::in_directory(&directory);
+        let file = SettingsFile::in_directory(directory.path());
         std::os::unix::fs::symlink(&target, file.temporary_path()).unwrap();
 
         file.update_window(|previous| previous.with_maximized(true)).unwrap();
@@ -339,12 +335,12 @@ mod tests {
 
     #[test]
     fn no_temporary_file_stays_behind_after_a_write() {
-        let directory = empty_directory("no-leftover");
-        let file = SettingsFile::in_directory(&directory);
+        let directory = tempfile::tempdir().unwrap();
+        let file = SettingsFile::in_directory(directory.path());
 
         file.update_window(|previous| previous).unwrap();
 
-        let names: Vec<String> = std::fs::read_dir(&directory)
+        let names: Vec<String> = std::fs::read_dir(directory.path())
             .unwrap()
             .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
             .collect();

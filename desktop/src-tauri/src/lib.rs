@@ -18,8 +18,10 @@ mod display_language;
 mod frontend_report;
 mod frontend_report_state;
 pub(crate) mod frontend_startup_report_commands;
-mod ipc_command_names;
-mod ipc_event_names;
+#[cfg(test)]
+mod ipc_command_probe;
+#[cfg(test)]
+mod ipc_contract_coverage;
 mod language_preference;
 mod launch_arguments;
 mod link_refusing_open_options;
@@ -28,6 +30,8 @@ mod link_refusing_open_options_linux;
 #[cfg(target_os = "windows")]
 mod link_refusing_open_options_windows;
 mod logging;
+#[cfg(test)]
+mod main_window_capability;
 mod main_window_factory;
 #[cfg(test)]
 mod manual_monotonic_clock;
@@ -67,8 +71,6 @@ mod windows_symbolic_link;
 
 pub use application_error::ApplicationError;
 pub use application_runner::ApplicationRunner;
-pub use ipc_command_names::IpcCommandNames;
-pub use ipc_event_names::IpcEventNames;
 
 pub(crate) use application_origin::ApplicationOrigin;
 pub(crate) use application_settings::ApplicationSettings;
