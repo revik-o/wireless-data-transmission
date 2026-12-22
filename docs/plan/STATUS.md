@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B none, E WP-1.2a, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -114,7 +114,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S5c | Harden the spike private-session scripts (was FU-44) | rust | 0.S5a, 0.S6 | done | db8b0a4 | 1 review round (sonnet), approve; CI style gate green; non-blocking notes in reviews/WP-0.S5c.md for the WP-4.2 and WP-5.2 harnesses |
 | 0.S6 | Spike: desktop window chrome | rust | 0.4 | done | 6a517a4 | 5 code rounds (naming the spike-excluded gate could not see), 2 design rounds; D-31 and D-46 hold on Linux, Windows rows H1; D-59 amendment pending (FU-40); research note docs/research/spike-S6-window-chrome.md; CI green |
 | 1.1 | Protocol v1 final | architect | Phase 0 | done | see log | PROTOCOL.md v1 final for implementation, 37 schemas, vector list, D-76, D-77; security 2 rounds approve, code review 3 rounds plus escalation verification (opus) |
-| 1.2 | Conformance vectors | test | 1.1 | todo | | |
+| 1.2 | Conformance vectors | test | 1.1 | split | | into 1.2a (generator, stdlib sets), 1.2b (BLAKE3 digests, Noise fixed-key and hostile keys, records; crypto library choice), 1.2c (reliability tables as data with CI completeness check, scenarios), 1.2d (core/conformance D-77, API 19 checks) |
+| 1.2a | Vector generator and stdlib-only sets (messages, qr, paths, sas, trace, discovery, resume) | test | 1.1b | in-progress | | lane E |
 | 1.3 | Rust protocol, crypto, session | rust | 1.2 | todo | | |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | todo | | |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
