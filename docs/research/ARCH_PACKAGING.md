@@ -1,3 +1,5 @@
+Superseded by D-72, kept for the record.
+
 # Arch Linux packaging for D-63
 
 Checked 2026-12-15. Question source: D-63 point 5 in `docs/architecture/DECISIONS.md`.

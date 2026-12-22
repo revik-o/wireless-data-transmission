@@ -52,13 +52,13 @@ Notes:
 
 Tauri allows NSIS installers to be cross-built from Linux (S2). That needs LLVM, LLD (`llvm-rc`) and NSIS, plus `clang` only if a dependency compiles C or C++ code. Debian 13: `nsis` 3.11-1, `lld` 1:19.0-63, `llvm` 1:19.0-63, `clang` 1:19.0-63 are available. Fedora 45: `lld` and `llvm` 23.1.1 exist, `nsis` does not exist as a package (S2 says Fedora provides only the binary). S2 calls the cross build "not tested as much". Windows installers are built on Windows for this project; treat this section as informational.
 
-## 2. Desktop app, Windows 10 and 11
+## 2. Desktop app, Windows 11
 
 | Need | What to install | Source |
 |---|---|---|
 | C++ toolchain | Visual Studio Build Tools (2022 or newer) with the workload "Desktop development with C++", id `Microsoft.VisualStudio.Workload.VCTools`. Its recommended components are the "MSVC v143 - VS 2022 C++ x64/x86 build tools (Latest)" (`Microsoft.VisualStudio.Component.VC.Tools.x86.x64`) and a Windows SDK (the page lists "Windows 11 SDK (10.0.26100.3916)", `Microsoft.VisualStudio.Component.Windows11SDK.26100`) | S1, S5 |
 | Rust target | The MSVC toolchain: `rustup default stable-msvc`, or choose the MSVC default host triple during the rustup installation. The repository's `desktop/rust-toolchain.toml` pins 1.100.1, which rustup installs by itself. Alternative installer: `winget install --id Rustlang.Rustup` | S1 |
-| WebView2 runtime | Present already on Windows 11, and on the vast majority of Windows 10 devices. Tauri says it is installed on Windows 10 version 1803 and later. If missing, install the Evergreen Bootstrapper (about 2 MB) from Microsoft | S1, S6 |
+| WebView2 runtime | Present already on Windows 11 (D-66: the only Windows). If missing, install the Evergreen Bootstrapper (about 2 MB) from Microsoft | S1, S6 |
 | Node.js | See section 3. Needed because the frontend is Angular | S1 |
 | MSI bundles | Only buildable on Windows, with WiX Toolset v3, and need the optional Windows feature VBSCRIPT. Symptom without it: "failed to run light.exe". Microsoft is deprecating VBSCRIPT | S1, S2 |
 | NSIS bundles | S2 lists NSIS as buildable on Windows, Linux and macOS. S1 and S2 give no manual install step for it on Windows | S2 |
@@ -92,7 +92,7 @@ The style gate requirements are nine pinned packages: `tree-sitter`, and the gra
 | System images | API 19: `system-images;android-19;default;x86` (host revision 6, tag `default`, ABI x86). API 37: `system-images;android-37.0;google_apis_playstore;x86_64`. The id format is `system-images;android-N;tag;abi` (S11) | S11, host check |
 | AVDs | `WDT_API_19` (x86, 2048 MB RAM, `swiftshader_indirect` graphics) and `Medium_Phone_API_37.0` (x86_64, `google_apis_playstore`). Google deprecates `avdmanager` in favour of the Android CLI command `android emulator create`; `avdmanager create avd -n <name> -k "<image id>"` still works from the command-line tools (S11). Use `ANDROID_SERIAL` when several devices are connected | S11, CLAUDE.md |
 | KVM on Linux | The emulator needs `/dev/kvm` and a CPU with Intel VT-x or AMD-V, plus EPT or RVI. It cannot run inside another virtual machine. Check with `emulator -accel-check` (expected "KVM (version N) is installed and usable") or `kvm-ok` from the Ubuntu and Debian package `cpu-checker`. On this host `/dev/kvm` is `root:kvm`, mode 660, with an ACL entry for the developer account. Official install line (Ubuntu): `sudo apt-get install qemu-kvm libvirt-daemon-system libvirt-clients bridge-utils`. Adding the account to the `kvm` group is the usual way to get access (this host uses an ACL instead) | S12, host check |
-| Windows emulator acceleration | Windows Hypervisor Platform (WHPX), Windows 10 version 1803 or later, enabled in "Turn Windows features on or off". The Android Emulator hypervisor driver (AEHD) is sunset on 2026-12-31 | S12 |
+| Windows emulator acceleration | Windows Hypervisor Platform (WHPX), enabled in "Turn Windows features on or off". The Android Emulator hypervisor driver (AEHD) is sunset on 2026-12-31 | S12 |
 | Metrics opt-out | `sdkmanager` also downloads the "Android CLI", which collects usage metrics. Use `--no-metrics`, or put `--no-metrics` in `~/.androidrc` (Windows `%USERPROFILE%\.androidrc`). Whether the `sdkmanager` wrapper reads that file is unverified | VERSION_BASELINE.md |
 
 Example SDK installation (commands assembled from the ids above, not run in this session; the host's SDK was installed earlier):
@@ -107,7 +107,7 @@ Debian 13 JDK packages were not looked up (Debian 13 ships OpenJDK 21 as `openjd
 
 1. Whether the owner's licence policy covers system libraries. Closed by D-44: the policy covers what the project fetches, copies and ships, and the Linux tray loads no system library.
 2. Fedora and Arch: package names were checked in the indexes, the build itself was not run on either. Fedora `dnf group install "c-development"` was not checked, so the table lists the compiler packages instead.
-4. Windows details were taken from documentation only. No Windows machine was used. NSIS and WiX auto-download is unconfirmed.
+4. Windows details were taken from documentation only (the FU-46 addendum below lists the Windows 11 servicing facts). No Windows machine was used. NSIS and WiX auto-download is unconfirmed.
 5. npm version and which Tauri CLI route (npm or cargo) the repository uses.
 6. Whether `sdkmanager` reads `~/.androidrc`.
 7. Debian package index data comes from the local apt lists (dated 2026-11-21 on this host), not from packages.debian.org, which was not fetched.
@@ -133,3 +133,44 @@ All checked 2026-12-14.
 - S14. Host SDK and AVD layout: `~/Android/Sdk` and `~/.android/avd` on this host
 
 - S15. D-Bus build dependency (FU-25): `tao` 0.38.0 and `libdbus-sys` 0.2.7 sources in the local Cargo registry (from https://static.crates.io/crates/tao/tao-0.38.0.crate and https://static.crates.io/crates/libdbus-sys/libdbus-sys-0.2.7.crate), `apt-cache depends` on this host (Debian 13), https://archlinux.org/packages/extra/x86_64/at-spi2-core/json/ and https://archlinux.org/packages/core/x86_64/dbus/files/json/, https://mdapi.fedoraproject.org/f45/pkg/gtk3-devel, /at-spi2-atk-devel and /dbus-devel. Checked 2026-12-15.
+
+## FU-46 addendum: Windows 11 servicing, CI images, Wayland CI compositor, Linux release floor
+
+Checked 2026-12-22. Question source: D-66 point 1 and the D-66 research item on the glibc floor.
+
+### Windows 11 versions serviced at a mid-2027 release (F1)
+
+| Version | Home and Pro end of servicing | Enterprise and Education end | Serviced in mid-2027 |
+|---|---|---|---|
+| 24H2 | 2026-10-14 | 2027-10-13 | Enterprise and Education only |
+| 25H2 | 2027-10-13 | 2028-10-11 | Yes |
+| 26H1 | 2028-03-15 | 2029-03-14 | Yes, but see below |
+| 26H2 (released 2026-09-29) | 2028-10-10 | 2029-10-09 | Yes |
+
+- Proposal for the tested set at release: 25H2 and 26H2 on x64, plus 24H2 only if the owner wants to cover Enterprise and Education. 26H1 is listed with the first Snapdragon X2 devices in mind: that it is not offered to x64 PCs comes from memory and is unverified. A 27H2 would arrive around 2027-09 and would then be a third candidate.
+- GitHub-hosted `windows-2025` runner: OS Version 10.0.26100 Build 34034, image 20261213.363.1 (Windows Server 2025, the 24H2 code base). It cannot test 25H2 or 26H2. The build number of 25H2 (26200) is from memory and unverified. Every Windows version check beyond the 24H2 code base is therefore by hand at H2 or on a self-provisioned machine.
+- WebView2: the Evergreen runtime is present on Windows 11; the existing S6 note stands.
+
+### Wayland compositor that CI can run headless with `ext_data_control_manager_v1` (F1)
+
+- The `wayland.app` table (2026-12-22) lists support for: Sway 1.11, Labwc 0.20.2, KWin 6.7, Hyprland, COSMIC, river, niri and others. It lists no support for Mutter 51, Weston 15.0.1, Wayfire 0.9.0, Cage, Gamescope.
+- wlroots first shipped `ext_data_control` in 0.19.0 (verified: `types/ext_data_control*` exists in tag 0.19.0, absent in 0.18.2). Current wlroots is 0.20.3 (2026-12-15). Sway needs wlroots 0.19 or newer (Sway 1.11), labwc 0.9.0 already includes the global (verified in `src/server.c` at tag 0.9.0).
+- Distribution packages are too old: Ubuntu 24.04 has sway 1.9 and labwc 0.7.1; Debian 13 has sway 1.10.1, labwc 0.8.3 and wlroots 0.18.2. Debian forky and sid have sway 1.12, labwc 0.20.3 and wlroots 0.20.2.
+- Recommendation: run labwc (or Sway) from a `debian:forky` container or a source build, headless with `WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1` (both variables are in wlroots `docs/env_vars.md`). Not run here: neither compositor is installed on this host. KWin on this host (6.3.6) offers only `zwlr_data_control_manager_v1` (spike S5a), so the existing `kwin_wayland --virtual` job covers the wlr path, not the ext path.
+
+### Linux release binary built on ubuntu-24.04 against D-02's floor (F1)
+
+- C library versions: Debian 12 glibc 2.36-9+deb12u14, Ubuntu 22.04 glibc 2.35-0ubuntu3.19, Ubuntu 24.04 glibc 2.39-0ubuntu8.13. WebKitGTK 4.1 is available on both floors: Debian 12 `webkit2gtk` 2.50.6-1~deb12u2, Ubuntu 22.04 2.50.4-0ubuntu0.22.04.1. The `ubuntu-24.04` runner image is 24.04.5 (image 20261129.29.1).
+- Measured on this host: `desktop/target/release/wdt-desktop` (trixie, glibc 2.41, rustc 1.100.1) needs hard symbol versions up to GLIBC_2.34 and one weak reference, `pidfd_spawnp` (GLIBC_2.39), which does not block startup. So Rust code alone does not raise the floor above Ubuntu 22.04's 2.35.
+- Risk, from memory and unverified: C dependencies compiled on glibc 2.39 with `_GNU_SOURCE` can pull `__isoc23_*` symbols (GLIBC_2.38), which would break startup on both floors; and `dpkg-shlibdeps` computes `Depends` from the build host's symbol data.
+- Recommendation: build the release on the oldest floor (a `debian:12` or `ubuntu:22.04` container, as Tauri's Debian page advises, S3), or keep ubuntu-24.04 and add a gate: `objdump -T <binary> | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1` must not exceed 2.35 for hard references, plus an install-and-start test in `debian:12` and `ubuntu:22.04` containers. No status note on D-02 is needed if the gate passes.
+
+### Sources (FU-46)
+
+- F1. Windows 11 Home and Pro lifecycle (page updated 2026-09-29): https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro , checked 2026-12-22
+- F2. Windows 11 Enterprise and Education lifecycle (updated 2026-10-06): https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education , checked 2026-12-22
+- F3. windows-2025 image readme: https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-Readme.md , checked 2026-12-22
+- F4. ext-data-control-v1 compositor table: https://wayland.app/protocols/ext-data-control-v1 , checked 2026-12-22
+- F5. wlroots tags 0.18.2 and 0.19.0 and `docs/env_vars.md`: https://gitlab.freedesktop.org/wlroots/wlroots , checked 2026-12-22; labwc tag 0.9.0: https://github.com/labwc/labwc
+- F6. Package versions: https://sources.debian.org/api/src/ (glibc, webkit2gtk, sway, labwc, wlroots) and https://api.launchpad.net/1.0/ubuntu (glibc, webkit2gtk, sway, labwc), checked 2026-12-22
+- F7. Ubuntu 24.04 runner image: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md , checked 2026-12-22
