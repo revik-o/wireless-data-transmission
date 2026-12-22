@@ -1,13 +1,13 @@
 # Feature: text messages on the computer
 
-Owner: `wdt-architect`. Decision D-73 (owner request OR-9), next to D-14 for calls. The settings and the rules for several phones are shared with calls: `docs/features/CALLS.md`, sections "Settings" and "Several phones". Wire messages: PROTOCOL.md 6 and 6.1. No design exists yet, see "Needs design".
+Owner: `wdt-architect`. Decision D-73 (owner request OR-9, owner answers Q-56, Q-57, Q-58 and Q-61 of 2026-12-22), next to D-14 for calls. The settings and the rules for several phones are shared with calls: `docs/features/CALLS.md`, sections "Settings" and "Several phones". Wire messages: PROTOCOL.md 6 and 6.1. No design exists yet, see "Needs design".
 
 ## What the user gets
 
 - When a phone receives an SMS, every trusted computer that the phone shares messages with shows it: the phone's name, the sender (the contact name when known, otherwise the number or the sender name), the text and the time.
 - With several phones, the messages of each, labelled with the phone's name.
-- A history per phone on the computer, in memory, for 7 days.
-- Not in v2.0: replying to a message from the computer (owner question of D-73), MMS, RCS chats, messenger apps, messages that arrived while the phone had no session with the computer for more than 10 minutes, and marking a message as read on the phone.
+- A history per phone on the computer, in memory only, for 7 days and at most 200 messages (Q-56).
+- Not in v2.0: replying to a message from the computer (Q-57; wanted later, see "After v2.0"), MMS, RCS chats, messenger apps, messages that arrived while the phone had no session with the computer for more than 10 minutes, and marking a message as read on the phone.
 
 ## Why it works this way
 
@@ -17,9 +17,9 @@ Owner: `wdt-architect`. Decision D-73 (owner request OR-9), next to D-14 for cal
 
 ## Android side
 
-- Switch "Messages on this computer", per trusted computer, off by default. Turning it on shows a short explanation, then requests `RECEIVE_SMS` (a run-time permission from API 23; granted at install on API 19 to 22). `READ_CONTACTS`, shared with calls, adds the contact name; without it the sender is shown as delivered.
+- Switch "Messages on this computer", per trusted computer, off by default (Q-58). Turning it on shows a short explanation, then requests `RECEIVE_SMS` (a run-time permission from API 23; granted at install on API 19 to 22). `READ_CONTACTS`, shared with calls, adds the contact name; without it the sender is shown as delivered.
 - Restricted settings (D-73 status note of 2026-12-22): from Android 15 (API 35), when WDT was installed from a file (GitHub Releases) or by F-Droid, the system refuses `RECEIVE_SMS` until the user turns on "Allow restricted settings" on WDT's system settings page. WDT detects the refusal, explains the steps and opens that page. Android 13 and 14: unverified.
-- One-time codes (D-73 status note, Q-61 pending with this default): from Android 17 (API 37) the system holds SMS with a one-time code back from WDT for 3 hours, because WDT is not the default SMS app and targets API 37. WDT accepts this: codes stay on the phone, and WDT does not try to become the default SMS app.
+- One-time codes (D-73 status notes, accepted by the owner in Q-61): from Android 17 (API 37) the system holds SMS with a one-time code back from WDT for 3 hours, because WDT is not the default SMS app and targets API 37. WDT accepts this: codes stay on the phone, and WDT does not try to become the default SMS app.
 - The receiver foreground service (D-23) registers the broadcast receiver in code while the switch is on for at least one computer, and unregisters it when the switch is off for all. There is no manifest receiver, so nothing runs when the service does not, and the implicit broadcast limits of API 26 and later do not apply.
 - One broadcast is one message: `Telephony.Sms.Intents.getMessagesFromIntent` (API 19) returns its parts, whose bodies are joined in order. `senderAddress` is the display originating address of the first part. `receivedAtEpochMilliseconds` is the phone's clock when the broadcast arrives, not the service centre time. The text is NFC-normalized (PROTOCOL.md section 1), and a text over 16,384 bytes is cut at a character boundary with `textTruncated` set.
 - Each message gets a new `messageIdentifier` and goes, as `phoneMessage`, to every computer whose switch is on and whose subscription is enabled. Unacknowledged messages wait in memory, at most 50 alerts per computer and 10 minutes (PROTOCOL.md 6.1).
@@ -31,7 +31,7 @@ Nothing here is measured yet: every cell is D (platform documentation). WP-6.5 r
 
 | Capability | Android 4.4-5.1 (API 19-22) | 6.0-7.1 (23-25) | 8.0-12L (26-32) | 13-17 (33-37) |
 |---|---|---|---|---|
-| Receive the SMS broadcast without being the default SMS app | yes, `RECEIVE_SMS` granted at install (D) | yes, run-time permission (D) | yes, run-time permission; the receiver is registered in code, so the implicit broadcast limits do not apply (D) | yes, run-time permission (D). API 35+: installed from a file or by F-Droid, only after "Allow restricted settings" (source read). API 37: messages with a one-time code arrive 3 hours late, if at all (D, Q-61 default) |
+| Receive the SMS broadcast without being the default SMS app | yes, `RECEIVE_SMS` granted at install (D) | yes, run-time permission (D) | yes, run-time permission; the receiver is registered in code, so the implicit broadcast limits do not apply (D) | yes, run-time permission (D). API 35+: installed from a file or by F-Droid, only after "Allow restricted settings" (source read). API 37: messages with a one-time code arrive 3 hours late, if at all (D, accepted in Q-61) |
 | All parts of a long message in one broadcast | yes: the framework joins the parts and sends one broadcast per message, one PDU per part (source read, FU-55) | same | same | same |
 | Contact name | `READ_CONTACTS` and `PhoneLookup`, as for calls (CALLS.md) | same | same | same |
 | SIM that received the message (dual SIM) | not used in v2.0; on API 19 the platform adds no SIM extra, vendor builds may (source read) | not used in v2.0 | not used in v2.0; `SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX` from API 26 (D) | same |
@@ -40,9 +40,9 @@ Nothing here is measured yet: every cell is D (platform documentation). WP-6.5 r
 ## Desktop
 
 - Toast and system notification: the phone's name, the sender, the text and the time. With "Message text in notifications" off (computer setting, on by default), the system notification says only "New message from <sender>", because Windows and KDE keep notifications in their own history. The in-app toast and the history still show the text. A click opens the message in the history.
-- History, in memory only: per phone, the messages of the last 7 days, at most 200, newest first, grouped by phone with a filter for one phone, shared with missed calls (CALLS.md). A restart of the app clears it, as do "Clear", turning "Phone alerts" off for that phone, and forgetting the device. Read and unread exist only on the computer.
-- Action on a message: Copy text. Reply is not offered in v2.0.
-- One-time codes (Q-61 default): the "Phone alerts" group shows a short note that messages with one-time codes stay on phones with Android 17 and later.
+- History, in memory only (Q-56): per phone, the messages of the last 7 days, at most 200, newest first, grouped by phone with a filter for one phone, shared with missed calls (CALLS.md). A restart of the app clears it, as do "Clear", turning "Phone alerts" off for that phone, and forgetting the device. Read and unread exist only on the computer.
+- Action on a message: Copy text. Reply is not offered in v2.0 (Q-57).
+- One-time codes (Q-61): the "Phone alerts" group shows a short note that messages with one-time codes stay on phones with Android 17 and later.
 - Message text and sender names come from a peer: the frontend renders them as plain text, never as HTML, and links in them are not clickable and get no preview. Before they reach a system notification, control characters and bidirectional formatting characters are replaced, as D-62 point 1 does for text from the WebView.
 - All labels are externalized in English, Russian and Ukrainian (D-33). Message text and names are shown as received, never translated.
 
@@ -62,7 +62,11 @@ Nothing here is measured yet: every cell is D (platform documentation). WP-6.5 r
 - The message toast and the system notification, with and without text.
 - The history per phone with its filter, shared with missed calls, and an unread count.
 - The "Messages on this computer" switch on the phone, with its explanation before the permission dialog, and the steps for "Allow restricted settings".
-- The note on one-time codes in the "Phone alerts" group (Q-61 default).
+- The note on one-time codes in the "Phone alerts" group (Q-61).
+
+## After v2.0
+
+- Reply to a message from the computer. The owner wants it in a later version (Q-57). Version 1 of the protocol leaves room for it without a change (PROTOCOL.md section 12). A decision entry settles the phone's switch, the permission and the messages when it is planned; until then the computer offers Copy text only.
 
 ## Tests
 

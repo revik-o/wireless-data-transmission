@@ -1,6 +1,6 @@
 # Feature: calls on the computer
 
-Owner: `wdt-architect`. Decision D-14. Updated on 2026-12-15 with the results of spike WP-0.S4: the Android half (WP-0.S4a, `spikes/S4/android/README.md`, emulator logs in `spikes/S4/android/results/`) and the Linux and Windows research half (WP-0.S4b, `docs/research/spike-S4-calls.md`). Updated on 2026-12-21 by D-73 (owner request OR-9): several phones on one computer, the "Phone alerts" setting, which settings live on the phone, and Linux hands-free with two phones. Incoming text messages are in `docs/features/MESSAGES.md`. No design exists yet, see DESIGN_INVENTORY gaps.
+Owner: `wdt-architect`. Decision D-14. Updated on 2026-12-15 with the results of spike WP-0.S4: the Android half (WP-0.S4a, `spikes/S4/android/README.md`, emulator logs in `spikes/S4/android/results/`) and the Linux and Windows research half (WP-0.S4b, `docs/research/spike-S4-calls.md`). Updated on 2026-12-21 by D-73 (owner request OR-9): several phones on one computer, the "Phone alerts" setting, which settings live on the phone, and Linux hands-free with two phones. The owner confirmed the settings and the in-memory history on 2026-12-22 (Q-56, Q-58). Incoming text messages are in `docs/features/MESSAGES.md`. No design exists yet, see DESIGN_INVENTORY gaps.
 
 ## What the user gets
 
@@ -73,7 +73,7 @@ When a command is not supported, the phone answers `callCommandResult` with `out
 - `phoneAlertState` tells each computer what the phone shares with it and which commands it carries out now. It is sent again when a switch or a permission changes.
 - Missed calls are acknowledged by the computer. The phone keeps an unacknowledged missed call in memory, at most 50 alerts per computer and 10 minutes, and sends it again on the next presence session (PROTOCOL.md 6.1).
 
-## Settings (D-73)
+## Settings (D-73, owner answer Q-58)
 
 The phone decides what leaves it and what it does. The computer decides what it shows. A permission can only be requested on the phone, so every switch that needs one is on the phone.
 
@@ -98,7 +98,7 @@ The phone decides what leaves it and what it does. The computer decides what it 
 - Two ringing calls on two phones show two toasts stacked with the newest on top, each with its own actions. There is no queue.
 - An action on one call never touches the other. Answering phone A's call does not decline, silence or hold phone B's call, which keeps ringing until its caller gives up or the user acts on it.
 - Two active calls show two call windows, each with its own route and Hang up.
-- History, in memory only: per phone, the missed calls of the last 7 days, at most 200, grouped by phone with a filter for one phone. A restart of the app clears it, as do "Clear", turning "Phone alerts" off for that phone, and forgetting the device. Messages share the same history (MESSAGES.md).
+- History, in memory only (owner answer Q-56): per phone, the missed calls of the last 7 days, at most 200, grouped by phone with a filter for one phone. A restart of the app clears it, as do "Clear", turning "Phone alerts" off for that phone, and forgetting the device. Messages share the same history (MESSAGES.md).
 - Windows: remote control for each phone. Linux: section "Linux hands-free".
 
 ## Store policy constraints (D-29, D-45)
@@ -110,8 +110,8 @@ Google Play is deferred (D-45 point 10, owner answer Q-32): v2.0 ships the Andro
 | `READ_PHONE_STATE` | Call state | Not in a restricted group; allowed with an in-app explanation | Requested when calls are turned on |
 | `READ_CALL_LOG` | Caller number on API 28+ | Call log group limited to default handlers. "Cross-device synchronization or transfer of SMS or calls" is a listed exception: Permissions Declaration Form, no alternative method, approval in review (R-1). Approval is uncertain | Requested when calls are turned on; without it, the computer shows "Unknown number" on API 28+ |
 | `READ_CONTACTS` | Caller name and photo | Allowed with an in-app explanation | Requested when calls are turned on; without it, only the number is shown |
-| `ANSWER_PHONE_CALLS` | Answer and decline | Not in the SMS or call log groups that the restricted policy covers; allowed with an in-app explanation (confirm at the first Play review) | Requested when "allow answering" is turned on |
-| `SEND_SMS` | SMS reply | SMS group limited to default handlers; the same listed exception, declaration and review as `READ_CALL_LOG` | Requested only when SMS replies are turned on |
+| `ANSWER_PHONE_CALLS` | Answer and decline | Not in the SMS or call log groups that the restricted policy covers; allowed with an in-app explanation (confirm at the first Play review) | Requested when "Answer from this computer" is turned on |
+| `SEND_SMS` | SMS reply | SMS group limited to default handlers; the same listed exception, declaration and review as `READ_CALL_LOG` | Requested only when "Text replies from this computer" is turned on |
 | `RECEIVE_SMS` | Incoming messages on the computer (MESSAGES.md, D-73) | SMS group; the same listed exception, declaration and review | Requested only when "Messages on this computer" is turned on |
 
 When Play work starts, the first Play submission declares these permissions under that exception (D-45). If Google Play refuses `READ_CALL_LOG`, `SEND_SMS` or `RECEIVE_SMS`, the Play build drops only the refused permission and the feature that needs it (caller number on API 28+, SMS reply, or incoming messages) through a `distributionChannel` flavor dimension added at that time (D-29, D-45). Call state, caller name, answer and decline stay. GitHub Releases and F-Droid keep the full feature set. Every feature already handles a missing permission: the phone reports the capability as unsupported, and the computer hides the action.
