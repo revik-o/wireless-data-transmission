@@ -10,6 +10,7 @@ BATCH_TIMER = "acknowledgementBatch"
 STREAM_SCOPE = "stream"
 PROGRESS_TIMER = "streamProgress"
 CLOSE_EACH = "closeEach"
+GROUPED_PROCEDURES = ("rejectWrittenChunk",)
 
 
 class ExpansionContext:
@@ -87,9 +88,10 @@ def procedure_patterns(role, name, quantifier, context, bound, trail):
             patterns += [expanded for item in role["procedures"][name] for expanded in expand_item(role, item, "", context, timer_index(batch_name), inner_trail)]
         return patterns
     inner_bound = context.input_stream if name == BATCH_PROCEDURE and bound is None else bound
-    patterns = [expanded for item in role["procedures"][name] for expanded in expand_item(role, item, "*" if quantifier == "*" else "", context, inner_bound, inner_trail)]
-    if quantifier == "?":
-        return [(GROUP, patterns, "?")]
+    grouped = name in GROUPED_PROCEDURES
+    patterns = [expanded for item in role["procedures"][name] for expanded in expand_item(role, item, "*" if quantifier == "*" and not grouped else "", context, inner_bound, inner_trail)]
+    if quantifier in ("?", "*") and grouped or quantifier == "?":
+        return [(GROUP, patterns, quantifier)]
     return patterns
 
 
@@ -134,7 +136,8 @@ def sequence_matches(patterns, signatures):
         return not signatures
     head, rest = patterns[0], patterns[1:]
     if head[0] == GROUP:
-        return sequence_matches([*head[1], *rest], signatures) or sequence_matches(rest, signatures)
+        repeated = [head] if head[2] == "*" else []
+        return sequence_matches([*head[1], *repeated, *rest], signatures) or sequence_matches(rest, signatures)
     quantifier = head[2]
     if quantifier in ("?", "*") and sequence_matches(rest, signatures):
         return True

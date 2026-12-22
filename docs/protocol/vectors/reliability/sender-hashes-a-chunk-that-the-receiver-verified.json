@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A chunk that the receiver reports verified but the sender never journaled is hashed again without being sent",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "sender",
   "steps": [
     {
@@ -207,8 +207,8 @@
   "tableRows": [
     "sender:2",
     "sender:3",
-    "sender:27",
-    "sender:40"
+    "sender:28",
+    "sender:41"
   ],
   "vectorSet": "reliability"
 }

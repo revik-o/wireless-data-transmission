@@ -2,6 +2,7 @@ from transition_walker import WalkViolation
 
 CHUNK_RECORDS = ("chunksVerified", "chunksAcknowledged")
 ACKNOWLEDGEMENT = "chunkAcknowledgementBatch"
+DROPPING_RECORDS = ("entryRestartApplied", "entryRestarted", "entryProgressLost")
 
 
 def record_chunks(records):
@@ -17,12 +18,13 @@ class DurabilityLog:
         self.commits = {}
         self.flushes = set()
         self.answered = set()
+        self.settled = set()
 
     def check_step(self, step_input, outputs):
         committed = self.committed_chunks(step_input)
         for output in outputs:
             if output["kind"] == "sendControlMessage" and output["message"]["type"] == ACKNOWLEDGEMENT:
-                self.check_acknowledgement(output["message"], committed)
+                self.check_acknowledgement(output["message"])
             if output["kind"] == "emitTrace" and output["event"] == "journalCommitted" and committed is not None and output["chunkCount"] != len(committed):
                 raise WalkViolation(f"journalCommitted traces {output['chunkCount']} chunks but the commit recorded {len(committed)}")
         self.remember(outputs)
@@ -39,14 +41,25 @@ class DurabilityLog:
         if identifier not in self.commits or identifier in self.answered:
             raise WalkViolation(f"journalCommitted names commit {identifier} that was never issued or is already answered")
         self.answered.add(identifier)
-        return record_chunks(self.commits[identifier]) if step_input["result"] == "committed" else None
+        if step_input["result"] != "committed":
+            return None
+        chunks = record_chunks(self.commits[identifier])
+        self.settled |= set(chunks)
+        return chunks
 
-    def check_acknowledgement(self, message, committed):
-        if committed is None or not acknowledged_chunks(message) <= set(committed):
+    def check_acknowledgement(self, message):
+        if not acknowledged_chunks(message) <= self.settled:
             raise WalkViolation("an acknowledgement is sent before the commit that recorded its chunks has been committed")
+
+    def forget_entries(self, entry_indexes):
+        self.settled = {chunk for chunk in self.settled if chunk[0] not in entry_indexes}
 
     def remember(self, outputs):
         for output in outputs:
+            if output["kind"] == "deletePartFiles":
+                self.forget_entries({chunk[0] for chunk in self.settled} if output.get("allWithoutOutcome") else set(output["entryIndexes"]))
+            if output["kind"] == "commitJournal":
+                self.forget_entries({entry["entryIndex"] for entry in output["records"] if entry["kind"] in DROPPING_RECORDS})
             if output["kind"] == "commitJournal":
                 self.commits[output["commitIdentifier"]] = output["records"]
             if output["kind"] == "flushFiles":

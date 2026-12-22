@@ -8,8 +8,8 @@
     "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "name": "A newer control session supersedes the older one, a data session above the agreed maximum is refused, and a data session before the decision is closed",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "name": "A newer control session supersedes the older one, and a data session above the agreed maximum is refused; a data session that opens before the decision is closed",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "receiver",
   "steps": [
     {
@@ -125,24 +125,6 @@
     {
       "expectedOutputs": [
         {
-          "kind": "closeSession",
-          "mode": "abort",
-          "reason": "protocolViolation",
-          "sessionIdentifier": "data-1"
-        }
-      ],
-      "input": {
-        "chunkIndex": 0,
-        "entryIndex": 0,
-        "kind": "chunkStarted",
-        "monotonicMilliseconds": 1004,
-        "sessionIdentifier": "data-1",
-        "uptimeMilliseconds": 501004
-      }
-    },
-    {
-      "expectedOutputs": [
-        {
           "commitIdentifier": 2,
           "kind": "commitJournal",
           "records": [
@@ -162,9 +144,9 @@
       "input": {
         "decision": "accepted",
         "kind": "decisionMade",
-        "monotonicMilliseconds": 1005,
+        "monotonicMilliseconds": 1004,
         "trustSender": false,
-        "uptimeMilliseconds": 501005
+        "uptimeMilliseconds": 501004
       }
     },
     {
@@ -179,9 +161,9 @@
       "input": {
         "commitIdentifier": 1,
         "kind": "journalCommitted",
-        "monotonicMilliseconds": 1006,
+        "monotonicMilliseconds": 1005,
         "result": "committed",
-        "uptimeMilliseconds": 501006
+        "uptimeMilliseconds": 501005
       }
     },
     {
@@ -201,7 +183,7 @@
             "trustSender": false,
             "type": "transferDecision"
           },
-          "sessionIdentifier": "control-1"
+          "sessionIdentifier": "control-2"
         },
         {
           "decision": "accepted",
@@ -213,9 +195,9 @@
       "input": {
         "commitIdentifier": 2,
         "kind": "journalCommitted",
-        "monotonicMilliseconds": 1007,
+        "monotonicMilliseconds": 1006,
         "result": "committed",
-        "uptimeMilliseconds": 501007
+        "uptimeMilliseconds": 501006
       }
     },
     {
@@ -237,10 +219,10 @@
       ],
       "input": {
         "kind": "sessionOpened",
-        "monotonicMilliseconds": 1008,
+        "monotonicMilliseconds": 1007,
         "sessionIdentifier": "data-1",
         "streamIndex": 1,
-        "uptimeMilliseconds": 501008
+        "uptimeMilliseconds": 501007
       }
     },
     {
@@ -251,7 +233,7 @@
             "code": "unexpectedMessage",
             "type": "error"
           },
-          "sessionIdentifier": "control-1"
+          "sessionIdentifier": "control-2"
         }
       ],
       "input": {
@@ -260,9 +242,9 @@
           "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
           "type": "transferResumeRequest"
         },
-        "monotonicMilliseconds": 1009,
-        "sessionIdentifier": "control-1",
-        "uptimeMilliseconds": 501009
+        "monotonicMilliseconds": 1008,
+        "sessionIdentifier": "control-2",
+        "uptimeMilliseconds": 501008
       }
     }
   ],
@@ -272,9 +254,8 @@
     "receiver:6",
     "receiver:21",
     "receiver:22",
-    "receiver:23",
     "receiver:29",
-    "receiver:50"
+    "receiver:51"
   ],
   "vectorSet": "reliability"
 }

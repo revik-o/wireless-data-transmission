@@ -1,0 +1,4027 @@
+{
+  "configuration": {
+    "automaticAccept": true,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "pairing",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "A full disk pauses the transfer and the session is lost: the free-space check runs every 10 seconds while retention time runs, and the transfer expires after 15 minutes",
+  "protocolRevision": "2026-12-22, WP-1.2e",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "offerReceived",
+              "offer": {
+                "clipboardContentKind": "none",
+                "itemCount": 2,
+                "items": [
+                  {
+                    "displayName": "a.jpg",
+                    "itemIndex": 0,
+                    "itemKind": "file",
+                    "sizeBytes": 2048
+                  },
+                  {
+                    "displayName": "b.jpg",
+                    "itemIndex": 1,
+                    "itemKind": "file",
+                    "sizeBytes": 4096
+                  }
+                ],
+                "manifestStreaming": false,
+                "sentAtEpochMilliseconds": 1766400000000,
+                "title": "Holiday photos",
+                "totalEntryCountEstimate": 2,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "type": "transferOffer"
+              }
+            }
+          ]
+        },
+        {
+          "event": "offerReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "commitIdentifier": 2,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": {
+                "decision": "accepted",
+                "maximumParallelStreams": 4,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "trustSender": false,
+                "type": "transferDecision"
+              },
+              "kind": "decisionSent"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "offer": {
+          "clipboardContentKind": "none",
+          "itemCount": 2,
+          "items": [
+            {
+              "displayName": "a.jpg",
+              "itemIndex": 0,
+              "itemKind": "file",
+              "sizeBytes": 2048
+            },
+            {
+              "displayName": "b.jpg",
+              "itemIndex": 1,
+              "itemKind": "file",
+              "sizeBytes": 4096
+            }
+          ],
+          "manifestStreaming": false,
+          "sentAtEpochMilliseconds": 1766400000000,
+          "title": "Holiday photos",
+          "totalEntryCountEstimate": 2,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferOffer"
+        },
+        "records": [],
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1002,
+        "result": "committed",
+        "uptimeMilliseconds": 501002
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "decision": "accepted",
+            "maximumParallelStreams": 4,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "trustSender": false,
+            "type": "transferDecision"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "decision": "accepted",
+          "event": "decisionSent",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 2,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1003,
+        "result": "committed",
+        "uptimeMilliseconds": 501003
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 3,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entries": [
+                {
+                  "entryIndex": 0,
+                  "entryKind": "file",
+                  "itemIndex": 0,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "a.jpg",
+                  "sizeBytes": 2048
+                },
+                {
+                  "entryIndex": 1,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "b.jpg",
+                  "sizeBytes": 4096
+                }
+              ],
+              "kind": "manifestEntriesReceived",
+              "manifestComplete": true
+            }
+          ]
+        },
+        {
+          "batchEntryCount": 2,
+          "entryIndex": 0,
+          "event": "manifestBatchReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "entryIndex": 0,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 1,
+          "kind": "createEntry"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entries": [
+            {
+              "entryIndex": 0,
+              "entryKind": "file",
+              "itemIndex": 0,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "a.jpg",
+              "sizeBytes": 2048
+            },
+            {
+              "entryIndex": 1,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "b.jpg",
+              "sizeBytes": 4096
+            }
+          ],
+          "manifestComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "manifestBatch"
+        },
+        "monotonicMilliseconds": 1004,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501004
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 3,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1005,
+        "result": "committed",
+        "uptimeMilliseconds": 501005
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 0,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1006,
+        "result": "created",
+        "uptimeMilliseconds": 501006
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 1,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1007,
+        "result": "created",
+        "uptimeMilliseconds": 501007
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 0,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 0,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1008,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501008
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 4,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "insufficientStorage"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "reason": "insufficientStorage",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "transferPause"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "insufficientStorage",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 0,
+        "kind": "chunkFailed",
+        "monotonicMilliseconds": 1009,
+        "reason": "insufficientStorage",
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501009
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "event": "sessionClosed",
+          "kind": "emitTrace",
+          "reason": "peerClosed",
+          "streamIndex": 0
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 900000,
+          "kind": "startTimer",
+          "timerName": "retention"
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "sessionClosed",
+        "monotonicMilliseconds": 1010,
+        "reason": "peerClosed",
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 11009,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 511009
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 11010,
+        "uptimeMilliseconds": 511010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 21010,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 521010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 21011,
+        "uptimeMilliseconds": 521011
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 31011,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 531011
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 31012,
+        "uptimeMilliseconds": 531012
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 41012,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 541012
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 41013,
+        "uptimeMilliseconds": 541013
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 51013,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 551013
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 51014,
+        "uptimeMilliseconds": 551014
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 5,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 60000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 61010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 561010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 61014,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 561014
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 61015,
+        "uptimeMilliseconds": 561015
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 71015,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 571015
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 71016,
+        "uptimeMilliseconds": 571016
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 81016,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 581016
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 81017,
+        "uptimeMilliseconds": 581017
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 91017,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 591017
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 91018,
+        "uptimeMilliseconds": 591018
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 101018,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 601018
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 101019,
+        "uptimeMilliseconds": 601019
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 111019,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 611019
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 111020,
+        "uptimeMilliseconds": 611020
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 6,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 120000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 121010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 621010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 121020,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 621020
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 121021,
+        "uptimeMilliseconds": 621021
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 131021,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 631021
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 131022,
+        "uptimeMilliseconds": 631022
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 141022,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 641022
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 141023,
+        "uptimeMilliseconds": 641023
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 151023,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 651023
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 151024,
+        "uptimeMilliseconds": 651024
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 161024,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 661024
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 161025,
+        "uptimeMilliseconds": 661025
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 171025,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 671025
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 171026,
+        "uptimeMilliseconds": 671026
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 7,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 180000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 181010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 681010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 181026,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 681026
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 181027,
+        "uptimeMilliseconds": 681027
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 191027,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 691027
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 191028,
+        "uptimeMilliseconds": 691028
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 201028,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 701028
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 201029,
+        "uptimeMilliseconds": 701029
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 211029,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 711029
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 211030,
+        "uptimeMilliseconds": 711030
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 221030,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 721030
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 221031,
+        "uptimeMilliseconds": 721031
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 231031,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 731031
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 231032,
+        "uptimeMilliseconds": 731032
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 8,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 240000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 241010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 741010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 241032,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 741032
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 241033,
+        "uptimeMilliseconds": 741033
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 251033,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 751033
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 251034,
+        "uptimeMilliseconds": 751034
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 261034,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 761034
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 261035,
+        "uptimeMilliseconds": 761035
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 271035,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 771035
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 271036,
+        "uptimeMilliseconds": 771036
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 281036,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 781036
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 281037,
+        "uptimeMilliseconds": 781037
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 291037,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 791037
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 291038,
+        "uptimeMilliseconds": 791038
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 9,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 300000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 301010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 801010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 301038,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 801038
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 301039,
+        "uptimeMilliseconds": 801039
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 311039,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 811039
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 311040,
+        "uptimeMilliseconds": 811040
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 321040,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 821040
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 321041,
+        "uptimeMilliseconds": 821041
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 331041,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 831041
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 331042,
+        "uptimeMilliseconds": 831042
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 341042,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 841042
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 341043,
+        "uptimeMilliseconds": 841043
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 351043,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 851043
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 351044,
+        "uptimeMilliseconds": 851044
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 10,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 360000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 361010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 861010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 361044,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 861044
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 361045,
+        "uptimeMilliseconds": 861045
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 371045,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 871045
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 371046,
+        "uptimeMilliseconds": 871046
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 381046,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 881046
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 381047,
+        "uptimeMilliseconds": 881047
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 391047,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 891047
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 391048,
+        "uptimeMilliseconds": 891048
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 401048,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 901048
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 401049,
+        "uptimeMilliseconds": 901049
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 411049,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 911049
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 411050,
+        "uptimeMilliseconds": 911050
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 11,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 420000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 421010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 921010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 421050,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 921050
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 421051,
+        "uptimeMilliseconds": 921051
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 431051,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 931051
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 431052,
+        "uptimeMilliseconds": 931052
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 441052,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 941052
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 441053,
+        "uptimeMilliseconds": 941053
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 451053,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 951053
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 451054,
+        "uptimeMilliseconds": 951054
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 461054,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 961054
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 461055,
+        "uptimeMilliseconds": 961055
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 471055,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 971055
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 471056,
+        "uptimeMilliseconds": 971056
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 12,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 480000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 481010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 981010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 481056,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 981056
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 481057,
+        "uptimeMilliseconds": 981057
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 491057,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 991057
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 491058,
+        "uptimeMilliseconds": 991058
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 501058,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1001058
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 501059,
+        "uptimeMilliseconds": 1001059
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 511059,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1011059
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 511060,
+        "uptimeMilliseconds": 1011060
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 521060,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1021060
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 521061,
+        "uptimeMilliseconds": 1021061
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 531061,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1031061
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 531062,
+        "uptimeMilliseconds": 1031062
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 13,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 540000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 541010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 1041010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 541062,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1041062
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 541063,
+        "uptimeMilliseconds": 1041063
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 551063,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1051063
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 551064,
+        "uptimeMilliseconds": 1051064
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 561064,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1061064
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 561065,
+        "uptimeMilliseconds": 1061065
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 571065,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1071065
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 571066,
+        "uptimeMilliseconds": 1071066
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 581066,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1081066
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 581067,
+        "uptimeMilliseconds": 1081067
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 591067,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1091067
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 591068,
+        "uptimeMilliseconds": 1091068
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 14,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 600000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 601010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 1101010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 601068,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1101068
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 601069,
+        "uptimeMilliseconds": 1101069
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 611069,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1111069
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 611070,
+        "uptimeMilliseconds": 1111070
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 621070,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1121070
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 621071,
+        "uptimeMilliseconds": 1121071
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 631071,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1131071
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 631072,
+        "uptimeMilliseconds": 1131072
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 641072,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1141072
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 641073,
+        "uptimeMilliseconds": 1141073
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 651073,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1151073
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 651074,
+        "uptimeMilliseconds": 1151074
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 15,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 660000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 661010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 1161010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 661074,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1161074
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 661075,
+        "uptimeMilliseconds": 1161075
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 671075,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1171075
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 671076,
+        "uptimeMilliseconds": 1171076
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 681076,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1181076
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 681077,
+        "uptimeMilliseconds": 1181077
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 691077,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1191077
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 691078,
+        "uptimeMilliseconds": 1191078
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 701078,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1201078
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 701079,
+        "uptimeMilliseconds": 1201079
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 711079,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1211079
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 711080,
+        "uptimeMilliseconds": 1211080
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 16,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 720000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 721010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 1221010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 721080,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1221080
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 721081,
+        "uptimeMilliseconds": 1221081
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 731081,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1231081
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 731082,
+        "uptimeMilliseconds": 1231082
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 741082,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1241082
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 741083,
+        "uptimeMilliseconds": 1241083
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 751083,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1251083
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 751084,
+        "uptimeMilliseconds": 1251084
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 761084,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1261084
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 761085,
+        "uptimeMilliseconds": 1261085
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 771085,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1271085
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 771086,
+        "uptimeMilliseconds": 1271086
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 17,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 780000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 781010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 1281010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 781086,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1281086
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 781087,
+        "uptimeMilliseconds": 1281087
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 791087,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1291087
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 791088,
+        "uptimeMilliseconds": 1291088
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 801088,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1301088
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 801089,
+        "uptimeMilliseconds": 1301089
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 811089,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1311089
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 811090,
+        "uptimeMilliseconds": 1311090
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 821090,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1321090
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 821091,
+        "uptimeMilliseconds": 1321091
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 831091,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1331091
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 831092,
+        "uptimeMilliseconds": 1331092
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 18,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 840000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 841010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 1341010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 841092,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1341092
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 841093,
+        "uptimeMilliseconds": 1341093
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 851093,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1351093
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 851094,
+        "uptimeMilliseconds": 1351094
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 861094,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1361094
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 861095,
+        "uptimeMilliseconds": 1361095
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 871095,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1371095
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 871096,
+        "uptimeMilliseconds": 1371096
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 881096,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1381096
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 881097,
+        "uptimeMilliseconds": 1381097
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 891097,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1391097
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 1000,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "availableBytes": 1000,
+        "bytesStillToAllocate": 6144,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 891098,
+        "uptimeMilliseconds": 1391098
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 19,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 900000
+            }
+          ]
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 901010,
+        "timerName": "retentionPersist",
+        "uptimeMilliseconds": 1401010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "allWithoutOutcome": true,
+          "kind": "deletePartFiles"
+        },
+        {
+          "commitIdentifier": 20,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "errorCode": "transferExpired",
+              "kind": "transferEnded",
+              "outcome": "failed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 901011,
+        "timerName": "retention",
+        "uptimeMilliseconds": 1401011
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "errorCode": "transferExpired",
+          "event": "transferFailed",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "errorCode": "transferExpired",
+          "kind": "transferEnded",
+          "outcome": "failed"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 20,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 901012,
+        "result": "committed",
+        "uptimeMilliseconds": 1401012
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:1",
+    "receiver:11",
+    "receiver:17",
+    "receiver:18",
+    "receiver:24",
+    "receiver:25",
+    "receiver:26",
+    "receiver:28",
+    "receiver:29",
+    "receiver:41",
+    "receiver:44"
+  ],
+  "vectorSet": "reliability"
+}

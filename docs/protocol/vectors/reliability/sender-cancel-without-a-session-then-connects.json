@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A cancel without a session is sent first when a control session opens",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "sender",
   "steps": [
     {
@@ -183,7 +183,7 @@
     "sender:1",
     "sender:3",
     "sender:8",
-    "sender:50"
+    "sender:51"
   ],
   "vectorSet": "reliability"
 }

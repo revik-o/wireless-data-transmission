@@ -1,0 +1,4065 @@
+{
+  "cases": [
+    {
+      "name": "Trust table, row 1 trusted by pairing: a control session is allowed",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 1 trusted by pairing: a transferData session is allowed",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "transferData",
+            "name": "remote device",
+            "streamIndex": 1,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 1 trusted by pairing: a presence session is allowed",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 2 trusted from an incoming offer: a control session is allowed",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "incomingOffer"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 2 trusted from an incoming offer: a transferData session is allowed",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "incomingOffer"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "transferData",
+            "name": "remote device",
+            "streamIndex": 1,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 2 trusted from an incoming offer: a presence session is refused with untrustedPeer",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "incomingOffer"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 3 unknown visible to everyone: a control session is allowed",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 3 unknown visible to everyone: a transferData session is refused with untrustedPeer",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "transferData",
+            "name": "remote device",
+            "streamIndex": 1,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 3 unknown visible to everyone: a presence session is refused with untrustedPeer",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 4 unknown trusted only with the pairing screen open: a control session is allowed",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 4 unknown trusted only with the pairing screen open: a transferData session is refused with untrustedPeer",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "transferData",
+            "name": "remote device",
+            "streamIndex": 1,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 4 unknown trusted only with the pairing screen open: a presence session is refused with untrustedPeer",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 4 unknown hidden with the pairing screen open: a control session is allowed",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "hidden"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 4 unknown hidden with the pairing screen open: a transferData session is refused with untrustedPeer",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "hidden"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "transferData",
+            "name": "remote device",
+            "streamIndex": 1,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 4 unknown hidden with the pairing screen open: a presence session is refused with untrustedPeer",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "hidden"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 5 unknown with an accepted transfer: a control session is allowed",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 5 unknown with an accepted transfer: a transferData session is refused with untrustedPeer",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "transferData",
+            "name": "remote device",
+            "streamIndex": 1,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 5 unknown with an accepted transfer: a presence session is refused with untrustedPeer",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 6 unknown other cases: a control session is refused with untrustedPeer",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 6 unknown other cases: a transferData session is refused with untrustedPeer",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "transferData",
+            "name": "remote device",
+            "streamIndex": 1,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust table, row 6 unknown other cases: a presence session is refused with untrustedPeer",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "An unknown device visible to everyone may offer and resume or cancel a transfer that this device accepted from it",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "completedEntryIndexRanges": [],
+              "failedEntryIndexRanges": [],
+              "manifestEntryCount": 2,
+              "partialEntries": [],
+              "resumeStateComplete": true,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "resumeState"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "An offer from an unknown device visible to everyone reaches the user",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pendingDecisions": 1
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "An unknown device visible to everyone may send a pairing request",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pairingAttempt": "waitingForUser"
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "An unknown device with the pairing screen open and visibility trustedOnly may send a pairingRequest",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pairingAttempt": "waitingForUser"
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "An unknown device with the pairing screen open and visibility trustedOnly that sends a transferOffer gets untrustedPeer, and the session closes",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "An unknown device with the pairing screen open and visibility trustedOnly may resume a transfer that this device accepted from it",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "completedEntryIndexRanges": [],
+              "failedEntryIndexRanges": [],
+              "manifestEntryCount": 2,
+              "partialEntries": [],
+              "resumeStateComplete": true,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "resumeState"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "An unknown device with the pairing screen open and visibility hidden may send a pairingRequest",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "hidden"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pairingAttempt": "waitingForUser"
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "An unknown device with the pairing screen open and visibility hidden that sends a transferOffer gets untrustedPeer, and the session closes",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "hidden"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "An unknown device with the pairing screen open and visibility hidden may resume a transfer that this device accepted from it",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "hidden"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "completedEntryIndexRanges": [],
+              "failedEntryIndexRanges": [],
+              "manifestEntryCount": 2,
+              "partialEntries": [],
+              "resumeStateComplete": true,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "resumeState"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A device without trust and with an accepted transfer sends a new offer first: untrustedPeer, and the session closes",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A device without trust and with an accepted transfer sends a pairing request first: untrustedPeer, and the session closes",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A device without trust and with an accepted transfer sends a resume request of another transfer first: untrustedPeer, and the session closes",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A device without trust and with an accepted transfer sends a cancel of another transfer first: untrustedPeer, and the session closes",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"reason\":\"userRequested\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A transfer accepted from an unknown sender can be resumed and cancelled after the receiver's visibility changed to trustedOnly",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "setVisibility",
+            "visibility": "trustedOnly"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "completedEntryIndexRanges": [],
+              "failedEntryIndexRanges": [],
+              "manifestEntryCount": 2,
+              "partialEntries": [],
+              "resumeStateComplete": true,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "resumeState"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "reason": "userRequested",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCancel"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "An unknown control session that sends nothing is closed at exactly 10,000 ms after the deviceHello exchange, and still open 1 ms before",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 9999
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 1
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "Ping records alone do not keep an unknown control session open: it is closed at exactly 10,000 ms",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 2500
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 2500
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 2500
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 2500
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A control session that sent its first transfer message stays open past 10 seconds",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 20000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A presence session answers each message that its purpose does not carry with unexpectedMessage and stays open",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"accepted\",\"trustSender\":false,\"maximumParallelStreams\":1}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"manifestBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entries\":[{\"entryIndex\":0,\"itemIndex\":0,\"relativePath\":\"photo.jpg\",\"entryKind\":\"file\",\"sizeBytes\":2048,\"modifiedAtEpochMilliseconds\":1766400000000}],\"manifestComplete\":true}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"chunkAcknowledgementBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"acknowledgements\":[{\"entryIndex\":0,\"chunkIndexRanges\":[[0,3]]}]}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"chunkRejection\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"chunkIndex\":2,\"reason\":\"digestMismatch\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"entryEndBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entries\":[{\"entryIndex\":0,\"sizeBytes\":2048,\"chunkCount\":1,\"entryDigest\":\"1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef\"}]}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferPause\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":true}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A pairing-bound-control session answers each message that its purpose does not carry with unexpectedMessage and stays open",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"presenceStatus\",\"visibility\":\"everyone\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"capabilitiesUpdate\",\"capabilities\":[\"transfer\",\"clipboard\"]}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"text\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"text\":\"copied text\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertState\",\"callEventsShared\":true,\"messageEventsShared\":true,\"callCommandsAllowed\":[\"answer\",\"decline\"]}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneMessage\",\"messageIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"senderAddress\":\"+15551230100\",\"messageText\":\"hello\",\"textTruncated\":false,\"receivedAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertAcknowledgement\",\"alertIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callStateChanged\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"callState\":\"ringing\",\"phoneNumber\":\"+15551230100\",\"contactDisplayName\":\"Vector Contact\",\"contactPhotoJpegBase64\":\"AAAA\",\"startedAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"command\":\"answer\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommandResult\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"command\":\"answer\",\"outcome\":\"done\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"accepted\",\"trustSender\":false,\"maximumParallelStreams\":1}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"manifestBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entries\":[{\"entryIndex\":0,\"itemIndex\":0,\"relativePath\":\"photo.jpg\",\"entryKind\":\"file\",\"sizeBytes\":2048,\"modifiedAtEpochMilliseconds\":1766400000000}],\"manifestComplete\":true}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"chunkAcknowledgementBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"acknowledgements\":[{\"entryIndex\":0,\"chunkIndexRanges\":[[0,3]]}]}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"chunkRejection\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"chunkIndex\":2,\"reason\":\"digestMismatch\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"entryEndBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entries\":[{\"entryIndex\":0,\"sizeBytes\":2048,\"chunkCount\":1,\"entryDigest\":\"1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef\"}]}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferPause\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A transfer-bound-control session answers each message that its purpose does not carry with unexpectedMessage and stays open",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"presenceStatus\",\"visibility\":\"everyone\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"capabilitiesUpdate\",\"capabilities\":[\"transfer\",\"clipboard\"]}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"text\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"text\":\"copied text\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertState\",\"callEventsShared\":true,\"messageEventsShared\":true,\"callCommandsAllowed\":[\"answer\",\"decline\"]}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneMessage\",\"messageIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"senderAddress\":\"+15551230100\",\"messageText\":\"hello\",\"textTruncated\":false,\"receivedAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertAcknowledgement\",\"alertIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callStateChanged\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"callState\":\"ringing\",\"phoneNumber\":\"+15551230100\",\"contactDisplayName\":\"Vector Contact\",\"contactPhotoJpegBase64\":\"AAAA\",\"startedAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"command\":\"answer\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommandResult\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"command\":\"answer\",\"outcome\":\"done\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":true}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A message that only the receiver sends, arriving from the sender on a transfer session, is unexpectedMessage",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"accepted\",\"trustSender\":false,\"maximumParallelStreams\":2}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A transferOffer for another transfer on a bound control session is unexpectedMessage",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Removing a trusted device ends its presence, control and transferData sessions at once: the control session of the unfinished transfer gets transferCancel first, a transferResumeRequest that the peer sends right after the removal is not answered, every session gets error untrustedPeer as its last record and is closed; queued phone alerts are dropped and the transfer ends as cancelled with userRequested",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "phoneAlertQueue": [
+          {
+            "count": 3,
+            "peer": "remote device"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device",
+            "session": "presence"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device",
+            "session": "control"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "transferData",
+            "name": "remote device",
+            "session": "data",
+            "streamIndex": 1,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "remote device",
+            "session": "control"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "completedEntryIndexRanges": [],
+              "failedEntryIndexRanges": [],
+              "manifestEntryCount": 2,
+              "partialEntries": [],
+              "resumeStateComplete": true,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "resumeState"
+            },
+            "peer": "remote device",
+            "session": "control",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "removeTrustedDevice",
+            "peer": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "remote device",
+            "session": "control"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "reason": "userRequested",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCancel"
+            },
+            "peer": "remote device",
+            "session": "control",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "session": "control",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "session": "control",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "session": "presence",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "session": "presence",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "session": "data",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "session": "data",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "phoneAlertQueue": {
+                "count": 0,
+                "peer": "remote device"
+              },
+              "transfer": {
+                "outcome": "cancelled",
+                "reason": "userRequested",
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+              },
+              "trust": {
+                "peer": "remote device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A removed device that connects to resume is unknown, and no transfer remains for the unfinished-transfer rows: untrustedPeer",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "trustedOnly"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "removeTrustedDevice",
+            "peer": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset identity deletes every trust entry, then ends every session at once, a running pairing attempt included, with transferCancel where a transfer is unfinished, then error untrustedPeer and the close; every queue is dropped, every unfinished transfer ends as cancelled, and a presence connection of a formerly trusted device afterwards is refused as unknown",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          },
+          {
+            "deviceFingerprint": "73bfe4eb56917fbbd06beef70bff23ee0ba32b546e9ab512be9b84a37fec69e7",
+            "name": "other device",
+            "staticPrivateKeyHex": "9f41c667eda2a6bea815ee5738e917f5dc11a4c056bb331f5cf311eb194df78b",
+            "staticPublicKeyHex": "21f2cbce4876b12f11c205d14c85f58ff168682d6385528d38495e6047f6ef79"
+          },
+          {
+            "deviceFingerprint": "a5e731cdf383af2b65a5f9767f8134935808a3309bb2efe9443dfa546ca8060d",
+            "name": "third device",
+            "staticPrivateKeyHex": "22bd90951267de76a1fc6b951af66bdc112131da27f66ae4393480b2adc589cb",
+            "staticPublicKeyHex": "6dba81028c3186941cab6997a116605f7a4d8b094b532635a9c5466f8208096d"
+          }
+        ],
+        "phoneAlertQueue": [
+          {
+            "count": 2,
+            "peer": "remote device"
+          },
+          {
+            "count": 1,
+            "peer": "other device"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "remote device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          },
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "other device",
+            "status": "unfinished",
+            "transferIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          },
+          {
+            "peer": "other device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "third device",
+            "session": "attempt"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "third device",
+            "session": "attempt"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "third device",
+            "session": "attempt",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device",
+            "session": "presence"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "other device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\"}",
+            "name": "other device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "completedEntryIndexRanges": [],
+              "failedEntryIndexRanges": [],
+              "manifestEntryCount": 2,
+              "partialEntries": [],
+              "resumeStateComplete": true,
+              "transferIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+              "type": "resumeState"
+            },
+            "peer": "other device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "resetIdentity"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "reason": "userRequested",
+              "transferIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+              "type": "transferCancel"
+            },
+            "peer": "other device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "other device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "other device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "session": "presence",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "session": "presence",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device",
+            "session": "after the reset"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "remote device",
+            "session": "after the reset",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "session": "after the reset",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "third device",
+            "session": "attempt",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "third device",
+            "session": "attempt",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "phoneAlertQueue": {
+                "count": 0,
+                "peer": "remote device"
+              },
+              "transfer": {
+                "outcome": "cancelled",
+                "reason": "userRequested",
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "remote device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "other device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "phoneAlertQueue": {
+                "count": 0,
+                "peer": "other device"
+              },
+              "transfer": {
+                "outcome": "cancelled",
+                "reason": "userRequested",
+                "transferIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A trusted device's cancel for the identifier of another peer's transfer is answered as for an unknown transfer: transferNotFound, and the other transfer is unchanged",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          },
+          {
+            "deviceFingerprint": "73bfe4eb56917fbbd06beef70bff23ee0ba32b546e9ab512be9b84a37fec69e7",
+            "name": "other device",
+            "staticPrivateKeyHex": "9f41c667eda2a6bea815ee5738e917f5dc11a4c056bb331f5cf311eb194df78b",
+            "staticPublicKeyHex": "21f2cbce4876b12f11c205d14c85f58ff168682d6385528d38495e6047f6ef79"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "kind": "image",
+            "manifestEntryCount": 2,
+            "peer": "other device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          },
+          {
+            "peer": "other device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "transferNotFound",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "transfer": {
+                "outcome": "unfinished",
+                "peer": "other device",
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A trusted device's resume request for the identifier of another peer's transfer is answered as for an unknown transfer: transferNotFound, and the other transfer is unchanged",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          },
+          {
+            "deviceFingerprint": "73bfe4eb56917fbbd06beef70bff23ee0ba32b546e9ab512be9b84a37fec69e7",
+            "name": "other device",
+            "staticPrivateKeyHex": "9f41c667eda2a6bea815ee5738e917f5dc11a4c056bb331f5cf311eb194df78b",
+            "staticPublicKeyHex": "21f2cbce4876b12f11c205d14c85f58ff168682d6385528d38495e6047f6ef79"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "kind": "image",
+            "manifestEntryCount": 2,
+            "peer": "other device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          },
+          {
+            "peer": "other device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "transferNotFound",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "transfer": {
+                "outcome": "unfinished",
+                "peer": "other device",
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A trusted device's transferData session for another peer's transfer gets error transferNotFound and closes",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          },
+          {
+            "deviceFingerprint": "73bfe4eb56917fbbd06beef70bff23ee0ba32b546e9ab512be9b84a37fec69e7",
+            "name": "other device",
+            "staticPrivateKeyHex": "9f41c667eda2a6bea815ee5738e917f5dc11a4c056bb331f5cf311eb194df78b",
+            "staticPublicKeyHex": "21f2cbce4876b12f11c205d14c85f58ff168682d6385528d38495e6047f6ef79"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "kind": "image",
+            "manifestEntryCount": 2,
+            "peer": "other device",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          },
+          {
+            "peer": "other device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "transferData",
+            "name": "remote device",
+            "streamIndex": 1,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "transferNotFound"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "remote device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Two requesters that choose the same clipboardFilesRequest identifier at one source start two independent transfers",
+      "setup": {
+        "clipboardHistory": [
+          {
+            "clipboardItemIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+            "contentKind": "files",
+            "locationsAvailable": true,
+            "topLevelItemCount": 1,
+            "walkDurationMilliseconds": 5000
+          }
+        ],
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          },
+          {
+            "deviceFingerprint": "73bfe4eb56917fbbd06beef70bff23ee0ba32b546e9ab512be9b84a37fec69e7",
+            "name": "other device",
+            "staticPrivateKeyHex": "9f41c667eda2a6bea815ee5738e917f5dc11a4c056bb331f5cf311eb194df78b",
+            "staticPublicKeyHex": "21f2cbce4876b12f11c205d14c85f58ff168682d6385528d38495e6047f6ef79"
+          }
+        ],
+        "settings": {
+          "clipboardSync": true,
+          "syncCopiedFiles": true
+        },
+        "transfers": [],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          },
+          {
+            "peer": "other device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "other device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"clipboardFilesRequest\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "remote device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"clipboardFilesRequest\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "other device"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "clipboardRequests": {
+                "count": 2,
+                "independent": true
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2e",
+  "scenarioSet": "trust",
+  "vectorSet": "scenarios"
+}

@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The receiver asks for a restart with entryDigestMismatch: the sender inspects the source and restarts the entry",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "sender",
   "steps": [
     {
@@ -552,12 +552,12 @@
     "sender:1",
     "sender:3",
     "sender:15",
-    "sender:28",
     "sender:29",
-    "sender:35",
+    "sender:30",
     "sender:36",
-    "sender:44",
-    "sender:45"
+    "sender:37",
+    "sender:45",
+    "sender:46"
   ],
   "vectorSet": "reliability"
 }

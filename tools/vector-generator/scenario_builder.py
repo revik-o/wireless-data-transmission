@@ -30,15 +30,15 @@ class Scenario:
         self.test_clock = test_clock
         self.steps = []
 
-    def peer(self, label, action, **fields):
-        self.steps.append({"peer": {"name": label, "action": action, **fields}})
+    def peer(self, label, action, session=None, **fields):
+        self.steps.append({"peer": {"name": label, **({"session": session} if session else {}), "action": action, **fields}})
         return self
 
-    def connect(self, label, purpose, **fields):
-        return self.peer(label, "connect", connectionPurpose=purpose, **fields)
+    def connect(self, label, purpose, session=None, **fields):
+        return self.peer(label, "connect", session, connectionPurpose=purpose, **fields)
 
-    def send(self, label, message):
-        return self.peer(label, "send", json=compact_text(message))
+    def send(self, label, message, session=None):
+        return self.peer(label, "send", session, json=compact_text(message))
 
     def datagram(self, label, kind, payload, source_address):
         body = compact_text(payload).encode("utf-8")
@@ -48,18 +48,18 @@ class Scenario:
         self.steps.append({"local": {"action": action, **fields}})
         return self
 
-    def expect(self, label=None, within=DEFAULT_WITHIN_MILLISECONDS, **what):
-        self.steps.append({"expect": {**({"peer": label} if label else {}), "withinMilliseconds": within, **what}})
+    def expect(self, label=None, within=DEFAULT_WITHIN_MILLISECONDS, session=None, **what):
+        self.steps.append({"expect": {**({"peer": label} if label else {}), **({"session": session} if session else {}), "withinMilliseconds": within, **what}})
         return self
 
-    def expect_message(self, label, message, within=DEFAULT_WITHIN_MILLISECONDS):
-        return self.expect(label, within, message=message)
+    def expect_message(self, label, message, within=DEFAULT_WITHIN_MILLISECONDS, session=None):
+        return self.expect(label, within, session, message=message)
 
-    def expect_error(self, label, code, with_identifier=False, within=DEFAULT_WITHIN_MILLISECONDS):
-        return self.expect(label, within, error={"code": code, **({"transferIdentifier": TRANSFER_IDENTIFIER} if with_identifier else {})})
+    def expect_error(self, label, code, with_identifier=False, within=DEFAULT_WITHIN_MILLISECONDS, session=None):
+        return self.expect(label, within, session, error={"code": code, **({"transferIdentifier": TRANSFER_IDENTIFIER} if with_identifier else {})})
 
-    def expect_closed(self, label, by_peer=False):
-        return self.expect(label, sessionClosed={"byPeer": by_peer})
+    def expect_closed(self, label, by_peer=False, session=None):
+        return self.expect(label, session=session, sessionClosed={"byPeer": by_peer})
 
     def to_document(self):
         return {"name": self.name, "setup": self.setup, "steps": self.steps, **({"testClock": True} if self.test_clock else {})}

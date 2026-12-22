@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A stream reconnect timer that fires during a pause opens nothing; the streams reopen when the last pause lifts",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "sender",
   "steps": [
     {
@@ -426,10 +426,10 @@
     "sender:13",
     "sender:14",
     "sender:15",
-    "sender:28",
     "sender:29",
-    "sender:31",
-    "sender:33"
+    "sender:30",
+    "sender:32",
+    "sender:34"
   ],
   "vectorSet": "reliability"
 }

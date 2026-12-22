@@ -1,0 +1,139 @@
+{
+  "configuration": {
+    "automaticAccept": true,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "pairing",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "A receiver that starts with 15 minutes of retention time consumed, after the transfer expired while the app was not running, ends it at once with transferExpired",
+  "protocolRevision": "2026-12-22, WP-1.2e",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "allWithoutOutcome": true,
+          "kind": "deletePartFiles"
+        },
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "errorCode": "transferExpired",
+              "kind": "transferEnded",
+              "outcome": "failed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "records": [
+          {
+            "kind": "offerReceived",
+            "offer": {
+              "clipboardContentKind": "none",
+              "itemCount": 2,
+              "items": [
+                {
+                  "displayName": "a.jpg",
+                  "itemIndex": 0,
+                  "itemKind": "file",
+                  "sizeBytes": 2048
+                },
+                {
+                  "displayName": "b.jpg",
+                  "itemIndex": 1,
+                  "itemKind": "file",
+                  "sizeBytes": 4096
+                }
+              ],
+              "manifestStreaming": false,
+              "sentAtEpochMilliseconds": 1766400000000,
+              "title": "Holiday photos",
+              "totalEntryCountEstimate": 2,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferOffer"
+            }
+          },
+          {
+            "decision": {
+              "decision": "accepted",
+              "maximumParallelStreams": 4,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "kind": "decisionSent"
+          },
+          {
+            "entries": [
+              {
+                "entryIndex": 0,
+                "entryKind": "file",
+                "itemIndex": 0,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "a.jpg",
+                "sizeBytes": 2048
+              },
+              {
+                "entryIndex": 1,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "b.jpg",
+                "sizeBytes": 4096
+              }
+            ],
+            "kind": "manifestEntriesReceived",
+            "manifestComplete": true
+          },
+          {
+            "kind": "retentionConsumed",
+            "retentionMilliseconds": 900000
+          }
+        ],
+        "uptimeMilliseconds": 2000000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "errorCode": "transferExpired",
+          "event": "transferFailed",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "errorCode": "transferExpired",
+          "kind": "transferEnded",
+          "outcome": "failed"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1002,
+        "result": "committed",
+        "uptimeMilliseconds": 2000001
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:2",
+    "receiver:29"
+  ],
+  "vectorSet": "reliability"
+}

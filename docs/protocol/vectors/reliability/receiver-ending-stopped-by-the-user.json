@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The user stops the retries of the transferEnded commit: the outcome is announced as it was, not as a cancel",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "receiver",
   "steps": [
     {
@@ -152,7 +152,7 @@
   "tableRows": [
     "receiver:2",
     "receiver:29",
-    "receiver:42"
+    "receiver:43"
   ],
   "vectorSet": "reliability"
 }

@@ -1,0 +1,115 @@
+{
+  "configuration": {
+    "automaticAccept": false,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "unknown",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "A chunk that starts on the control session before the decision closes that session with protocolViolation",
+  "protocolRevision": "2026-12-22, WP-1.2e",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "offerReceived",
+              "offer": {
+                "clipboardContentKind": "none",
+                "itemCount": 2,
+                "items": [
+                  {
+                    "displayName": "a.jpg",
+                    "itemIndex": 0,
+                    "itemKind": "file",
+                    "sizeBytes": 2048
+                  },
+                  {
+                    "displayName": "b.jpg",
+                    "itemIndex": 1,
+                    "itemKind": "file",
+                    "sizeBytes": 4096
+                  }
+                ],
+                "manifestStreaming": false,
+                "sentAtEpochMilliseconds": 1766400000000,
+                "title": "Holiday photos",
+                "totalEntryCountEstimate": 2,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "type": "transferOffer"
+              }
+            }
+          ]
+        },
+        {
+          "event": "offerReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "requestDecision"
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "offer": {
+          "clipboardContentKind": "none",
+          "itemCount": 2,
+          "items": [
+            {
+              "displayName": "a.jpg",
+              "itemIndex": 0,
+              "itemKind": "file",
+              "sizeBytes": 2048
+            },
+            {
+              "displayName": "b.jpg",
+              "itemIndex": 1,
+              "itemKind": "file",
+              "sizeBytes": 4096
+            }
+          ],
+          "manifestStreaming": false,
+          "sentAtEpochMilliseconds": 1766400000000,
+          "title": "Holiday photos",
+          "totalEntryCountEstimate": 2,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferOffer"
+        },
+        "records": [],
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "closeSession",
+          "mode": "abort",
+          "reason": "protocolViolation",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 0,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1002,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501002
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:1",
+    "receiver:23"
+  ],
+  "vectorSet": "reliability"
+}

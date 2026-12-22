@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Two files of 2^53 - 1 bytes in one batch are each valid but pass the limit: the transfer fails with limitExceeded",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "receiver",
   "steps": [
     {

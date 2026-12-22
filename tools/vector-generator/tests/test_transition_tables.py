@@ -15,7 +15,6 @@ from transition_walker import WalkViolation
 REPOSITORY = Path(__file__).resolve().parents[3]
 PROTOCOL = REPOSITORY / "docs" / "protocol" / "PROTOCOL.md"
 SCHEMAS = REPOSITORY / "docs" / "protocol" / "schemas"
-GROWTH_ROWS_PENDING_WORK_PACKAGE_1_2E = {"sender:51"}
 
 
 def mutated(tables, role_name, change):
@@ -206,7 +205,7 @@ class ReliabilitySequenceTest(unittest.TestCase):
     def test_every_table_row_is_covered(self):
         required = {f"{name}:{row['sourceRow']}" for name in ("sender", "receiver") for row in self.tables[name]["rows"] if row["sourceRow"] != 0}
 
-        self.assertEqual(GROWTH_ROWS_PENDING_WORK_PACKAGE_1_2E, required - self.covered)
+        self.assertEqual(set(), required - self.covered)
 
     def test_identifiers_are_unique(self):
         identifiers = [builder.identifier for builder in all_builders()]

@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The sender lifts its pause first, then the receiver lifts its own",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "receiver",
   "steps": [
     {
@@ -459,10 +459,10 @@
     "receiver:24",
     "receiver:25",
     "receiver:29",
-    "receiver:36",
     "receiver:37",
     "receiver:38",
-    "receiver:39"
+    "receiver:39",
+    "receiver:40"
   ],
   "vectorSet": "reliability"
 }

@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A data stream without an acknowledgement for 30 seconds while another stream progresses is closed and opened again; its chunks go to the re-send queue",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "sender",
   "steps": [
     {
@@ -465,13 +465,13 @@
     "sender:3",
     "sender:15",
     "sender:23",
-    "sender:28",
     "sender:29",
-    "sender:35",
+    "sender:30",
     "sender:36",
-    "sender:52",
+    "sender:37",
     "sender:53",
-    "sender:55"
+    "sender:54",
+    "sender:56"
   ],
   "vectorSet": "reliability"
 }

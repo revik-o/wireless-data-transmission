@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A source that changed before its chunk is read restarts the entry at the next resume; a stale request for it changes nothing",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "sender",
   "steps": [
     {
@@ -517,11 +517,11 @@
     "sender:1",
     "sender:3",
     "sender:15",
-    "sender:27",
     "sender:28",
     "sender:29",
-    "sender:38",
-    "sender:44"
+    "sender:30",
+    "sender:39",
+    "sender:45"
   ],
   "vectorSet": "reliability"
 }

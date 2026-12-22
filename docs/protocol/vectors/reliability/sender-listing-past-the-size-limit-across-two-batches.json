@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The second batch passes the limit that the first batch left at exactly 2^53 - 1",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "sender",
   "steps": [
     {
@@ -354,8 +354,8 @@
     "sender:1",
     "sender:3",
     "sender:15",
-    "sender:28",
-    "sender:29"
+    "sender:29",
+    "sender:30"
   ],
   "vectorSet": "reliability"
 }

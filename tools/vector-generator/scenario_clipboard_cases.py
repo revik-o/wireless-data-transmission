@@ -58,6 +58,12 @@ def request_flow():
     return [superseded, limited]
 
 
+def request_files(scenario, source_label):
+    scenario.local("sendClipboardFilesRequest", toPeer=source_label, clipboardItemIdentifier=OTHER_IDENTIFIER, transferIdentifier=TRANSFER_IDENTIFIER)
+    scenario.peer(source_label, "listen", "request", connectionPurpose="control")
+    return scenario.expect_message(source_label, files_request(), session="request")
+
+
 def files_offer():
     return variant("transferOffer", {"clipboardContentKind": "files", "itemCount": 1, "items": [file_item(0, "doc.txt", 2048)], "totalBytesEstimate": 2048, "totalEntryCountEstimate": 1})
 
@@ -65,19 +71,19 @@ def files_offer():
 def decision_scenario(identifier, name, expected, steps, offerer="source"):
     scenario = Scenario(identifier, name, {"visibility": "everyone", "trustStore": [{"peer": "source", "source": "pairing"}, {"peer": "stranger", "source": "pairing"}], "peers": [peer_identity("source"), peer_identity("stranger")], "settings": dict(SOURCE_SETTINGS), "pendingClipboardRequests": []}, test_clock=True)
     steps(scenario)
-    scenario.expect_message(offerer, variant("transferDecision", {"decision": expected, "trustSender": False, "maximumParallelStreams": 4}))
+    scenario.expect_message(offerer, variant("transferDecision", {"decision": expected, "trustSender": False, "maximumParallelStreams": 4}), session="offer")
     return scenario
 
 
 def receiver_decisions():
     def request_then_offer(delay_milliseconds=0, offerer="source"):
         def steps(scenario):
-            scenario.local("sendClipboardFilesRequest", toPeer="source", clipboardItemIdentifier=OTHER_IDENTIFIER, transferIdentifier=TRANSFER_IDENTIFIER)
+            request_files(scenario, "source")
             scenario.local("advanceTestClock", milliseconds=delay_milliseconds)
-            scenario.connect(offerer, "control").send(offerer, files_offer())
+            scenario.connect(offerer, "control", "offer").send(offerer, files_offer(), "offer")
         return steps
     accepted = decision_scenario("clipboard-files-offer-answers-a-request", "A files offer that answers a request sent less than 30 seconds ago is accepted without asking the user", "accepted", request_then_offer(REQUEST_TIMEOUT_MILLISECONDS - 1))
-    unrequested = decision_scenario("clipboard-files-offer-without-a-request", "A files offer that answers no request is declined", "declined", lambda scenario: scenario.connect("source", "control").send("source", files_offer()))
+    unrequested = decision_scenario("clipboard-files-offer-without-a-request", "A files offer that answers no request is declined", "declined", lambda scenario: scenario.connect("source", "control", "offer").send("source", files_offer(), "offer"))
     late = decision_scenario("clipboard-files-offer-after-the-request-timeout", "A files offer that arrives 30 seconds after the request is declined", "declined", request_then_offer(REQUEST_TIMEOUT_MILLISECONDS))
     other = decision_scenario("clipboard-files-offer-from-another-fingerprint", "A files offer from a fingerprint that the request was not sent to is declined", "declined", request_then_offer(0, "stranger"), "stranger")
     return [accepted, unrequested, late, other]

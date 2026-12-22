@@ -1,0 +1,5132 @@
+{
+  "cases": [
+    {
+      "name": "The phone sends no alert before the first subscription arrives, and sends live alerts after it",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": true
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A subscription with enabled false stops all alerts",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": true
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":false}",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000001-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000002-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000002-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "With messageEventsShared false, messages are not sent and calls are",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": false,
+            "textReplies": false
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": false,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000001-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A ringing call is never sent again on the next session, a missed call is until it is acknowledged",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": true
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "computer"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unacknowledged alerts are sent again in order on the next session, before live ones",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": true
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000001-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000001-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "computer"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000001-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertAcknowledgement\",\"alertIdentifier\":\"00000001-1111-4222-8333-000000000000\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertAcknowledgement\",\"alertIdentifier\":\"00000002-1111-4222-8333-000000000000\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "computer"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The 51st unacknowledged alert drops the oldest: the next session gets alerts 2 to 51 in order",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": true
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000001-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000001-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000002-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000002-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000003-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000003-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000004-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000004-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000005-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000005-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000006-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000006-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000007-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000007-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000008-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000008-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000009-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000009-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000000a-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000000a-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000000b-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000000b-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000000c-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000000c-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000000d-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000000d-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000000e-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000000e-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000000f-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000000f-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000010-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000010-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000011-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000011-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000012-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000012-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000013-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000013-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000014-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000014-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000015-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000015-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000016-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000016-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000017-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000017-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000018-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000018-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000019-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000019-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000001a-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000001a-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000001b-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000001b-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000001c-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000001c-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000001d-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000001d-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000001e-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000001e-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000001f-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000001f-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000020-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000020-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000021-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000021-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000022-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000022-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000023-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000023-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000024-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000024-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000025-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000025-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000026-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000026-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000027-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000027-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000028-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000028-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000029-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000029-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000002a-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000002a-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000002b-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000002b-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000002c-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000002c-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000002d-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000002d-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000002e-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000002e-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "0000002f-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000002f-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000030-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000030-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000031-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000031-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000032-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000032-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000033-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000033-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "computer"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000002-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000003-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000004-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000005-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000006-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000007-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000008-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000009-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000000a-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000000b-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000000c-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000000d-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000000e-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000000f-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000010-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000011-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000012-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000013-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000014-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000015-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000016-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000017-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000018-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000019-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000001a-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000001b-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000001c-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000001d-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000001e-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000001f-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000020-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000021-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000022-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000023-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000024-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000025-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000026-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000027-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000028-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000029-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000002a-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000002b-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000002c-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000002d-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000002e-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "0000002f-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000030-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000031-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000032-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000033-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "An alert that has been unacknowledged for exactly 10 minutes is not sent again; one that is 1 second younger is",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": true
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000001-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000001-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000002-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000002-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 599000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "computer"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000002-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A subscription with enabled false drops the queued alerts of that computer: a later enabled subscription sends none of them",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": true
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000001-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000001-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":false}",
+            "name": "computer"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "phoneAlertQueue": {
+                "count": 0,
+                "peer": "computer"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Turning the Messages switch off drops the queued messages but keeps queued missed calls",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": true
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "messageIdentifier": "00000001-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "messageIdentifier": "00000001-1111-4222-8333-000000000000",
+              "messageText": "hello",
+              "receivedAtEpochMilliseconds": 1766400000000,
+              "senderAddress": "+15551230100",
+              "textTruncated": false,
+              "type": "phoneMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setPhoneSwitches",
+            "peer": "computer",
+            "switches": {
+              "answer": true,
+              "calls": true,
+              "messages": false,
+              "textReplies": true
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": false,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "computer"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": false,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A callCommand that callCommandsAllowed does not list is answered with outcome unsupported, before the call is looked at: the call is ringing and the answer is still unsupported",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": false,
+            "calls": true,
+            "messages": false,
+            "textReplies": false
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [],
+              "callEventsShared": true,
+              "messageEventsShared": false,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000001-1111-4222-8333-000000000000\",\"command\":\"answer\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "command": "answer",
+              "outcome": "unsupported",
+              "type": "callCommandResult"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Answer and decline are carried out for a call that is ringing now; for a call that is not ringing any more, and for an unknown call, the outcome is failed",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": true
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000001-1111-4222-8333-000000000000\",\"command\":\"answer\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "command": "answer",
+              "outcome": "done",
+              "type": "callCommandResult"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000002-1111-4222-8333-000000000000\",\"command\":\"decline\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "command": "decline",
+              "outcome": "done",
+              "type": "callCommandResult"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000003-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000003-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000003-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000003-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000003-1111-4222-8333-000000000000\",\"command\":\"answer\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000003-1111-4222-8333-000000000000",
+              "command": "answer",
+              "outcome": "failed",
+              "type": "callCommandResult"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000003-1111-4222-8333-000000000000\",\"command\":\"decline\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000003-1111-4222-8333-000000000000",
+              "command": "decline",
+              "outcome": "failed",
+              "type": "callCommandResult"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000009-1111-4222-8333-000000000000\",\"command\":\"answer\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000009-1111-4222-8333-000000000000",
+              "command": "answer",
+              "outcome": "failed",
+              "type": "callCommandResult"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A callCommand replyWithMessage is refused with unsupported while the Text replies switch is off, even for a reported call, and carried out after the user turns it on",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": false
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000001-1111-4222-8333-000000000000\",\"command\":\"replyWithMessage\",\"messageText\":\"On my way\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "command": "replyWithMessage",
+              "outcome": "unsupported",
+              "type": "callCommandResult"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setPhoneSwitches",
+            "peer": "computer",
+            "switches": {
+              "answer": true,
+              "calls": true,
+              "messages": true,
+              "textReplies": true
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000001-1111-4222-8333-000000000000\",\"command\":\"replyWithMessage\",\"messageText\":\"On my way\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "command": "replyWithMessage",
+              "outcome": "done",
+              "type": "callCommandResult"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A reply is carried out for a call in any state that the phone reported on this session, a missed call included, and fails for an unknown call and for a ringing call that the next session never reported",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": true
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000009-1111-4222-8333-000000000000\",\"command\":\"replyWithMessage\",\"messageText\":\"On my way\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000009-1111-4222-8333-000000000000",
+              "command": "replyWithMessage",
+              "outcome": "failed",
+              "type": "callCommandResult"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000001-1111-4222-8333-000000000000\",\"command\":\"replyWithMessage\",\"messageText\":\"On my way\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "command": "replyWithMessage",
+              "outcome": "done",
+              "type": "callCommandResult"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000002-1111-4222-8333-000000000000\",\"command\":\"replyWithMessage\",\"messageText\":\"On my way\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "command": "replyWithMessage",
+              "outcome": "done",
+              "type": "callCommandResult"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "computer"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "callState": "missed",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000001-1111-4222-8333-000000000000\",\"command\":\"replyWithMessage\",\"messageText\":\"On my way\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "command": "replyWithMessage",
+              "outcome": "failed",
+              "type": "callCommandResult"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000002-1111-4222-8333-000000000000\",\"command\":\"replyWithMessage\",\"messageText\":\"On my way\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callIdentifier": "00000002-1111-4222-8333-000000000000",
+              "command": "replyWithMessage",
+              "outcome": "done",
+              "type": "callCommandResult"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A computer that the phone trusts only from an incoming offer sends phoneAlertSubscription and a callCommand answer on its control session while a call rings: each is unexpectedMessage, the phone sends no alert and carries out no call action",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": true
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "incomingOffer"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "computer"
+          }
+        },
+        {
+          "local": {
+            "action": "phoneAlert",
+            "alert": {
+              "callIdentifier": "00000001-1111-4222-8333-000000000000",
+              "callState": "ringing",
+              "contactDisplayName": "Vector Contact",
+              "contactPhotoJpegBase64": "AAAA",
+              "phoneNumber": "+15551230100",
+              "startedAtEpochMilliseconds": 1766400000000,
+              "type": "callStateChanged"
+            }
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneAlertSubscription\",\"enabled\":true}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"00000001-1111-4222-8333-000000000000\",\"command\":\"answer\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "phoneCallActions": {
+                "count": 0
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A callCommand sent to a device that does not announce callEvents is answered with error callUnsupported",
+      "setup": {
+        "alertDevices": {
+          "phone": true
+        },
+        "capabilities": [
+          "transfer",
+          "clipboard",
+          "presence"
+        ],
+        "deviceRole": "computer",
+        "peers": [
+          {
+            "deviceFingerprint": "1ccf1bcfb39b98ac60dd6239262e21d29bab03737119003b048457e8f218e3f9",
+            "name": "phone",
+            "staticPrivateKeyHex": "3fadb46111414c7d6d1abb815e1327ebf960a512f1ccff85af3fc21dd919c811",
+            "staticPublicKeyHex": "7cb8a3eccb957edebcef0c9e6faf81d18d35ab376ec0e6f6025e1140cd452530"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "phone",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "phone"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"command\":\"answer\"}",
+            "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "callUnsupported"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A message type that version 1 does not define, such as the later reply to a text message of section 12, is answered with unsupportedMessageType",
+      "setup": {
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": true
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneMessageReply\",\"messageIdentifier\":\"00000001-1111-4222-8333-000000000000\",\"messageText\":\"On my way\"}",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unsupportedMessageType"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A computer sends phoneAlertSubscription after the deviceHello exchange to a peer that announces callEvents or messageEvents, and none to a peer that announces neither",
+      "setup": {
+        "alertDevices": {
+          "phone": true,
+          "second phone": true
+        },
+        "deviceRole": "computer",
+        "peers": [
+          {
+            "deviceFingerprint": "1ccf1bcfb39b98ac60dd6239262e21d29bab03737119003b048457e8f218e3f9",
+            "name": "phone",
+            "staticPrivateKeyHex": "3fadb46111414c7d6d1abb815e1327ebf960a512f1ccff85af3fc21dd919c811",
+            "staticPublicKeyHex": "7cb8a3eccb957edebcef0c9e6faf81d18d35ab376ec0e6f6025e1140cd452530"
+          },
+          {
+            "deviceFingerprint": "1f7961a762d11115d5d1bdd613c1b2d44aaf0c0fa8eca94492136a816d1cd593",
+            "name": "second phone",
+            "staticPrivateKeyHex": "ff75d1ab7c524e79940ab5d9701b87819ec72539aa4f182467d337b85adb0ff9",
+            "staticPublicKeyHex": "e49e194bda6a75ae7958e54caf599af8165a12c32cbd0a8ad20a611335f04b48"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "phone",
+            "source": "pairing"
+          },
+          {
+            "peer": "second phone",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence",
+              "callEvents"
+            ],
+            "connectionPurpose": "presence",
+            "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "enabled": true,
+              "type": "phoneAlertSubscription"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ],
+            "connectionPurpose": "presence",
+            "name": "second phone"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "second phone",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Changing the Phone alerts setting for a phone sends a new subscription on its session",
+      "setup": {
+        "alertDevices": {
+          "phone": true
+        },
+        "deviceRole": "computer",
+        "peers": [
+          {
+            "deviceFingerprint": "1ccf1bcfb39b98ac60dd6239262e21d29bab03737119003b048457e8f218e3f9",
+            "name": "phone",
+            "staticPrivateKeyHex": "3fadb46111414c7d6d1abb815e1327ebf960a512f1ccff85af3fc21dd919c811",
+            "staticPublicKeyHex": "7cb8a3eccb957edebcef0c9e6faf81d18d35ab376ec0e6f6025e1140cd452530"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "phone",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "transfer",
+              "presence",
+              "messageEvents"
+            ],
+            "connectionPurpose": "presence",
+            "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "enabled": true,
+              "type": "phoneAlertSubscription"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setAlertDevice",
+            "enabled": false,
+            "peer": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "enabled": false,
+              "type": "phoneAlertSubscription"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setAlertDevice",
+            "enabled": true,
+            "peer": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "enabled": true,
+              "type": "phoneAlertSubscription"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A phone that the alert-device list leaves out gets enabled false",
+      "setup": {
+        "alertDevices": {
+          "phone": true,
+          "second phone": false
+        },
+        "deviceRole": "computer",
+        "peers": [
+          {
+            "deviceFingerprint": "1ccf1bcfb39b98ac60dd6239262e21d29bab03737119003b048457e8f218e3f9",
+            "name": "phone",
+            "staticPrivateKeyHex": "3fadb46111414c7d6d1abb815e1327ebf960a512f1ccff85af3fc21dd919c811",
+            "staticPublicKeyHex": "7cb8a3eccb957edebcef0c9e6faf81d18d35ab376ec0e6f6025e1140cd452530"
+          },
+          {
+            "deviceFingerprint": "1f7961a762d11115d5d1bdd613c1b2d44aaf0c0fa8eca94492136a816d1cd593",
+            "name": "second phone",
+            "staticPrivateKeyHex": "ff75d1ab7c524e79940ab5d9701b87819ec72539aa4f182467d337b85adb0ff9",
+            "staticPublicKeyHex": "e49e194bda6a75ae7958e54caf599af8165a12c32cbd0a8ad20a611335f04b48"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "phone",
+            "source": "pairing"
+          },
+          {
+            "peer": "second phone",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "presence",
+              "callEvents"
+            ],
+            "connectionPurpose": "presence",
+            "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "enabled": true,
+              "type": "phoneAlertSubscription"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "presence",
+              "callEvents"
+            ],
+            "connectionPurpose": "presence",
+            "name": "second phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "enabled": false,
+              "type": "phoneAlertSubscription"
+            },
+            "peer": "second phone",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A repeated phoneMessage is acknowledged again and recorded once",
+      "setup": {
+        "alertDevices": {
+          "phone": true
+        },
+        "deviceRole": "computer",
+        "peers": [
+          {
+            "deviceFingerprint": "1ccf1bcfb39b98ac60dd6239262e21d29bab03737119003b048457e8f218e3f9",
+            "name": "phone",
+            "staticPrivateKeyHex": "3fadb46111414c7d6d1abb815e1327ebf960a512f1ccff85af3fc21dd919c811",
+            "staticPublicKeyHex": "7cb8a3eccb957edebcef0c9e6faf81d18d35ab376ec0e6f6025e1140cd452530"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "phone",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "presence",
+              "messageEvents"
+            ],
+            "connectionPurpose": "presence",
+            "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "enabled": true,
+              "type": "phoneAlertSubscription"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneMessage\",\"messageIdentifier\":\"00000001-1111-4222-8333-000000000000\",\"senderAddress\":\"+15551230100\",\"messageText\":\"hello\",\"textTruncated\":false,\"receivedAtEpochMilliseconds\":1766400000000}",
+            "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "alertIdentifier": "00000001-1111-4222-8333-000000000000",
+              "type": "phoneAlertAcknowledgement"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneMessage\",\"messageIdentifier\":\"00000001-1111-4222-8333-000000000000\",\"senderAddress\":\"+15551230100\",\"messageText\":\"hello\",\"textTruncated\":false,\"receivedAtEpochMilliseconds\":1766400000000}",
+            "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "alertIdentifier": "00000001-1111-4222-8333-000000000000",
+              "type": "phoneAlertAcknowledgement"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "alertHistory": {
+                "count": 1
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callStateChanged\",\"callIdentifier\":\"00000002-1111-4222-8333-000000000000\",\"callState\":\"missed\",\"phoneNumber\":\"+15551230100\",\"contactDisplayName\":\"Vector Contact\",\"contactPhotoJpegBase64\":\"AAAA\",\"startedAtEpochMilliseconds\":1766400000000}",
+            "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "alertIdentifier": "00000002-1111-4222-8333-000000000000",
+              "type": "phoneAlertAcknowledgement"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"callStateChanged\",\"callIdentifier\":\"00000003-1111-4222-8333-000000000000\",\"callState\":\"ringing\",\"phoneNumber\":\"+15551230100\",\"contactDisplayName\":\"Vector Contact\",\"contactPhotoJpegBase64\":\"AAAA\",\"startedAtEpochMilliseconds\":1766400000000}",
+            "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alerts are keyed by the phone's fingerprint and the identifier: the same identifier from two phones makes two alerts, both acknowledged",
+      "setup": {
+        "alertDevices": {
+          "phone": true,
+          "second phone": true
+        },
+        "deviceRole": "computer",
+        "peers": [
+          {
+            "deviceFingerprint": "1ccf1bcfb39b98ac60dd6239262e21d29bab03737119003b048457e8f218e3f9",
+            "name": "phone",
+            "staticPrivateKeyHex": "3fadb46111414c7d6d1abb815e1327ebf960a512f1ccff85af3fc21dd919c811",
+            "staticPublicKeyHex": "7cb8a3eccb957edebcef0c9e6faf81d18d35ab376ec0e6f6025e1140cd452530"
+          },
+          {
+            "deviceFingerprint": "1f7961a762d11115d5d1bdd613c1b2d44aaf0c0fa8eca94492136a816d1cd593",
+            "name": "second phone",
+            "staticPrivateKeyHex": "ff75d1ab7c524e79940ab5d9701b87819ec72539aa4f182467d337b85adb0ff9",
+            "staticPublicKeyHex": "e49e194bda6a75ae7958e54caf599af8165a12c32cbd0a8ad20a611335f04b48"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "phone",
+            "source": "pairing"
+          },
+          {
+            "peer": "second phone",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "presence",
+              "messageEvents"
+            ],
+            "connectionPurpose": "presence",
+            "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "enabled": true,
+              "type": "phoneAlertSubscription"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "presence",
+              "messageEvents"
+            ],
+            "connectionPurpose": "presence",
+            "name": "second phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "enabled": true,
+              "type": "phoneAlertSubscription"
+            },
+            "peer": "second phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneMessage\",\"messageIdentifier\":\"00000001-1111-4222-8333-000000000000\",\"senderAddress\":\"+15551230100\",\"messageText\":\"hello\",\"textTruncated\":false,\"receivedAtEpochMilliseconds\":1766400000000}",
+            "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "alertIdentifier": "00000001-1111-4222-8333-000000000000",
+              "type": "phoneAlertAcknowledgement"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneMessage\",\"messageIdentifier\":\"00000001-1111-4222-8333-000000000000\",\"senderAddress\":\"+15551230100\",\"messageText\":\"hello\",\"textTruncated\":false,\"receivedAtEpochMilliseconds\":1766400000000}",
+            "name": "second phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "alertIdentifier": "00000001-1111-4222-8333-000000000000",
+              "type": "phoneAlertAcknowledgement"
+            },
+            "peer": "second phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "alertHistory": {
+                "count": 2,
+                "peers": [
+                  "phone",
+                  "second phone"
+                ]
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A phoneMessage without textTruncated is malformedMessage and gets no acknowledgement",
+      "setup": {
+        "alertDevices": {
+          "phone": true
+        },
+        "deviceRole": "computer",
+        "peers": [
+          {
+            "deviceFingerprint": "1ccf1bcfb39b98ac60dd6239262e21d29bab03737119003b048457e8f218e3f9",
+            "name": "phone",
+            "staticPrivateKeyHex": "3fadb46111414c7d6d1abb815e1327ebf960a512f1ccff85af3fc21dd919c811",
+            "staticPublicKeyHex": "7cb8a3eccb957edebcef0c9e6faf81d18d35ab376ec0e6f6025e1140cd452530"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "phone",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "capabilities": [
+              "presence",
+              "messageEvents"
+            ],
+            "connectionPurpose": "presence",
+            "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "enabled": true,
+              "type": "phoneAlertSubscription"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"phoneMessage\",\"messageIdentifier\":\"00000001-1111-4222-8333-000000000000\",\"senderAddress\":\"+15551230100\",\"messageText\":\"hello\",\"receivedAtEpochMilliseconds\":1766400000000}",
+            "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "malformedMessage"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "alertHistory": {
+                "count": 0
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2e",
+  "scenarioSet": "phoneAlerts",
+  "vectorSet": "scenarios"
+}

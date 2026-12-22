@@ -4,6 +4,7 @@ from message_bases import EPOCH_MILLISECONDS
 from reliability_durability import DurabilityLog
 from reliability_timers import RunningTimers
 from transition_walker import WalkViolation, walk_step
+from walk_ledger import LedgerViolation, WalkLedger
 from vector_mismatch import require_same
 
 TRACE_IMPLEMENTATION = "kotlin"
@@ -36,6 +37,7 @@ def trace_problems(library, output):
 def walk_sequence(library, tables, builder):
     role = tables[builder.role_name]
     state, sessions, rows, steps, timers, durability = role["initialState"], {}, set(), [], RunningTimers(), DurabilityLog()
+    ledger = WalkLedger(builder.role_name, builder.configuration)
     for position, step in enumerate(builder.steps):
         label = f"{builder.identifier} step {position}"
         problems = message_problems(library, step["input"], label)
@@ -45,10 +47,18 @@ def walk_sequence(library, tables, builder):
             raise WalkViolation("; ".join(problems))
         try:
             timers.apply_input(step["input"])
-            state = walk_step(builder.role_name, role, state, step["input"], step["expectedOutputs"], step["state"], step["via"], sessions, rows, timers.running)
+            required, stale = ledger.required(step["input"], state), ledger.is_stale(step["input"])
+            state_before = state
+            state = walk_step(builder.role_name, role, state, step["input"], step["expectedOutputs"], step["state"], step["via"], sessions, rows, timers.running, required, stale)
             timers.apply_outputs(step["input"], step["expectedOutputs"], state)
             durability.check_step(step["input"], step["expectedOutputs"])
-        except WalkViolation as violation:
+            if not stale:
+                ledger.observe_input(step["input"], state_before, sessions)
+                if step["input"]["kind"] == "timerFired":
+                    ledger.observe_timer(step["input"], required)
+                ledger.observe_outputs(step["input"], step["expectedOutputs"], required)
+                ledger.end_step(step["input"], step["expectedOutputs"], state, timers.running)
+        except (WalkViolation, LedgerViolation) as violation:
             raise WalkViolation(f"{label}: {violation}") from violation
         steps.append({"input": step["input"], "expectedOutputs": step["expectedOutputs"]})
     return steps, {f"{builder.role_name}:{number}" for number in rows}

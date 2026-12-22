@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A chunk is flushed, then journaled, then acknowledged, in that order, and the entry digest follows the acknowledgement",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "receiver",
   "steps": [
     {

@@ -721,6 +721,26 @@
           }
         },
         {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "source",
+            "session": "request"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "clipboardItemIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "clipboardFilesRequest"
+            },
+            "peer": "source",
+            "session": "request",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "local": {
             "action": "advanceTestClock",
             "milliseconds": 29999
@@ -730,14 +750,16 @@
           "peer": {
             "action": "connect",
             "connectionPurpose": "control",
-            "name": "source"
+            "name": "source",
+            "session": "offer"
           }
         },
         {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":1,\"items\":[{\"itemIndex\":0,\"displayName\":\"doc.txt\",\"itemKind\":\"file\",\"sizeBytes\":2048}],\"totalBytesEstimate\":2048,\"totalEntryCountEstimate\":1,\"manifestStreaming\":false,\"clipboardContentKind\":\"files\",\"sentAtEpochMilliseconds\":1766400000000}",
-            "name": "source"
+            "name": "source",
+            "session": "offer"
           }
         },
         {
@@ -750,6 +772,7 @@
               "type": "transferDecision"
             },
             "peer": "source",
+            "session": "offer",
             "withinMilliseconds": 1000
           }
         }
@@ -795,14 +818,16 @@
           "peer": {
             "action": "connect",
             "connectionPurpose": "control",
-            "name": "source"
+            "name": "source",
+            "session": "offer"
           }
         },
         {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":1,\"items\":[{\"itemIndex\":0,\"displayName\":\"doc.txt\",\"itemKind\":\"file\",\"sizeBytes\":2048}],\"totalBytesEstimate\":2048,\"totalEntryCountEstimate\":1,\"manifestStreaming\":false,\"clipboardContentKind\":\"files\",\"sentAtEpochMilliseconds\":1766400000000}",
-            "name": "source"
+            "name": "source",
+            "session": "offer"
           }
         },
         {
@@ -815,6 +840,7 @@
               "type": "transferDecision"
             },
             "peer": "source",
+            "session": "offer",
             "withinMilliseconds": 1000
           }
         }
@@ -865,6 +891,26 @@
           }
         },
         {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "source",
+            "session": "request"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "clipboardItemIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "clipboardFilesRequest"
+            },
+            "peer": "source",
+            "session": "request",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "local": {
             "action": "advanceTestClock",
             "milliseconds": 30000
@@ -874,14 +920,16 @@
           "peer": {
             "action": "connect",
             "connectionPurpose": "control",
-            "name": "source"
+            "name": "source",
+            "session": "offer"
           }
         },
         {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":1,\"items\":[{\"itemIndex\":0,\"displayName\":\"doc.txt\",\"itemKind\":\"file\",\"sizeBytes\":2048}],\"totalBytesEstimate\":2048,\"totalEntryCountEstimate\":1,\"manifestStreaming\":false,\"clipboardContentKind\":\"files\",\"sentAtEpochMilliseconds\":1766400000000}",
-            "name": "source"
+            "name": "source",
+            "session": "offer"
           }
         },
         {
@@ -894,6 +942,7 @@
               "type": "transferDecision"
             },
             "peer": "source",
+            "session": "offer",
             "withinMilliseconds": 1000
           }
         }
@@ -944,6 +993,26 @@
           }
         },
         {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "source",
+            "session": "request"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "clipboardItemIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "clipboardFilesRequest"
+            },
+            "peer": "source",
+            "session": "request",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "local": {
             "action": "advanceTestClock",
             "milliseconds": 0
@@ -953,14 +1022,16 @@
           "peer": {
             "action": "connect",
             "connectionPurpose": "control",
-            "name": "stranger"
+            "name": "stranger",
+            "session": "offer"
           }
         },
         {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":1,\"items\":[{\"itemIndex\":0,\"displayName\":\"doc.txt\",\"itemKind\":\"file\",\"sizeBytes\":2048}],\"totalBytesEstimate\":2048,\"totalEntryCountEstimate\":1,\"manifestStreaming\":false,\"clipboardContentKind\":\"files\",\"sentAtEpochMilliseconds\":1766400000000}",
-            "name": "stranger"
+            "name": "stranger",
+            "session": "offer"
           }
         },
         {
@@ -973,6 +1044,7 @@
               "type": "transferDecision"
             },
             "peer": "stranger",
+            "session": "offer",
             "withinMilliseconds": 1000
           }
         }
@@ -1222,10 +1294,357 @@
           }
         }
       ]
+    },
+    {
+      "name": "A files offer that answers a request, whose totals do not fit in the free space with the reserve of 7.6, is answered with insufficientStorage and its byte fields",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "5539578a1cc324f86d21176e557c76410e1aa4eb6e2ae7a16f6c31bfb31986fa",
+            "name": "source",
+            "staticPrivateKeyHex": "56b46f037844b5ffbb14826b4330a1fab26cf70be92e767c75dfe5c934904aa8",
+            "staticPublicKeyHex": "62592011b92855162e15354f49b12495f01ca4e68d3e7ec53f08d1d0e748a116"
+          }
+        ],
+        "pendingClipboardRequests": [],
+        "settings": {
+          "clipboardSync": true,
+          "syncCopiedFiles": true
+        },
+        "storageFreeBytes": 1000,
+        "trustStore": [
+          {
+            "peer": "source",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "sendClipboardFilesRequest",
+            "clipboardItemIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+            "toPeer": "source",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "source",
+            "session": "request"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "clipboardItemIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "clipboardFilesRequest"
+            },
+            "peer": "source",
+            "session": "request",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "source",
+            "session": "offer"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":1,\"items\":[{\"itemIndex\":0,\"displayName\":\"doc.txt\",\"itemKind\":\"file\",\"sizeBytes\":2048}],\"totalBytesEstimate\":2048,\"totalEntryCountEstimate\":1,\"manifestStreaming\":false,\"clipboardContentKind\":\"files\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "source",
+            "session": "offer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "availableBytes": 1000,
+              "decision": "insufficientStorage",
+              "maximumParallelStreams": 1,
+              "requiredBytes": 134219776,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "source",
+            "session": "offer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "clipboardCache": {
+                "transferCount": 0
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "An image offer whose totals do not fit in the free space is answered with insufficientStorage, and nothing is written",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "5539578a1cc324f86d21176e557c76410e1aa4eb6e2ae7a16f6c31bfb31986fa",
+            "name": "source",
+            "staticPrivateKeyHex": "56b46f037844b5ffbb14826b4330a1fab26cf70be92e767c75dfe5c934904aa8",
+            "staticPublicKeyHex": "62592011b92855162e15354f49b12495f01ca4e68d3e7ec53f08d1d0e748a116"
+          }
+        ],
+        "pendingClipboardRequests": [],
+        "settings": {
+          "clipboardSync": true,
+          "syncCopiedFiles": true
+        },
+        "storageFreeBytes": 1000,
+        "trustStore": [
+          {
+            "peer": "source",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "source"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":1,\"items\":[{\"itemIndex\":0,\"displayName\":\"image.png\",\"itemKind\":\"file\",\"sizeBytes\":1000}],\"totalBytesEstimate\":1000,\"totalEntryCountEstimate\":1,\"manifestStreaming\":false,\"clipboardContentKind\":\"image\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "source"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "availableBytes": 1000,
+              "decision": "insufficientStorage",
+              "maximumParallelStreams": 1,
+              "requiredBytes": 134218728,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "source",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "clipboardCache": {
+                "transferCount": 0
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A transferCancel that names a pending clipboard request ends that request: no answer, and no offer follows when the walk would have ended",
+      "setup": {
+        "clipboardHistory": [
+          {
+            "clipboardItemIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+            "contentKind": "files",
+            "locationsAvailable": true,
+            "topLevelItemCount": 1,
+            "walkDurationMilliseconds": 5000
+          }
+        ],
+        "peers": [
+          {
+            "deviceFingerprint": "c9b4f2cd14540a4a27014537fe3eb16c2096c27c18f9b254f2bb805d226c7e1c",
+            "name": "requester",
+            "staticPrivateKeyHex": "480f650f1309888465dc59248a136b86bcb95cee92969fa9976e5a381b4a9f82",
+            "staticPublicKeyHex": "32615f1ccaf3a76de9b311f7b5ae0d94c01f91dc3eb49514a86861b9afa9a829"
+          }
+        ],
+        "settings": {
+          "clipboardSync": true,
+          "syncCopiedFiles": true
+        },
+        "trustStore": [
+          {
+            "peer": "requester",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "requester"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"clipboardFilesRequest\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "requester"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "requester"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "requester",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 6000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "requester",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "clipboardRequests": {
+                "pending": 0,
+                "served": 0
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A files offer that answers a request that the receiver's user cancelled is declined",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "5539578a1cc324f86d21176e557c76410e1aa4eb6e2ae7a16f6c31bfb31986fa",
+            "name": "source",
+            "staticPrivateKeyHex": "56b46f037844b5ffbb14826b4330a1fab26cf70be92e767c75dfe5c934904aa8",
+            "staticPublicKeyHex": "62592011b92855162e15354f49b12495f01ca4e68d3e7ec53f08d1d0e748a116"
+          }
+        ],
+        "pendingClipboardRequests": [],
+        "settings": {
+          "clipboardSync": true,
+          "syncCopiedFiles": true
+        },
+        "storageFreeBytes": 1000,
+        "trustStore": [
+          {
+            "peer": "source",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "sendClipboardFilesRequest",
+            "clipboardItemIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+            "toPeer": "source",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "source",
+            "session": "request"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "clipboardItemIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "clipboardFilesRequest"
+            },
+            "peer": "source",
+            "session": "request",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "cancelClipboardFilesRequest",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "source",
+            "session": "offer"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":1,\"items\":[{\"itemIndex\":0,\"displayName\":\"doc.txt\",\"itemKind\":\"file\",\"sizeBytes\":2048}],\"totalBytesEstimate\":2048,\"totalEntryCountEstimate\":1,\"manifestStreaming\":false,\"clipboardContentKind\":\"files\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "source",
+            "session": "offer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "decision": "declined",
+              "maximumParallelStreams": 4,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "source",
+            "session": "offer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "scenarioSet": "clipboard",
   "vectorSet": "scenarios"
 }

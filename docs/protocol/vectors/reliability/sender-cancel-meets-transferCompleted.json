@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A sender cancel that meets transferCompleted ends completed",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "sender",
   "steps": [
     {
@@ -396,9 +396,9 @@
     "sender:3",
     "sender:15",
     "sender:21",
-    "sender:28",
     "sender:29",
-    "sender:49"
+    "sender:30",
+    "sender:50"
   ],
   "vectorSet": "reliability"
 }

@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A chunk that the receiver lost is no longer acknowledged and is sent again",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "sender",
   "steps": [
     {
@@ -187,7 +187,7 @@
   "tableRows": [
     "sender:2",
     "sender:3",
-    "sender:27"
+    "sender:28"
   ],
   "vectorSet": "reliability"
 }

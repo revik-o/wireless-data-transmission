@@ -9,6 +9,7 @@ MESSAGE_QUALIFIERS = {
     "transferDecision": lambda message: "accepted" if message["decision"] == "accepted" else "other",
     "resumeState": lambda message: "lastPage" if message["resumeStateComplete"] else "page",
 }
+DEFAULT_CHECKS = {"pauseRate": "within"}
 RESULT_QUALIFIERS = {"journalCommitted": ("committed", "committed"), "filesFlushed": ("flushed", "flushed")}
 
 
@@ -75,7 +76,19 @@ def input_stream(step_input, sessions):
     return sessions.get(step_input.get("sessionIdentifier"))
 
 
-def walk_step(role_name, role, state, step_input, outputs, expected_state, via, sessions, record_rows, running):
+def check_value(pair, key):
+    return {**pair[0].get("checks", {}), **pair[1].get("checks", {})}.get(key)
+
+
+def select_by_checks(found, required):
+    selected = found
+    for key, value in required.items():
+        if any(check_value(pair, key) is not None for pair in selected):
+            selected = [pair for pair in selected if check_value(pair, key) == value or (check_value(pair, key) is None and value == DEFAULT_CHECKS.get(key))]
+    return selected
+
+
+def walk_step(role_name, role, state, step_input, outputs, expected_state, via, sessions, record_rows, running, required=None, stale=False):
     problems = input_field_problems(role_name, step_input)
     for output in outputs:
         problems += output_field_problems(output)
@@ -86,12 +99,19 @@ def walk_step(role_name, role, state, step_input, outputs, expected_state, via, 
     if step_input["kind"] == "started" and "sessionIdentifier" in step_input:
         sessions[step_input["sessionIdentifier"]] = 0
     name = table_input_name(step_input, sessions)
-    if ignored_reason(role, state, name) == "ignoredByDefault" and not outputs and expected_state == state:
+    if (stale or ignored_reason(role, state, name) == "ignoredByDefault") and not outputs and expected_state == state:
         return state
+    if stale:
+        raise WalkViolation(f"an input of the closed session {step_input['sessionIdentifier']} must be ignored without output")
     started = [output["timerName"] for output in outputs if output["kind"] == "startTimer"]
     closes = [(f"{output['mode']}/{output['reason']}", sessions[output["sessionIdentifier"]]) for output in outputs if output["kind"] == "closeSession" and sessions.get(output["sessionIdentifier"], 0) > 0]
     context = ExpansionContext({*running, *started}, input_stream(step_input, sessions), closes)
     chosen = select_candidates(candidates(role, state, name), via)
+    if required:
+        filtered = select_by_checks(chosen, required)
+        if not filtered and chosen and not outputs and expected_state == state and set(required) <= set(DEFAULT_CHECKS):
+            return state
+        chosen = filtered
     signatures = [output_signature(output) for output in outputs]
     fitting = [pair for pair in chosen if expected_state in allowed_next(pair[1], state, role) and sequence_matches(branch_patterns(role, *pair, context), signatures)]
     if len(fitting) != 1:

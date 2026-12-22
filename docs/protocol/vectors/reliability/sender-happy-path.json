@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A new transfer of two files from the offer to transferCompleted, with two streams",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "sender",
   "steps": [
     {
@@ -637,14 +637,14 @@
     "sender:1",
     "sender:3",
     "sender:15",
-    "sender:28",
     "sender:29",
-    "sender:35",
+    "sender:30",
     "sender:36",
-    "sender:41",
+    "sender:37",
     "sender:42",
     "sender:43",
-    "sender:49"
+    "sender:44",
+    "sender:50"
   ],
   "vectorSet": "reliability"
 }

@@ -2,6 +2,7 @@ from message_bases import TRANSFER_IDENTIFIER
 
 CONTROL = "control-1"
 DATA_SESSIONS = {1: "data-1", 2: "data-2", 3: "data-3"}
+SECOND_DATA = DATA_SESSIONS[2]
 STEP_MILLISECONDS = 1
 UPTIME_OFFSET_MILLISECONDS = 500000
 NO_IDENTIFIER_EVENTS = ("sessionOpened", "handshakeCompleted", "sessionClosed", "networkChanged")

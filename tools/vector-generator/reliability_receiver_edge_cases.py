@@ -30,18 +30,20 @@ def failing_messages():
 
 
 def sessions_and_streams():
-    builder = receiver_builder("receiver-sessions-newest-wins-and-stream-limits", "A newer control session supersedes the older one, a data session above the agreed maximum is refused, and a data session before the decision is closed", senderTrust="unknown", automaticAccept=False)
+    builder = receiver_builder("receiver-sessions-newest-wins-and-stream-limits", "A newer control session supersedes the older one, and a data session above the agreed maximum is refused; a data session that opens before the decision is closed", senderTrust="unknown", automaticAccept=False)
     builder.step("started", "deciding", [builder.commit(record("offerReceived", offer=OFFER_WITHOUT_TOTAL)), trace("offerReceived"), plain("requestDecision")], records=[], offer=OFFER_WITHOUT_TOTAL, sessionIdentifier=CONTROL, via="otherwise")
     builder.step("sessionOpened", "deciding", [close_session(CONTROL)], sessionIdentifier=SECOND_CONTROL, streamIndex=0)
     builder.step("sessionOpened", "deciding", [close_session(DATA_ONE)], sessionIdentifier=DATA_ONE, streamIndex=1)
-    builder.step("chunkStarted", "deciding", [close_session(DATA_ONE, "abort", "protocolViolation")], sessionIdentifier=DATA_ONE, entryIndex=0, chunkIndex=0)
     sent = decision("accepted", 1)
     builder.step("decisionMade", "deciding", [builder.commit(record("decisionSent", decision=sent))], decision="accepted", trustSender=False)
     committed(builder, 1, "deciding")
-    committed(builder, 2, "receiving", [send(sent), trace("decisionSent", decision="accepted")])
+    committed(builder, 2, "receiving", [send(sent, SECOND_CONTROL), trace("decisionSent", decision="accepted")])
     builder.step("sessionOpened", "receiving", [send(error_message("limitExceeded", False), DATA_ONE), close_session(DATA_ONE, "graceful", "refused")], sessionIdentifier=DATA_ONE, streamIndex=1, via="at or above")
-    builder.message(simple("transferResumeRequest"), "receiving", [send(error_message("unexpectedMessage", False))])
-    return [builder]
+    builder.message(simple("transferResumeRequest"), "receiving", [send(error_message("unexpectedMessage", False), SECOND_CONTROL)], session=SECOND_CONTROL)
+    early = receiver_builder("receiver-chunk-before-the-decision-closes-its-session", "A chunk that starts on the control session before the decision closes that session with protocolViolation", senderTrust="unknown", automaticAccept=False)
+    early.step("started", "deciding", [early.commit(record("offerReceived", offer=OFFER_WITHOUT_TOTAL)), trace("offerReceived"), plain("requestDecision")], records=[], offer=OFFER_WITHOUT_TOTAL, sessionIdentifier=CONTROL, via="otherwise")
+    early.step("chunkStarted", "deciding", [close_session(CONTROL, "abort", "protocolViolation")], sessionIdentifier=CONTROL, entryIndex=0, chunkIndex=0)
+    return [builder, early]
 
 
 def newest_session_wins():

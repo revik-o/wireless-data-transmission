@@ -1,0 +1,2361 @@
+{
+  "cases": [
+    {
+      "name": "A offer for a transfer that was decided with declined gets the same transferDecision again",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "declined",
+            "decisionMessage": {
+              "decision": "declined",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "status": "decided",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "decision": "declined",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A resume request for a transfer that was decided with declined gets error transferDeclined",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "declined",
+            "decisionMessage": {
+              "decision": "declined",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "status": "decided",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "transferDeclined",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A cancel for a transfer that was decided with declined gets error transferDeclined",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "declined",
+            "decisionMessage": {
+              "decision": "declined",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "status": "decided",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "transferDeclined",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A offer for a transfer that was decided with busy gets the same transferDecision again",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "busy",
+            "decisionMessage": {
+              "decision": "busy",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "status": "decided",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "decision": "busy",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A resume request for a transfer that was decided with busy gets error busy",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "busy",
+            "decisionMessage": {
+              "decision": "busy",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "status": "decided",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "busy",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A cancel for a transfer that was decided with busy gets error busy",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "busy",
+            "decisionMessage": {
+              "decision": "busy",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "status": "decided",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "busy",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A offer for a transfer that was decided with insufficientStorage gets the same transferDecision again",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "insufficientStorage",
+            "decisionMessage": {
+              "availableBytes": 1000,
+              "decision": "insufficientStorage",
+              "maximumParallelStreams": 1,
+              "requiredBytes": 134224000,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "status": "decided",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "availableBytes": 1000,
+              "decision": "insufficientStorage",
+              "maximumParallelStreams": 1,
+              "requiredBytes": 134224000,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A resume request for a transfer that was decided with insufficientStorage gets error insufficientStorage",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "insufficientStorage",
+            "decisionMessage": {
+              "availableBytes": 1000,
+              "decision": "insufficientStorage",
+              "maximumParallelStreams": 1,
+              "requiredBytes": 134224000,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "status": "decided",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "insufficientStorage",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A cancel for a transfer that was decided with insufficientStorage gets error insufficientStorage",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "insufficientStorage",
+            "decisionMessage": {
+              "availableBytes": 1000,
+              "decision": "insufficientStorage",
+              "maximumParallelStreams": 1,
+              "requiredBytes": 134224000,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "status": "decided",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "insufficientStorage",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A resume request for an accepted unfinished transfer gets resumeState",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "sender",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "completedEntryIndexRanges": [],
+              "failedEntryIndexRanges": [],
+              "manifestEntryCount": 2,
+              "partialEntries": [],
+              "resumeStateComplete": true,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "resumeState"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A repeated offer for an accepted unfinished transfer gets the stored decision",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "decisionMessage": {
+              "decision": "accepted",
+              "maximumParallelStreams": 2,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "manifestEntryCount": 2,
+            "peer": "sender",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "decision": "accepted",
+              "maximumParallelStreams": 2,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A cancel for an accepted unfinished transfer is answered with the same transferCancel and ends the transfer as cancelled",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "manifestEntryCount": 2,
+            "peer": "sender",
+            "status": "unfinished",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "reason": "userRequested",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCancel"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "transfer": {
+                "outcome": "cancelled",
+                "reason": "userRequested",
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A offer for a completed transfer gets transferCompleted again",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "outcomeMessage": {
+              "failedEntryCount": 0,
+              "receivedBytes": 6144,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCompleted",
+              "verifiedEntryCount": 2
+            },
+            "peer": "sender",
+            "status": "completed",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failedEntryCount": 0,
+              "receivedBytes": 6144,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCompleted",
+              "verifiedEntryCount": 2
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A offer for a cancelled transfer gets error cancelled",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "cancelReason": "userRequested",
+            "decision": "accepted",
+            "peer": "sender",
+            "status": "cancelled",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "cancelled",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A offer for a transfer that expired gets error transferExpired",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "failureCode": "transferExpired",
+            "peer": "sender",
+            "status": "failed",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "transferExpired",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A offer for a transfer that failed with internalError gets that code",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "failureCode": "internalError",
+            "peer": "sender",
+            "status": "failed",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "internalError",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A resume request for a completed transfer gets transferCompleted again",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "outcomeMessage": {
+              "failedEntryCount": 0,
+              "receivedBytes": 6144,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCompleted",
+              "verifiedEntryCount": 2
+            },
+            "peer": "sender",
+            "status": "completed",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failedEntryCount": 0,
+              "receivedBytes": 6144,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCompleted",
+              "verifiedEntryCount": 2
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A resume request for a cancelled transfer gets error cancelled",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "cancelReason": "userRequested",
+            "decision": "accepted",
+            "peer": "sender",
+            "status": "cancelled",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "cancelled",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A resume request for a transfer that expired gets error transferExpired",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "failureCode": "transferExpired",
+            "peer": "sender",
+            "status": "failed",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "transferExpired",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A resume request for a transfer that failed with internalError gets that code",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "failureCode": "internalError",
+            "peer": "sender",
+            "status": "failed",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "internalError",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A cancel for a completed transfer gets transferCompleted again",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "outcomeMessage": {
+              "failedEntryCount": 0,
+              "receivedBytes": 6144,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCompleted",
+              "verifiedEntryCount": 2
+            },
+            "peer": "sender",
+            "status": "completed",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failedEntryCount": 0,
+              "receivedBytes": 6144,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCompleted",
+              "verifiedEntryCount": 2
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A cancel for a cancelled transfer gets transferCancel with the stored reason",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "cancelReason": "userRequested",
+            "decision": "accepted",
+            "peer": "sender",
+            "status": "cancelled",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "reason": "userRequested",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCancel"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A cancel for a transfer that expired gets error transferExpired",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "failureCode": "transferExpired",
+            "peer": "sender",
+            "status": "failed",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "transferExpired",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A cancel for a transfer that failed with internalError gets that code",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "failureCode": "internalError",
+            "peer": "sender",
+            "status": "failed",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "internalError",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A resume request for an unknown transfer gets error transferNotFound",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "transferNotFound",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A cancel for an unknown transfer gets error transferNotFound",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "transferNotFound",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "An offer for an unknown transfer is a new offer: the user is asked",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pendingDecisions": 1
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "An offer with an identifier that another peer's outcome record holds is a new offer of this peer, and the other record stays unchanged",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "outcomeMessage": {
+              "failedEntryCount": 0,
+              "receivedBytes": 6144,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCompleted",
+              "verifiedEntryCount": 2
+            },
+            "peer": "other sender",
+            "status": "completed",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pendingDecisions": 1
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "transfer": {
+                "outcome": "completed",
+                "peer": "other sender",
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A resume request for an identifier that only another peer holds gets the answer of an unknown transfer, and nothing is revealed",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "outcomeMessage": {
+              "failedEntryCount": 0,
+              "receivedBytes": 6144,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCompleted",
+              "verifiedEntryCount": 2
+            },
+            "peer": "other sender",
+            "status": "completed",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "transferNotFound",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A cancel for an identifier that only another peer holds gets the answer of an unknown transfer, and nothing is revealed",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 1000,
+            "decision": "accepted",
+            "outcomeMessage": {
+              "failedEntryCount": 0,
+              "receivedBytes": 6144,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCompleted",
+              "verifiedEntryCount": 2
+            },
+            "peer": "other sender",
+            "status": "completed",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "transferNotFound",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A repeated offer 500 ms before the outcome record is 7 days old gets the stored decision, and the user is not asked",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 604799000,
+            "decision": "declined",
+            "decisionMessage": {
+              "decision": "declined",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "status": "decided",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 500
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "decision": "declined",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pendingDecisions": 0
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A repeated offer at the moment the outcome record is exactly 7 days old is a new offer: the record is gone and the user is asked",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 604799000,
+            "decision": "declined",
+            "decisionMessage": {
+              "decision": "declined",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "sender",
+            "status": "decided",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pendingDecisions": 1
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A resume request at the moment the outcome record is exactly 7 days old gets error transferNotFound",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "fca346296a7a318ba3655f8ed94a2df5313cbdd1af1c4fff838d22ec09d690e0",
+            "name": "sender",
+            "staticPrivateKeyHex": "671a496c5b277c7a854ac21b167baca05ba696ca4cbc863c6f4a73f4801872b9",
+            "staticPublicKeyHex": "f80aa683219cd23ee8429fe7c03cf2a5e21f9447d9a1933c052560eb791b371d"
+          },
+          {
+            "deviceFingerprint": "e4ec898b3c08ab27ece16ea5c4b845f09e0a782bea90eb5364c4b31c53646b68",
+            "name": "other sender",
+            "staticPrivateKeyHex": "8e4fbd4c4e79233cc3ac49c37e6d0b8b71a4d215bdab4de4af3147ad7fd3a13b",
+            "staticPublicKeyHex": "d626e6555cb3f8d57cb2ab983edbb42c75a2879014b3df7330ade73b2539cc49"
+          }
+        ],
+        "settings": {
+          "automaticAccept": false
+        },
+        "transfers": [
+          {
+            "ageMilliseconds": 604799000,
+            "decision": "accepted",
+            "failureCode": "transferExpired",
+            "peer": "sender",
+            "status": "failed",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "sender",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "sender"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+            "name": "sender"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "code": "transferNotFound",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "error"
+            },
+            "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2e",
+  "scenarioSet": "answers",
+  "vectorSet": "scenarios"
+}

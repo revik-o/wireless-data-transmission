@@ -1,0 +1,909 @@
+{
+  "cases": [
+    {
+      "entries": [
+        {
+          "chunkCount": 1,
+          "entryDigestHex": "9197dacb084f271163239a42ca3b3c4caf396b7f7dee84f7835244a67fc531ad",
+          "entryIndex": 0,
+          "outcome": null,
+          "partFile": {
+            "flippedByteOffsets": [],
+            "lastVerifiedChunkDigestOnDiskHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+            "lengthBytes": 3000,
+            "state": "present"
+          },
+          "restartCount": 0,
+          "sizeBytes": 3000,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+              "chunkIndex": 0
+            }
+          ]
+        },
+        {
+          "chunkCount": 2,
+          "entryDigestHex": "3ed58c038c10ada4d58830a55a3e6921a72e7ea2b3c306abf5e842f39f10b131",
+          "entryIndex": 1,
+          "outcome": null,
+          "partFile": {
+            "flippedByteOffsets": [],
+            "lastVerifiedChunkDigestOnDiskHex": "bbe6a9f5a0146a1f4d0381e9b0ed1ac2f1a979ce9d5ad84e46ff0b58f36b5f46",
+            "lengthBytes": 8388609,
+            "state": "present"
+          },
+          "restartCount": 0,
+          "sizeBytes": 8388609,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "efbd0c40959215364cb1638f0c5c38f9264de6132efc6c9db3947f7683103d86",
+              "chunkIndex": 0
+            },
+            {
+              "chunkDigestHex": "bbe6a9f5a0146a1f4d0381e9b0ed1ac2f1a979ce9d5ad84e46ff0b58f36b5f46",
+              "chunkIndex": 1
+            }
+          ]
+        }
+      ],
+      "expectedPages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 2,
+          "partialEntries": [
+            {
+              "entryIndex": 0,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            },
+            {
+              "entryIndex": 1,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ],
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "outcome": null,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "entryIndex": 1,
+            "outcome": null,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                1
+              ]
+            ]
+          }
+        ],
+        "lostEntryIndexes": [],
+        "manifestEntryCount": 2
+      },
+      "lostEntryIndexes": [],
+      "name": "a part file that holds the verified chunks is kept",
+      "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    },
+    {
+      "entries": [
+        {
+          "chunkCount": 2,
+          "entryIndex": 0,
+          "outcome": null,
+          "partFile": {
+            "flippedByteOffsets": [],
+            "lastVerifiedChunkDigestOnDiskHex": "bbe6a9f5a0146a1f4d0381e9b0ed1ac2f1a979ce9d5ad84e46ff0b58f36b5f46",
+            "lengthBytes": 8388609,
+            "state": "present"
+          },
+          "restartCount": 0,
+          "sizeBytes": 8388609,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "bbe6a9f5a0146a1f4d0381e9b0ed1ac2f1a979ce9d5ad84e46ff0b58f36b5f46",
+              "chunkIndex": 1
+            }
+          ]
+        }
+      ],
+      "expectedPages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 1,
+          "partialEntries": [
+            {
+              "entryIndex": 0,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ],
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "outcome": null,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                1,
+                1
+              ]
+            ]
+          }
+        ],
+        "lostEntryIndexes": [],
+        "manifestEntryCount": 1
+      },
+      "lostEntryIndexes": [],
+      "name": "a part file preallocated to the full entry size is kept when only its last chunk is verified",
+      "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    },
+    {
+      "entries": [
+        {
+          "chunkCount": 1,
+          "entryDigestHex": "9197dacb084f271163239a42ca3b3c4caf396b7f7dee84f7835244a67fc531ad",
+          "entryIndex": 0,
+          "outcome": null,
+          "partFile": {
+            "flippedByteOffsets": [],
+            "lastVerifiedChunkDigestOnDiskHex": null,
+            "lengthBytes": 2999,
+            "state": "present"
+          },
+          "restartCount": 1,
+          "sizeBytes": 3000,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+              "chunkIndex": 0
+            }
+          ]
+        }
+      ],
+      "expectedPages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 1,
+          "partialEntries": [
+            {
+              "entryIndex": 0,
+              "restartCount": 1,
+              "verifiedChunkIndexRanges": []
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ],
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "outcome": null,
+            "restartCount": 1,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "lostEntryIndexes": [
+          0
+        ],
+        "manifestEntryCount": 1
+      },
+      "lostEntryIndexes": [
+        0
+      ],
+      "name": "a part file shorter than the end of the last verified chunk loses its progress",
+      "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    },
+    {
+      "entries": [
+        {
+          "chunkCount": 1,
+          "entryDigestHex": "9197dacb084f271163239a42ca3b3c4caf396b7f7dee84f7835244a67fc531ad",
+          "entryIndex": 0,
+          "outcome": null,
+          "partFile": {
+            "state": "missing"
+          },
+          "restartCount": 0,
+          "sizeBytes": 3000,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+              "chunkIndex": 0
+            }
+          ]
+        }
+      ],
+      "expectedPages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 1,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ],
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "outcome": null,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "lostEntryIndexes": [
+          0
+        ],
+        "manifestEntryCount": 1
+      },
+      "lostEntryIndexes": [
+        0
+      ],
+      "name": "a missing part file loses its progress",
+      "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    },
+    {
+      "entries": [
+        {
+          "chunkCount": 1,
+          "entryDigestHex": "9197dacb084f271163239a42ca3b3c4caf396b7f7dee84f7835244a67fc531ad",
+          "entryIndex": 0,
+          "outcome": null,
+          "partFile": {
+            "flippedByteOffsets": [
+              1500
+            ],
+            "lastVerifiedChunkDigestOnDiskHex": "8b13be9b8929404dd25425d24aab087881ca6ff563f4970cfb55169967606774",
+            "lengthBytes": 3000,
+            "state": "present"
+          },
+          "restartCount": 2,
+          "sizeBytes": 3000,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+              "chunkIndex": 0
+            }
+          ]
+        }
+      ],
+      "expectedPages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 1,
+          "partialEntries": [
+            {
+              "entryIndex": 0,
+              "restartCount": 2,
+              "verifiedChunkIndexRanges": []
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ],
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "outcome": null,
+            "restartCount": 2,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "lostEntryIndexes": [
+          0
+        ],
+        "manifestEntryCount": 1
+      },
+      "lostEntryIndexes": [
+        0
+      ],
+      "name": "a changed byte in the last verified chunk loses its progress and keeps the restart count",
+      "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    },
+    {
+      "entries": [
+        {
+          "chunkCount": 2,
+          "entryDigestHex": "3ed58c038c10ada4d58830a55a3e6921a72e7ea2b3c306abf5e842f39f10b131",
+          "entryIndex": 0,
+          "outcome": null,
+          "partFile": {
+            "flippedByteOffsets": [
+              5
+            ],
+            "lastVerifiedChunkDigestOnDiskHex": "bbe6a9f5a0146a1f4d0381e9b0ed1ac2f1a979ce9d5ad84e46ff0b58f36b5f46",
+            "lengthBytes": 8388609,
+            "state": "present"
+          },
+          "restartCount": 0,
+          "sizeBytes": 8388609,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "efbd0c40959215364cb1638f0c5c38f9264de6132efc6c9db3947f7683103d86",
+              "chunkIndex": 0
+            },
+            {
+              "chunkDigestHex": "bbe6a9f5a0146a1f4d0381e9b0ed1ac2f1a979ce9d5ad84e46ff0b58f36b5f46",
+              "chunkIndex": 1
+            }
+          ]
+        }
+      ],
+      "expectedPages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 1,
+          "partialEntries": [
+            {
+              "entryIndex": 0,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ],
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "outcome": null,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                1
+              ]
+            ]
+          }
+        ],
+        "lostEntryIndexes": [],
+        "manifestEntryCount": 1
+      },
+      "lostEntryIndexes": [],
+      "name": "a changed byte in an earlier chunk is not found: only the last verified chunk is checked",
+      "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    },
+    {
+      "entries": [
+        {
+          "chunkCount": 3,
+          "entryIndex": 0,
+          "outcome": null,
+          "partFile": {
+            "flippedByteOffsets": [
+              16777216
+            ],
+            "lastVerifiedChunkDigestOnDiskHex": "29e0f11cf95a8a0b317dbbec3704abe89d5416b0ca354bc27b0ddcf28d59da2d",
+            "lengthBytes": 16777217,
+            "state": "present"
+          },
+          "restartCount": 0,
+          "sizeBytes": 16777217,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "efbd0c40959215364cb1638f0c5c38f9264de6132efc6c9db3947f7683103d86",
+              "chunkIndex": 0
+            },
+            {
+              "chunkDigestHex": "48fc721fbbc172e0925fa27af1671de225ba927134802998b10a1568a188652b",
+              "chunkIndex": 2
+            }
+          ]
+        }
+      ],
+      "expectedPages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 1,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ],
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "outcome": null,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          }
+        ],
+        "lostEntryIndexes": [
+          0
+        ],
+        "manifestEntryCount": 1
+      },
+      "lostEntryIndexes": [
+        0
+      ],
+      "name": "the last verified chunk is the one with the highest index, also with a gap before it",
+      "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    },
+    {
+      "entries": [
+        {
+          "chunkCount": 3,
+          "entryIndex": 0,
+          "outcome": null,
+          "partFile": {
+            "flippedByteOffsets": [
+              8388611
+            ],
+            "lastVerifiedChunkDigestOnDiskHex": "48fc721fbbc172e0925fa27af1671de225ba927134802998b10a1568a188652b",
+            "lengthBytes": 16777217,
+            "state": "present"
+          },
+          "restartCount": 0,
+          "sizeBytes": 16777217,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "efbd0c40959215364cb1638f0c5c38f9264de6132efc6c9db3947f7683103d86",
+              "chunkIndex": 0
+            },
+            {
+              "chunkDigestHex": "48fc721fbbc172e0925fa27af1671de225ba927134802998b10a1568a188652b",
+              "chunkIndex": 2
+            }
+          ]
+        }
+      ],
+      "expectedPages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 1,
+          "partialEntries": [
+            {
+              "entryIndex": 0,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ],
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "outcome": null,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          }
+        ],
+        "lostEntryIndexes": [],
+        "manifestEntryCount": 1
+      },
+      "lostEntryIndexes": [],
+      "name": "a gap chunk that was never verified is not checked",
+      "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    },
+    {
+      "entries": [
+        {
+          "chunkCount": 1,
+          "entryIndex": 0,
+          "outcome": null,
+          "partFile": {
+            "state": "missing"
+          },
+          "restartCount": 1,
+          "sizeBytes": 3000,
+          "verifiedChunks": []
+        }
+      ],
+      "expectedPages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 1,
+          "partialEntries": [
+            {
+              "entryIndex": 0,
+              "restartCount": 1,
+              "verifiedChunkIndexRanges": []
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ],
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "outcome": null,
+            "restartCount": 1,
+            "verifiedChunkIndexRanges": []
+          }
+        ],
+        "lostEntryIndexes": [],
+        "manifestEntryCount": 1
+      },
+      "lostEntryIndexes": [],
+      "name": "an entry with a restart count and no verified chunk needs no part file",
+      "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    },
+    {
+      "entries": [
+        {
+          "chunkCount": 1,
+          "entryDigestHex": "9197dacb084f271163239a42ca3b3c4caf396b7f7dee84f7835244a67fc531ad",
+          "entryIndex": 0,
+          "outcome": "verified",
+          "partFile": {
+            "state": "missing"
+          },
+          "restartCount": 0,
+          "sizeBytes": 3000,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+              "chunkIndex": 0
+            }
+          ]
+        },
+        {
+          "chunkCount": 1,
+          "entryDigestHex": "9197dacb084f271163239a42ca3b3c4caf396b7f7dee84f7835244a67fc531ad",
+          "entryIndex": 1,
+          "outcome": null,
+          "partFile": {
+            "flippedByteOffsets": [],
+            "lastVerifiedChunkDigestOnDiskHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+            "lengthBytes": 3000,
+            "state": "present"
+          },
+          "restartCount": 0,
+          "sizeBytes": 3000,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+              "chunkIndex": 0
+            }
+          ]
+        }
+      ],
+      "expectedPages": [
+        {
+          "completedEntryIndexRanges": [
+            [
+              0,
+              0
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 2,
+          "partialEntries": [
+            {
+              "entryIndex": 1,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ],
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "outcome": "verified",
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "entryIndex": 1,
+            "outcome": null,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "lostEntryIndexes": [],
+        "manifestEntryCount": 2
+      },
+      "lostEntryIndexes": [],
+      "name": "an entry with an outcome is not checked",
+      "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    },
+    {
+      "entries": [
+        {
+          "chunkCount": 1,
+          "entryDigestHex": "9197dacb084f271163239a42ca3b3c4caf396b7f7dee84f7835244a67fc531ad",
+          "entryIndex": 0,
+          "outcome": null,
+          "partFile": {
+            "state": "missing"
+          },
+          "restartCount": 0,
+          "sizeBytes": 3000,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+              "chunkIndex": 0
+            }
+          ]
+        },
+        {
+          "chunkCount": 1,
+          "entryDigestHex": "9197dacb084f271163239a42ca3b3c4caf396b7f7dee84f7835244a67fc531ad",
+          "entryIndex": 1,
+          "outcome": null,
+          "partFile": {
+            "flippedByteOffsets": [],
+            "lastVerifiedChunkDigestOnDiskHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+            "lengthBytes": 3000,
+            "state": "present"
+          },
+          "restartCount": 0,
+          "sizeBytes": 3000,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+              "chunkIndex": 0
+            }
+          ]
+        },
+        {
+          "chunkCount": 1,
+          "entryDigestHex": "9197dacb084f271163239a42ca3b3c4caf396b7f7dee84f7835244a67fc531ad",
+          "entryIndex": 2,
+          "outcome": null,
+          "partFile": {
+            "flippedByteOffsets": [
+              0
+            ],
+            "lastVerifiedChunkDigestOnDiskHex": "c8682d4eba005e5eeeab684785db183cad4f296f48bd8ea0dddbd591d539f2cb",
+            "lengthBytes": 3000,
+            "state": "present"
+          },
+          "restartCount": 0,
+          "sizeBytes": 3000,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+              "chunkIndex": 0
+            }
+          ]
+        },
+        {
+          "chunkCount": 1,
+          "entryDigestHex": "9197dacb084f271163239a42ca3b3c4caf396b7f7dee84f7835244a67fc531ad",
+          "entryIndex": 3,
+          "outcome": "failed",
+          "partFile": {
+            "flippedByteOffsets": [],
+            "lastVerifiedChunkDigestOnDiskHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+            "lengthBytes": 3000,
+            "state": "present"
+          },
+          "restartCount": 0,
+          "sizeBytes": 3000,
+          "verifiedChunks": [
+            {
+              "chunkDigestHex": "a7ead1f9022c87e332f1d3329aba4cb6dca381c6e1414d79a7f5638d13fe95ad",
+              "chunkIndex": 0
+            }
+          ]
+        }
+      ],
+      "expectedPages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [
+            [
+              3,
+              3
+            ]
+          ],
+          "manifestEntryCount": 4,
+          "partialEntries": [
+            {
+              "entryIndex": 1,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ],
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "outcome": null,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "entryIndex": 1,
+            "outcome": null,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "entryIndex": 2,
+            "outcome": null,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "entryIndex": 3,
+            "outcome": "failed",
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "lostEntryIndexes": [
+          0,
+          2
+        ],
+        "manifestEntryCount": 4
+      },
+      "lostEntryIndexes": [
+        0,
+        2
+      ],
+      "name": "losses and survivors in one journal",
+      "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    }
+  ],
+  "chunkBytes": 8388608,
+  "dataGenerator": "offsetFold",
+  "dataGeneratorDescription": "byte at file offset o is the exclusive or of the eight bytes of o as a 64-bit unsigned integer",
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2e",
+  "rule": "PROTOCOL.md 7.3 step 9: an entry without an outcome and with a verified chunk loses its progress when its .wdtpart file does not exist, is shorter than the end of its last verified chunk, or its last verified chunk has another BLAKE3 digest than the journal recorded; no other chunk is read",
+  "vectorSet": "resumeJournalDigests"
+}

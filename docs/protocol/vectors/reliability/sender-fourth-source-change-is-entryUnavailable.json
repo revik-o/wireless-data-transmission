@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "After three restarts a fourth source change is reported with entryUnavailable sourceChanged",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "sender",
   "steps": [
     {
@@ -272,8 +272,8 @@
   "tableRows": [
     "sender:2",
     "sender:3",
-    "sender:27",
-    "sender:38"
+    "sender:28",
+    "sender:39"
   ],
   "vectorSet": "reliability"
 }

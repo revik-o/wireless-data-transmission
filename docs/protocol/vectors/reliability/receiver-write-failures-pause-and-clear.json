@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Two write failures are rejected, the third pauses with storageUnavailable, and a lifted pause clears the count",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "receiver",
   "steps": [
     {
@@ -539,8 +539,8 @@
     "receiver:26",
     "receiver:28",
     "receiver:29",
-    "receiver:44",
-    "receiver:45"
+    "receiver:45",
+    "receiver:46"
   ],
   "vectorSet": "reliability"
 }

@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A transferCancel from the receiver ends the transfer as cancelled without an answer",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "sender",
   "steps": [
     {
@@ -362,8 +362,8 @@
     "sender:3",
     "sender:15",
     "sender:18",
-    "sender:28",
-    "sender:29"
+    "sender:29",
+    "sender:30"
   ],
   "vectorSet": "reliability"
 }

@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The sender waits for the last resumeState page; a receiver pause that arrives meanwhile keeps the transfer paused afterwards",
-  "protocolRevision": "2026-12-22, WP-1.2c",
+  "protocolRevision": "2026-12-22, WP-1.2e",
   "role": "sender",
   "steps": [
     {
@@ -307,10 +307,10 @@
   "tableRows": [
     "sender:2",
     "sender:3",
-    "sender:24",
     "sender:25",
     "sender:26",
-    "sender:27"
+    "sender:27",
+    "sender:28"
   ],
   "vectorSet": "reliability"
 }

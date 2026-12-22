@@ -1,0 +1,2175 @@
+{
+  "configuration": {
+    "maximumParallelStreams": 4,
+    "timedWindowMilliseconds": 900000,
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "A 61st message exactly 60,000 ms after the first is within the rate, so is the 62nd 60,000 ms after the second, and the 63rd, 59,999 ms after the third, ends the transfer",
+  "protocolRevision": "2026-12-22, WP-1.2e",
+  "role": "sender",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 900000,
+          "kind": "startTimer",
+          "timerName": "timedWindow"
+        },
+        {
+          "kind": "openSession",
+          "streamIndex": 0
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "records": [
+          {
+            "kind": "offerSent",
+            "offer": {
+              "clipboardContentKind": "none",
+              "itemCount": 2,
+              "items": [
+                {
+                  "displayName": "a.jpg",
+                  "itemIndex": 0,
+                  "itemKind": "file",
+                  "sizeBytes": 2048
+                },
+                {
+                  "displayName": "b.jpg",
+                  "itemIndex": 1,
+                  "itemKind": "file",
+                  "sizeBytes": 4096
+                }
+              ],
+              "manifestStreaming": false,
+              "sentAtEpochMilliseconds": 1766400000000,
+              "title": "Holiday photos",
+              "totalBytesEstimate": 6144,
+              "totalEntryCountEstimate": 2,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferOffer"
+            }
+          },
+          {
+            "decision": {
+              "decision": "accepted",
+              "maximumParallelStreams": 2,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "kind": "decisionReceived"
+          },
+          {
+            "entries": [
+              {
+                "entryIndex": 0,
+                "entryKind": "file",
+                "itemIndex": 0,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "a.jpg",
+                "sizeBytes": 2048,
+                "sourceReference": "source-0"
+              },
+              {
+                "entryIndex": 1,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "b.jpg",
+                "sizeBytes": 4096,
+                "sourceReference": "source-1"
+              }
+            ],
+            "kind": "manifestEntriesListed",
+            "listingComplete": true
+          }
+        ]
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "cancelTimer",
+          "timerName": "timedWindow"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "sessionStable"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "transferResumeRequest"
+          },
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1002,
+        "sessionIdentifier": "control-1",
+        "streamIndex": 0
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1003,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 2,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1004,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 3,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1005,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 4,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1006,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 5,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1007,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 6,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1008,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 7,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1009,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 8,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1010,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 9,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1011,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 10,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1012,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 11,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1013,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 12,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1014,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 13,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1015,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 14,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1016,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 15,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1017,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 16,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1018,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 17,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1019,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 18,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1020,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 19,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1021,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 20,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1022,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 21,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1023,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 22,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1024,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 23,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1025,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 24,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1026,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 25,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1027,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 26,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1028,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 27,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1029,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 28,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1030,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 29,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1031,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 30,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1032,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 31,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1033,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 32,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1034,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 33,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1035,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 34,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1036,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 35,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1037,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 36,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1038,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 37,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1039,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 38,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1040,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 39,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1041,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 40,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1042,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 41,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1043,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 42,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1044,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 43,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1045,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 44,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1046,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 45,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1047,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 46,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1048,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 47,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1049,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 48,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1050,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 49,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1051,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 50,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1052,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 51,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1053,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 52,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1054,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 53,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1055,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 54,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1056,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 55,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1057,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 56,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1058,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 57,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1059,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 58,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1060,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 59,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1061,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 60,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1062,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 61002,
+        "timerName": "sessionStable"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 61,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": [
+                "userRequested"
+              ]
+            }
+          ]
+        },
+        {
+          "event": "transferPaused",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 61003,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 62,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 61004,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "code": "limitExceeded",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "error"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "commitIdentifier": 63,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "errorCode": "limitExceeded",
+              "kind": "transferEnded",
+              "outcome": "failed"
+            }
+          ]
+        },
+        {
+          "kind": "closeSession",
+          "mode": "graceful",
+          "reason": "completed",
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "errorCode": "limitExceeded",
+          "event": "transferFailed",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "errorCode": "limitExceeded",
+          "kind": "transferEnded",
+          "outcome": "failed"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 61004,
+        "sessionIdentifier": "control-1"
+      }
+    }
+  ],
+  "tableRows": [
+    "sender:2",
+    "sender:3",
+    "sender:23",
+    "sender:24",
+    "sender:25",
+    "sender:26"
+  ],
+  "vectorSet": "reliability"
+}

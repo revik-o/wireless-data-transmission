@@ -16,7 +16,7 @@ from vector_output import rendered_files, stale_problems, write_files
 REPOSITORY = Path(__file__).resolve().parents[3]
 PROTOCOL = REPOSITORY / "docs" / "protocol" / "PROTOCOL.md"
 SCHEMAS = REPOSITORY / "docs" / "protocol" / "schemas"
-REVISION = "2026-12-22, WP-1.2c"
+REVISION = "2026-12-22, WP-1.2e"
 
 
 class VectorGenerationTest(unittest.TestCase):

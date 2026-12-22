@@ -1,0 +1,3349 @@
+{
+  "cases": [
+    {
+      "name": "A scanner with the shown token is trusted: the showing device answers trusted true, the scanner answers with its own result, and the token is used up",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          },
+          {
+            "deviceFingerprint": "7eda666ca1884b3ffba4a9a3a5d468a54b9a957ad046f72c41e971f02f92e7ef",
+            "name": "second device",
+            "staticPrivateKeyHex": "80cf7e487a9494f856f1a5b79a50107c15bfdd5c5fd18256199a12e2e1b4c29d",
+            "staticPublicKeyHex": "f8b00308012448babe7b9c2d4137a214f1bda481a9376b28f3506c2377bfed19"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "second device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "second device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "second device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A wrong token gets pairingRejected and does not use up the shown token: the right token works afterwards",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          },
+          {
+            "deviceFingerprint": "7eda666ca1884b3ffba4a9a3a5d468a54b9a957ad046f72c41e971f02f92e7ef",
+            "name": "second device",
+            "staticPrivateKeyHex": "80cf7e487a9494f856f1a5b79a50107c15bfdd5c5fd18256199a12e2e1b4c29d",
+            "staticPublicKeyHex": "f8b00308012448babe7b9c2d4137a214f1bda481a9376b28f3506c2377bfed19"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "second device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "second device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "second device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "second device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A token read exactly 120,000 ms after it was shown has expired: pairingRejected",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 120000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A token that is 1 ms short of 120 seconds old is still valid",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 119999
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A pairingConfirmation in QR pairing is unexpectedMessage",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "SAS pairing where the other device confirms before the local user: both confirmations, then trusted true on both sides",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "local": {
+            "action": "answerPairing",
+            "codesMatch": true
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "sasConfirmed": true,
+              "type": "pairingConfirmation"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "SAS pairing where the local user confirms before the other device",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "local": {
+            "action": "answerPairing",
+            "codesMatch": true
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "sasConfirmed": true,
+              "type": "pairingConfirmation"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The other device answers that the codes do not match: sasMismatch, nothing stored",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":false}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "sasMismatch",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The local user answers that the codes do not match: pairingConfirmation false, then sasMismatch",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "local": {
+            "action": "answerPairing",
+            "codesMatch": false
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "sasConfirmed": false,
+              "type": "pairingConfirmation"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "sasMismatch",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A pairingResult true before both confirmations is unexpectedMessage, and the attempt ends with pairingResult false cancelled",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "cancelled",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A pairingResult false cancelled before the local result is answered with the same result",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "cancelled",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The local user cancels an incoming attempt: pairingResult false cancelled",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "local": {
+            "action": "cancelPairing"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "cancelled",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The pairing timer fires at 120,000 ms, before the local result: pairingResult false pairingTimedOut",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 120000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingTimedOut",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "The timer fires at 120,000 ms, after the local result was sent and the other result never came: the attempt ends, the session closes, and the trust that was stored stays",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 120000
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A pairingResult that is read exactly 120,000 ms after the request is read after the timer fired: the side has sent pairingTimedOut, and the late result changes nothing",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 120000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingTimedOut",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A request without a token while another attempt waits for the local user gets pairingResult false busy and no trust, and the running attempt goes on",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          },
+          {
+            "deviceFingerprint": "7eda666ca1884b3ffba4a9a3a5d468a54b9a957ad046f72c41e971f02f92e7ef",
+            "name": "second device",
+            "staticPrivateKeyHex": "80cf7e487a9494f856f1a5b79a50107c15bfdd5c5fd18256199a12e2e1b4c29d",
+            "staticPublicKeyHex": "f8b00308012448babe7b9c2d4137a214f1bda481a9376b28f3506c2377bfed19"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "second device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "second device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "busy",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "second device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "second device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "answerPairing",
+            "codesMatch": true
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "sasConfirmed": true,
+              "type": "pairingConfirmation"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A request with the valid shown token takes over an incoming SAS attempt that the local user has not answered: the old initiator gets busy",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          },
+          {
+            "deviceFingerprint": "7eda666ca1884b3ffba4a9a3a5d468a54b9a957ad046f72c41e971f02f92e7ef",
+            "name": "second device",
+            "staticPrivateKeyHex": "80cf7e487a9494f856f1a5b79a50107c15bfdd5c5fd18256199a12e2e1b4c29d",
+            "staticPublicKeyHex": "f8b00308012448babe7b9c2d4137a214f1bda481a9376b28f3506c2377bfed19"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "second device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "second device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "busy",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "second device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "second device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A valid token does not take over an attempt whose local user has already answered: busy",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          },
+          {
+            "deviceFingerprint": "7eda666ca1884b3ffba4a9a3a5d468a54b9a957ad046f72c41e971f02f92e7ef",
+            "name": "second device",
+            "staticPrivateKeyHex": "80cf7e487a9494f856f1a5b79a50107c15bfdd5c5fd18256199a12e2e1b4c29d",
+            "staticPublicKeyHex": "f8b00308012448babe7b9c2d4137a214f1bda481a9376b28f3506c2377bfed19"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "local": {
+            "action": "answerPairing",
+            "codesMatch": true
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "sasConfirmed": true,
+              "type": "pairingConfirmation"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "second device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "second device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "busy",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "second device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The session is lost after the local trusted true: the local side keeps the other device trusted",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A pairingResult false after the local side stored trust restores the earlier state: an unknown device is unknown again",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A pairingResult false after trust was stored, for a device that was trusted from an incoming offer before: it stays trusted with its earlier source",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [
+          {
+            "peer": "first device",
+            "source": "incomingOffer"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "incomingOffer"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The same for a device that was trusted by pairing before",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [
+          {
+            "peer": "first device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The 4th request within a minute from one unknown device is answered with error rateLimited, and the session closes",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "rateLimited"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "The 11th request within a minute from unknown devices, three from each of the first three and one from a fourth, is answered with error rateLimited",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "aced51638daf89435eaa8aba987609c33c5454dc208dcc48086406ce648c46c7",
+            "name": "requester 0",
+            "staticPrivateKeyHex": "b1f336966aaa0c37643a6b0ecd1580e7b0586c17fab0731c789b15e3999fd8ef",
+            "staticPublicKeyHex": "25298d29150160df99f132319e83aa45f2d4095a32bb4de48b0d96c2cc975f60"
+          },
+          {
+            "deviceFingerprint": "ea61076986a8030a8d456fb2367f765cf9e55ed26d620c19c1cd56359f65a430",
+            "name": "requester 1",
+            "staticPrivateKeyHex": "36acecd08a0b4656af1553a20b7d7e1bd5792f0ef10b13d5acef8b0393844bbb",
+            "staticPublicKeyHex": "0b62216cb32dfafc8afb169d0789b4dc2a8dec101348be0080fefa4c21f9930e"
+          },
+          {
+            "deviceFingerprint": "8b2ffe073e61e453d832f8f368dc5e8f70ad7c883c571cb092058beabad0d211",
+            "name": "requester 2",
+            "staticPrivateKeyHex": "387b89c8dbf173887ec4b86744bcdc444d093d348b900dd007c48648509f8ab4",
+            "staticPublicKeyHex": "a72c9aa80713b9094d5158edc89a21331bd49db259b2bac771bbc51ee94ae314"
+          },
+          {
+            "deviceFingerprint": "a57c41c4e2c1a39842baf6b314b20902202bc37c03640e0f6e34218f2fe1d167",
+            "name": "requester 3",
+            "staticPrivateKeyHex": "5969c0c2ed8b6e5f525cbab54f0b74ad5b3a0c4f508c33112d6ea0f0791dd372",
+            "staticPublicKeyHex": "94b5fb18254e3053f39262056510283ca1b6950c997d56826f8a914ab76b997d"
+          },
+          {
+            "deviceFingerprint": "401e3a4aca4a83280a8a2597fdfb5f51b8c5cb2f64eb2073f708a109cd7fc624",
+            "name": "requester 4",
+            "staticPrivateKeyHex": "603dcbfbc068d0645dd75fc05f631f893924c47a9f26669d407200eadc7501fd",
+            "staticPublicKeyHex": "6359cb4a490142a59320cc7654b5ae08424cc9d0452fd415452168f78a5d5943"
+          },
+          {
+            "deviceFingerprint": "7fc834b5f30d83d77da614e4f7758f8d9ec8fa0c91dfc6e4965d34544f7f60a0",
+            "name": "requester 5",
+            "staticPrivateKeyHex": "ffd5d42d78dfbaa93bc9d39e2b82f81554bdc75ba51b08a383fce9e0105b5a41",
+            "staticPublicKeyHex": "7a5e8ed33bcc0497c48cd9f9d16bab1bd38fd77e25041504ec22e73f12b6831d"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 0"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 0",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 0"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 0",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 0"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 0",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 1"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 1"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 1"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 2"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 2",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 2"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 2",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 2"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 2",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 3"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 3"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 3",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 3"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 3"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 4"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 4"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "rateLimited"
+            },
+            "peer": "requester 4",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "requester 4",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "After 10 wrong-token requests within a minute, a request with the valid shown token is checked first and succeeds although the rate is used up, and it does not count: the next wrong-token request is still answered with error rateLimited",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "aced51638daf89435eaa8aba987609c33c5454dc208dcc48086406ce648c46c7",
+            "name": "requester 0",
+            "staticPrivateKeyHex": "b1f336966aaa0c37643a6b0ecd1580e7b0586c17fab0731c789b15e3999fd8ef",
+            "staticPublicKeyHex": "25298d29150160df99f132319e83aa45f2d4095a32bb4de48b0d96c2cc975f60"
+          },
+          {
+            "deviceFingerprint": "ea61076986a8030a8d456fb2367f765cf9e55ed26d620c19c1cd56359f65a430",
+            "name": "requester 1",
+            "staticPrivateKeyHex": "36acecd08a0b4656af1553a20b7d7e1bd5792f0ef10b13d5acef8b0393844bbb",
+            "staticPublicKeyHex": "0b62216cb32dfafc8afb169d0789b4dc2a8dec101348be0080fefa4c21f9930e"
+          },
+          {
+            "deviceFingerprint": "8b2ffe073e61e453d832f8f368dc5e8f70ad7c883c571cb092058beabad0d211",
+            "name": "requester 2",
+            "staticPrivateKeyHex": "387b89c8dbf173887ec4b86744bcdc444d093d348b900dd007c48648509f8ab4",
+            "staticPublicKeyHex": "a72c9aa80713b9094d5158edc89a21331bd49db259b2bac771bbc51ee94ae314"
+          },
+          {
+            "deviceFingerprint": "a57c41c4e2c1a39842baf6b314b20902202bc37c03640e0f6e34218f2fe1d167",
+            "name": "requester 3",
+            "staticPrivateKeyHex": "5969c0c2ed8b6e5f525cbab54f0b74ad5b3a0c4f508c33112d6ea0f0791dd372",
+            "staticPublicKeyHex": "94b5fb18254e3053f39262056510283ca1b6950c997d56826f8a914ab76b997d"
+          },
+          {
+            "deviceFingerprint": "401e3a4aca4a83280a8a2597fdfb5f51b8c5cb2f64eb2073f708a109cd7fc624",
+            "name": "requester 4",
+            "staticPrivateKeyHex": "603dcbfbc068d0645dd75fc05f631f893924c47a9f26669d407200eadc7501fd",
+            "staticPublicKeyHex": "6359cb4a490142a59320cc7654b5ae08424cc9d0452fd415452168f78a5d5943"
+          },
+          {
+            "deviceFingerprint": "7fc834b5f30d83d77da614e4f7758f8d9ec8fa0c91dfc6e4965d34544f7f60a0",
+            "name": "requester 5",
+            "staticPrivateKeyHex": "ffd5d42d78dfbaa93bc9d39e2b82f81554bdc75ba51b08a383fce9e0105b5a41",
+            "staticPublicKeyHex": "7a5e8ed33bcc0497c48cd9f9d16bab1bd38fd77e25041504ec22e73f12b6831d"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 0"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 0",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 0"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 0",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 0"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 0",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 0"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 1"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 1"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 1"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 2"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 2",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 2"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 2",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 2"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 2",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 3"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 3"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "requester 3",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+            "name": "requester 3"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "requester 3"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 4"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "requester 4"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "requester 4",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "requester 4"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "requester 4",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "requester 5"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+            "name": "requester 5"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "rateLimited"
+            },
+            "peer": "requester 5",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "requester 5",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "Reset identity invalidates every pairing token that the device showed: the request with the token of the shown QR code is answered with pairingRejected afterwards",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "resetIdentity"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingRejected",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The device under test scans the code of the harness device: it checks the fingerprint, sends the token, and answers trusted true after the showing device's result, and closes the session as the initiator",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device",
+            "qrToken": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "pairingToken": "JBSWY3DPEHPK3PXPJBSWY3DPEE",
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The user of the initiating device cancels: pairingResult false cancelled, and the other side's answer ends the attempt, after which the initiator closes the session",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "cancelPairing"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "cancelled",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The pairing timer of the initiating device fires before any result: pairingTimedOut",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 120000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingTimedOut",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "The device under test scans a QR code whose fingerprint differs from the key of the device that answers: it aborts after message 2 and never sends message 3, so the harness sees no deviceHello and no pairingRequest; the failure kind is remoteKeyMismatch and the trust store stays unchanged",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "1f94a8d00cda1dc3e546b32b3046d8b30c8399d4e798e55e019652b0599471fc",
+            "name": "impostor device",
+            "staticPrivateKeyHex": "c829cf99ec04a0ec46561b24dd572e6578d9a752320054b317cca396b0dd8b8e",
+            "staticPublicKeyHex": "10c2b4463a084413f4be2c04cc6aba65ba1bd925e7aff73c7c9965cb0dd30625"
+          },
+          {
+            "deviceFingerprint": "a1998c82661f0c1e6aa4c695317095286e9580427eecc7529ac7d0b8da35153f",
+            "name": "victim device",
+            "staticPrivateKeyHex": "50ea90a82a3d2809fd9c720002649114cfc5f0588030ca05f8ceb042fd472ca5",
+            "staticPublicKeyHex": "b2adc2de941612ff6ed7f00c9742d254343fd75675a88db862e3bb9ef3115946"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "impostor device",
+            "qrFingerprint": "a1998c82661f0c1e6aa4c695317095286e9580427eecc7529ac7d0b8da35153f",
+            "qrToken": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "impostor device"
+          }
+        },
+        {
+          "expect": {
+            "handshakeAborted": {
+              "messageThreeReceived": false
+            },
+            "peer": "impostor device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "impostor device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "connectionFailure": {
+                "failureKind": "remoteKeyMismatch"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "victim device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "impostor device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The device under test connects to a trusted device whose discovery entry now answers with another key: it aborts after message 2 and never sends message 3; the failure kind is remoteKeyMismatch and the trust of the device stays as it was",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "1f94a8d00cda1dc3e546b32b3046d8b30c8399d4e798e55e019652b0599471fc",
+            "name": "impostor device",
+            "staticPrivateKeyHex": "c829cf99ec04a0ec46561b24dd572e6578d9a752320054b317cca396b0dd8b8e",
+            "staticPublicKeyHex": "10c2b4463a084413f4be2c04cc6aba65ba1bd925e7aff73c7c9965cb0dd30625"
+          },
+          {
+            "deviceFingerprint": "a1998c82661f0c1e6aa4c695317095286e9580427eecc7529ac7d0b8da35153f",
+            "name": "victim device",
+            "staticPrivateKeyHex": "50ea90a82a3d2809fd9c720002649114cfc5f0588030ca05f8ceb042fd472ca5",
+            "staticPublicKeyHex": "b2adc2de941612ff6ed7f00c9742d254343fd75675a88db862e3bb9ef3115946"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "victim device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2261313939386338323636316630633165366161346336393533313730393532383665393538303432376565636337353239616337643062386461333531353366222c226465766963654e616d65223a2256696374696d222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373130302c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "impostor device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "local": {
+            "action": "connectToPeer",
+            "connectionPurpose": "presence",
+            "deviceFingerprint": "a1998c82661f0c1e6aa4c695317095286e9580427eecc7529ac7d0b8da35153f"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "presence",
+            "name": "impostor device"
+          }
+        },
+        {
+          "expect": {
+            "handshakeAborted": {
+              "messageThreeReceived": false
+            },
+            "peer": "impostor device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "impostor device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "connectionFailure": {
+                "failureKind": "remoteKeyMismatch"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "victim device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "impostor device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The device under test starts pairing with a device chosen from discovery whose beacon fingerprint differs from the key that answers: it aborts after message 2 and never sends message 3; the failure kind is remoteKeyMismatch and the trust store stays unchanged",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "1f94a8d00cda1dc3e546b32b3046d8b30c8399d4e798e55e019652b0599471fc",
+            "name": "impostor device",
+            "staticPrivateKeyHex": "c829cf99ec04a0ec46561b24dd572e6578d9a752320054b317cca396b0dd8b8e",
+            "staticPublicKeyHex": "10c2b4463a084413f4be2c04cc6aba65ba1bd925e7aff73c7c9965cb0dd30625"
+          },
+          {
+            "deviceFingerprint": "a1998c82661f0c1e6aa4c695317095286e9580427eecc7529ac7d0b8da35153f",
+            "name": "victim device",
+            "staticPrivateKeyHex": "50ea90a82a3d2809fd9c720002649114cfc5f0588030ca05f8ceb042fd472ca5",
+            "staticPublicKeyHex": "b2adc2de941612ff6ed7f00c9742d254343fd75675a88db862e3bb9ef3115946"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2261313939386338323636316630633165366161346336393533313730393532383665393538303432376565636337353239616337643062386461333531353366222c226465766963654e616d65223a2256696374696d222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373130302c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "impostor device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "deviceFingerprint": "a1998c82661f0c1e6aa4c695317095286e9580427eecc7529ac7d0b8da35153f"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "impostor device"
+          }
+        },
+        {
+          "expect": {
+            "handshakeAborted": {
+              "messageThreeReceived": false
+            },
+            "peer": "impostor device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "impostor device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "connectionFailure": {
+                "failureKind": "remoteKeyMismatch"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "victim device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "impostor device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2e",
+  "scenarioSet": "pairing",
+  "vectorSet": "scenarios"
+}
