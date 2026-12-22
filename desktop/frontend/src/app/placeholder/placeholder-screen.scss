@@ -16,12 +16,14 @@
 
 h1 {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: var(--typography-headline-font-size);
+  line-height: var(--typography-headline-line-height);
 }
 
 h2 {
   margin: 0 0 var(--space-medium);
-  font-size: 1.125rem;
+  font-size: var(--typography-title-large-font-size);
+  line-height: var(--typography-title-large-line-height);
 }
 
 .introduction {

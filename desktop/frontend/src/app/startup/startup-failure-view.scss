@@ -12,10 +12,10 @@
 
 h1 {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.75rem;
-  letter-spacing: -0.0125rem;
+  font-size: var(--typography-title-large-font-size);
+  font-weight: var(--typography-title-large-font-weight);
+  line-height: var(--typography-title-large-line-height);
+  letter-spacing: var(--typography-title-large-letter-spacing);
 }
 
 .reason {
@@ -35,8 +35,8 @@ code {
   background: var(--color-accent-primary);
   color: var(--color-accent-on-primary);
   font: inherit;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.25rem;
+  font-size: var(--typography-label-large-font-size);
+  font-weight: var(--typography-label-large-font-weight);
+  line-height: var(--typography-label-large-line-height);
   cursor: pointer;
 }

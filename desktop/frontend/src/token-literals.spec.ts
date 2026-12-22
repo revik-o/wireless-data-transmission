@@ -10,7 +10,7 @@ const stylesheet = readFileSync(resolve('src/styles.scss'), 'utf8');
 
 const namedColorExceptions: Record<string, string> = {
   '#191919': 'plate of the owner launcher icon',
-  '#ffffff': 'glyph of the owner launcher icon and the text on the hovered close button',
+  '#ffffff': 'glyph of the owner launcher icon and the logo mark',
   '#cc3333': 'hover color of the close button, a primitive that no theme token uses',
 };
 
@@ -83,7 +83,7 @@ describe('literal colors outside the generated token file', () => {
       expect(color in namedColorExceptions).toBe(true);
     }
     expect(stylesheet).toContain('--color-logo: #ffffff;');
-    expect(stylesheet).toContain('--color-text-strong: #ffffff;');
+    expect(stylesheet).toContain('--color-text-strong: var(--color-accent-text);');
     expect(stylesheet).toContain('--color-danger-strong: #cc3333;');
   });
 

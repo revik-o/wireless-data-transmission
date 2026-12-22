@@ -15,7 +15,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
-import com.revik.wdt.designfonts.R as FontResources
+import com.revik.wdt.designresources.R as DesignResources
 
 @RunWith(AndroidJUnit4::class)
 class LegacyBundledFontsTest {
@@ -30,7 +30,7 @@ class LegacyBundledFontsTest {
 
     @Test
     fun theTitleAppearanceRendersInTheBundledInterSemiBoldFile() {
-        val expectedTypeface = ResourcesCompat.getFont(themedContext, FontResources.font.inter_semibold)
+        val expectedTypeface = ResourcesCompat.getFont(themedContext, DesignResources.font.inter_semibold)
 
         val titleView = textViewWithAppearance(R.style.TextAppearance_Wdt_TitleLarge)
 
@@ -41,7 +41,7 @@ class LegacyBundledFontsTest {
 
     @Test
     fun theBodyAppearanceRendersInTheBundledInterRegularFile() {
-        val expectedTypeface = ResourcesCompat.getFont(themedContext, FontResources.font.inter_regular)
+        val expectedTypeface = ResourcesCompat.getFont(themedContext, DesignResources.font.inter_regular)
 
         val bodyView = textViewWithAppearance(R.style.TextAppearance_Wdt_BodyMedium)
 
@@ -50,7 +50,7 @@ class LegacyBundledFontsTest {
 
     @Test
     fun theMonospaceAppearanceRendersInTheBundledJetBrainsMonoFile() {
-        val expectedTypeface = ResourcesCompat.getFont(themedContext, FontResources.font.jetbrains_mono_medium)
+        val expectedTypeface = ResourcesCompat.getFont(themedContext, DesignResources.font.jetbrains_mono_medium)
 
         val monospaceView = textViewWithAppearance(R.style.TextAppearance_Wdt_MonoSmall)
 
@@ -59,8 +59,8 @@ class LegacyBundledFontsTest {
 
     @Test
     fun theLauncherActivityShowsTheTitleInInterSemiBoldAndTheStatusInInterRegular() {
-        val titleTypeface = ResourcesCompat.getFont(themedContext, FontResources.font.inter_semibold)
-        val statusTypeface = ResourcesCompat.getFont(themedContext, FontResources.font.inter_regular)
+        val titleTypeface = ResourcesCompat.getFont(themedContext, DesignResources.font.inter_semibold)
+        val statusTypeface = ResourcesCompat.getFont(themedContext, DesignResources.font.inter_regular)
 
         ActivityScenario.launch(LauncherActivity::class.java).use { scenario ->
             scenario.onActivity { launcherActivity ->

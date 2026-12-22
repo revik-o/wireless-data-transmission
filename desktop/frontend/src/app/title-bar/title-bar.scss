@@ -21,8 +21,9 @@
 
 .lockup-name {
   color: var(--color-text-primary);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: var(--typography-title-small-font-size);
+  font-weight: var(--typography-title-small-font-weight);
+  line-height: var(--typography-title-small-line-height);
 }
 
 .window-buttons {
@@ -39,7 +40,7 @@
   border: 0;
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: 1rem;
+  font-size: var(--typography-body-large-font-size);
   cursor: default;
 
   &:hover {

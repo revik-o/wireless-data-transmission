@@ -5,3 +5,4 @@ test-results
 playwright-report
 package-lock.json
 src/app/bridge/generated
+src/app/design-system/icon-paths.ts

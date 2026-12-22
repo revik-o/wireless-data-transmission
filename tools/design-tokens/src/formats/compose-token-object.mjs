@@ -18,7 +18,7 @@ const IMPORTS = [
   'androidx.compose.ui.text.font.FontWeight',
   'androidx.compose.ui.unit.dp',
   'androidx.compose.ui.unit.sp',
-  'com.revik.wdt.designfonts.R',
+  'com.revik.wdt.designresources.R',
 ];
 const SCOPED_GROUP_NAMES = { motion: 'Motion', icon: 'Icons' };
 

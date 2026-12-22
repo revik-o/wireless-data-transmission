@@ -39,7 +39,7 @@ include(
     ":core:telephony",
     ":core:interop-tests",
     ":localization",
-    ":design-fonts",
+    ":design-resources",
     ":data:persistence",
     ":platform",
     ":presentation",

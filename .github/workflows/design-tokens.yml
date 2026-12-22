@@ -6,6 +6,7 @@ on:
       - v2.0.0-AI-agents
     paths:
       - design/tokens.json
+      - design/icons/**
       - tools/design-tokens/**
       - desktop/frontend/src/design-tokens.scss
       - desktop/frontend/src/design-fonts.scss
@@ -14,13 +15,18 @@ on:
       - android/ui-modern/src/main/res/values/design_tokens_colors.xml
       - android/ui-legacy/src/main/res/values/design_tokens_*.xml
       - android/ui-legacy/src/main/res/values-v21/design_tokens_*.xml
-      - android/design-fonts/src/main/res/font/**
+      - android/design-resources/src/main/res/font/**
+      - android/design-resources/src/main/res/drawable/icon_*.xml
+      - android/design-resources/src/main/res/values/design_resources_icons.xml
+      - android/ui-modern/src/main/kotlin/com/revik/wdt/modern/designsystem/WdtIcons.kt
+      - desktop/frontend/src/app/design-system/icon-paths.ts
       - .github/workflows/design-tokens.yml
   pull_request:
     branches:
       - main
     paths:
       - design/tokens.json
+      - design/icons/**
       - tools/design-tokens/**
       - desktop/frontend/src/design-tokens.scss
       - desktop/frontend/src/design-fonts.scss
@@ -29,7 +35,11 @@ on:
       - android/ui-modern/src/main/res/values/design_tokens_colors.xml
       - android/ui-legacy/src/main/res/values/design_tokens_*.xml
       - android/ui-legacy/src/main/res/values-v21/design_tokens_*.xml
-      - android/design-fonts/src/main/res/font/**
+      - android/design-resources/src/main/res/font/**
+      - android/design-resources/src/main/res/drawable/icon_*.xml
+      - android/design-resources/src/main/res/values/design_resources_icons.xml
+      - android/ui-modern/src/main/kotlin/com/revik/wdt/modern/designsystem/WdtIcons.kt
+      - desktop/frontend/src/app/design-system/icon-paths.ts
       - .github/workflows/design-tokens.yml
   workflow_dispatch:
 

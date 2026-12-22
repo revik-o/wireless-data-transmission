@@ -5,7 +5,7 @@
   color-scheme: dark;
   --title-bar-height: 42px;
   --color-logo: #ffffff;
-  --color-text-strong: #ffffff;
+  --color-text-strong: var(--color-accent-text);
   --color-danger-strong: #cc3333;
   --color-canvas: var(--color-background-canvas);
   --color-surface: var(--color-background-surface);

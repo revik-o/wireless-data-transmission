@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { listFontFamilies } from '../src/font-catalog.mjs';
+import { listIconOutputPaths } from '../src/icons/icon-output-targets.mjs';
 import { listOutputPaths, repositoryRoot } from '../src/output-targets.mjs';
 
 const workflow = readFileSync(`${repositoryRoot}.github/workflows/design-tokens.yml`, 'utf8');
 const EXTRA_REQUIRED_PATHS = [
   'design/tokens.json',
   'tools/design-tokens/package.json',
+  'design/icons/send.svg',
   '.github/workflows/design-tokens.yml',
 ];
 
@@ -33,7 +35,7 @@ function listFontPaths() {
   return listFontFamilies().flatMap((entry) =>
     entry.faces.flatMap((face) => [
       `desktop/frontend/src/fonts/${face.webFile}`,
-      `android/design-fonts/src/main/res/font/${face.androidResource}.ttf`,
+      `android/design-resources/src/main/res/font/${face.androidResource}.ttf`,
     ]),
   );
 }
@@ -47,7 +49,12 @@ test('the filters cover every generated file, every font file and the generator 
     const filters = readPathFilters(eventName);
 
     assert.ok(filters.length > 0);
-    for (const path of [...listOutputPaths(), ...listFontPaths(), ...EXTRA_REQUIRED_PATHS]) {
+    for (const path of [
+      ...listOutputPaths(),
+      ...listIconOutputPaths(),
+      ...listFontPaths(),
+      ...EXTRA_REQUIRED_PATHS,
+    ]) {
       assert.ok(isCovered(filters, path), `${eventName} filters miss ${path}`);
     }
   }
