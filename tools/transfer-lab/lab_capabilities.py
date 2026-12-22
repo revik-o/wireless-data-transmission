@@ -8,6 +8,7 @@ from lab_netem import needs_netem
 from lab_storage import MEBIBYTE, Fat32Destination
 
 NETEM = "netem"
+NETEM_SEED = "netemSeed"
 FAT32_IMAGE = "fat32Image"
 SUDO = "sudo"
 PROBE_INTERFACE = "lo"
@@ -24,19 +25,27 @@ def required_capabilities(scenario):
     return sorted(required)
 
 
-def probe_netem():
+def probe_netem_qdisc(options, failure_description):
     tc = find_executable("tc")
     if tc is None:
         return "tc is not installed"
     try:
-        run_checked([tc, "qdisc", "replace", "dev", PROBE_INTERFACE, "root", "netem", "delay", "1ms", "seed", "1"])
+        run_checked([tc, "qdisc", "replace", "dev", PROBE_INTERFACE, "root", "netem", "delay", "1ms", *options])
     except CommandFailed as error:
-        return f"the kernel or tc cannot create a netem qdisc ({error})"
+        return f"{failure_description} ({error})"
     try:
         run_checked([tc, "qdisc", "del", "dev", PROBE_INTERFACE, "root"])
     except CommandFailed as error:
         return f"the probe qdisc cannot be removed again ({error})"
     return None
+
+
+def probe_netem():
+    return probe_netem_qdisc([], "the kernel or tc cannot create a netem qdisc")
+
+
+def probe_netem_seed():
+    return probe_netem_qdisc(["seed", "1"], "this tc does not know the netem seed option")
 
 
 def probe_fat32_image():
@@ -57,7 +66,7 @@ def probe_sudo():
     return None
 
 
-PROBES = {NETEM: probe_netem, FAT32_IMAGE: probe_fat32_image, SUDO: probe_sudo}
+PROBES = {NETEM: probe_netem, NETEM_SEED: probe_netem_seed, FAT32_IMAGE: probe_fat32_image, SUDO: probe_sudo}
 
 
 class HostCapabilities:

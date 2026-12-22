@@ -14,6 +14,9 @@ class NetemArgumentsTest(unittest.TestCase):
         self.assertTrue(needs_netem({"lossPercent": 1}))
         self.assertEqual(netem_arguments({"lossPercent": 1}, 9), ["loss", "1%", "seed", "9"])
 
+    def test_an_unseeded_command_line_has_no_seed_option(self):
+        self.assertEqual(netem_arguments({"jitterMilliseconds": 3, "lossPercent": 1}, 9, seeded=False), ["delay", "3ms", "3ms", "loss", "1%"])
+
     def test_jitter_becomes_a_delay_with_the_same_spread(self):
         self.assertEqual(netem_arguments({"jitterMilliseconds": 3}, 9), ["delay", "3ms", "3ms", "seed", "9"])
 
@@ -37,6 +40,16 @@ class ImpairReceiverPathTest(unittest.TestCase):
         commands = [call.args[0] for call in run_checked.call_args_list]
         self.assertEqual(commands[0], ["/sbin/tc", "qdisc", "add", "dev", "lab-r0", "root", "netem", "loss", "1%", "seed", "5"])
         self.assertEqual(commands[1], ["nsenter", "receiver", "/sbin/tc", "qdisc", "add", "dev", "lab-r1", "root", "netem", "loss", "1%", "seed", "6"])
+
+    def test_unseeded_qdiscs_carry_no_seed_on_either_end(self):
+        network = mock.Mock()
+        network.command_in.side_effect = lambda role, command: ["nsenter", role, *command]
+        with mock.patch.object(lab_netem, "run_checked") as run_checked, mock.patch.object(lab_netem, "require_executable", return_value="/sbin/tc"):
+            impair_receiver_path(network, {"lossPercent": 1}, 5, seeded=False)
+
+        commands = [call.args[0] for call in run_checked.call_args_list]
+        self.assertEqual(commands[0][-3:], ["netem", "loss", "1%"])
+        self.assertEqual(commands[1][-3:], ["netem", "loss", "1%"])
 
     def test_nothing_runs_without_impairment(self):
         with mock.patch.object(lab_netem, "run_checked") as run_checked:

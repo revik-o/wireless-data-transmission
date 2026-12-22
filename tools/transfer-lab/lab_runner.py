@@ -10,12 +10,12 @@ from pathlib import Path
 
 import lab_reports
 from lab_actions import SUPPORTED_ACTIONS, ActionError, ActionPerformer
-from lab_capabilities import required_capabilities
+from lab_capabilities import NETEM_SEED, required_capabilities
 from lab_commands import CommandFailed
 from lab_executables import ExecutableMissing
 from lab_faults import FaultError, Toxiproxy
 from lab_namespaces import LabNetwork, peer_address, root_address
-from lab_netem import NetemSettingsError, impair_receiver_path
+from lab_netem import NetemSettingsError, impair_receiver_path, needs_netem
 from lab_observations import Observations
 import lab_toolchain
 from lab_evidence import RunFindings, build_evidence, start_trace_readers
@@ -149,18 +149,25 @@ def start_steps(scenario, observations, performer, step_log, step_errors):
     return steps
 
 
-def final_report(scenario, pairing, seed, directory, started, step_log, findings):
+def netem_seeding(scenario, capabilities):
+    if not needs_netem(scenario["network"]):
+        return {}
+    reason = capabilities.unavailable_reason(NETEM_SEED) if capabilities else "capabilities were not probed"
+    return {"netemSeeded": reason is None, **({"netemSeedReason": f"{reason}; the packet pattern is not reproducible from the seed"} if reason else {})}
+
+
+def final_report(scenario, pairing, seed, directory, started, step_log, findings, seeding):
     pending = pending_invariants(scenario)
     return lab_reports.scenario_report(
         scenario, pairing, seed, lab_reports.decide_result(findings.invariants, findings.trace_problems, pending, findings.run_problems), findings.invariants,
         traceProblems=findings.trace_problems, runProblems=findings.run_problems, faultEvidence=findings.fault_evidence, stepLog=step_log,
-        pendingProductionEngine=scenario.get("pendingProductionEngine", []), pendingHeld=lab_reports.held_pending_invariants(findings.invariants, pending),
+        **seeding, pendingProductionEngine=scenario.get("pendingProductionEngine", []), pendingHeld=lab_reports.held_pending_invariants(findings.invariants, pending),
         timings={"totalSeconds": round(time.monotonic() - started, 1)}, runDirectory=str(directory),
         tracePaths=[str(directory / "sender.trace.jsonl"), str(directory / "receiver.trace.jsonl")],
     )
 
 
-def execute(scenario, pairing, seed, directory, tools, registry):
+def execute(scenario, pairing, seed, directory, tools, registry, capabilities=None):
     total_bytes = scenario["dataset"]["sizeBytes"]
     receiver_command, sender_command, options = peer_commands(scenario, seed, directory, tools["peer"])
     observations = Observations(total_bytes)
@@ -174,7 +181,8 @@ def execute(scenario, pairing, seed, directory, tools, registry):
         cleanup.callback(registry.stop_all)
         toxiproxy = Toxiproxy(registry, toxiproxy_binary)
         configure_proxy(toxiproxy, scenario["network"])
-        impair_receiver_path(network, scenario["network"], seed)
+        seeding = netem_seeding(scenario, capabilities)
+        impair_receiver_path(network, scenario["network"], seed, seeding.get("netemSeeded", True))
         readers = start_trace_readers(directory, observations)
         started = time.monotonic()
         sender, receiver = start_peers(cleanup, registry, network, directory, receiver_command, sender_command)
@@ -186,7 +194,7 @@ def execute(scenario, pairing, seed, directory, tools, registry):
             reader.finish()
         evidence = build_evidence(scenario, options, observations, receive_directory, OUTPUT_NAME, canaries, step_log, step_errors, killed)
         findings = RunFindings(scenario, evidence, observations, readers)
-    return final_report(scenario, pairing, seed, directory, started, step_log, findings)
+    return final_report(scenario, pairing, seed, directory, started, step_log, findings, seeding)
 
 
 def run_scenario(scenario, pairing, seed, directory, tools, capabilities=None):
@@ -196,7 +204,7 @@ def run_scenario(scenario, pairing, seed, directory, tools, capabilities=None):
         if reason:
             return lab_reports.skipped_report(scenario, pairing, seed, reason)
         directory.mkdir(parents=True)
-        return execute(scenario, pairing, seed, directory, tools, registry)
+        return execute(scenario, pairing, seed, directory, tools, registry, capabilities)
     except (*HANDLED_ERRORS, LabError) as error:
         return lab_reports.scenario_report(scenario, pairing, seed, lab_reports.ERROR, reason=describe_error(error), runDirectory=str(directory))
     finally:

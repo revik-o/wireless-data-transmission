@@ -1,6 +1,6 @@
 {
   "scenarioIdentifier": "network-moderate-loss-and-reordering",
-  "description": "Packet loss, jitter and reordering on the path to the receiver (netem on both ends of the receiver link) while a 64 MiB generated payload is sent. TCP recovers the loss, so the transfer must complete byte-identical without any reconnect: nothing is re-sent and no protocol error appears. Reports skipped when the kernel has no sch_netem.",
+  "description": "Packet loss, jitter and reordering on the path to the receiver (netem on both ends of the receiver link) while a 64 MiB generated payload is sent. TCP recovers the loss, so the transfer must complete byte-identical without any reconnect: nothing is re-sent and no protocol error appears. Reports skipped when the kernel has no sch_netem. When tc does not know the netem seed option, the scenario still runs without it and the report records netemSeeded false, because the packet pattern is then not reproducible; the invariants do not depend on the exact pattern.",
   "seed": 1,
   "failureIdentifiers": ["F-N6"],
   "suites": ["ci", "full"],

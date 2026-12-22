@@ -39,6 +39,11 @@ class ReportWriterTest(unittest.TestCase):
         self.assertIn("skipped", summary)
         self.assertIn("not available yet", summary)
 
+    def test_the_summary_lists_a_netem_run_without_a_seed(self):
+        report = lab_reports.scenario_report(SCENARIO, "rust-to-rust", 1, "passed", {}, netemSeeded=False, netemSeedReason="no seed in this tc")
+
+        self.assertIn("example-scenario rust-to-rust seed 1: no seed in this tc", lab_reports.markdown_summary("run", [report]))
+
     def test_the_summary_labels_a_partial_invariant(self):
         invariants = {"I4": {"status": "passed", "detail": "x", "scope": "partial"}}
         report = lab_reports.scenario_report(SCENARIO, "rust-to-rust", 1, "passed", invariants)

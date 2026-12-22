@@ -87,6 +87,27 @@ class CapabilityProbeFailureTest(unittest.TestCase):
         self.assertIn("no /proc", report["reason"])
 
 
+class NetemSeedingTest(unittest.TestCase):
+    NETEM_SCENARIO = {"network": {"lossPercent": 1}}
+
+    def test_a_scenario_without_netem_reports_nothing(self):
+        self.assertEqual(lab_runner.netem_seeding({"network": {}}, None), {})
+
+    def test_a_tc_with_seed_reports_a_seeded_run(self):
+        capabilities = HostCapabilities({"netemSeed": lambda: None})
+
+        self.assertEqual(lab_runner.netem_seeding(self.NETEM_SCENARIO, capabilities), {"netemSeeded": True})
+
+    def test_a_tc_without_seed_reports_an_unseeded_run_with_the_reason_and_does_not_skip(self):
+        capabilities = HostCapabilities({"netem": lambda: None, "netemSeed": lambda: 'What is "seed"?'})
+
+        seeding = lab_runner.netem_seeding(self.NETEM_SCENARIO, capabilities)
+
+        self.assertFalse(seeding["netemSeeded"])
+        self.assertIn("not reproducible", seeding["netemSeedReason"])
+        self.assertIsNone(skip_reason({**self.NETEM_SCENARIO, "requires": ["netem"], "dataset": {"kind": "generatedPayload", "sizeBytes": 1}, "steps": []}, "rust-to-rust", capabilities))
+
+
 class DescribeErrorTest(unittest.TestCase):
     def test_names_the_error_type_and_message(self):
         self.assertEqual(describe_error(ValueError("bad")), "ValueError: bad")

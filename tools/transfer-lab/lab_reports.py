@@ -60,6 +60,9 @@ def markdown_summary(run_identifier, reports):
         if problems:
             lines += ["", f"## {report['scenarioIdentifier']} {report['pairing']} seed {report['seed']}", *[f"- {problem}" for problem in problems]]
             lines.append(f"- traces: {', '.join(report.get('tracePaths', []))}")
+    unseeded = [report for report in reports if report.get("netemSeeded") is False]
+    if unseeded:
+        lines += ["", "## Netem without a seed", *[f"- {report['scenarioIdentifier']} {report['pairing']} seed {report['seed']}: {report['netemSeedReason']}" for report in unseeded]]
     return "\n".join(lines) + "\n"
 
 
