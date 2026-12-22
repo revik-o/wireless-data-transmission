@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B none, E WP-0.8b, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -85,7 +85,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.7a | S3 prototype resume, reconnect and trace writing | test | 0.5, 0.S3 | done | see log | code review 1 round plus orchestrator-found race (fixed at source); split: the prototype had no resume (about 1,100 lines in spikes/S3/desktop); the lab moves to 0.7a2 |
 | 0.7a2 | Reliability lab: rootless namespaces, Toxiproxy, runner, I1 to I6 checker, schemas, smoke scenario in CI | test | 0.7a | done | see log | code review round 1 changes (vacuous I3 pass, SIGTERM orphans, tests), round 2 confirmed by the orchestrator's own run; the Phase 0 exit criterion |
 | 0.8a | Phase 0 cleanup: Python tool helpers and performance-lab tests in CI (D1, X2, CI part of S1) | devops | 0 exit | done | see log | shared `tools/python-support` (condition_waiting, host_platform, process_stopping); new python-tools.yml; code review approve (sonnet) |
-| 0.8b | Phase 0 cleanup: composite CI actions (rust, tauri-cli, gradle), license and permission consistency test (D2, D3) | devops | 0 exit | todo | | whole-phase review |
+| 0.8b | Phase 0 cleanup: composite CI actions (rust, tauri-cli, gradle), license and permission consistency test (D2, D3) | devops | 0 exit | in-progress | | whole-phase review; lane E |
 | 0.8c | Phase 0 cleanup: IPC names from wdt-ipc-contract, one platform enum, test temp dirs, dead resize-border code (D4, D5, X1, X3) | rust | 0 exit | done | see log | code review approve (sonnet), follow-ups confirmed by grep; `get_application_information` kept, provisional for WP-3.1 |
 | 0.8d | Phase 0 cleanup: design token colors generated once into :design-resources (D6) | devops | 0 exit | done | see log | colors generated once into :design-resources; code review approve (sonnet) |
 | 0.8e | Dependency refresh: 14 updates, npm 12, try Gradle 9.9.4, pin rows G5 | devops | 0 exit | done | see log | code review 2 rounds (Gradle 9.9.4 conditional on the CI emulator run of this push); npm 12, Gradle 9.9.4, tauri and style-dictionary no longer exact |
