@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A WP-0.6c, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -36,7 +36,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
 - WP-0.5d and WP-0.5d-fix done; emulator CI green (run 50883889010). Watch item: a warm run's emulator log should show "Successfully loaded snapshot". Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5`.
-- WP-0.6b committed 2026-12-22; watch its CI run (Design tokens, Android, Desktop Linux and Windows). Next: the OR-6 Android icons WP (lane E: launcher icons for both flavors from the owner's logo), FU-58, FU-59; FU-60 (lane A); architect batch 5 (FU-57); researcher batch (FU-43, FU-46, FU-50, FU-55). Phase 0 exit follows once the remaining Phase 0 WPs are done.
+- WP-0.6b done (509fe88), CI green on all six workflows. WP-0.6c (OR-6 Android launcher icons), wdt-android-engineer, delegated 2026-12-22, lane A; next: verify, code review and design review (sonnet), commit. Then FU-60 (lane A), FU-58, FU-59 (lane E); architect batch 5 (FU-57); researcher batch (FU-43, FU-46, FU-50, FU-55); then Phase 0 exit.
 - WP-0.5b committed 2026-12-21 as 7527d50, CI green on all five workflows (3 engineer rounds: findings, D-70 config, review fixes; code and security review approve). Next: watch CI, then architect batch 4 (OR-9 two phones and SMS, FU-53).
 - Architect batch 2 done 2026-12-21: 6d1ab2f (D-68 copied files sync, D-69 Windows shell, Q-47 notes, PROTOCOL `clipboardContentKind` and 7.11); plan text applied (WP-1.1, 1.2, 1.10, 3.2, 4.1 to 4.4, 5.1, H3), owner questions Q-50 to Q-52.
 - WP-0.S5b done 2026-12-21, 78bbe7d, style gate CI green. Session stopped by OR-5 rule 9 after the architect batch and WP-0.S5b.
@@ -75,6 +75,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.6 | Design token pipeline | devops | 0.3, 0.4 | split | | into 0.6a (colors, dimensions, typography, fonts, staleness check) and 0.6b (icons) |
 | 0.6a | Design tokens: colors, dimensions, typography, fonts | devops | 0.5b, 0.4h, 0.5d-fix | done | see log | 2 engineer rounds (round 2 interrupted by the usage limit, resumed); code review (round 1 changes, round 2 confirmed by grep), design review approve (sonnet); about 1,730 hand-written lines accepted; new module `:design-fonts`; FU-60, FU-61 |
 | 0.6a-fix | Frontend unit tests leak a loaded locale between spec files | devops | 0.6a | done | see log | `isolate: true` for unit tests; cause predates WP-0.6a (Angular caches translated templates per worker); confirmed by diff |
+| 0.6c | Android launcher icons from the owner's logo (OR-6) | android | 0.4h, 0.6b | in-progress | | lane A; adaptive (API 26+, monochrome) and legacy mipmaps for both flavors |
 | 0.6b | Design tokens: icons for Android and Angular | devops | 0.6a | done | see log | 2 engineer rounds; code review (round 1 changes: SVG validator bypass; round 2 confirmed by tests and grep), design review approve (sonnet); includes FU-61; `:design-fonts` renamed to `:design-resources` |
 | 0.8 | Style gate fails closed without its parser; checked vs excluded counts (was FU-39) | devops | 0.5a | done | d740a9f | 4 review rounds (2 approvals, then post-approval hardening and a CI-case test fix); parser in git-ignored `tools/style-gate/.python-packages`; CI green incl. the new unit test step |
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | todo | | |
@@ -164,6 +165,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-22: WP-0.6b CI green (six workflows). WP-0.6c delegated (OR-6 Android launcher icons, lane A).
 - 2026-12-22: WP-0.6b committed: 75 icons from `design/icons` generated into Android vector drawables (`:design-resources`, AppCompat on API 19), `WdtIcons` and the Angular `icon-paths.ts`; strict SVG validation; the title bar uses the set; FU-61 token sizes.
 - 2026-12-22: WP-0.6a-fix CI green (run on 9ae4586). WP-0.6b delegated.
 - 2026-12-22: WP-0.6a-fix committed: unit-test file isolation fixes the order-dependent locale leak (Desktop Linux red on 6adc0c1).
