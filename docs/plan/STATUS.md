@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B none, E WP-1.2c, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -117,6 +117,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2 | Conformance vectors | test | 1.1 | split | | into 1.2a (generator, stdlib sets), 1.2b (BLAKE3 digests, Noise fixed-key and hostile keys, records; crypto library choice), 1.2c (reliability tables as data with CI completeness check, scenarios), 1.2d (core/conformance D-77, API 19 checks) |
 | 1.2a | Vector generator and stdlib-only sets (messages, qr, paths, sas, trace, discovery, resume) | test | 1.1b | done | see log | 48 vector files, D-78 spec answers; code review 3 rounds (opus) |
 | 1.2b | Crypto vector sets: BLAKE3 digests, Noise fixed-key and hostile keys, records (stdlib primitives proven by official vectors) | test | 1.2a | done | see log | digests, records, noise, long paths; code review 2 rounds plus delta, security 2 rounds (opus) |
+| 1.2c | Reliability tables as data with completeness check, reliability and scenario sets, FU-75/76 vectors | test | 1.2b | in-progress | | lane E |
 | 1.3 | Rust protocol, crypto, session | rust | 1.2 | todo | | |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | todo | | |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
