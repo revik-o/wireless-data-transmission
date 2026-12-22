@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B none, E WP-1.2f, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -119,6 +119,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2b | Crypto vector sets: BLAKE3 digests, Noise fixed-key and hostile keys, records (stdlib primitives proven by official vectors) | test | 1.2a | done | see log | digests, records, noise, long paths; code review 2 rounds plus delta, security 2 rounds (opus) |
 | 1.2c | Reliability tables as data with completeness check, `reliability/`, discovery and clipboard scenarios, FU-75/76 vectors | test | 1.2b | done | see log | 97 reliability sequences, 28 scenarios; code review 2 rounds, security 1 round plus mechanical fix (opus) |
 | 1.2e | Scenarios for pairing, trust and session purposes, phone alerts; item 12 growth sequences (row 51); AC2 cases moved from 1.2c (items 12, 16, 21 to 26); FU-76 digest journal states; 7.3 step 8 and item 24 driver answers; continuation and `schedule` content checks | test | 1.2c, FU-77 | done | see log | code review 3 rounds, security 2 rounds (opus); also encode the FU-77 rows (stall-out, pause rate cap, discovery identity cases); security review covers the FU-77 text |
+| 1.2f | Vectors for the FU-78 behaviours (answer close, clipboard request cancel, presenceStatus rules, pairing on reset) | test | 1.2e | in-progress | | lane E; commits with the FU-78 PROTOCOL revision |
 | 1.3 | Rust protocol, crypto, session | rust | 1.2 | todo | | |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | todo | | |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
