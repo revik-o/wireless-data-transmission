@@ -12,7 +12,7 @@ The raw files are kept unchanged as evidence. Code never reads them. The single 
 
 ## 1. How `design/tokens.json` was made
 
-- Format: W3C Design Tokens (`$type`, `$value`, `$description`), readable by Style Dictionary 4.
+- Format: W3C Design Tokens (`$type`, `$value`, `$description`), read by Style Dictionary 5 (5.8.1, exact pin in `tools/design-tokens/package.json`). The generator in `tools/design-tokens/` writes the outputs for the three UIs; its README lists them and the rules it follows.
 - Names use full words, because generated identifiers must follow the naming rule. Each theme token keeps its Figma name in `$extensions.com.revik_o.wdt.figmaName`.
 - Dark theme: from the Figma variables, unchanged.
 - Light theme: the Figma plan allows only one variable mode, so the export has no light values. They were transcribed from the "Light" column of the Foundations page. When the plan allows two modes, export again and compare.
@@ -33,7 +33,7 @@ The raw files are kept unchanged as evidence. Code never reads them. The single 
 
 ## 2. Platform notes from the Foundations page
 
-- Fonts: Inter for UI, JetBrains Mono for codes, fingerprints and paths. Both ship inside the apps. On Android 4.4, bundle static Inter files through AppCompat font resources, or fall back to Roboto (the font stack in `font.family.sans` allows that).
+- Fonts: Inter 4.1 for UI, JetBrains Mono 2.304 for codes, fingerprints and paths. Both ship complete inside the apps: `woff2` files in `desktop/frontend/src/fonts/`, `ttf` files in the Android module `design-resources`, used through the AppCompat `fontFamily` attribute on every API level. The desktop `@font-face` rules use `font-display: swap`, so the splash and the first frames use the fallback stack of `font.family.sans` and never wait for a font. License texts: `tools/design-tokens/font-licenses/` (SUPPLY_CHAIN.md).
 - Android has no shadows: depth is a tonal step plus a 1 dp border, which also works on 4.4. Shadows are for desktop popovers and windows only.
 - 4 dp grid. Screen padding 16 dp on phones, 24 to 32 on tablet and desktop.
 - Motion: 120 ms for state changes, 200 ms decelerate for sheets, dialogs and page transitions (fade plus 24 dp slide). Progress updates at most 4 per second, animated linearly. New devices fade in; offline devices dim to 55%. No looping animations; respect reduced motion and battery saver.
@@ -57,7 +57,16 @@ Bold values are below 4.5:1. They still pass 3:1 for icons and large text. Decis
 
 ## 4. Icons
 
-Original set: 24 px grid, 1.75 px stroke, round caps and joins, one path per icon. `design/icons/<name>.svg` uses `stroke="currentColor"`, so the color comes from the theme. The generator (WP-0.6) turns them into Android vector drawables (AppCompat vector support on API 19 and 20) and an Angular icon set.
+Original set: 24 px grid, 1.75 px stroke, round caps and joins, one path per icon. `design/icons/<name>.svg` uses `stroke="currentColor"`, so the color comes from the theme.
+
+The generator (`tools/design-tokens/`, `npm run generate`, WP-0.6b) checks every file against these attributes and stops on the first file that breaks one. It writes:
+
+- Android: one vector drawable per icon, `icon_<name>.xml` in the module `design-resources`, 24 dp, inflated by AppCompat on every API level, and the typed accessor `WdtIcons` in `ui-modern` (`WdtIcons.send`).
+- Angular: `desktop/frontend/src/app/design-system/icon-paths.ts`, drawn by `wdt-icon`.
+
+Tint at the use site: the drawables carry a solid white stroke and nothing else, and the use site tints them (`app:tint` or `ImageViewCompat.setImageTintList` in the legacy views, the `tint` of `Icon` in Compose). Vector colors never use theme attributes, because those are not reliable below API 21 with AppCompat. On the desktop the stroke color is `currentColor`.
+
+Names: Angular keeps the file name (`arrow-left`); Android uses `icon_<name>` with underscores and Kotlin camel case. Android and Kotlin names expand a word that the naming rule rejects: `sync` is `icon_synchronize` and `WdtIcons.synchronize`.
 
 File names use full words; the Figma name differs only where shown.
 

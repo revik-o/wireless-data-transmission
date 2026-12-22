@@ -52,16 +52,21 @@ The visual source of truth is `app-refs/` (Figma exports). This file lists what 
 | `04-clipboard.png` | Clipboard | List with filters and clear-all (trash). Detail: "Link from <device>", "Received 2 min ago · opened in your default browser", link preview card, Open in browser, Copy, Send to. "When a link arrives": three radio options. Switch "Never sync passwords & codes" |
 | `05-devices-and-pairing.png` | Devices | "Trusted devices can send to you without a prompt...", Export keys. Rows: name, "<OS> · <network> · paired <date> · seen <when>", "SHA-256 <fingerprint>", Trusted badge, menu. Right: "Pair a new device", Show code / Scan code, QR, code boxes, expiry, "How pairing works" card |
 | `06-settings.png` | Settings | "Changes apply instantly and sync to nothing". General: device name, theme Dark/Light/System, launch at sign-in. Receiving: visibility Everyone/Trusted only/Hidden, save to, auto-accept. Clipboard: sync, open incoming links, never sync passwords. Network: relay (off), port 47001, Quick Share compatibility |
+| none | Startup splash | Decided by the owner (Q-36, D-57 point 6), not a design gap: no reference image exists. An empty title bar strip on the canvas, then the owner's logo (plate `#191919`, white glyph, 128 px) above "Wireless Data Transmission" in `title.large`, centered. The design reviewer checks it against the title bar lockup |
+
+Title bar lockup as built (WP-0.4h, owner request OR-6): the bare white glyph of the owner's logo and "WDT". `01-nearby.png` shows a white disc with a dark glyph and a "v2.0" badge. The bare glyph is the owner's choice and stays; the version badge comes with the real title bar in WP-3.1.
 
 ## 3. Design language
 
 Official values come from the owner's Figma export: `design/tokens.json` and `design/icons/`, explained in `DESIGN_TOKENS.md`. Never use colors sampled from the screenshots.
 
 - Palette: neutral grays from `#ffffff` to `#08080a`, plus blue, violet, amber and red. Dark theme drawn in every screen; light theme defined in the tokens.
-- Type: Inter for UI (Display 40, Headline 28, Title 20/16/14, Body 16/14/12, Label 16/14/12, Overline 11 uppercase), JetBrains Mono for codes (26/13/11).
+- Type: Inter for UI (Display 40, Headline 28, Title 20/16/14, Body 16/14/12, Label 16/14/12, Overline 11 uppercase), JetBrains Mono for codes (26/13/11). Legacy Android: text appearances cannot carry a line height below API 28, so each layout sets the generated line height on its text views with `app:lineHeight`; API 19 and 20 draw no letter spacing, because `android:letterSpacing` exists from API 21.
 - Icons: an original 24 px outline set with a 1.75 px stroke, 75 icons.
 - Shapes: radii 4, 8, 12, 16, 20, 28 and full; 4 dp grid; tonal surfaces with 1 dp borders on Android, two shadows on desktop.
 - Motion: 120 ms and 200 ms, no looping animations.
+- App icon, from the owner's existing logo (OR-6; desktop in WP-0.4h, Android in WP-0.6c, `android/app/README.md`): plate `#191919`, white glyph. Android adaptive icon: flat background color, the glyph at scale 1.0 of the 108 dp canvas (its farthest point 25.2 dp from the center, inside the 33 dp safe circle), and the monochrome layer reuses the foreground. Legacy square icon: a rounded plate of 40 of 48 dp with a transparent margin. Legacy round icon: a full circle.
+- Named color exceptions: literal colors outside the tokens, each kept by a test. Desktop (`token-literals.spec.ts`): `#191919` logo plate, `#ffffff` logo glyph, `#cc3333` close button hover (a primitive no theme token uses). Android (`android/app/src/main/res/values/launcher_icon_colors.xml`): `launcher_icon_background` `#191919` and `launcher_icon_glyph` `#FFFFFF`, the same two logo colors.
 
 ## 4. Gaps: designs to request from the owner
 
@@ -77,11 +82,12 @@ Official values come from the owner's Figma export: `design/tokens.json` and `de
 | G8 | Calls: desktop incoming call toast and call window; per-device call settings |
 | G9 | Desktop: "Send to device" picker window for context menus, tray menu, Transfers list page, History, small window sizes, Linux window chrome |
 | G10 | Android notifications (receiver status, incoming request, progress, completed), Quick Settings tile, app shortcuts |
-| G11 | App icon: Android adaptive layers and monochrome layer, legacy PNG sizes, Windows `.ico`, Linux PNG sizes, the logo mark as SVG |
+| G11 | App icon: built from the owner's existing logo for Android (adaptive, monochrome, legacy PNG sizes) and the desktop (`.ico`, Linux PNG sizes) in WP-0.4h and WP-0.6c. Still wanted from the owner: the logo mark and the icon layers as source SVGs in `design/brand/` |
 | G12 | Tablet: Clipboard, Transfers, Devices and Settings screens |
 | G13 | Android Settings "NETWORK & SECURITY" section (cut off in legacy 09) |
 | G14 | Sub-screens: Quick Share compatibility, relay, port |
 | G15 | Pairing copy update per Q-10, also "How pairing works" on desktop |
 | G16 | Transfer waiting and recovery states from `docs/testing/TRANSFER_RELIABILITY.md` section 7: waiting for device, paused for storage, storage removed, item too large for the card, share again, network blocks devices, Windows Public network, completed with failed items (with saved-as names), network self-test result |
+| G17 | Startup and placeholder views drawn without a reference (WP-0.4f, WP-0.6a, WP-0.6b reviews): the desktop startup failure view (D-57 point 10), the placeholder screen that stands in for Nearby until WP-3.3, the language picker, the Android placeholder home screen and launch view, the title bar alone, and the hover and pressed states of the window controls |
 
 Until a gap is filled, engineers follow the closest existing screen and the design reviewer marks the result "provisional".

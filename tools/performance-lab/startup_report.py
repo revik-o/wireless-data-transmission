@@ -25,7 +25,7 @@ def build_report(
     for summary in evaluation.summaries:
         metrics[summary.metric.identifier] = {
             "description": summary.metric.description,
-            "endMark": summary.metric.mark,
+            "endMark": _end_mark(summary.metric, results),
             "budgetMilliseconds": summary.budget_milliseconds,
             "medianMilliseconds": round_milliseconds(summary.median_milliseconds),
             "ninetiethPercentileMilliseconds": round_milliseconds(summary.ninetieth_percentile_milliseconds),
@@ -44,6 +44,7 @@ def build_report(
                 identifier: round_milliseconds(value)
                 for identifier, value in (result.sample.metric_milliseconds if result.sample else {}).items()
             },
+            "windowRevealedBy": result.sample.window_revealed_by if result.sample else None,
             "markMilliseconds": {
                 mark: round_milliseconds(value)
                 for mark, value in (result.sample.mark_milliseconds if result.sample else {}).items()
@@ -76,9 +77,26 @@ def build_report(
         "binary": binary_description,
         "settings": run_settings,
         "host": host,
+        "platform": _platform(results),
         "metrics": metrics,
         "runs": runs,
     }
+
+
+def _first_sample(results: list[StartupRunResult]):
+    return next((result.sample for result in results if result.sample is not None), None)
+
+
+def _end_mark(metric, results: list[StartupRunResult]) -> str:
+    sample = _first_sample(results)
+    if sample is None:
+        return metric.mark
+    return sample.end_marks.get(metric.identifier, metric.mark)
+
+
+def _platform(results: list[StartupRunResult]) -> str | None:
+    sample = _first_sample(results)
+    return None if sample is None else sample.platform
 
 
 def _after_spawn(nanoseconds: int | None, spawn_nanoseconds: int) -> float | None:
@@ -107,11 +125,17 @@ def _build_section(report: dict) -> list[str]:
             ["Binary", f"`{report['binary']['path']}`"],
             ["Binary size", f"{report['binary']['sizeBytes']} bytes"],
             ["Binary SHA-256", f"`{report['binary']['sha256']}`"],
+            ["Platform", _platform_text(report)],
+            ["DS1 end mark", f"`{report['metrics']['DS1']['endMark']}`"],
             ["Runs", str(settings["runs"])],
             ["Recording", "yes" if settings["recording"] else "no"],
             ["Extra environment", extra_environment],
         ],
     )
+
+
+def _platform_text(report: dict) -> str:
+    return report["platform"] or "unknown"
 
 
 def _host_section(report: dict) -> list[str]:

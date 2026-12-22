@@ -11,6 +11,7 @@ from pathlib import Path
 from frame_analysis import FrameAnalysis, analyse_frames
 from frame_recorder import RecordingError
 from startup_metrics import FADE_MILLISECONDS, MAIN_INTERFACE_INTERACTIVE_MARK, NANOSECONDS_PER_MILLISECOND
+from startup_platform import current_platform
 from startup_sample import StartupSample
 from startup_trace import StartupTrace, StartupTraceError
 
@@ -57,6 +58,7 @@ def read_trace(path: Path) -> StartupTrace | None:
 class StartupRunner:
     def __init__(self, settings: StartupRunSettings, recorder_factory=None):
         self._settings = settings
+        self._platform = current_platform()
         self._recorder_factory = recorder_factory
 
     def run_once(self, run_index: int) -> StartupRunResult:
@@ -99,7 +101,7 @@ class StartupRunner:
             return result
         if not interactive:
             result.failures.append(f"{MAIN_INTERFACE_INTERACTIVE_MARK} was not reached before the timeout")
-        result.sample = StartupSample.from_trace(trace, spawn_nanoseconds)
+        result.sample = StartupSample.from_trace(trace, spawn_nanoseconds, self._platform)
         result.failures.extend(result.sample.failure_reasons())
         self._keep_trace(trace_path, run_index)
         interactive_nanoseconds = trace.first_nanoseconds(MAIN_INTERFACE_INTERACTIVE_MARK)

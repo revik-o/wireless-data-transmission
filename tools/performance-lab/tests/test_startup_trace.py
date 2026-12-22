@@ -15,7 +15,7 @@ class StartupTraceTest(unittest.TestCase):
         trace = load("trace-normal.jsonl")
 
         self.assertEqual(trace.mark_names()[0], "processEntered")
-        self.assertEqual(len(trace.mark_names()), 10)
+        self.assertEqual(len(trace.mark_names()), 11)
         self.assertEqual(trace.first_nanoseconds("windowCreated"), 1_100_000_000)
 
     def test_a_mark_that_is_absent_has_no_time(self):
@@ -38,6 +38,12 @@ class StartupTraceTest(unittest.TestCase):
         self.assertEqual(len(violations), 1)
         self.assertEqual(violations[0].violated_directive, "style-src-attr")
         self.assertEqual(violations[0].blocked_resource, "inline")
+
+    def test_the_reveal_reason_is_read_and_an_absent_mark_has_no_entry(self):
+        trace = StartupTrace.parse('{"mark":"windowShown","monotonicNanoseconds":2,"revealedBy":"fallbackTimer"}\n')
+
+        self.assertEqual(trace.first_entry("windowShown").revealed_by, "fallbackTimer")
+        self.assertIsNone(trace.first_entry("absentMark"))
 
     def test_a_trace_without_violations_has_none(self):
         self.assertEqual(load("trace-normal.jsonl").violations(), ())

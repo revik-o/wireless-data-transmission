@@ -1,3 +1,4 @@
 {"mark":"processEntered","monotonicNanoseconds":1000000000}
 {"mark":"windowCreated","monotonicNanoseconds":1100000000}
+{"mark":"windowShown","monotonicNanoseconds":1160000000,"revealedBy":"fallbackTimer"}
 {"mark":"firstContentfulPaint","monotonicNanoseconds":1220000000}

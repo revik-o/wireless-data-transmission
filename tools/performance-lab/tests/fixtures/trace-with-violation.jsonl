@@ -1,5 +1,6 @@
 {"mark":"processEntered","monotonicNanoseconds":1000000000}
 {"mark":"windowCreated","monotonicNanoseconds":1100000000}
+{"mark":"windowShown","monotonicNanoseconds":1160000000,"revealedBy":"fallbackTimer"}
 {"mark":"contentSecurityPolicyViolation","monotonicNanoseconds":1230000000,"violatedDirective":"style-src-attr","blockedResource":"inline"}
 {"mark":"firstContentfulPaint","monotonicNanoseconds":1220000000}
 {"mark":"titleBarRendered","monotonicNanoseconds":1260000000}

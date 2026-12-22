@@ -3,9 +3,12 @@ import stat
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from frame_recorder import RecordingError
+from startup_metrics import STARTUP_METRICS
+from startup_platform import current_platform
 from startup_runner import StartupRunner, StartupRunSettings
 
 STUB_SOURCE = """#!{interpreter}
@@ -70,6 +73,13 @@ class StartupRunnerTest(unittest.TestCase):
         )
         return StartupRunner(settings, (lambda: recorder) if recorder is not None else None)
 
+    def test_an_unsupported_platform_fails_before_the_application_is_started(self):
+        with mock.patch("sys.platform", "darwin"):
+            with self.assertRaisesRegex(ValueError, "darwin"):
+                self.runner_with(None)
+
+        self.assertFalse(self.process_file.exists())
+
     def test_the_application_is_stopped_when_waiting_for_the_recording_raises(self):
         recorder = RaisingRecorder("wait_until_recorded")
 
@@ -114,7 +124,7 @@ class StartupRunnerTest(unittest.TestCase):
 
         self.assertIsNotNone(result.sample)
         self.assertFalse(process_is_alive(int(self.process_file.read_text())))
-        self.assertTrue(any("windowCreated" in failure for failure in result.failures))
+        self.assertTrue(any(STARTUP_METRICS[0].end_mark(current_platform()) in failure for failure in result.failures))
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ class StartupTraceEntry:
     monotonic_nanoseconds: int
     violated_directive: str | None = None
     blocked_resource: str | None = None
+    revealed_by: str | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -46,7 +47,14 @@ class StartupTrace:
             monotonic_nanoseconds=monotonic_nanoseconds,
             violated_directive=document.get("violatedDirective"),
             blocked_resource=document.get("blockedResource"),
+            revealed_by=document.get("revealedBy"),
         )
+
+    def first_entry(self, mark: str) -> StartupTraceEntry | None:
+        for entry in self.entries:
+            if entry.mark == mark:
+                return entry
+        return None
 
     def first_nanoseconds(self, mark: str) -> int | None:
         for entry in self.entries:

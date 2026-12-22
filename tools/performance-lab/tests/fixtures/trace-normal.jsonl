@@ -1,6 +1,7 @@
 {"mark":"processEntered","monotonicNanoseconds":1000000000}
 {"mark":"settingsRead","monotonicNanoseconds":1010000000}
 {"mark":"windowCreated","monotonicNanoseconds":1100000000}
+{"mark":"windowShown","monotonicNanoseconds":1160000000,"revealedBy":"pageLoadStarted"}
 {"mark":"nodeReady","monotonicNanoseconds":1101000000}
 {"mark":"pageLoadStarted","monotonicNanoseconds":1190000000}
 {"mark":"translationsLoaded","monotonicNanoseconds":1240000000}

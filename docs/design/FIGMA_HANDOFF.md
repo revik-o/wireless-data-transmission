@@ -9,8 +9,8 @@ How the owner gives the agents what the screenshots cannot: exact tokens, icons,
 | Figma file link, and a node link for every frame | Lets agents and the design reviewer look up exact values | Section 4 of this file |
 | Variables (colors, type, spacing, radii), dark and light modes | Becomes `design/tokens.json`, the single source for all three UIs (D-13) | `design/tokens.json` |
 | Icons as SVG | Same icons on Android, Windows and Linux | `design/icons/` |
-| Font family names, weights and licenses | Fonts ship inside the apps, no CDN | `design/fonts/` and VERSION_BASELINE.md |
-| App icon layers and logo mark as SVG | Launcher icons, tray, installers | `design/brand/` |
+| Font family names, weights and licenses | Fonts ship inside the apps, no CDN | VERSION_BASELINE.md; the files are bundled in `desktop/frontend/src/fonts/` and `android/design-resources/src/main/res/font/`, the license texts in `tools/design-tokens/font-licenses/` |
+| App icon layers and logo mark as SVG | Launcher icons, tray, installers. The icons are built today from the owner's existing logo and follow the app icon policy of DESIGN_INVENTORY.md section 3 | `design/brand/` |
 | Missing screens from DESIGN_INVENTORY.md section 4 | Agents follow the closest screen until then | `app-refs/<folder>/` plus a row in DESIGN_INVENTORY.md |
 
 ## 2. Option A: Figma MCP server in Claude Code (best with a paid Dev or Full seat)
@@ -40,6 +40,6 @@ Call limits depend on the Figma plan and seat. Starter plans and View or Collab 
   - Android modern phone:
   - Android tablet:
   - Desktop:
-- Fonts: Inter (UI), JetBrains Mono (codes, fingerprints, paths)
+- Fonts: Inter 4.1 (UI), JetBrains Mono 2.304 (codes, fingerprints, paths), bundled since WP-0.6a
 - Icon set: custom, 24 px, 1.75 px stroke, 75 icons in `design/icons/`
-- Notes: variables, text styles, effects, the Foundations page and the icon sheet were exported on 2026-12-13 (`design/figma-export/`, see `DESIGN_TOKENS.md`). The plan allows one variable mode, so light values come from the Foundations page. Still missing: frame links, light-theme screens, brand and app icon files.
+- Notes: variables, text styles, effects, the Foundations page and the icon sheet were exported on 2026-12-13 (`design/figma-export/`, see `DESIGN_TOKENS.md`). The plan allows one variable mode, so light values come from the Foundations page. Still missing: frame links, light-theme screens, and the source files for `design/brand/`. The app icons and the splash logo are built from the owner's existing logo (branch `v.2.0.0`, `Android/app/src/main/res/drawable/app_logo_100.xml` and the launcher foreground drawables): desktop in WP-0.4h (`desktop/frontend/src/assets/wdt-application-icon.svg`, `desktop/src-tauri/icons/`), Android in WP-0.6c (`android/app/README.md`). `design/brand/` should get the logo mark and the icon layers as SVG (G11).

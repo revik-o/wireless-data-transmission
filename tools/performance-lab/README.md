@@ -10,7 +10,8 @@ WP-0.4e adds the first command, `desktop-startup`. Later work packages add throu
 tools/performance-lab/
   performance_lab.py       command line
   startup_trace.py         reads the JSON lines written under WDT_STARTUP_TRACE
-  startup_metrics.py       DS1 to DS4: end mark, warm and cold budget
+  startup_metrics.py       DS1 to DS4: end mark per platform, warm and cold budget
+  startup_platform.py      the platform of the run, from the interpreter; an unsupported platform fails before the app starts
   startup_sample.py        marks to milliseconds after the spawn reading, failure reasons
   sample_statistics.py     median and nearest-rank percentile
   startup_runner.py        starts the app once, waits for mainInterfaceInteractive, stops it by process id
@@ -60,9 +61,9 @@ Exit code 0: every check passed. 1: a budget, a run or a frame check failed. 2: 
 3. It waits for the `mainInterfaceInteractive` mark, with a timeout, by reading the trace. It never sleeps for a fixed time.
 4. With `--record` it waits until a frame later than that mark plus the 150 ms fade is recorded, then stops FFmpeg with SIGINT.
 5. It stops the app with SIGTERM and waits for the process, which also frees the single instance lock.
-6. DS1 to DS4 are the trace marks minus the spawn reading. DS2 is the `firstContentfulPaint` mark as the application placed it on the monotonic clock (D-57 point 11).
+6. DS1 to DS4 are the trace marks minus the spawn reading. DS1 ends at `windowShown` on Linux, where the window is created hidden and Rust records the mark with its `revealedBy` field when the window becomes visible. On Windows DS1 ends at `windowCreated`, because the window is visible at creation and `windowShown` there comes from a `show()` that changes nothing (D-57 point 11, status note of 2026-12-22). The platform is the platform of the run (`sys.platform`), resolved once before any run starts; the report names it. DS2 is the `firstContentfulPaint` mark as the application placed it on the monotonic clock (D-57 point 11).
 
-A budget is met when both the median and the 90th percentile are within it (PERFORMANCE.md section 1). A run fails when the trace lacks a mark of DS1 to DS4, has any `contentSecurityPolicyViolation` entry, or never reaches `mainInterfaceInteractive`. A failed run still counts in the statistics when its marks exist, and fails the command.
+A budget is met when both the median and the 90th percentile are within it (PERFORMANCE.md section 1). A run fails when the trace lacks a mark of DS1 to DS4 (on Linux a trace without `windowShown` fails, and DS1 never falls back to `windowCreated`), has a `windowShown` mark on Linux without `revealedBy`, has any `contentSecurityPolicyViolation` entry, or never reaches `mainInterfaceInteractive`. A failed run still counts in the statistics when its marks exist, and fails the command.
 
 ## Recording analysis
 

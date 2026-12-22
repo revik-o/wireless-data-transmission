@@ -1,5 +1,10 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
+LINUX_PLATFORM = "linux"
+WINDOWS_PLATFORM = "windows"
+SUPPORTED_PLATFORMS = (LINUX_PLATFORM, WINDOWS_PLATFORM)
+WINDOW_CREATED_MARK = "windowCreated"
+WINDOW_SHOWN_MARK = "windowShown"
 FIRST_CONTENTFUL_PAINT_MARK = "firstContentfulPaint"
 MAIN_INTERFACE_INTERACTIVE_MARK = "mainInterfaceInteractive"
 NANOSECONDS_PER_MILLISECOND = 1_000_000
@@ -14,6 +19,12 @@ class StartupMetric:
     mark: str
     warm_budget_milliseconds: int
     cold_budget_milliseconds: int
+    platform_marks: dict[str, str] = field(default_factory=dict)
+
+    def end_mark(self, platform: str) -> str:
+        if platform not in SUPPORTED_PLATFORMS:
+            raise ValueError(f"unknown platform {platform}")
+        return self.platform_marks.get(platform, self.mark)
 
     def budget_milliseconds(self, start_kind: str) -> int:
         if start_kind == "warm":
@@ -27,7 +38,8 @@ STARTUP_METRICS = (
     StartupMetric(
         identifier="DS1",
         description="Time to window",
-        mark="windowCreated",
+        mark=WINDOW_CREATED_MARK,
+        platform_marks={LINUX_PLATFORM: WINDOW_SHOWN_MARK},
         warm_budget_milliseconds=200,
         cold_budget_milliseconds=600,
     ),

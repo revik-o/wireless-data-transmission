@@ -26,6 +26,9 @@ def result_with(run_index: int, failures: list[str]) -> StartupRunResult:
         metric_milliseconds={"DS1": 100.04, "DS2": 200.0, "DS3": 300.0, "DS4": 500.0},
         violation_descriptions=(),
         missing_marks=(),
+        platform="linux",
+        end_marks={"DS1": "windowShown"},
+        window_revealed_by="pageLoadStarted",
     )
     return StartupRunResult(run_index=run_index, sample=sample, frame_analysis=None, failures=failures)
 
@@ -57,6 +60,16 @@ class StartupReportTest(unittest.TestCase):
 
         self.assertEqual(report["verdict"], "fail")
         self.assertEqual(len(report["failures"]), 1)
+
+    def test_the_report_names_the_platform_its_source_and_the_time_to_window_end_mark(self):
+        report = report_for([result_with(1, [])])
+
+        self.assertEqual(report["platform"], "linux")
+        self.assertEqual(report["metrics"]["DS1"]["endMark"], "windowShown")
+        self.assertEqual(report["runs"][0]["windowRevealedBy"], "pageLoadStarted")
+        markdown = render_markdown(report)
+        self.assertIn("| Platform | linux |", markdown)
+        self.assertIn("| DS1 end mark | `windowShown` |", markdown)
 
     def test_the_markdown_report_shows_the_host_and_the_result_table(self):
         markdown = render_markdown(report_for([result_with(1, [])]))

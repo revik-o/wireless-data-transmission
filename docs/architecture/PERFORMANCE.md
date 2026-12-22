@@ -35,7 +35,7 @@ Warm start: the app has run since the last OS start and is not running now. Cold
 
 | Id | Metric | End event | Warm | Cold |
 |---|---|---|---|---|
-| DS1 | Time to window | `windowCreated` | 200 ms | 600 ms |
+| DS1 | Time to window | `windowShown` on Linux, where the window is created hidden; `windowCreated` on Windows, where it is visible at creation (D-57 point 11, status note of 2026-12-22) | 200 ms | 600 ms |
 | DS2 | Time to first splash frame | First contentful paint, placed on the monotonic clock as D-57 point 11 describes, cross-checked with the screen recording | 400 ms | 1,200 ms |
 | DS3 | Time to window controls | `titleBarRendered` | 700 ms | 1,800 ms |
 | DS4 | Time to interactive main UI | `mainInterfaceInteractive` | 1,000 ms | 2,500 ms |
@@ -65,6 +65,7 @@ First baseline (WP-0.4e, 2026-12-15; status note on D-58): the warm budgets and 
 - Re-measure: after WP-3.3, with the real shell and Nearby screen, on the agent host under the same conditions. That run decides again: it may tighten any budget, and loosens one only through a status note on D-58 with the data.
 - Limits: software rendering under Xephyr is not a GPU session, so DS2 and DS4 can differ on X11 or Wayland with a GPU. RD-L and RD-W are first measured at H2.
 - Observed, no budget: in the recordings the first frame that shows the window comes about 147 ms after the process start, about 30 ms after `windowCreated`. DS1 bounds its cause. The recorded first non-canvas frame comes 1 to 18 ms after the DS2 paint mark; the cross-check tolerance between them is a harness option, not a budget.
+- Status note (2026-12-22, FU-57): since WP-0.4h the Linux window is created hidden and shown at `PageLoadEvent::Started` or after 1,000 ms (D-57 point 5 status note), and Rust records `windowShown` with `revealedBy`. The baseline above ended DS1 at `windowCreated`, before the Linux window was visible. WP-0.4h measured `windowCreated` to `windowShown` at 49 to 77 ms (nested KWin and Xephyr, software rendering) on top of a DS1 median of 98 ms at `windowCreated`, so DS1 at `windowShown` is expected near 150 to 175 ms against the 200 ms warm budget. The DS1 metric of `tools/performance-lab/startup_metrics.py` moves to `windowShown` on Linux, and the WP-3.3 re-measure records it. Between `windowShown` and the splash paint, 2 to 4 canvas-only frames remain (30 to 60 ms); DS5 counts none of them, and they stay (D-57 point 5 status note).
 
 ## 4. Desktop UI, memory and idle
 

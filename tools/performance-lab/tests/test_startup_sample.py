@@ -8,19 +8,62 @@ FIXTURES = Path(__file__).parent / "fixtures"
 SPAWN_NANOSECONDS = 900_000_000
 
 
-def sample_from(name: str) -> StartupSample:
-    trace = StartupTrace.parse((FIXTURES / name).read_text(encoding="utf-8"))
-    return StartupSample.from_trace(trace, SPAWN_NANOSECONDS)
+def trace_from(name: str) -> StartupTrace:
+    return StartupTrace.parse((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+def sample_from(name: str, run_platform: str = "linux") -> StartupSample:
+    return StartupSample.from_trace(trace_from(name), SPAWN_NANOSECONDS, run_platform)
 
 
 class StartupSampleTest(unittest.TestCase):
     def test_times_count_from_the_spawn_reading(self):
         sample = sample_from("trace-normal.jsonl")
 
-        self.assertEqual(sample.metric_milliseconds["DS1"], 200)
         self.assertEqual(sample.metric_milliseconds["DS2"], 320)
         self.assertEqual(sample.metric_milliseconds["DS3"], 360)
         self.assertEqual(sample.metric_milliseconds["DS4"], 550)
+
+    def test_on_linux_the_time_to_window_ends_at_the_window_shown_mark(self):
+        sample = sample_from("trace-normal.jsonl", "linux")
+
+        self.assertEqual(sample.metric_milliseconds["DS1"], 260)
+        self.assertEqual(sample.end_marks["DS1"], "windowShown")
+        self.assertEqual(sample.platform, "linux")
+        self.assertEqual(sample.window_revealed_by, "pageLoadStarted")
+
+    def test_on_windows_the_time_to_window_ends_at_the_window_created_mark(self):
+        sample = sample_from("trace-normal.jsonl", "windows")
+
+        self.assertEqual(sample.metric_milliseconds["DS1"], 200)
+        self.assertEqual(sample.end_marks["DS1"], "windowCreated")
+
+    def test_on_linux_a_trace_without_window_shown_is_an_error_and_never_falls_back(self):
+        trace = StartupTrace.parse(
+            '{"mark":"windowCreated","monotonicNanoseconds":1100000000}\n'
+            '{"mark":"firstContentfulPaint","monotonicNanoseconds":1220000000}\n'
+        )
+
+        sample = StartupSample.from_trace(trace, SPAWN_NANOSECONDS, "linux")
+
+        self.assertNotIn("DS1", sample.metric_milliseconds)
+        self.assertIn("windowShown", sample.missing_marks)
+        self.assertIn("the trace has no windowShown mark", sample.failure_reasons())
+
+    def test_on_windows_a_trace_without_window_shown_is_complete(self):
+        trace = StartupTrace.parse('{"mark":"windowCreated","monotonicNanoseconds":1100000000}\n')
+
+        sample = StartupSample.from_trace(trace, SPAWN_NANOSECONDS, "windows")
+
+        self.assertEqual(sample.metric_milliseconds["DS1"], 200)
+        self.assertNotIn("windowShown", sample.missing_marks)
+
+    def test_on_linux_a_window_shown_mark_without_a_reveal_reason_fails_the_run(self):
+        trace = StartupTrace.parse('{"mark":"windowShown","monotonicNanoseconds":1160000000}\n')
+
+        reasons = StartupSample.from_trace(trace, SPAWN_NANOSECONDS, "linux").failure_reasons()
+
+        self.assertIn("the windowShown mark has no revealedBy field", reasons)
 
     def test_the_first_contentful_paint_mark_is_taken_as_placed_by_the_application(self):
         sample = sample_from("trace-normal.jsonl")

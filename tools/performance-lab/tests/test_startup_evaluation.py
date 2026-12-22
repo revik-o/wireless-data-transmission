@@ -18,6 +18,8 @@ def sample_with(first_paint: float, **metric_milliseconds: float) -> StartupSamp
         metric_milliseconds=metrics,
         violation_descriptions=(),
         missing_marks=(),
+        platform="linux",
+        end_marks={"DS1": "windowShown"},
     )
 
 
