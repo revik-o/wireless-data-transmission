@@ -182,6 +182,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-22: owner answered Q-63 (long clipboard text not synced, Send offered) and Q-64 (trust from an offer covers transfers only until paired), both defaults.
 - 2026-12-22: owner answered Q-65 (private and link-local IPv4 only, the default).
 - 2026-12-22: WP-1.1b committed: strict RFC 8259 JSON and lexical pass scope, Android write rule per API range (no links on shared storage), 12 more JSON vectors; security review approve with a test condition (FU-74).
 - 2026-12-22: WP-1.1 committed: protocol v1 final for implementation (version stays 1; freeze at G1), 37 schemas, vector list, D-76 and D-77; owner questions Q-63 to Q-65 with defaults.
