@@ -52,22 +52,20 @@ jobs:
       - name: Fetch Toxiproxy with its pinned checksum
         run: python3 tools/transfer-lab/transfer_lab.py fetch-toxiproxy
 
-      - name: Install the FAT32 and netem tools
+      - name: Install the FAT32 tools
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends dosfstools iproute2
-          sudo apt-get install --yes --no-install-recommends "linux-modules-extra-$(uname -r)" || echo "::notice::linux-modules-extra is not installable, so netem scenarios report skipped"
-          sudo modprobe sch_netem || echo "::notice::sch_netem cannot be loaded, so netem scenarios report skipped"
 
       - name: Lab unit tests
         working-directory: tools/transfer-lab
         run: python3 -B -m unittest discover -s tests -t .
 
       - name: CI scenarios
-        run: sudo --preserve-env=XDG_CACHE_HOME python3 -B tools/transfer-lab/transfer_lab.py run --suite ci --output-directory "$RUNNER_TEMP/lab-reports"
+        run: sudo --preserve-env=XDG_CACHE_HOME python3 -B tools/transfer-lab/transfer_lab.py run --suite ci --environment ci --output-directory "$RUNNER_TEMP/lab-reports"
 
       - name: Self-test, resume disabled must fail
-        run: sudo --preserve-env=XDG_CACHE_HOME python3 -B tools/transfer-lab/transfer_lab.py selftest --output-directory "$RUNNER_TEMP/lab-reports"
+        run: sudo --preserve-env=XDG_CACHE_HOME python3 -B tools/transfer-lab/transfer_lab.py selftest --environment ci --output-directory "$RUNNER_TEMP/lab-reports"
 
       - name: Upload the reports and traces
         if: always()

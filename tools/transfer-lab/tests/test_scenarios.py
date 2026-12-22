@@ -27,20 +27,25 @@ class ScenarioValidatorTest(unittest.TestCase):
         for path in SCENARIOS.glob("*.json"):
             self.assertEqual(load_scenario(path)["scenarioIdentifier"], path.stem)
 
-    def test_the_ci_suite_holds_the_smoke_storage_and_netem_scenarios(self):
+    def test_the_ci_suite_holds_the_smoke_and_storage_scenarios(self):
         identifiers = [scenario["scenarioIdentifier"] for scenario in load_suite(SCENARIOS, "ci")]
 
         self.assertEqual(
             identifiers,
             [
                 "network-link-flap-smoke",
-                "network-moderate-loss-and-reordering",
                 "storage-disk-full-then-space-released",
                 "storage-fat32-file-over-4-gib",
                 "storage-fat32-name-rules",
                 "storage-insufficient-space-at-start",
             ],
         )
+
+    def test_the_netem_suite_holds_the_loss_and_reordering_scenario_and_ci_none_of_it(self):
+        netem = [scenario["scenarioIdentifier"] for scenario in load_suite(SCENARIOS, "netem")]
+
+        self.assertEqual(netem, ["network-moderate-loss-and-reordering"])
+        self.assertNotIn(netem[0], [scenario["scenarioIdentifier"] for scenario in load_suite(SCENARIOS, "ci")])
 
     def test_every_pending_invariant_is_one_the_scenario_checks(self):
         for scenario in load_suite(SCENARIOS, "ci"):
@@ -49,7 +54,7 @@ class ScenarioValidatorTest(unittest.TestCase):
                 self.assertIn(pending["invariant"], checked, scenario["scenarioIdentifier"])
 
     def test_every_netem_field_in_a_scenario_comes_with_the_netem_requirement(self):
-        for scenario in load_suite(SCENARIOS, "ci"):
+        for scenario in load_suite(SCENARIOS, "ci") + load_suite(SCENARIOS, "netem"):
             if any(name in scenario["network"] for name in ("lossPercent", "reorderPercent", "jitterMilliseconds")):
                 self.assertIn("netem", scenario["requires"], scenario["scenarioIdentifier"])
 

@@ -43,13 +43,15 @@ Python 3.12 or newer, standard library only (`os.unshare`). The style gate appli
 python3 tools/transfer-lab/transfer_lab.py list
 python3 tools/transfer-lab/transfer_lab.py fetch-toxiproxy
 python3 tools/transfer-lab/transfer_lab.py run --suite ci
+python3 tools/transfer-lab/transfer_lab.py run --suite netem
+python3 tools/transfer-lab/transfer_lab.py run --suite ci --environment ci
 python3 tools/transfer-lab/transfer_lab.py run --suite full --scenario network-short-outage --pairing rust-to-rust --seed 7
 python3 tools/transfer-lab/transfer_lab.py selftest
 python3 tools/transfer-lab/trace_diff.py <left trace> <right trace> [--ignore-event <name>] [--ignore-field <name>]
 cd tools/transfer-lab && python3 -B -m unittest discover -s tests -t .
 ```
 
-Prerequisites: `cd spikes/S3/desktop && cargo build --release` (or `--peer-binary <path>`), `ip`, `nsenter`, `unshare`, `mount` and `curl`; `tc` (iproute2) and the kernel module `sch_netem` for the netem scenarios; `mkfs.vfat` (dosfstools) and real root for the FAT32 scenarios. `tc` and `mkfs.vfat` are found in `/usr/sbin` and `/sbin` even when the user's `PATH` lacks them. Options: `--output-directory` (default `lab-reports/` in the repository, ignored by git), `--seed` (overrides the scenario seed; repetition n uses seed + n). The exit code is 1 when any scenario fails, errors or has an `unexpectedPass`; skipped scenarios (with the reason in the summary) never count as passed, and `expectedFailure` is reported as such.
+Prerequisites: `cd spikes/S3/desktop && cargo build --release` (or `--peer-binary <path>`), `ip`, `nsenter`, `unshare`, `mount` and `curl`; `tc` (iproute2) and the kernel module `sch_netem` for the netem scenarios; `mkfs.vfat` (dosfstools) and real root for the FAT32 scenarios. `tc` and `mkfs.vfat` are found in `/usr/sbin` and `/sbin` even when the user's `PATH` lacks them. Options: `--output-directory` (default `lab-reports/` in the repository, ignored by git), `--seed` (overrides the scenario seed; repetition n uses seed + n). `--environment ci` (the reliability workflow passes it) lists every netem scenario as `localOnly` with the reason "netem scenarios run on the owner's workstation (Q-37)", without probing or touching `tc`; `localOnly` is neither passed, skipped nor failing. The default environment is `local`: run `run --suite netem` there before each promotion. The exit code is 1 when any scenario fails, errors or has an `unexpectedPass`; skipped scenarios (with the reason in the summary) never count as passed, and `expectedFailure` is reported as such.
 
 ## Setup, topology and privileges
 
@@ -78,7 +80,7 @@ One JSON file per scenario. JSON has no comments, so `description` explains the 
 | `seed` | Base seed; repetition n uses seed + n. It derives the transfer identifier and is printed with every result |
 | `description` | What happens and what must hold |
 | `failureIdentifiers` | Catalog IDs from TRANSFER_RELIABILITY.md section 3 |
-| `suites` | Any of `ci` (every push, fast), `full` (pull requests into `main`, nightly), `soak` |
+| `suites` | Any of `ci` (every push, fast), `full` (pull requests into `main`, nightly), `soak`, `netem` (owner's workstation only, Q-37) |
 | `peerPairings` | Any of `kotlin-to-rust`, `rust-to-kotlin`, `rust-to-rust`, `kotlin-to-kotlin` (sender first) |
 | `repetitions` | Runs per pairing, each with its own seed |
 | `requires` | Capabilities `netem`, `sudo`, `fat32Image`; a probe runs once per run and a missing one means `skipped` with the probe's reason. Loss, jitter or reordering in `network` and a `fat32Image` in `storage` imply their capability, and the scenario still lists it |

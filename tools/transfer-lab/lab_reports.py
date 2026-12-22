@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 PASSED, FAILED, SKIPPED, ERROR = "passed", "failed", "skipped", "error"
-EXPECTED_FAILURE, UNEXPECTED_PASS = "expectedFailure", "unexpectedPass"
+EXPECTED_FAILURE, UNEXPECTED_PASS, LOCAL_ONLY = "expectedFailure", "unexpectedPass", "localOnly"
 FAILING_RESULTS = (FAILED, ERROR, UNEXPECTED_PASS)
 
 
@@ -37,6 +37,10 @@ def skipped_report(scenario, pairing, seed, reason):
 
 def pending_cell(report):
     return "; ".join(f"{pending['invariant']} pending: {pending['reason']}" for pending in report.get("pendingProductionEngine", []))
+
+
+def local_only_report(scenario, pairing, seed, reason):
+    return scenario_report(scenario, pairing, seed, LOCAL_ONLY, reason=reason)
 
 
 def invariant_cell(report):

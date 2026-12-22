@@ -10,7 +10,7 @@ from pathlib import Path
 
 import lab_reports
 from lab_actions import SUPPORTED_ACTIONS, ActionError, ActionPerformer
-from lab_capabilities import NETEM_SEED, required_capabilities
+from lab_capabilities import NETEM, NETEM_SEED, required_capabilities
 from lab_commands import CommandFailed
 from lab_executables import ExecutableMissing
 from lab_faults import FaultError, Toxiproxy
@@ -31,6 +31,9 @@ OUTPUT_NAME = "received.bin"
 LISTEN_TIMEOUT_SECONDS = 30
 TOOLING_BYTES = 64 * MEBIBYTE
 DEFAULT_OPTIONS = {"disableResume": False, "chunkMebibytes": 1, "streams": 2, "batchChunks": 8, "flush": "batch"}
+LOCAL_ENVIRONMENT, CI_ENVIRONMENT = "local", "ci"
+ENVIRONMENTS = (LOCAL_ENVIRONMENT, CI_ENVIRONMENT)
+LOCAL_ONLY_REASON = "netem scenarios run on the owner's workstation (Q-37)"
 HANDLED_ERRORS = (OSError, subprocess.CalledProcessError, FaultError, ScenarioError, CommandFailed, ExecutableMissing, NetemSettingsError, ActionError)
 
 
@@ -43,6 +46,12 @@ def missing_capability_reason(scenario, capabilities):
         reason = capabilities.unavailable_reason(name) if capabilities else f"capability {name} was not probed"
         if reason:
             return f"requires {name}: {reason}"
+    return None
+
+
+def local_only_reason(scenario, environment):
+    if environment == CI_ENVIRONMENT and NETEM in required_capabilities(scenario):
+        return LOCAL_ONLY_REASON
     return None
 
 
@@ -197,9 +206,12 @@ def execute(scenario, pairing, seed, directory, tools, registry, capabilities=No
     return final_report(scenario, pairing, seed, directory, started, step_log, findings, seeding)
 
 
-def run_scenario(scenario, pairing, seed, directory, tools, capabilities=None):
+def run_scenario(scenario, pairing, seed, directory, tools, capabilities=None, environment=LOCAL_ENVIRONMENT):
     registry = ProcessRegistry()
     try:
+        local_only = local_only_reason(scenario, environment)
+        if local_only:
+            return lab_reports.local_only_report(scenario, pairing, seed, local_only)
         reason = skip_reason(scenario, pairing, capabilities)
         if reason:
             return lab_reports.skipped_report(scenario, pairing, seed, reason)
@@ -211,7 +223,7 @@ def run_scenario(scenario, pairing, seed, directory, tools, capabilities=None):
         registry.stop_all()
 
 
-def run_scenarios(scenarios, run_directory, tools, seed_override=None, pairing_filter=None, capabilities=None):
+def run_scenarios(scenarios, run_directory, tools, seed_override=None, pairing_filter=None, capabilities=None, environment=LOCAL_ENVIRONMENT):
     reports = []
     for scenario in scenarios:
         for pairing in scenario["peerPairings"]:
@@ -220,5 +232,5 @@ def run_scenarios(scenarios, run_directory, tools, seed_override=None, pairing_f
             for repetition in range(scenario["repetitions"]):
                 seed = (scenario["seed"] if seed_override is None else seed_override) + repetition
                 directory = Path(run_directory) / f"{scenario['scenarioIdentifier']}-{pairing}-{repetition}"
-                reports.append(run_scenario(scenario, pairing, seed, directory, tools, capabilities))
+                reports.append(run_scenario(scenario, pairing, seed, directory, tools, capabilities, environment))
     return reports

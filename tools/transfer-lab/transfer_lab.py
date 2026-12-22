@@ -44,14 +44,21 @@ def enter_laboratory():
     os.execvp("unshare", ["unshare", *isolation, sys.executable, *sys.argv])
 
 
-def run_suite(suite, arguments):
+def select_scenarios(suite, environment, scenario_identifier=None):
     scenarios = lab_scenarios.load_suite(LAB_DIRECTORY / "scenarios", suite)
-    if arguments.scenario:
-        scenarios = [scenario for scenario in scenarios if scenario["scenarioIdentifier"] == arguments.scenario]
+    if environment == lab_runner.CI_ENVIRONMENT and suite == "ci":
+        scenarios += lab_scenarios.load_suite(LAB_DIRECTORY / "scenarios", "netem")
+    if scenario_identifier:
+        scenarios = [scenario for scenario in scenarios if scenario["scenarioIdentifier"] == scenario_identifier]
+    return scenarios
+
+
+def run_suite(suite, arguments):
+    scenarios = select_scenarios(suite, arguments.environment, arguments.scenario)
     run_identifier = f"{time.strftime('%Y%m%dT%H%M%S', time.gmtime())}-{os.getpid()}"
     run_directory = Path(arguments.output_directory) / run_identifier
     tools = {"peer": Path(arguments.peer_binary), "toxiproxy": lab_toolchain.fetch_toxiproxy()}
-    reports = lab_runner.run_scenarios(scenarios, run_directory, tools, arguments.seed, arguments.pairing, lab_capabilities.HostCapabilities())
+    reports = lab_runner.run_scenarios(scenarios, run_directory, tools, arguments.seed, arguments.pairing, lab_capabilities.HostCapabilities(), arguments.environment)
     lab_reports.write_run(run_directory, run_identifier, reports)
     print((run_directory / "summary.md").read_text())
     print(f"reports: {run_directory}")
@@ -80,7 +87,7 @@ def command_selftest(arguments):
 
 
 def command_list(arguments):
-    for scenario in lab_scenarios.load_suite(LAB_DIRECTORY / "scenarios", "ci") + lab_scenarios.load_suite(LAB_DIRECTORY / "scenarios", "selftest"):
+    for scenario in [item for suite in ("ci", "netem", "selftest") for item in lab_scenarios.load_suite(LAB_DIRECTORY / "scenarios", suite)]:
         print(scenario["scenarioIdentifier"], ",".join(scenario["suites"]))
     return 0
 
@@ -98,6 +105,7 @@ def build_parser():
         command.set_defaults(handler=handler)
         if name == "run":
             command.add_argument("--suite", default="ci")
+        command.add_argument("--environment", choices=lab_runner.ENVIRONMENTS, default=lab_runner.LOCAL_ENVIRONMENT)
         command.add_argument("--scenario")
         command.add_argument("--pairing")
         command.add_argument("--seed", type=int)

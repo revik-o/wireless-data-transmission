@@ -50,6 +50,13 @@ class ReportWriterTest(unittest.TestCase):
 
         self.assertIn("I4 passed (partial)", lab_reports.markdown_summary("run", [report]))
 
+    def test_a_local_only_scenario_is_listed_with_its_reason_and_does_not_fail_the_run(self):
+        report = lab_reports.local_only_report(SCENARIO, "rust-to-rust", 1, "netem scenarios run on the owner's workstation (Q-37)")
+
+        self.assertEqual(report["result"], "localOnly")
+        self.assertIn("| localOnly | netem scenarios run on the owner's workstation (Q-37)", lab_reports.markdown_summary("run", [report]))
+        self.assertEqual(lab_reports.exit_code([report]), 0)
+
     def test_the_exit_code_is_one_for_failures_and_zero_for_skips(self):
         skipped = lab_reports.skipped_report(SCENARIO, "kotlin-to-rust", 1, "later")
 

@@ -4,7 +4,7 @@ from unittest import mock
 
 from lab_capabilities import HostCapabilities
 import lab_runner
-from lab_runner import describe_error, pending_invariants, run_scenario, run_steps_reporting, skip_reason, transfer_identifier
+from lab_runner import describe_error, local_only_reason, pending_invariants, run_scenario, run_steps_reporting, skip_reason, transfer_identifier
 from transfer_lab import foreign_interfaces, selftest_outcome
 
 
@@ -64,6 +64,39 @@ class PendingInvariantsTest(unittest.TestCase):
 
     def test_a_scenario_without_the_marker_has_none(self):
         self.assertEqual(pending_invariants({}), [])
+
+
+class LocalOnlyTest(unittest.TestCase):
+    NETEM_SCENARIO = {"scenarioIdentifier": "n", "requires": ["netem"], "network": {"lossPercent": 1}, "dataset": {"kind": "generatedPayload", "sizeBytes": 1}, "steps": []}
+
+    def test_a_netem_scenario_is_local_only_in_ci(self):
+        self.assertEqual(local_only_reason(self.NETEM_SCENARIO, "ci"), "netem scenarios run on the owner's workstation (Q-37)")
+
+    def test_a_netem_scenario_is_not_local_only_on_the_workstation(self):
+        self.assertIsNone(local_only_reason(self.NETEM_SCENARIO, "local"))
+
+    def test_a_scenario_without_netem_is_not_local_only_in_ci(self):
+        self.assertIsNone(local_only_reason({"requires": [], "network": {"latencyMilliseconds": 2}}, "ci"))
+
+    def test_loss_in_the_network_block_makes_a_scenario_local_only_even_without_the_requirement(self):
+        self.assertIsNotNone(local_only_reason({"requires": [], "network": {"lossPercent": 1}}, "ci"))
+
+    def test_ci_reports_local_only_without_probing_or_touching_tc(self):
+        capabilities = mock.Mock()
+
+        report = run_scenario(self.NETEM_SCENARIO, "rust-to-rust", 4, Path("unused"), {}, capabilities, "ci")
+
+        self.assertEqual((report["result"], report["seed"]), ("localOnly", 4))
+        self.assertIn("Q-37", report["reason"])
+        capabilities.unavailable_reason.assert_not_called()
+
+    def test_a_local_run_still_probes_the_capability(self):
+        capabilities = HostCapabilities({"netem": lambda: "no sch_netem"})
+
+        report = run_scenario(self.NETEM_SCENARIO, "rust-to-rust", 4, Path("unused"), {}, capabilities, "local")
+
+        self.assertEqual(report["result"], "skipped")
+        self.assertIn("no sch_netem", report["reason"])
 
 
 class StepReportingTest(unittest.TestCase):
