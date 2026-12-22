@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/entryEndBatch.schema.json",
+  "title": "entryEndBatch",
+  "type": "object",
+  "required": [
+    "type",
+    "transferIdentifier",
+    "entries"
+  ],
+  "properties": {
+    "type": {
+      "const": "entryEndBatch"
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entryIndex",
+          "sizeBytes",
+          "chunkCount",
+          "entryDigest"
+        ],
+        "properties": {
+          "entryIndex": {
+            "$ref": "common.schema.json#/$defs/entryIndex"
+          },
+          "sizeBytes": {
+            "$ref": "common.schema.json#/$defs/safeInteger"
+          },
+          "chunkCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "entryDigest": {
+            "$ref": "common.schema.json#/$defs/blake3Digest"
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 64
+    }
+  }
+}

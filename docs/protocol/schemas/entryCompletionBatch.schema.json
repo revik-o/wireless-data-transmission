@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/entryCompletionBatch.schema.json",
+  "title": "entryCompletionBatch",
+  "type": "object",
+  "required": [
+    "type",
+    "transferIdentifier",
+    "entries"
+  ],
+  "properties": {
+    "type": {
+      "const": "entryCompletionBatch"
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entryIndex",
+          "outcome"
+        ],
+        "properties": {
+          "entryIndex": {
+            "$ref": "common.schema.json#/$defs/entryIndex"
+          },
+          "outcome": {
+            "enum": [
+              "verified",
+              "failed"
+            ]
+          },
+          "errorCode": {
+            "$ref": "common.schema.json#/$defs/entryErrorCode"
+          },
+          "savedRelativePath": {
+            "type": "string",
+            "minimumUtf8ByteLength": 1,
+            "maximumUtf8ByteLength": 4096
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "outcome"
+              ],
+              "properties": {
+                "outcome": {
+                  "const": "failed"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "errorCode"
+              ]
+            },
+            "else": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "errorCode"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "outcome"
+              ],
+              "properties": {
+                "outcome": {
+                  "const": "failed"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "savedRelativePath"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 64
+    }
+  }
+}

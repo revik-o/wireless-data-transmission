@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/callCommandResult.schema.json",
+  "title": "callCommandResult",
+  "type": "object",
+  "required": [
+    "type",
+    "callIdentifier",
+    "command",
+    "outcome"
+  ],
+  "properties": {
+    "type": {
+      "const": "callCommandResult"
+    },
+    "callIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "command": {
+      "$ref": "common.schema.json#/$defs/callCommandName"
+    },
+    "outcome": {
+      "enum": [
+        "done",
+        "unsupported",
+        "failed"
+      ]
+    },
+    "detail": {
+      "$ref": "common.schema.json#/$defs/logDetail"
+    }
+  }
+}

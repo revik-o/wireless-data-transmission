@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/discovery-payload.schema.json",
+  "title": "Discovery datagram payload",
+  "type": "object",
+  "required": [
+    "deviceFingerprint",
+    "deviceKind",
+    "platform",
+    "operatingSystemVersion",
+    "applicationVersion",
+    "tcpPort",
+    "visibility",
+    "networkMedium",
+    "capabilities",
+    "announcementSequence"
+  ],
+  "properties": {
+    "deviceFingerprint": {
+      "$ref": "common.schema.json#/$defs/deviceFingerprint"
+    },
+    "deviceName": {
+      "$ref": "common.schema.json#/$defs/deviceName"
+    },
+    "deviceKind": {
+      "$ref": "common.schema.json#/$defs/deviceKind"
+    },
+    "platform": {
+      "$ref": "common.schema.json#/$defs/platform"
+    },
+    "operatingSystemVersion": {
+      "$ref": "common.schema.json#/$defs/operatingSystemVersion"
+    },
+    "applicationVersion": {
+      "$ref": "common.schema.json#/$defs/applicationVersion"
+    },
+    "tcpPort": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "visibility": {
+      "$ref": "common.schema.json#/$defs/visibility"
+    },
+    "networkMedium": {
+      "enum": [
+        "wifi",
+        "ethernet",
+        "unknown"
+      ]
+    },
+    "wifiBand": {
+      "enum": [
+        "2.4GHz",
+        "5GHz",
+        "6GHz"
+      ]
+    },
+    "capabilities": {
+      "$ref": "common.schema.json#/$defs/capabilities"
+    },
+    "announcementSequence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "visibility"
+        ],
+        "properties": {
+          "visibility": {
+            "const": "everyone"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "deviceName"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "deviceName"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

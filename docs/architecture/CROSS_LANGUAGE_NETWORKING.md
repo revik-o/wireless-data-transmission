@@ -1,6 +1,6 @@
 # Kotlin and Rust networking: how the two implementations meet
 
-Owner: `wdt-architect`. Decision D-26. Read together with `docs/protocol/PROTOCOL.md`. Revised on 2026-12-14 (FU-16, D-06 rules 2 and 3): the silence timeout counts complete frames, frame lengths are checked before the body is read, and handshake failures are final. Revised on 2026-12-15 (FU-37, D-64): spike S3 confirms the socket design; transfer streams add a stream worker beside the reader and writer (section 4, pitfall 15, section 10).
+Owner: `wdt-architect`. Decision D-26. Read together with `docs/protocol/PROTOCOL.md`. Revised on 2026-12-14 (FU-16, D-06 rules 2 and 3): the silence timeout counts complete frames, frame lengths are checked before the body is read, and handshake failures are final. Revised on 2026-12-15 (FU-37, D-64): spike S3 confirms the socket design; transfer streams add a stream worker beside the reader and writer (section 4, pitfall 15, section 10). Revised on 2026-12-22 (WP-1.1, D-76, D-64 status note): the JSON structure checks of PROTOCOL.md 1.3 (section 3), and Kotlin queues of 16 records to fit the legacy memory budget (section 4). After the WP-1.1 security review (D-76 points 20 and 22): the lexical pass is mandatory in both languages (section 3), and the local address check runs before every connect and on every accepted connection (section 4).
 
 ## 1. The short answer
 
@@ -43,10 +43,11 @@ Each layer has one responsibility and its own conformance vectors, so a mismatch
 | JSON field names | camelCase, unabbreviated | `@SerialName` only where the Kotlin name differs | `#[serde(rename_all = "camelCase")]`; an enum with struct variants also needs `rename_all_fields = "camelCase"`, because `rename_all` on an enum renames only the variants (D-43) |
 | Message type | `type` discriminator | `classDiscriminator = "type"` with `@SerialName` per message | `#[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]` |
 | Unknown fields | Ignored | `ignoreUnknownKeys = true` | never use `deny_unknown_fields` on wire types |
-| Optional fields | Omitted, never `null` | `explicitNulls = false` | `skip_serializing_if = "Option::is_none"` |
+| Optional fields | Omitted, never `null`; a received `null` is malformed (PROTOCOL.md 1.1) | `explicitNulls = false` | `skip_serializing_if = "Option::is_none"` |
 | Fields with defaults | Always written | `encodeDefaults = true` | written by default |
 | Numbers | Integers only, at most 2^53 - 1 | `Long` with a range check | `u64` with a range check |
 | Text | UTF-8, NFC-normalized; byte limits measured after encoding | `Normalizer.normalize(text, Normalizer.Form.NFC)`, `encodeToByteArray().size` | `unicode-normalization` `nfc()`, `str::len` |
+| Structure and lexical rules | One object, at most 8 levels deep, exactly one string `type`; a failure is `protocolViolation` (PROTOCOL.md 1.3 step 1). Repeated member names, `null`, numbers that are not plain integers up to 2^53 - 1 and unpaired surrogates make a known type malformed (1.3 step 3) | A lexical pass over the body before kotlinx.serialization decodes it, always, whatever the library rejects by itself (D-76 point 22) | The same pass before `serde_json` decodes |
 | Unknown `type` | `error` with `unsupportedMessageType`, not `malformedMessage` | Decode in two steps: read `type` from the JSON object, then decode the known message | Same two steps |
 
 Two decode steps matter because both libraries report an unknown subtype and a broken message as the same kind of error. Reading `type` first keeps the error codes identical across languages.
@@ -58,9 +59,10 @@ The desktop IPC JSON between Rust and the Angular frontend (`wdt-ipc-contract`) 
 | Concern | Kotlin (`java.net`, coroutines) | Rust (tokio, `socket2`) |
 |---|---|---|
 | Threading model | Blocking sockets on `Dispatchers.IO`; one reader and one writer coroutine per connection. No NIO. | `TcpStream::into_split()`; one reader and one writer task per connection |
-| Queues | `Channel(capacity = 64)` in both directions; `send` suspends when full | `tokio::sync::mpsc::channel(64)` in both directions |
+| Queues | `Channel(capacity = 16)` in both directions; `send` suspends when full. 16, not 64, so that four streams fit the 24 MiB legacy memory budget (PROTOCOL.md 7.14, D-64 status note) | `tokio::sync::mpsc::channel(64)` in both directions |
 | Stream worker (D-64) | On every stream that carries chunks, the reader and writer coroutines only frame, decrypt and encrypt. One more coroutine on `Dispatchers.IO` per stream hashes segments and reads or writes the file, and the connection's queues connect it to the reader and writer. No separate hashing coroutine | The reader and writer tasks only frame, decrypt and encrypt. One blocking worker per stream (`tokio::task::spawn_blocking` running a loop over the connection's queue) hashes and reads or writes the file. No file I/O or hashing inside an async task |
 | Listen | `ServerSocket` with `reuseAddress = true` before bind | Unix: `SO_REUSEADDR` through `socket2` before bind. Windows: never set `SO_REUSEADDR` on the listener |
+| Local address check (PROTOCOL.md 4.6) | Before every connect, and on every accepted connection, on the 4 bytes of `Inet4Address.getAddress()`: only 10/8, 172.16/12, 192.168/16, 169.254/16, never a broadcast address | The same check on `Ipv4Addr::octets()`; the standard library's `is_private` and `is_link_local` may be used, with the broadcast check added |
 | Connect | `Socket()`, then on API 21+ `network.bindSocket(socket)`, then `connect(address, 5_000)` | `tokio::time::timeout(5 s, TcpStream::connect(address))`; bind to the LAN interface address when several interfaces exist |
 | Silence timeout | Counts complete frames, never bytes (PROTOCOL.md 4.2 and section 8). The reader records `System.nanoTime()` after each complete frame, and one watchdog coroutine per connection closes the socket when no frame has completed within the timeout; during the handshake it uses the frame and phase deadlines of 4.2. `soTimeout` is set to the same timeout only as a backstop, because it restarts on every partial read | One deadline per frame, fixed when the reader starts waiting: `tokio::time::timeout_at(frame_deadline, ...)` around reading the header and the body together; during the handshake the earlier of the frame and phase deadlines |
 | Write stall | `java.net` has no write timeout: a watchdog coroutine closes the socket when a write runs longer than the stall timeout | `tokio::time::timeout` around every `write_all` |

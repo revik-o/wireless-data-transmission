@@ -1,0 +1,1914 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/trace-event.schema.json",
+  "title": "One line of the JSON-lines transfer trace (PROTOCOL.md 7.15)",
+  "type": "object",
+  "required": [
+    "monotonicMilliseconds",
+    "epochMilliseconds",
+    "implementation",
+    "event"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "monotonicMilliseconds": {
+      "$ref": "common.schema.json#/$defs/safeInteger"
+    },
+    "epochMilliseconds": {
+      "$ref": "common.schema.json#/$defs/safeInteger"
+    },
+    "implementation": {
+      "enum": [
+        "kotlin",
+        "rust"
+      ]
+    },
+    "event": {
+      "enum": [
+        "sessionOpened",
+        "handshakeCompleted",
+        "sessionClosed",
+        "offerSent",
+        "offerReceived",
+        "decisionSent",
+        "decisionReceived",
+        "manifestBatchSent",
+        "manifestBatchReceived",
+        "chunkSent",
+        "chunkVerified",
+        "chunkRejected",
+        "chunkAcknowledged",
+        "journalCommitted",
+        "entryEnded",
+        "entryCompleted",
+        "entryFailed",
+        "entryRestarted",
+        "entryUnavailable",
+        "transferPaused",
+        "transferContinued",
+        "reconnectScheduled",
+        "reconnectSucceeded",
+        "transferResumed",
+        "storageChecked",
+        "networkChanged",
+        "transferCompleted",
+        "transferCancelled",
+        "transferFailed"
+      ]
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "streamIndex": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "entryIndex": {
+      "$ref": "common.schema.json#/$defs/entryIndex"
+    },
+    "batchEntryCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500
+    },
+    "chunkIndex": {
+      "$ref": "common.schema.json#/$defs/chunkIndex"
+    },
+    "byteCount": {
+      "$ref": "common.schema.json#/$defs/safeInteger"
+    },
+    "chunkCount": {
+      "$ref": "common.schema.json#/$defs/safeInteger"
+    },
+    "availableBytes": {
+      "$ref": "common.schema.json#/$defs/safeInteger"
+    },
+    "verifiedEntryCount": {
+      "$ref": "common.schema.json#/$defs/entryCount"
+    },
+    "failedEntryCount": {
+      "$ref": "common.schema.json#/$defs/entryCount"
+    },
+    "restartCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "decision": {
+      "enum": [
+        "accepted",
+        "declined",
+        "busy",
+        "insufficientStorage"
+      ]
+    },
+    "pausedBy": {
+      "enum": [
+        "sender",
+        "receiver"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "completed",
+        "duplicateSession",
+        "superseded",
+        "refused",
+        "silenceTimeout",
+        "writeStall",
+        "peerClosed",
+        "connectionRefused",
+        "unreachable",
+        "connectionReset",
+        "networkLost",
+        "protocolViolation",
+        "unexpected",
+        "digestMismatch",
+        "writeFailed",
+        "sourceChanged",
+        "entryDigestMismatch",
+        "partialDataLost",
+        "sourceDeleted",
+        "sourceUnreadable",
+        "userRequested",
+        "insufficientStorage",
+        "storageUnavailable",
+        "limitExceeded",
+        "clipboardItemUnavailable",
+        "clipboardSyncDisabled"
+      ]
+    },
+    "failureKind": {
+      "enum": [
+        "preambleInvalid",
+        "handshakeMessageLength",
+        "handshakeDeadline",
+        "nonCanonicalKey",
+        "lowOrderKey",
+        "handshakeDecryptionFailed",
+        "handshakePayloadInvalid",
+        "remoteKeyMismatch"
+      ]
+    },
+    "errorCode": {
+      "$ref": "common.schema.json#/$defs/errorCode"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "delayMilliseconds": {
+      "$ref": "common.schema.json#/$defs/safeInteger"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "sessionOpened"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "streamIndex"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "handshakeCompleted"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "streamIndex"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "sessionClosed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "streamIndex",
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "enum": [
+              "completed",
+              "duplicateSession",
+              "superseded",
+              "refused",
+              "silenceTimeout",
+              "writeStall",
+              "peerClosed",
+              "connectionRefused",
+              "unreachable",
+              "connectionReset",
+              "networkLost",
+              "protocolViolation",
+              "unexpected"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "offerSent"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "offerReceived"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "decisionSent"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "decision"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "decisionReceived"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "decision"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "manifestBatchSent"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "entryIndex",
+          "batchEntryCount"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "manifestBatchReceived"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "entryIndex",
+          "batchEntryCount"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkSent"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "entryIndex",
+          "chunkIndex",
+          "streamIndex",
+          "byteCount"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkVerified"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "entryIndex",
+          "chunkIndex",
+          "streamIndex",
+          "byteCount"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkRejected"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "entryIndex",
+          "chunkIndex",
+          "streamIndex",
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "enum": [
+              "digestMismatch",
+              "writeFailed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkAcknowledged"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "entryIndex",
+          "chunkIndex",
+          "streamIndex",
+          "byteCount"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "journalCommitted"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "chunkCount"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryEnded"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "entryIndex"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryCompleted"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "entryIndex"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryFailed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "entryIndex",
+          "errorCode"
+        ],
+        "properties": {
+          "errorCode": {
+            "$ref": "common.schema.json#/$defs/entryErrorCode"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryRestarted"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "entryIndex",
+          "reason",
+          "restartCount"
+        ],
+        "properties": {
+          "reason": {
+            "enum": [
+              "sourceChanged",
+              "entryDigestMismatch",
+              "partialDataLost"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryUnavailable"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "entryIndex",
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "enum": [
+              "sourceDeleted",
+              "sourceUnreadable",
+              "sourceChanged"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferPaused"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "reason",
+          "pausedBy"
+        ],
+        "properties": {
+          "reason": {
+            "enum": [
+              "userRequested",
+              "insufficientStorage",
+              "storageUnavailable"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferContinued"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "pausedBy"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "reconnectScheduled"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "attempt",
+          "delayMilliseconds"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "reconnectSucceeded"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferResumed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "storageChecked"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "availableBytes"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "networkChanged"
+          }
+        }
+      },
+      "then": {}
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferCompleted"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "verifiedEntryCount",
+          "failedEntryCount"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferCancelled"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier"
+        ],
+        "properties": {
+          "reason": {
+            "enum": [
+              "userRequested",
+              "superseded",
+              "limitExceeded",
+              "clipboardItemUnavailable",
+              "clipboardSyncDisabled"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferFailed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "errorCode"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "sessionOpened"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "handshakeCompleted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "offerSent"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "offerReceived"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "decisionSent"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "decisionReceived"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "manifestBatchSent"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "manifestBatchReceived"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkSent"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkVerified"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkAcknowledged"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "journalCommitted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryEnded"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryCompleted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryFailed"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferContinued"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "reconnectScheduled"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "reconnectSucceeded"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferResumed"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "storageChecked"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "networkChanged"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferCompleted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferFailed"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "sessionOpened"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "sessionOpened"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "handshakeCompleted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "handshakeCompleted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "offerSent"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "offerSent"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "offerReceived"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "offerReceived"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "decisionSent"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "decisionSent"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "decisionReceived"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "decisionReceived"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "manifestBatchSent"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "manifestBatchSent"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "manifestBatchReceived"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "manifestBatchReceived"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkSent"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkSent"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkVerified"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkVerified"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkRejected"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkRejected"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkAcknowledged"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "chunkAcknowledged"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "journalCommitted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "journalCommitted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryEnded"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryEnded"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryCompleted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryCompleted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryFailed"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryRestarted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryRestarted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryUnavailable"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "entryUnavailable"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferPaused"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferPaused"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferContinued"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferContinued"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "reconnectScheduled"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "reconnectScheduled"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "reconnectSucceeded"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "reconnectSucceeded"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferResumed"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferResumed"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "storageChecked"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "storageChecked"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "networkChanged"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "networkChanged"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferCompleted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferCompleted"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferCancelled"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferCancelled"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "errorCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "transferFailed"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failureKind"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/transferCompleted.schema.json",
+  "title": "transferCompleted",
+  "type": "object",
+  "required": [
+    "type",
+    "transferIdentifier",
+    "verifiedEntryCount",
+    "failedEntryCount",
+    "receivedBytes"
+  ],
+  "properties": {
+    "type": {
+      "const": "transferCompleted"
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "verifiedEntryCount": {
+      "$ref": "common.schema.json#/$defs/entryCount"
+    },
+    "failedEntryCount": {
+      "$ref": "common.schema.json#/$defs/entryCount"
+    },
+    "receivedBytes": {
+      "$ref": "common.schema.json#/$defs/safeInteger"
+    }
+  }
+}

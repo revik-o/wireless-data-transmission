@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/clipboardFilesRequest.schema.json",
+  "title": "clipboardFilesRequest",
+  "type": "object",
+  "required": [
+    "type",
+    "clipboardItemIdentifier",
+    "transferIdentifier"
+  ],
+  "properties": {
+    "type": {
+      "const": "clipboardFilesRequest"
+    },
+    "clipboardItemIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    }
+  }
+}

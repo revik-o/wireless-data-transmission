@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/error.schema.json",
+  "title": "error",
+  "type": "object",
+  "required": [
+    "type",
+    "code"
+  ],
+  "properties": {
+    "type": {
+      "const": "error"
+    },
+    "code": {
+      "$ref": "common.schema.json#/$defs/errorCode"
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "detail": {
+      "$ref": "common.schema.json#/$defs/logDetail"
+    }
+  }
+}

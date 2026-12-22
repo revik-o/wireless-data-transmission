@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/presenceStatus.schema.json",
+  "title": "presenceStatus",
+  "type": "object",
+  "required": [
+    "type",
+    "visibility"
+  ],
+  "properties": {
+    "type": {
+      "const": "presenceStatus"
+    },
+    "visibility": {
+      "enum": [
+        "everyone",
+        "trustedOnly",
+        "hidden"
+      ]
+    },
+    "batteryPercent": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "charging": {
+      "type": "boolean"
+    }
+  }
+}

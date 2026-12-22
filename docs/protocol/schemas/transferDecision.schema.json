@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/transferDecision.schema.json",
+  "title": "transferDecision",
+  "type": "object",
+  "required": [
+    "type",
+    "transferIdentifier",
+    "decision",
+    "trustSender",
+    "maximumParallelStreams"
+  ],
+  "properties": {
+    "type": {
+      "const": "transferDecision"
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "decision": {
+      "enum": [
+        "accepted",
+        "declined",
+        "busy",
+        "insufficientStorage"
+      ]
+    },
+    "trustSender": {
+      "type": "boolean"
+    },
+    "maximumParallelStreams": {
+      "$ref": "common.schema.json#/$defs/maximumParallelStreams"
+    },
+    "requiredBytes": {
+      "$ref": "common.schema.json#/$defs/safeInteger"
+    },
+    "availableBytes": {
+      "$ref": "common.schema.json#/$defs/safeInteger"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "decision"
+        ],
+        "properties": {
+          "decision": {
+            "const": "insufficientStorage"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "requiredBytes",
+          "availableBytes"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "requiredBytes"
+              ]
+            },
+            {
+              "required": [
+                "availableBytes"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "decision"
+        ],
+        "properties": {
+          "decision": {
+            "enum": [
+              "declined",
+              "busy",
+              "insufficientStorage"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "trustSender": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

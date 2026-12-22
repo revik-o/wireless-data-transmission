@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/pairingConfirmation.schema.json",
+  "title": "pairingConfirmation",
+  "type": "object",
+  "required": [
+    "type",
+    "sasConfirmed"
+  ],
+  "properties": {
+    "type": {
+      "const": "pairingConfirmation"
+    },
+    "sasConfirmed": {
+      "type": "boolean"
+    }
+  }
+}

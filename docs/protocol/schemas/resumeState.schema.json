@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/resumeState.schema.json",
+  "title": "resumeState",
+  "type": "object",
+  "required": [
+    "type",
+    "transferIdentifier",
+    "manifestEntryCount",
+    "completedEntryIndexRanges",
+    "failedEntryIndexRanges",
+    "partialEntries",
+    "resumeStateComplete"
+  ],
+  "properties": {
+    "type": {
+      "const": "resumeState"
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "manifestEntryCount": {
+      "$ref": "common.schema.json#/$defs/entryCount"
+    },
+    "completedEntryIndexRanges": {
+      "$ref": "common.schema.json#/$defs/entryIndexRanges"
+    },
+    "failedEntryIndexRanges": {
+      "$ref": "common.schema.json#/$defs/entryIndexRanges"
+    },
+    "partialEntries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entryIndex",
+          "restartCount",
+          "verifiedChunkIndexRanges"
+        ],
+        "properties": {
+          "entryIndex": {
+            "$ref": "common.schema.json#/$defs/entryIndex"
+          },
+          "restartCount": {
+            "$ref": "common.schema.json#/$defs/restartCount"
+          },
+          "verifiedChunkIndexRanges": {
+            "$ref": "common.schema.json#/$defs/chunkIndexRanges"
+          }
+        }
+      }
+    },
+    "resumeStateComplete": {
+      "type": "boolean"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/phoneAlertState.schema.json",
+  "title": "phoneAlertState",
+  "type": "object",
+  "required": [
+    "type",
+    "callEventsShared",
+    "messageEventsShared",
+    "callCommandsAllowed"
+  ],
+  "properties": {
+    "type": {
+      "const": "phoneAlertState"
+    },
+    "callEventsShared": {
+      "type": "boolean"
+    },
+    "messageEventsShared": {
+      "type": "boolean"
+    },
+    "callCommandsAllowed": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/callCommandName"
+      },
+      "minItems": 0,
+      "maxItems": 3,
+      "uniqueItems": true
+    }
+  }
+}

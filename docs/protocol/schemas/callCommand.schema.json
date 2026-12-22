@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/callCommand.schema.json",
+  "title": "callCommand",
+  "type": "object",
+  "required": [
+    "type",
+    "callIdentifier",
+    "command"
+  ],
+  "properties": {
+    "type": {
+      "const": "callCommand"
+    },
+    "callIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "command": {
+      "$ref": "common.schema.json#/$defs/callCommandName"
+    },
+    "messageText": {
+      "type": "string",
+      "minimumUtf8ByteLength": 1,
+      "maximumUtf8ByteLength": 1024
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "const": "replyWithMessage"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "messageText"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "messageText"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

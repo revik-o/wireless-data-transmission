@@ -40,7 +40,7 @@ Measured by WP-0.S4a on emulators. "M" marks a level that the spike ran (API 19,
 | Observer runs in the receiver foreground service with the app in the background | yes (M 19). API 21-25: D | yes (M 26). API 27: D | yes (D) | yes, `connectedDevice` type (M 37). API 29-36: D |
 | Audio on Linux computer through HFP | yes, any version (Bluetooth standard) | yes | yes | yes |
 
-When a command is not supported, the phone answers `callCommandResult` with `outcome: unsupported`, and the computer UI hides or disables that action. Silence ringer is unsupported on every level for an app that is not the default dialer: the phone reports it as unsupported, and the computer never shows it.
+When a command is not supported, the phone answers `callCommandResult` with `outcome: unsupported`, and the computer UI hides or disables that action. Silence ringer is unsupported on every level for an app that is not the default dialer, so protocol version 1 has no such command (D-76 point 12): `callCommand` offers only `answer`, `decline` and `replyWithMessage`, and the computer never shows a silence action.
 
 ## Linux hands-free
 
@@ -87,6 +87,7 @@ The phone decides what leaves it and what it does. The computer decides what it 
 | Computer | Message text in notifications | On | Off: system notifications say only who sent a message (MESSAGES.md) | none |
 
 - "Phone alerts" appears on the phone's page of the Devices screen, and in a "Phone alerts" group of desktop Settings that lists every trusted device announcing `callEvents` or `messageEvents`, each with its switch. Under each phone a status line says what the phone shares, from its `phoneAlertState`, for example "Calls and messages are off on this phone. Turn them on in WDT on the phone."
+- "Per trusted computer" and "per trusted phone" mean devices trusted by pairing. A device trusted only from an incoming transfer has no presence session, so it shows none of these switches until the two devices pair (PROTOCOL.md 4.3 and 6.1 rule 9, D-76 point 19). Removing a device stops its alerts at once.
 - The computer has no answering or reply switch. Each action appears only when `callCommandsAllowed` lists it.
 - The computer's switch is on by default because the phone's switches start off: a phone sends nothing until its user turns a switch on for that computer.
 - All labels are externalized in English, Russian and Ukrainian (D-33). The work package that adds them writes the Russian and Ukrainian strings, and the owner reviews them (Q-27).

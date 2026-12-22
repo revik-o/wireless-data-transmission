@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/entryRestart.schema.json",
+  "title": "entryRestart",
+  "type": "object",
+  "required": [
+    "type",
+    "transferIdentifier",
+    "entryIndex",
+    "reason",
+    "restartCount",
+    "sizeBytes",
+    "modifiedAtEpochMilliseconds"
+  ],
+  "properties": {
+    "type": {
+      "const": "entryRestart"
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "entryIndex": {
+      "$ref": "common.schema.json#/$defs/entryIndex"
+    },
+    "reason": {
+      "$ref": "common.schema.json#/$defs/restartReason"
+    },
+    "restartCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "sizeBytes": {
+      "$ref": "common.schema.json#/$defs/safeInteger"
+    },
+    "modifiedAtEpochMilliseconds": {
+      "$ref": "common.schema.json#/$defs/epochMilliseconds"
+    }
+  }
+}

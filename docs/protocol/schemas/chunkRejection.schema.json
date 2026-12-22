@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/chunkRejection.schema.json",
+  "title": "chunkRejection",
+  "type": "object",
+  "required": [
+    "type",
+    "transferIdentifier",
+    "entryIndex",
+    "chunkIndex",
+    "reason"
+  ],
+  "properties": {
+    "type": {
+      "const": "chunkRejection"
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "entryIndex": {
+      "$ref": "common.schema.json#/$defs/entryIndex"
+    },
+    "chunkIndex": {
+      "$ref": "common.schema.json#/$defs/chunkIndex"
+    },
+    "reason": {
+      "enum": [
+        "digestMismatch",
+        "writeFailed"
+      ]
+    }
+  }
+}

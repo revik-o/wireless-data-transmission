@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/transferPause.schema.json",
+  "title": "transferPause",
+  "type": "object",
+  "required": [
+    "type",
+    "transferIdentifier",
+    "reason"
+  ],
+  "properties": {
+    "type": {
+      "const": "transferPause"
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "reason": {
+      "enum": [
+        "userRequested",
+        "insufficientStorage",
+        "storageUnavailable"
+      ]
+    }
+  }
+}

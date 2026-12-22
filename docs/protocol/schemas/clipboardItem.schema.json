@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/clipboardItem.schema.json",
+  "title": "clipboardItem",
+  "type": "object",
+  "required": [
+    "type",
+    "clipboardItemIdentifier",
+    "contentKind",
+    "createdAtEpochMilliseconds",
+    "sourceDeviceName"
+  ],
+  "properties": {
+    "type": {
+      "const": "clipboardItem"
+    },
+    "clipboardItemIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "contentKind": {
+      "enum": [
+        "text",
+        "link",
+        "files"
+      ]
+    },
+    "createdAtEpochMilliseconds": {
+      "$ref": "common.schema.json#/$defs/epochMilliseconds"
+    },
+    "sourceDeviceName": {
+      "$ref": "common.schema.json#/$defs/deviceName"
+    },
+    "text": {
+      "type": "string",
+      "minimumUtf8ByteLength": 1
+    },
+    "fileItemCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "fileItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "displayName",
+          "itemKind"
+        ],
+        "properties": {
+          "displayName": {
+            "$ref": "common.schema.json#/$defs/pathComponent"
+          },
+          "itemKind": {
+            "$ref": "common.schema.json#/$defs/itemKind"
+          },
+          "sizeBytes": {
+            "$ref": "common.schema.json#/$defs/safeInteger"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "itemKind"
+              ],
+              "properties": {
+                "itemKind": {
+                  "const": "folder"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "sizeBytes"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 20
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "contentKind"
+        ],
+        "properties": {
+          "contentKind": {
+            "enum": [
+              "text",
+              "link"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "text"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "text"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "contentKind"
+        ],
+        "properties": {
+          "contentKind": {
+            "const": "files"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "fileItemCount",
+          "fileItems"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "fileItemCount"
+              ]
+            },
+            {
+              "required": [
+                "fileItems"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

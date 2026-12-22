@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/manifestBatch.schema.json",
+  "title": "manifestBatch",
+  "type": "object",
+  "required": [
+    "type",
+    "transferIdentifier",
+    "entries",
+    "manifestComplete"
+  ],
+  "properties": {
+    "type": {
+      "const": "manifestBatch"
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entryIndex",
+          "itemIndex",
+          "relativePath",
+          "entryKind",
+          "sizeBytes",
+          "modifiedAtEpochMilliseconds"
+        ],
+        "properties": {
+          "entryIndex": {
+            "$ref": "common.schema.json#/$defs/entryIndex"
+          },
+          "itemIndex": {
+            "$ref": "common.schema.json#/$defs/itemIndex"
+          },
+          "relativePath": {
+            "type": "string"
+          },
+          "entryKind": {
+            "enum": [
+              "file",
+              "directory"
+            ]
+          },
+          "sizeBytes": {
+            "$ref": "common.schema.json#/$defs/safeInteger"
+          },
+          "modifiedAtEpochMilliseconds": {
+            "$ref": "common.schema.json#/$defs/epochMilliseconds"
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 500
+    },
+    "manifestComplete": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "manifestComplete"
+        ],
+        "properties": {
+          "manifestComplete": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "entries": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

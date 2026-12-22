@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/transferOffer.schema.json",
+  "title": "transferOffer",
+  "type": "object",
+  "required": [
+    "type",
+    "transferIdentifier",
+    "title",
+    "itemCount",
+    "items",
+    "manifestStreaming",
+    "clipboardContentKind",
+    "sentAtEpochMilliseconds"
+  ],
+  "properties": {
+    "type": {
+      "const": "transferOffer"
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "title": {
+      "type": "string",
+      "minimumUtf8ByteLength": 1,
+      "maximumUtf8ByteLength": 256
+    },
+    "itemCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "itemIndex",
+          "displayName",
+          "itemKind"
+        ],
+        "properties": {
+          "itemIndex": {
+            "$ref": "common.schema.json#/$defs/itemIndex"
+          },
+          "displayName": {
+            "$ref": "common.schema.json#/$defs/pathComponent"
+          },
+          "itemKind": {
+            "$ref": "common.schema.json#/$defs/itemKind"
+          },
+          "sizeBytes": {
+            "$ref": "common.schema.json#/$defs/safeInteger"
+          },
+          "entryCountEstimate": {
+            "$ref": "common.schema.json#/$defs/safeInteger"
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "totalBytesEstimate": {
+      "$ref": "common.schema.json#/$defs/safeInteger"
+    },
+    "totalEntryCountEstimate": {
+      "$ref": "common.schema.json#/$defs/safeInteger"
+    },
+    "manifestStreaming": {
+      "type": "boolean"
+    },
+    "clipboardContentKind": {
+      "enum": [
+        "none",
+        "image",
+        "files"
+      ]
+    },
+    "sentAtEpochMilliseconds": {
+      "$ref": "common.schema.json#/$defs/epochMilliseconds"
+    }
+  }
+}

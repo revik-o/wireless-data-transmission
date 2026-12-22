@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/pairingResult.schema.json",
+  "title": "pairingResult",
+  "type": "object",
+  "required": [
+    "type",
+    "trusted"
+  ],
+  "properties": {
+    "type": {
+      "const": "pairingResult"
+    },
+    "trusted": {
+      "type": "boolean"
+    },
+    "failureReason": {
+      "enum": [
+        "busy",
+        "pairingRejected",
+        "sasMismatch",
+        "cancelled",
+        "pairingTimedOut"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "trusted"
+        ],
+        "properties": {
+          "trusted": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "failureReason"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "failureReason"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

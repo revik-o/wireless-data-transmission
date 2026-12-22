@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/deviceHello.schema.json",
+  "title": "deviceHello",
+  "type": "object",
+  "required": [
+    "type",
+    "deviceName",
+    "deviceKind",
+    "platform",
+    "operatingSystemVersion",
+    "applicationVersion",
+    "protocolVersion",
+    "capabilities",
+    "maximumParallelStreams"
+  ],
+  "properties": {
+    "type": {
+      "const": "deviceHello"
+    },
+    "deviceName": {
+      "$ref": "common.schema.json#/$defs/deviceName"
+    },
+    "deviceKind": {
+      "$ref": "common.schema.json#/$defs/deviceKind"
+    },
+    "platform": {
+      "$ref": "common.schema.json#/$defs/platform"
+    },
+    "operatingSystemVersion": {
+      "$ref": "common.schema.json#/$defs/operatingSystemVersion"
+    },
+    "applicationVersion": {
+      "$ref": "common.schema.json#/$defs/applicationVersion"
+    },
+    "protocolVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 255
+    },
+    "capabilities": {
+      "$ref": "common.schema.json#/$defs/capabilities"
+    },
+    "maximumParallelStreams": {
+      "$ref": "common.schema.json#/$defs/maximumParallelStreams"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/transferCancel.schema.json",
+  "title": "transferCancel",
+  "type": "object",
+  "required": [
+    "type",
+    "transferIdentifier",
+    "reason"
+  ],
+  "properties": {
+    "type": {
+      "const": "transferCancel"
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "reason": {
+      "$ref": "common.schema.json#/$defs/transferCancelReason"
+    }
+  }
+}

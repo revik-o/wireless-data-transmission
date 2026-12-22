@@ -1,6 +1,6 @@
 # Feature: pairing and trusted devices
 
-Owner: `wdt-architect`. Decisions D-28 (flows and copy) and D-37 (export keys). Wire messages: PROTOCOL.md 4.3 to 4.5 and the `pairing*` messages in section 6. References: `android-legacy-phone/08-pair-a-device.png`, `android-legacy-phone/06-incoming-request-new-device.png`, `desktop-windows/05-devices-and-pairing.png`.
+Owner: `wdt-architect`. Decisions D-28 (flows and copy) and D-37 (export keys). Wire messages: PROTOCOL.md 4.3 to 4.5, the pairing flow of 4.8 and the `pairing*` messages in section 6. References: `android-legacy-phone/08-pair-a-device.png`, `android-legacy-phone/06-incoming-request-new-device.png`, `desktop-windows/05-devices-and-pairing.png`.
 
 The copy in this file is the English source (D-33). Each UI work package ships it in Russian and Ukrainian as well. Running text uses "WDT" as the short product name (D-27, confirmed by the owner in Q-24).
 
@@ -26,11 +26,13 @@ The references show "OR ENTER THIS CODE" with six code boxes before any device h
 
 ### 2.3 First transfer from an unknown device
 
-When visibility is Everyone, an unknown device may send without pairing first. The receiver shows the incoming request with the code, Accept, Decline and "Trust this device" (`android-legacy-phone/06`, `desktop-windows/02`). The sender shows the same code while it waits (design gap G4).
+When visibility is Everyone, an unknown device may send without pairing first. The receiver shows the incoming request with the code, the sender's `{fingerprint}`, Accept, Decline and "Trust this device" (`android-legacy-phone/06`, `desktop-windows/02`). The sender shows the same code while it waits (design gap G4).
+
+"Trust this device" trusts the sender for transfers only (PROTOCOL.md 4.3 and 7 item 2, D-76 point 19): it may send without a prompt when auto-accept allows it, and it may use several streams. It gets no clipboard items, no presence status and no phone alerts until the two devices pair (2.1 or 2.2). Its entry in the trusted devices says "Trusted for transfers" and offers Pair, which runs 2.1 or 2.2 and then upgrades the trust.
 
 ## 3. Screen copy (English source)
 
-Placeholders in braces are filled at runtime and never translated: `{deviceName}`, `{thisDeviceName}`, `{operatingSystem}`, `{ipAddress}`, `{remainingTime}`.
+Placeholders in braces are filled at runtime and never translated: `{deviceName}`, `{thisDeviceName}`, `{operatingSystem}`, `{ipAddress}`, `{remainingTime}`, `{fingerprint}` (the display form of PROTOCOL.md section 2, `SHA-256 4F:A2:91:0C:7E:13:B8:55`). `{deviceName}` comes from the other device: it is shown as plain text with control and bidirectional formatting characters replaced (PROTOCOL.md section 10).
 
 ### 3.1 Show code
 
@@ -61,6 +63,7 @@ Placeholders in braces are filled at runtime and never translated: `{deviceName}
 |---|---|
 | Title | Pair with {deviceName}? |
 | Subtitle | {operatingSystem} · {ipAddress} |
+| Fingerprint | {fingerprint} |
 | Instruction | Check that {deviceName} shows the same code. |
 | Code | Six boxes with a dash after the third digit, as designed ("482–913") |
 | Primary button | Codes match |
@@ -77,6 +80,8 @@ Placeholders in braces are filled at runtime and never translated: `{deviceName}
 | Codes did not match | Pairing stopped | The codes did not match. Someone on this network may be trying to intercept the connection. Try again, and pair by QR code if you can. | Try again, Close |
 | The other user cancelled | Pairing cancelled | {deviceName} cancelled pairing. | Close |
 | No answer in time | Pairing timed out | {deviceName} did not confirm in time. Try again. | Try again, Close |
+| The other device is pairing with someone else (`busy`) | Pairing not possible | {deviceName} is pairing with another device. Try again in a moment. | Try again, Close |
+| Too many attempts (`rateLimited`) | Pairing not possible | Too many pairing attempts. Wait a minute, then try again. | Close |
 
 ### 3.5 How pairing works
 
@@ -97,10 +102,13 @@ Desktop card on the Devices screen, and the help entry on phones:
 ## 4. Rules
 
 - The code appears only after the handshake, never before a connection.
-- Trust is stored only when both users confirmed. The order of `pairingConfirmation` and `pairingResult` is finalized in WP-1.1.
-- A pairing screen that is open counts as "pairing screen open" for the trust check of PROTOCOL.md 4.3. Closing it stops accepting unknown sessions that were not already confirmed.
+- Trust is stored only when both users confirmed. Message order (PROTOCOL.md 4.8, D-76 point 4): each side sends one `pairingConfirmation` when its user answers, stores trust once it has sent and received "Codes match", then sends one `pairingResult`. A side that receives a negative result after it stored trust restores the trust state from before the attempt (a device trusted before stays trusted). QR pairing sends no confirmation: the showing device sends its result after checking the token, and the scanning device answers with its own.
+- Timeout: 120 seconds on each device from the pairing request until both results are exchanged; then "Pairing timed out" (3.4). The first device to confirm keeps showing its waiting state within that time.
+- One attempt at a time: a device that is already pairing answers `busy` (3.4). Exception (PROTOCOL.md 4.8 rule 1): a request with a valid token from this device's QR code takes over an incoming code-comparison attempt that the local user has not answered yet, so a stranger cannot block QR pairing. The replaced attempt ends with `busy` on the other device.
+- A connection lost at the very end can leave the trust stored on one device only (PROTOCOL.md 4.8 rule 7). That device lists the other as trusted; the user can remove it or pair again.
+- A pairing screen that is open counts as "pairing screen open" for the trust check of PROTOCOL.md 4.3. With visibility Trusted only or Hidden, an unknown device may then only pair; it cannot send a transfer offer. Closing the screen stops accepting unknown sessions that were not already confirmed. An unknown device that has not started pairing or an offer within 10 seconds of connecting is disconnected (PROTOCOL.md section 8).
 - Screen readers read the code digit by digit ("4 8 2, 9 1 3"). Digits are ASCII digits in every language.
-- Trust store: fingerprint, static public key, name, platform, paired-at, last-seen, auto-accept flag. Removing a device deletes its entry on this device only.
+- Trust store: fingerprint, static public key, name, platform, trust source (`pairing` or `incomingOffer`), paired-at, last-seen, auto-accept flag. Removing a device deletes its entry on this device only, and at once closes every session with it, drops what is queued for it and cancels unfinished transfers with it (PROTOCOL.md 4.3 "Trust changes"). "Reset identity" does the same for every device.
 - Rate limits of PROTOCOL.md section 8 apply to pairing attempts from unknown devices.
 
 ## 5. Export keys (D-37)
@@ -145,7 +153,8 @@ Desktop card on the Devices screen, and the help entry on phones:
 
 ## 6. Tests
 
-- State holders: showing, expired and renewed QR code, scanning, fingerprint mismatch, token expired, confirming, waiting, paired, codes did not match, cancelled, timed out.
+- State holders: showing, expired and renewed QR code, scanning, fingerprint mismatch, token expired, QR address that is not local (shown as an invalid code), confirming, waiting, paired, codes did not match, cancelled, timed out, busy, taken over by a QR request, too many attempts, trusted for transfers then paired, removal while sessions are open.
+- Core, both languages: the pairing vectors of PROTOCOL.md section 11 item 19.
 - Interop (WP-1.10): pairing by comparing codes in all four pairings, the mismatch path, and the QR path with expired and reused tokens.
 - Screenshots: the confirmation state on both Android UIs and on the desktop, in English, plus the Russian and Ukrainian smoke set (D-33).
 - Manual: H1 steps 1.4 and 1.5.
@@ -154,6 +163,5 @@ Desktop card on the Devices screen, and the help entry on phones:
 
 | Point | Where it is settled |
 |---|---|
-| Timeout for an unanswered code confirmation, proposed 120 seconds | WP-1.1 |
 | Desktop "Scan code" tab: webcam or hidden (gap G3) | Owner, design |
 | Sender waiting screen (gap G4) | Owner, design; copy in 3.6 until then |

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/pairingRequest.schema.json",
+  "title": "pairingRequest",
+  "type": "object",
+  "required": [
+    "type"
+  ],
+  "properties": {
+    "type": {
+      "const": "pairingRequest"
+    },
+    "pairingToken": {
+      "type": "string",
+      "pattern": "^[A-Z2-7]{26}$"
+    }
+  }
+}

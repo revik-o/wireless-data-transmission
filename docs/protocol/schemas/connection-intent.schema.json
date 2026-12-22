@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wdt.invalid/protocol/1/connection-intent.schema.json",
+  "title": "connectionIntent, the payload of handshake message 3",
+  "type": "object",
+  "required": [
+    "connectionPurpose"
+  ],
+  "properties": {
+    "connectionPurpose": {
+      "enum": [
+        "control",
+        "transferData",
+        "presence"
+      ]
+    },
+    "transferIdentifier": {
+      "$ref": "common.schema.json#/$defs/uuidVersion4"
+    },
+    "streamIndex": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "connectionPurpose"
+        ],
+        "properties": {
+          "connectionPurpose": {
+            "const": "transferData"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transferIdentifier",
+          "streamIndex"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "transferIdentifier"
+              ]
+            },
+            {
+              "required": [
+                "streamIndex"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
