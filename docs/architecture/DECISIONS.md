@@ -93,7 +93,7 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
 
 ## D-08 Discovery
 
-- Status: Accepted (2026-12-13). Revised on 2026-12-14 (FU-16): the visibility modes now also govern the TCP listener, after the S1 threat model note that any prober could read the device identity from handshake message 2.
+- Status: Accepted (2026-12-13). Revised on 2026-12-14 (FU-16): the visibility modes now also govern the TCP listener, after the S1 threat model note that any prober could read the device identity from handshake message 2. Status note (2026-12-22, Phase 0 exit, spike S2, `docs/research/spike-S2-discovery.md`): confirmed unchanged. Carried into WP-1.1, WP-1.5 and WP-2.2: (1) an app that targets API 37 without `ACCESS_LOCAL_NETWORK` fails three ways while bind and `joinGroup` succeed: UDP sends fail with `EPERM`, TCP connects end in a silent timeout, and inbound datagrams are dropped silently; discovery and transfer therefore check the permission first and report its absence as a failure of its own, never only as a timeout or an empty peer list; API 19 to 36 and apps that target 36 are not affected; (2) Rust receivers turn `IP_MULTICAST_ALL` off, as Java's `MulticastSocket` already behaves; (3) the interface list is read again whenever interfaces change, and a broadcast to an address derived from the netmask is dropped by a receiver whose interface has no broadcast address set; (4) tests run between network namespaces, never over same-host loopback on a Wi-Fi interface, and a test that asserts that nothing arrived first proves that its receiver was alive; (5) PROTOCOL.md states one text form of the fingerprint, letter case included (WP-1.1). Real Wi-Fi, client isolation, the screen-off `MulticastLock` question and the permission dialog on a real API 37 device are checked at H1. The Windows items and the Android-to-desktop items, which the spike note labels H1, belong to H2, because the desktop app exists only from Phase 3.
 - UDP multicast beacons to `239.255.47.1:47001`, plus subnet broadcast as a fallback, plus unicast replies to queries. Peers expire after three missed beacons. Manual connection by IP address or QR code covers networks with client isolation.
 - Visibility modes: Everyone (switches back to Trusted only after 10 minutes, shown as a countdown in the UI), Trusted only (beacons carry no device name), Hidden (no beacons, no replies).
 - Listener per mode (FU-16, PROTOCOL.md 4.6):
@@ -120,7 +120,7 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
 
 ## D-11 Observer streams
 
-- Status: Accepted (2026-12-13). Amended by D-50 (2026-12-14): event streams are bounded per event type and report lag to the subscriber in both languages.
+- Status: Accepted (2026-12-13). Amended by D-50 (2026-12-14): event streams are bounded per event type and report lag to the subscriber in both languages. Status note (2026-12-22, Phase 0 exit drift check), names only: the Angular port that WP-0.4b built is `IpcTransport` (`desktop/frontend/src/app/bridge/ipc-transport.ts`). Its `listen(eventName)` returns an RxJS `Observable` of backend events, its `stream(commandName)` carries Tauri `Channel` messages such as transfer progress, and feature bridges such as `TransferBridge` turn them into signals for UI state. It takes the place of the `DesktopEventStream.subscribe(eventKind)` named below; the rule is unchanged.
 - Kotlin: `StateFlow` for state, `SharedFlow` for events, through `EventStream.subscribe<EventType>()`.
 - Rust: `tokio` `watch` for state and `broadcast` for events, exposed as `Stream` through `EventStream::subscribe::<EventType>()`.
 - Angular: signals for UI state. RxJS `Observable` for backend events through `DesktopEventStream.subscribe(eventKind)`. Tauri `Channel`s for transfer progress.
@@ -485,7 +485,7 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
 
 ## D-42 BouncyCastle artifact: bcprov-jdk15to18
 
-- Status: Accepted (2026-12-13). WP-0.S1 confirms it on the API 19 emulator. The multidex point below is superseded by the single-dex plan of D-55 (2026-12-14).
+- Status: Accepted (2026-12-13). WP-0.S1 confirms it on the API 19 emulator. The multidex point below is superseded by the single-dex plan of D-55 (2026-12-14). Status note (2026-12-22, Phase 0 exit): confirmed by spike S1 (`docs/research/spike-S1-noise.md`, "D-42 on Android 4.4"): the `org.bouncycastle.crypto.*` classes of `bcprov-jdk15to18` 1.87 load from the app's own `PathClassLoader` on API 19, the boot class path has no `SHA256Digest`, and `bcprov-jdk18on` was not needed. The R8 point below does not hold for the build yet; see the status note on D-55.
 - Decision:
   - `org.bouncycastle:bcprov-jdk15to18` 1.87 in `core/crypto`, used by both flavors and by `jvm-peer`. Only the lightweight API (`org.bouncycastle.crypto.*`) is used, never the JCA provider.
   - Reason: this JAR is Java 5 bytecode built for old runtimes, so it cannot call Java 8 library APIs that API 19 lacks, and it is a single-release JAR without `META-INF/versions` entries to package. Version and classes are the same as `bcprov-jdk18on` 1.87 (VERSION_BASELINE.md), so this is not a rule 7 deviation.
@@ -729,7 +729,7 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
 
 ## D-53 Kotlin package base `com.revik.wdt`
 
-- Status: Accepted (2026-12-14). Revised on 2026-12-14 (FU-14): the owner confirmed `com.revik.wdt` as final (Q-35), so no rename follows.
+- Status: Accepted (2026-12-14). Revised on 2026-12-14 (FU-14): the owner confirmed `com.revik.wdt` as final (Q-35), so no rename follows. Status note (2026-12-22, Phase 0 exit drift check): three modules do not follow the module part of the rule: `ui-modern` uses `com.revik.wdt.modern`, `ui-legacy` uses `com.revik.wdt.legacy` and `core/interop-tests` uses `com.revik.wdt.interop`, each also as its namespace. Proposed follow-up of the Android lane: rename them to `com.revik.wdt.uimodern`, `com.revik.wdt.uilegacy` and `com.revik.wdt.interoptests` (ARCHITECTURE.md section 2 drops the hyphen) before WP-2.1 adds UI code and while no APK is public. The decision is unchanged.
 - Context: Kotlin packages were meant to follow the application ID `com.revik_o.wdt` (D-01, D-04). ktlint's `package-name` rule rejects the underscore, and CLAUDE.md forbids disabling a lint rule to make a build pass. Android has allowed the namespace to differ from the application ID since AGP 7.
 - Decision:
   - The Kotlin package base is `com.revik.wdt`. Every module uses `com.revik.wdt.<module>`, for example `com.revik.wdt.eventstream` or `com.revik.wdt.app`. Its Android `namespace`, and with it the R class, uses the same package.
@@ -752,7 +752,7 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
 
 ## D-55 Legacy multidex: single dex as the exit before AGP drops it
 
-- Status: Accepted (2026-12-14). Supersedes the multidex point of D-42. Risk recorded for MASTER_PLAN.md (proposed R20). Source: the WP-0.3 engineer report, which measured 44,858 method references in two dex files for the legacy debug APK. Revised on 2026-12-14 (FU-11): the report also said that AGP 9.4 deprecates legacy multidex and that AGP 11 removes it. No primary source confirms either claim. The AGP 9.4 and 9.5 release notes do not mention it, the AGP 9.4 DSL reference does not mark `multiDexEnabled` as deprecated, and AGP 9.5.3 ships the legacy multidex tasks without deprecation text (VERSION_BASELINE.md, multidex note). The plan below is version-neutral and stays unverified as to timing until a release note names the version.
+- Status: Accepted (2026-12-14). Supersedes the multidex point of D-42. Risk recorded for MASTER_PLAN.md (proposed R20). Source: the WP-0.3 engineer report, which measured 44,858 method references in two dex files for the legacy debug APK. Revised on 2026-12-14 (FU-11): the report also said that AGP 9.4 deprecates legacy multidex and that AGP 11 removes it. No primary source confirms either claim. The AGP 9.4 and 9.5 release notes do not mention it, the AGP 9.4 DSL reference does not mark `multiDexEnabled` as deprecated, and AGP 9.5.3 ships the legacy multidex tasks without deprecation text (VERSION_BASELINE.md, multidex note). The plan below is version-neutral and stays unverified as to timing until a release note names the version. Status note (2026-12-22, Phase 0 exit drift check): not in place yet. The `app` module configures no `release` build type, so R8 is off and "releases already shrink with R8" does not hold; CI builds only `assembleLegacyDebug` and `assembleModernDebug`, with no method reference report and no single-dex check of the legacy release APK. A follow-up work package of lane E turns R8 on for the release builds of both flavors, builds both unsigned release APKs in CI, reports the method references and dex files of each legacy APK, and fails when the legacy release APK has more than one dex file. The decision is unchanged.
 - Context: on API 19 and 20 an app with more than one dex file needs the `androidx.multidex` library (legacy multidex). It is the only path in the build that exists solely for API 19 and 20, so a future AGP version may drop it; no AGP version is known to do so. If one does, the legacy flavor could not build on a current AGP. Both flavors share one Gradle build, so AGP cannot be pinned for the legacy flavor alone.
 - Decision:
   - Target: every legacy APK fits into one dex file: release, debug and the instrumented test APK. Releases already shrink with R8.
@@ -1567,3 +1567,30 @@ Status values: Accepted, Proposed (waiting for the project owner, see `docs/plan
   - A fixed place left of minimize whatever the layout: with the buttons on the left it would end up at the outer edge or between window buttons.
   - On Android, `BuildConfig.DEBUG` checks in the main source sets: release would keep the catalog code unless R8 removes it. A source set is a guarantee that a test can check.
 - Consequences: D-65 carries a status note. OS_INTEGRATION.md: "Desktop window" and "Needs design". WP-3.1 and WP-2.1 gain the acceptance lines of points 5 and 7. Design gaps: the desktop button's icon and states, and the Android Settings item.
+
+## D-75 Spike code stays until the work package that replaces its last use
+
+- Status: Proposed (2026-12-22), from the Phase 0 exit drift check (ARCHITECTURE.md section 10, drift 5). Waits for the orchestrator to file the owner question in `docs/plan/DECISIONS_NEEDED.md`. Once accepted, it replaces the sentence of MASTER_PLAN.md Phase 0 and `spikes/README.md` that deletes spike code after its decision.
+- Context: MASTER_PLAN.md Phase 0 says spike code "is deleted after the decision, or rewritten to the rules if it is promoted into a real module". The decisions of all six spikes are recorded (ARCHITECTURE.md section 10, Phase 0 exit drift check), yet all six spikes remain: 497 tracked files and about 38,000 lines, more files than `android/`. Three things still use them:
+  - CI: `reliability.yml` builds the Rust S3 peer for the reliability lab, which is the Phase 0 exit criterion, and the `windows-shell-spike` job of `desktop-extended.yml` builds `spikes/S5/desktop/windows`;
+  - decisions that cite spike READMEs as their sources: D-14, D-59 point 6, D-64, D-65, D-67 and D-69;
+  - checkpoint plans: `docs/research/spike-S3-throughput.md` section 7 uses the S3 `micro` and `matrix` modes on the KitKat phone until the product's benchmark build covers them, and the H2 check uses the nine-step Windows script of S6.
+  Deleting them now breaks the Reliability workflow and removes sources that decisions point to.
+- Decision:
+  1. Each spike stays until the work package named here has replaced its last use. That work package deletes the spike, or its half, in the same change:
+     - S1: WP-1.10, once the interop suite runs the production handshake in all four pairings.
+     - S2: WP-1.5 for the desktop half, WP-2.2 for the Android half.
+     - S3: WP-1.12 for the desktop half, when it moves the reliability lab and `reliability.yml` to `wdt-cli` and `jvm-peer`. The Android half stays until H1 has measured the KitKat phone, or until the device report of WP-1.13 covers the `micro` and `matrix` items, whichever comes first.
+     - S4: WP-6.1 for the Android half, WP-6.3 for the desktop half.
+     - S5: WP-4.2 and WP-5.2 for the Linux half; WP-5.1 for the Windows half, which also replaces the `windows-shell-spike` job with its own tests.
+     - S6: WP-3.2, once the nine-step Windows script is part of the H2 checklist.
+  2. Before a spike is deleted, every fact that a decision or a research note takes from its README is in `docs/research/`, in the spike note or a new section of it, and the citing decision points there or to the commit that last held the README. A deletion never removes a decision's only source.
+  3. Until its deletion a spike stays outside the style gate (`spikes/**`), no product module, crate or package depends on it, and a CI job or step that builds spike code names the spike. A new CI dependency on spike code needs a status note here.
+  4. Nothing is promoted by copying. A production work package rewrites what it takes from a spike to the rules of CODING_STYLE.md, as MASTER_PLAN.md Phase 0 already says.
+- Windows and Linux: the Windows halves of S5 and S6 stay as the only Windows code that has been compiled and unit tested for these features until WP-5.1 and WP-3.2 replace them; the checks by hand stay at H2 (D-66).
+- Android: the Android halves of S1 to S4 are separate Gradle builds under `spikes/`, outside `android/`, so neither the legacy APK (API 19) nor the modern APK (API 37) contains spike code, and keeping them changes nothing on either level. Their API 19 and API 37 emulator modes stay available for H1.
+- Alternatives considered:
+  - Delete every spike at the Phase 0 exit: breaks `reliability.yml`, the Phase 0 exit criterion, and the Windows shell job, and removes the sources of six decisions and the H1 measurement modes.
+  - Keep the spikes until v2.0 ships: about 38,000 lines outside every code rule stay in the tree, and engineers may copy from them.
+  - Move the spikes to a tag or an orphan branch: D-24 forbids agents to create tags and branches.
+- Consequences: the orchestrator points MASTER_PLAN.md Phase 0 and `spikes/README.md` to this decision once it is accepted. The briefs of WP-1.5, WP-1.10, WP-1.12, WP-2.2, WP-3.2, WP-4.2, WP-5.1, WP-5.2, WP-6.1 and WP-6.3 gain the deletion step of point 1 and the source check of point 2. The Phase 0 exit criterion "every spike answered" is met by the recorded decisions, not by deletion.
