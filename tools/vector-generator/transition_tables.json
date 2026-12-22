@@ -1,0 +1,3423 @@
+{
+ "protocolSection": "7.14",
+ "outputs": [
+  "openSession",
+  "closeSession",
+  "sendControlMessage",
+  "startTimer",
+  "cancelTimer",
+  "listManifestEntries",
+  "startChunk",
+  "hashChunk",
+  "inspectSource",
+  "computeEntryDigest",
+  "requestDecision",
+  "checkFreeSpace",
+  "setChunkDisposition",
+  "createEntry",
+  "flushFiles",
+  "publishEntry",
+  "deletePartFiles",
+  "checkPartialEntries",
+  "commitJournal",
+  "emitTrace",
+  "transferEnded"
+ ],
+ "timers": [
+  "reconnect",
+  "timedWindow",
+  "sessionStable",
+  "streamReconnect",
+  "acknowledgementBatch",
+  "entryBatch",
+  "growthWindow",
+  "streamProgress",
+  "sourceReadRetry",
+  "freeSpaceCheck",
+  "retention",
+  "retentionPersist"
+ ],
+ "traceEvents": [
+  "sessionOpened",
+  "handshakeCompleted",
+  "sessionClosed",
+  "offerSent",
+  "offerReceived",
+  "decisionSent",
+  "decisionReceived",
+  "manifestBatchSent",
+  "manifestBatchReceived",
+  "chunkSent",
+  "chunkVerified",
+  "chunkRejected",
+  "chunkAcknowledged",
+  "journalCommitted",
+  "entryEnded",
+  "entryCompleted",
+  "entryFailed",
+  "entryRestarted",
+  "entryUnavailable",
+  "transferPaused",
+  "transferContinued",
+  "reconnectScheduled",
+  "reconnectSucceeded",
+  "transferResumed",
+  "storageChecked",
+  "networkChanged",
+  "transferCompleted",
+  "transferCancelled",
+  "transferFailed"
+ ],
+ "messageTypes": [
+  "callCommand",
+  "callCommandResult",
+  "callStateChanged",
+  "capabilitiesUpdate",
+  "chunkAcknowledgementBatch",
+  "chunkRejection",
+  "clipboardFilesRequest",
+  "clipboardItem",
+  "deviceHello",
+  "entryCompletionBatch",
+  "entryEndBatch",
+  "entryRestart",
+  "entryRestartRequest",
+  "entryUnavailable",
+  "error",
+  "manifestBatch",
+  "pairingConfirmation",
+  "pairingRequest",
+  "pairingResult",
+  "phoneAlertAcknowledgement",
+  "phoneAlertState",
+  "phoneAlertSubscription",
+  "phoneMessage",
+  "presenceStatus",
+  "resumeState",
+  "transferCancel",
+  "transferCompleted",
+  "transferContinue",
+  "transferDecision",
+  "transferOffer",
+  "transferPause",
+  "transferResumeRequest"
+ ],
+ "sender": {
+  "initialState": "none",
+  "states": [
+   "connecting",
+   "offering",
+   "resuming",
+   "sending",
+   "paused",
+   "cancelling",
+   "waitingForDevice"
+  ],
+  "terminalStates": [
+   "completed",
+   "cancelled",
+   "failed"
+  ],
+  "inputs": [
+   "started",
+   "stopping",
+   "userCommand.pause",
+   "userCommand.continue",
+   "userCommand.cancel",
+   "userCommand.retry",
+   "timerFired.reconnect",
+   "timerFired.timedWindow",
+   "timerFired.sessionStable",
+   "timerFired.streamReconnect",
+   "timerFired.entryBatch",
+   "timerFired.growthWindow",
+   "timerFired.streamProgress",
+   "timerFired.sourceReadRetry",
+   "sessionOpened.control",
+   "sessionOpened.data",
+   "sessionClosed.control",
+   "sessionClosed.data",
+   "connectFailed.control",
+   "connectFailed.data",
+   "networkChanged",
+   "peerSeen",
+   "journalCommitted.committed",
+   "journalCommitted.other",
+   "manifestEntriesListed",
+   "dataWritten",
+   "chunkSent",
+   "chunkReadFailed",
+   "chunkHashed",
+   "sourceInspected",
+   "entryDigestComputed",
+   "malformedMessageReceived",
+   "transferDecision.accepted",
+   "transferDecision.other",
+   "chunkAcknowledgementBatch",
+   "chunkRejection",
+   "entryCompletionBatch",
+   "entryRestartRequest",
+   "transferPause",
+   "transferContinue",
+   "resumeState.page",
+   "resumeState.lastPage",
+   "transferCancel",
+   "transferCompleted",
+   "error"
+  ],
+  "procedures": {
+   "schedule": [
+    "startChunk*",
+    "listManifestEntries?"
+   ],
+   "scheduleReconnect": [
+    "startTimer:reconnect",
+    "emitTrace:reconnectScheduled"
+   ],
+   "loseSessions": [
+    "closeSession*",
+    "cancelTimer:sessionStable",
+    "cancelTimer:streamReconnect",
+    "cancelTimer:entryBatch",
+    "cancelTimer:growthWindow",
+    "cancelTimer:streamProgress",
+    "startTimer:timedWindow?",
+    "openSession:0?",
+    "startTimer:reconnect?",
+    "emitTrace:reconnectScheduled?"
+   ],
+   "startStreams": [
+    "cancelTimer:streamReconnect1",
+    "openSession:1?",
+    "startTimer:growthWindow?",
+    "schedule"
+   ],
+   "closeIdleStreams": [
+    "closeEach:graceful/completed"
+   ],
+   "restartEntry": [
+    "entryUnavailable?",
+    "commitJournal:entryRestarted?",
+    "emitTrace:entryRestarted?",
+    "loseSessions?"
+   ],
+   "entryUnavailable": [
+    "sendControlMessage:entryUnavailable",
+    "commitJournal:entryUnavailableSent",
+    "emitTrace:entryUnavailable",
+    "schedule"
+   ],
+   "sendEntryEnds": [
+    "sendControlMessage:entryEndBatch",
+    "emitTrace:entryEnded*",
+    "startTimer:entryBatch?",
+    "cancelTimer:entryBatch"
+   ],
+   "endTransfer": [
+    "sendControlMessage?",
+    "commitJournal:transferEnded",
+    "closeSession:graceful/completed*",
+    "emitTrace",
+    "transferEnded"
+   ],
+   "growthStep": [
+    "openSession?",
+    "startTimer:growthWindow?",
+    "closeEach:graceful/completed"
+   ]
+  },
+  "records": [
+   "offerSent",
+   "decisionReceived",
+   "manifestEntriesListed",
+   "chunksAcknowledged",
+   "entryRestarted",
+   "entryRestartConfirmed",
+   "entryUnavailableSent",
+   "entryOutcomeReceived",
+   "cancelRequested",
+   "pauseChanged",
+   "transferEnded"
+  ],
+  "sourceLines": [
+   "| none | `started` without records | `commitJournal` [`offerSent`], `startTimer` `timedWindow`, `openSession` 0 → `connecting` |",
+   "| none | `started` with records | Memory comes from the records. A clipboard transfer (`clipboardContentKind` other than `none`) without `cancelRequested` first gets `commitJournal` [`cancelRequested` `superseded`] (7.11 step 9). Then `startTimer` `timedWindow`, `openSession` 0 → `connecting` |",
+   "| `connecting`, `waitingForDevice` | `sessionOpened` 0 | `cancelTimer` `reconnect` and `timedWindow`; `startTimer` `sessionStable` (60,000); `emitTrace` `reconnectSucceeded` unless this is the machine's first control session. Then: with a pending cancel, `sendControlMessage` `transferCancel` → `cancelling`; without a decision, `sendControlMessage` the offer, `emitTrace` `offerSent` → `offering`; after `accepted`, the receiver's pause reasons are cleared, because the receiver sends them again before its first page (7.3 step 6), the pending entry ends are dropped, and the sender sends `sendControlMessage` `entryRestart` for each pending restart, then `transferResumeRequest`, then `transferPause` with `userRequested` when its own pause is in force → `resuming` |",
+   "| `connecting` | `connectFailed` for stream 0 | `emitTrace` `sessionClosed` (`streamIndex` 0 with the input's fields), `scheduleReconnect` |",
+   "| `connecting` | `timerFired` `reconnect` | `openSession` 0 |",
+   "| `connecting` | `timerFired` `timedWindow` | With a pending cancel: `endTransfer(cancelled, its reason)` (7.5 step 6). Otherwise `cancelTimer` `reconnect` → `waitingForDevice` |",
+   "| `connecting` | `networkChanged`, `userCommand` `retry` | `emitTrace` `networkChanged` (for that input only); when no connect attempt runs, `cancelTimer` `reconnect`, `openSession` 0 |",
+   "| `connecting` | `userCommand` `cancel` | `commitJournal` [`cancelRequested`]; the cancel is sent when a control session opens |",
+   "| `waitingForDevice` | `peerSeen`, `networkChanged`, `userCommand` `retry` | `emitTrace` `networkChanged` (for that input only); `attempt` = 0 and `base` = 1,000; `startTimer` `timedWindow`; `openSession` 0 when no attempt runs → `connecting` |",
+   "| `waitingForDevice` | `connectFailed` for stream 0 | `emitTrace` `sessionClosed` |",
+   "| `waitingForDevice` | `userCommand` `cancel` | `endTransfer(cancelled, its reason)` without a message: the receiver expires the transfer (7.5 step 9) |",
+   "| `connecting`, `offering`, before a decision | `userCommand` `pause`, `userCommand` `continue` | No output: a pause exists only after `accepted`, and the UI offers it only then |",
+   "| `connecting`, `resuming`, `sending`, `paused`, `cancelling`, `waitingForDevice`, after `accepted` | `userCommand` `pause` | When the own pause is not in force: `sendControlMessage` `transferPause` `userRequested` when a control session is open; `commitJournal` [`pauseChanged`]; `emitTrace` `transferPaused` (`sender`, `userRequested`). From `sending`: `cancelTimer` `growthWindow`, `closeIdleStreams` → `paused` |",
+   "| the same | `userCommand` `continue` | When the own pause is in force: `sendControlMessage` `transferContinue` when a control session is open; `commitJournal` [`pauseChanged`]; `emitTrace` `transferContinued` (`sender`). In `paused` with no pause left: `startStreams` → `sending` |",
+   "| `offering` | `transferDecision` `accepted` | Agreed maximum = min(`maximumParallelStreams`, the decision's value); `commitJournal` [`decisionReceived`], `emitTrace` `decisionReceived`, `startStreams` → `sending` |",
+   "| `offering` | `transferDecision` other than `accepted` | `emitTrace` `decisionReceived`, `endTransfer(failed, transferDeclined, busy or insufficientStorage)` without a message |",
+   "| `offering`, `resuming`, `sending`, `paused`, `cancelling` | `error` with this `transferIdentifier` | `endTransfer` without a message (6.2 rule 2): cancelled for code `cancelled`, and in `cancelling` also for `transferNotFound`; otherwise failed with the code |",
+   "| `offering`, `resuming`, `sending`, `paused` | `transferCancel` from the receiver | `endTransfer(cancelled, its reason)` without a message |",
+   "| `offering`, `resuming`, `sending`, `paused`, `cancelling` | `malformedMessageReceived` | `endTransfer(failed, malformedMessage, transfer error malformedMessage)` |",
+   "| `offering`, `resuming`, `sending`, `paused`, `cancelling` | `sessionClosed` of the control session | `emitTrace` `sessionClosed`, `loseSessions` with backoff → `connecting` |",
+   "| `offering`, `resuming`, `sending`, `paused` | `userCommand` `cancel` | `commitJournal` [`cancelRequested`], `sendControlMessage` `transferCancel`, for each `transferData` session `closeSession` (`abort`, `superseded`) and `cancelTimer` `streamProgress` n, its chunks forgotten → `cancelling` |",
+   "| `connecting`, `offering`, `resuming`, `cancelling`, `waitingForDevice` | `sessionOpened` for stream 1 to 3 | `closeSession` (`abort`, `superseded`) |",
+   "| any with a control session | `timerFired` `sessionStable` | `attempt` = 0, `base` = 1,000; no output |",
+   "| `resuming` | `transferPause` from the receiver | `commitJournal` [`pauseChanged`], `emitTrace` `transferPaused` (`receiver`, its reason) |",
+   "| `resuming` | `transferContinue` from the receiver | When a receiver pause is in force: `commitJournal` [`pauseChanged`], `emitTrace` `transferContinued` (`receiver`); the state stays `resuming`. A receiver in `resuming` can pause and continue before its last page; without this row the sender would wait in `paused` for a continue already sent |",
+   "| `resuming` | `resumeState`, not the last page | Kept; no output |",
+   "| `resuming` | `resumeState`, last page | `emitTrace` `transferResumed`; the re-send queue is emptied; `commitJournal` [`entryRestartConfirmed`, one per pending restart that the report confirms (7.13 step 2)] when there is one. The acknowledged set becomes exactly the chunks that the report lists as verified, with the entries it reports completed or failed as done: a chunk that the sender had acknowledged but the report leaves out (7.3 step 9, 7.6 step 4) is no longer acknowledged and counts as never started, like every other chunk of a listed entry without an outcome that the report does not list. `hashChunk` for each reported chunk whose digest the sender has not journaled; `computeEntryDigest` for each entry without an outcome whose chunks are all acknowledged and that waits for no `hashChunk`; `listManifestEntries` from the lowest entry index without an outcome. Then, unless a pause is in force, `startStreams` → `sending`; otherwise → `paused` |",
+   "| `sending`, `paused` | `manifestEntriesListed` | Ignored without an outstanding request, or when its first entry is not the requested index (a result of a request from before a reconnect). When the file sizes of the transfer would pass 2^53 - 1 (7 item 3): `endTransfer(failed, limitExceeded, transfer error limitExceeded)`. Otherwise `commitJournal` [`manifestEntriesListed`]; for each `manifestBatch` that the entries at or above the receiver's `manifestEntryCount` make (split at the control JSON limit; `manifestComplete` true on the last one when `listingComplete`), `sendControlMessage` it and `emitTrace` `manifestBatchSent`; `schedule` |",
+   "| `sending`, `paused` | `sessionOpened` for stream n of 1 to 3 | `startTimer` `streamProgress` n (30,000); the growth window is discarded (7.10 step 1); `schedule` |",
+   "| `sending`, `paused` | `connectFailed` for stream n of 1 to 3 | `emitTrace` `sessionClosed`. With `refused`: the stream stays closed, and growth ends until the next reconnect (7.10 step 5): `cancelTimer` `growthWindow`. Otherwise `startTimer` `streamReconnect` n with the stream's backoff |",
+   "| `sending`, `paused` | `sessionClosed` of stream n of 1 to 3 | `emitTrace` `sessionClosed`; `cancelTimer` `streamProgress` n; the stream's chunks go to the re-send queue; the growth window is discarded; `startTimer` `streamReconnect` n with the stream's backoff, unless growth retired the session; `schedule` |",
+   "| `sending` | `timerFired` `streamReconnect` n | `openSession` n |",
+   "| `paused` | `timerFired` `streamReconnect` n | No output: no stream opens during a pause; `startStreams` reopens streams when the last pause lifts |",
+   "| `sending`, `paused` | `dataWritten` | Counted for the growth window; no output |",
+   "| `sending`, `paused` | `chunkSent` | `emitTrace` `chunkSent`; the chunk is unacknowledged with its digest; `schedule`; in `paused`, `closeIdleStreams` |",
+   "| `sending`, `paused`, `cancelling` | `chunkAcknowledgementBatch` on stream n | `emitTrace` `chunkAcknowledged` for each chunk named for the first time, then `commitJournal` [`chunksAcknowledged`] with them; for n of 1 to 3, `startTimer` `streamProgress` n (30,000); `computeEntryDigest` for each entry without an outcome whose chunks are now all acknowledged; `schedule`; in `paused`, `closeIdleStreams`; in `sending`, the close of a retired session that is now idle (`growthStep`). Stream 0 has no progress timer: 7.4 step 5 is about data streams, the session timeouts of section 8 find a control session that stops, and closing it for slowness would cost a reconnect |",
+   "| `sending`, `paused` | `chunkRejection` | `emitTrace` `chunkRejected`; the chunk leaves the window for the re-send queue; `schedule` |",
+   "| `sending`, `paused` | `chunkReadFailed` | The stream is free. `sourceChanged`: `restartEntry`. `sourceDeleted`: `entryUnavailable`. `sourceUnreadable`: the entry's read retries + 1; for retries 1 to 3, `startTimer` `sourceReadRetry` with the entry index (1,000, 3,000 and 6,000 ms) and the chunk is held; after the third, `entryUnavailable(entry, sourceUnreadable)`. Then `schedule` |",
+   "| `sending`, `paused` | `timerFired` `sourceReadRetry` | The held chunk joins the re-send queue; `schedule` |",
+   "| `sending`, `paused` | `chunkHashed` | With a digest: `commitJournal` [`chunksAcknowledged`] with it; `computeEntryDigest` when the entry now has every digest. With a reason: as `chunkReadFailed` |",
+   "| `sending`, `paused` | `entryDigestComputed` | Skipped when the entry has an outcome by then (the receiver failed it). Otherwise the entry joins the pending entry ends; with 64 pending, `sendEntryEnds`; otherwise `startTimer` `entryBatch` (250) unless it runs |",
+   "| `sending`, `paused` | `timerFired` `entryBatch` | `sendEntryEnds` |",
+   "| `sending`, `paused`, `cancelling` | `entryCompletionBatch` | For the entries without a known outcome: `commitJournal` [`entryOutcomeReceived`, one per entry], then `emitTrace` `entryCompleted` or `entryFailed` for each; their chunks leave every queue and window; `schedule` |",
+   "| `sending`, `paused` | `entryRestartRequest` | With the entry's own count: `inspectSource` (with 3 restarts already: `entryUnavailable(entry, sourceChanged)` instead). With a lower count: stale, nothing (7.13 step 5) |",
+   "| `sending`, `paused` | `sourceInspected` | With sizes: `restartEntry` with the request's reason. With a reason: `entryUnavailable` with it |",
+   "| `sending` | `transferPause` from the receiver | `commitJournal` [`pauseChanged`], `emitTrace` `transferPaused` (`receiver`, its reason), `cancelTimer` `growthWindow`, `closeIdleStreams` → `paused` |",
+   "| `paused` | `transferPause` from the receiver | `commitJournal` [`pauseChanged`], `emitTrace` `transferPaused` (`receiver`, its reason), `closeIdleStreams` |",
+   "| `paused` | `transferContinue` from the receiver | When a receiver pause is in force: `commitJournal` [`pauseChanged`], `emitTrace` `transferContinued` (`receiver`); with no pause left, `startStreams` → `sending` |",
+   "| `offering`, `resuming`, `sending`, `paused`, `cancelling` | `transferCompleted` | `endTransfer(completed)` without a message: also the answer to a repeated offer or a resume of a transfer that the receiver completed (7.3 step 8) |",
+   "| `cancelling` | `transferCancel` | `endTransfer(cancelled, its reason)` without a message |",
+   "| `sending` | `timerFired` `growthWindow` | `growthStep` |",
+   "| `sending`, `paused` | `timerFired` `streamProgress` n | When another stream had an acknowledgement at most 30,000 ms before this input: `closeSession` n (`abort`, `superseded`), with no `cancelTimer`, because the timer has just fired and no longer runs; the stream's chunks go to the re-send queue; in `sending`, unless growth retired the session, `openSession` n (7.4 step 5: closed and reopened; its later `sessionClosed` is ignored by rule 3); `schedule`. Otherwise `startTimer` `streamProgress` n (30,000) |",
+   "| any but terminal | `journalCommitted` `committed` | `emitTrace` `journalCommitted` (Order) and nothing else: the sender never waits for its commits |",
+   "| any but terminal | `journalCommitted` other than `committed` | `endTransfer(failed, internalError, transfer error internalError)` |",
+   "| `offering`, `resuming`, `sending`, `paused`, `cancelling` | `networkChanged` | `emitTrace` `networkChanged` |"
+  ],
+  "rows": [
+   {
+    "sourceRow": 1,
+    "states": [
+     "none"
+    ],
+    "inputs": [
+     "started"
+    ],
+    "guard": "without records",
+    "actions": [
+     "commitJournal:offerSent",
+     "startTimer:timedWindow",
+     "openSession:0"
+    ],
+    "next": "connecting"
+   },
+   {
+    "sourceRow": 2,
+    "states": [
+     "none"
+    ],
+    "inputs": [
+     "started"
+    ],
+    "guard": "with records",
+    "actions": [
+     "memory:restoreFromRecords"
+    ],
+    "branches": [
+     {
+      "guard": "a clipboard transfer without cancelRequested",
+      "actions": [
+       "commitJournal:cancelRequested",
+       "startTimer:timedWindow",
+       "openSession:0"
+      ],
+      "next": "connecting"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [
+       "startTimer:timedWindow",
+       "openSession:0"
+      ],
+      "next": "connecting"
+     }
+    ]
+   },
+   {
+    "sourceRow": 3,
+    "states": [
+     "connecting",
+     "waitingForDevice"
+    ],
+    "inputs": [
+     "sessionOpened.control"
+    ],
+    "actions": [
+     "cancelTimer:reconnect",
+     "cancelTimer:timedWindow",
+     "startTimer:sessionStable",
+     "emitTrace:reconnectSucceeded?"
+    ],
+    "branches": [
+     {
+      "guard": "with a pending cancel",
+      "actions": [
+       "sendControlMessage:transferCancel"
+      ],
+      "next": "cancelling"
+     },
+     {
+      "guard": "without a decision",
+      "actions": [
+       "sendControlMessage:transferOffer",
+       "emitTrace:offerSent"
+      ],
+      "next": "offering"
+     },
+     {
+      "guard": "after accepted",
+      "actions": [
+       "memory:clearReceiverPause",
+       "memory:dropPendingEntryEnds",
+       "sendControlMessage:entryRestart*",
+       "sendControlMessage:transferResumeRequest",
+       "sendControlMessage:transferPause?"
+      ],
+      "next": "resuming"
+     }
+    ]
+   },
+   {
+    "sourceRow": 4,
+    "states": [
+     "connecting"
+    ],
+    "inputs": [
+     "connectFailed.control"
+    ],
+    "actions": [
+     "emitTrace:sessionClosed",
+     "scheduleReconnect"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 5,
+    "states": [
+     "connecting"
+    ],
+    "inputs": [
+     "timerFired.reconnect"
+    ],
+    "actions": [
+     "openSession:0"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 6,
+    "states": [
+     "connecting"
+    ],
+    "inputs": [
+     "timerFired.timedWindow"
+    ],
+    "branches": [
+     {
+      "guard": "with a pending cancel",
+      "actions": [
+       "endTransfer:cancelled"
+      ],
+      "next": "cancelled"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [
+       "cancelTimer:reconnect"
+      ],
+      "next": "waitingForDevice"
+     }
+    ]
+   },
+   {
+    "sourceRow": 7,
+    "states": [
+     "connecting"
+    ],
+    "inputs": [
+     "networkChanged",
+     "userCommand.retry"
+    ],
+    "actions": [
+     "emitTrace:networkChanged?"
+    ],
+    "branches": [
+     {
+      "guard": "a connect attempt runs",
+      "actions": [],
+      "next": "same"
+     },
+     {
+      "guard": "no connect attempt runs",
+      "actions": [
+       "cancelTimer:reconnect",
+       "openSession:0"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 8,
+    "states": [
+     "connecting"
+    ],
+    "inputs": [
+     "userCommand.cancel"
+    ],
+    "actions": [
+     "commitJournal:cancelRequested"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 9,
+    "states": [
+     "waitingForDevice"
+    ],
+    "inputs": [
+     "peerSeen",
+     "networkChanged",
+     "userCommand.retry"
+    ],
+    "actions": [
+     "emitTrace:networkChanged?",
+     "memory:resetBackoff",
+     "startTimer:timedWindow"
+    ],
+    "branches": [
+     {
+      "guard": "no attempt runs",
+      "actions": [
+       "openSession:0"
+      ],
+      "next": "connecting"
+     },
+     {
+      "guard": "an attempt runs",
+      "actions": [],
+      "next": "connecting"
+     }
+    ]
+   },
+   {
+    "sourceRow": 10,
+    "states": [
+     "waitingForDevice"
+    ],
+    "inputs": [
+     "connectFailed.control"
+    ],
+    "actions": [
+     "emitTrace:sessionClosed"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 11,
+    "states": [
+     "waitingForDevice"
+    ],
+    "inputs": [
+     "userCommand.cancel"
+    ],
+    "actions": [
+     "endTransfer:cancelled"
+    ],
+    "next": "cancelled",
+    "note": "without a message: the receiver expires the transfer (7.5 step 9)"
+   },
+   {
+    "sourceRow": 12,
+    "states": [
+     "connecting",
+     "offering"
+    ],
+    "inputs": [
+     "userCommand.pause",
+     "userCommand.continue"
+    ],
+    "guard": "before a decision",
+    "next": "same"
+   },
+   {
+    "sourceRow": 13,
+    "states": [
+     "connecting",
+     "resuming",
+     "sending",
+     "paused",
+     "cancelling",
+     "waitingForDevice"
+    ],
+    "inputs": [
+     "userCommand.pause"
+    ],
+    "guard": "after accepted; the own pause is not in force",
+    "branches": [
+     {
+      "guard": "from sending",
+      "actions": [
+       "sendControlMessage:transferPause?",
+       "commitJournal:pauseChanged",
+       "emitTrace:transferPaused",
+       "cancelTimer:growthWindow",
+       "closeIdleStreams"
+      ],
+      "next": "paused"
+     },
+     {
+      "guard": "from another state",
+      "actions": [
+       "sendControlMessage:transferPause?",
+       "commitJournal:pauseChanged",
+       "emitTrace:transferPaused"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 14,
+    "states": [
+     "connecting",
+     "resuming",
+     "sending",
+     "paused",
+     "cancelling",
+     "waitingForDevice"
+    ],
+    "inputs": [
+     "userCommand.continue"
+    ],
+    "guard": "after accepted; the own pause is in force",
+    "branches": [
+     {
+      "guard": "in paused with no pause left",
+      "actions": [
+       "sendControlMessage:transferContinue?",
+       "commitJournal:pauseChanged",
+       "emitTrace:transferContinued",
+       "startStreams"
+      ],
+      "next": "sending"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [
+       "sendControlMessage:transferContinue?",
+       "commitJournal:pauseChanged",
+       "emitTrace:transferContinued"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 15,
+    "states": [
+     "offering"
+    ],
+    "inputs": [
+     "transferDecision.accepted"
+    ],
+    "actions": [
+     "memory:agreedMaximum",
+     "commitJournal:decisionReceived",
+     "emitTrace:decisionReceived",
+     "startStreams"
+    ],
+    "next": "sending"
+   },
+   {
+    "sourceRow": 16,
+    "states": [
+     "offering"
+    ],
+    "inputs": [
+     "transferDecision.other"
+    ],
+    "actions": [
+     "emitTrace:decisionReceived",
+     "endTransfer:failed"
+    ],
+    "next": "failed"
+   },
+   {
+    "sourceRow": 17,
+    "states": [
+     "offering",
+     "resuming",
+     "sending",
+     "paused",
+     "cancelling"
+    ],
+    "inputs": [
+     "error"
+    ],
+    "branches": [
+     {
+      "guard": "code cancelled, and in cancelling also transferNotFound",
+      "actions": [
+       "endTransfer:cancelled"
+      ],
+      "next": "cancelled"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [
+       "endTransfer:failed"
+      ],
+      "next": "failed"
+     }
+    ]
+   },
+   {
+    "sourceRow": 18,
+    "states": [
+     "offering",
+     "resuming",
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "transferCancel"
+    ],
+    "guard": "from the receiver",
+    "actions": [
+     "endTransfer:cancelled"
+    ],
+    "next": "cancelled"
+   },
+   {
+    "sourceRow": 19,
+    "states": [
+     "offering",
+     "resuming",
+     "sending",
+     "paused",
+     "cancelling"
+    ],
+    "inputs": [
+     "malformedMessageReceived"
+    ],
+    "actions": [
+     "endTransfer:failed"
+    ],
+    "next": "failed"
+   },
+   {
+    "sourceRow": 20,
+    "states": [
+     "offering",
+     "resuming",
+     "sending",
+     "paused",
+     "cancelling"
+    ],
+    "inputs": [
+     "sessionClosed.control"
+    ],
+    "actions": [
+     "emitTrace:sessionClosed",
+     "loseSessions"
+    ],
+    "next": "connecting"
+   },
+   {
+    "sourceRow": 21,
+    "states": [
+     "offering",
+     "resuming",
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "userCommand.cancel"
+    ],
+    "actions": [
+     "commitJournal:cancelRequested",
+     "sendControlMessage:transferCancel",
+     "closeEach:abort/superseded"
+    ],
+    "next": "cancelling"
+   },
+   {
+    "sourceRow": 22,
+    "states": [
+     "connecting",
+     "offering",
+     "resuming",
+     "cancelling",
+     "waitingForDevice"
+    ],
+    "inputs": [
+     "sessionOpened.data"
+    ],
+    "actions": [
+     "closeSession:abort/superseded"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 23,
+    "states": [
+     "offering",
+     "resuming",
+     "sending",
+     "paused",
+     "cancelling"
+    ],
+    "inputs": [
+     "timerFired.sessionStable"
+    ],
+    "actions": [
+     "memory:resetBackoff"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 24,
+    "states": [
+     "resuming"
+    ],
+    "inputs": [
+     "transferPause"
+    ],
+    "guard": "from the receiver",
+    "actions": [
+     "commitJournal:pauseChanged",
+     "emitTrace:transferPaused"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 25,
+    "states": [
+     "resuming"
+    ],
+    "inputs": [
+     "transferContinue"
+    ],
+    "guard": "from the receiver",
+    "branches": [
+     {
+      "guard": "a receiver pause is in force",
+      "actions": [
+       "commitJournal:pauseChanged",
+       "emitTrace:transferContinued"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "no receiver pause is in force",
+      "actions": [],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 26,
+    "states": [
+     "resuming"
+    ],
+    "inputs": [
+     "resumeState.page"
+    ],
+    "guard": "not the last page",
+    "next": "same"
+   },
+   {
+    "sourceRow": 27,
+    "states": [
+     "resuming"
+    ],
+    "inputs": [
+     "resumeState.lastPage"
+    ],
+    "actions": [
+     "emitTrace:transferResumed",
+     "memory:emptyResendQueue",
+     "commitJournal:entryRestartConfirmed?",
+     "memory:acknowledgedSetFromReport",
+     "hashChunk*",
+     "computeEntryDigest*",
+     "listManifestEntries"
+    ],
+    "branches": [
+     {
+      "guard": "a pause is in force",
+      "actions": [],
+      "next": "paused"
+     },
+     {
+      "guard": "no pause is in force",
+      "actions": [
+       "startStreams"
+      ],
+      "next": "sending"
+     }
+    ]
+   },
+   {
+    "sourceRow": 28,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "manifestEntriesListed"
+    ],
+    "branches": [
+     {
+      "guard": "no outstanding request, or the first entry is not the requested index",
+      "actions": [],
+      "next": "same"
+     },
+     {
+      "guard": "the file sizes of the transfer would pass 2^53 - 1",
+      "actions": [
+       "endTransfer:failed"
+      ],
+      "next": "failed"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [
+       "commitJournal:manifestEntriesListed",
+       "sendControlMessage:manifestBatch*",
+       "emitTrace:manifestBatchSent*",
+       "schedule"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 29,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "sessionOpened.data"
+    ],
+    "actions": [
+     "startTimer:streamProgress",
+     "memory:discardGrowthWindow",
+     "schedule"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 30,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "connectFailed.data"
+    ],
+    "actions": [
+     "emitTrace:sessionClosed"
+    ],
+    "branches": [
+     {
+      "guard": "reason refused",
+      "actions": [
+       "cancelTimer:growthWindow"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "any other reason",
+      "actions": [
+       "startTimer:streamReconnect"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 31,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "sessionClosed.data"
+    ],
+    "actions": [
+     "emitTrace:sessionClosed",
+     "cancelTimer:streamProgress@stream",
+     "memory:chunksToResendQueue",
+     "memory:discardGrowthWindow",
+     "startTimer:streamReconnect?",
+     "schedule"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 32,
+    "states": [
+     "sending"
+    ],
+    "inputs": [
+     "timerFired.streamReconnect"
+    ],
+    "actions": [
+     "openSession"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 33,
+    "states": [
+     "paused"
+    ],
+    "inputs": [
+     "timerFired.streamReconnect"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 34,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "dataWritten"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 35,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "chunkSent"
+    ],
+    "actions": [
+     "emitTrace:chunkSent",
+     "schedule",
+     "closeIdleStreams?"
+    ],
+    "next": "same",
+    "note": "closeIdleStreams only in paused"
+   },
+   {
+    "sourceRow": 36,
+    "states": [
+     "sending",
+     "paused",
+     "cancelling"
+    ],
+    "inputs": [
+     "chunkAcknowledgementBatch"
+    ],
+    "actions": [
+     "emitTrace:chunkAcknowledged*",
+     "commitJournal:chunksAcknowledged",
+     "startTimer:streamProgress?",
+     "computeEntryDigest*",
+     "schedule",
+     "closeIdleStreams?",
+     "closeEach:graceful/completed"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 37,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "chunkRejection"
+    ],
+    "actions": [
+     "emitTrace:chunkRejected",
+     "schedule"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 38,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "chunkReadFailed"
+    ],
+    "branches": [
+     {
+      "guard": "sourceChanged",
+      "actions": [
+       "restartEntry",
+       "schedule"
+      ],
+      "next": [
+       "connecting",
+       "same"
+      ]
+     },
+     {
+      "guard": "sourceDeleted",
+      "actions": [
+       "entryUnavailable",
+       "schedule"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "sourceUnreadable, retries 1 to 3",
+      "actions": [
+       "startTimer:sourceReadRetry",
+       "schedule"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "sourceUnreadable, after the third retry",
+      "actions": [
+       "entryUnavailable",
+       "schedule"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 39,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "timerFired.sourceReadRetry"
+    ],
+    "actions": [
+     "schedule"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 40,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "chunkHashed"
+    ],
+    "branches": [
+     {
+      "guard": "with a digest",
+      "actions": [
+       "commitJournal:chunksAcknowledged",
+       "computeEntryDigest?"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "with a reason, as chunkReadFailed",
+      "actions": [
+       "restartEntry?",
+       "entryUnavailable?",
+       "startTimer:sourceReadRetry?",
+       "schedule"
+      ],
+      "next": [
+       "connecting",
+       "same"
+      ]
+     }
+    ]
+   },
+   {
+    "sourceRow": 41,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "entryDigestComputed"
+    ],
+    "branches": [
+     {
+      "guard": "the entry has an outcome by then",
+      "actions": [],
+      "next": "same"
+     },
+     {
+      "guard": "64 entry ends are pending",
+      "actions": [
+       "sendEntryEnds"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "fewer than 64 pending",
+      "actions": [
+       "startTimer:entryBatch?"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 42,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "timerFired.entryBatch"
+    ],
+    "actions": [
+     "sendEntryEnds"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 43,
+    "states": [
+     "sending",
+     "paused",
+     "cancelling"
+    ],
+    "inputs": [
+     "entryCompletionBatch"
+    ],
+    "actions": [
+     "commitJournal:entryOutcomeReceived",
+     "emitTrace:entryCompleted*",
+     "emitTrace:entryFailed*",
+     "schedule"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 44,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "entryRestartRequest"
+    ],
+    "branches": [
+     {
+      "guard": "the request's count equals the entry's own count",
+      "actions": [
+       "inspectSource"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "the entry has 3 restarts already",
+      "actions": [
+       "entryUnavailable"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "a lower count: stale",
+      "actions": [],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 45,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "sourceInspected"
+    ],
+    "branches": [
+     {
+      "guard": "with sizes",
+      "actions": [
+       "restartEntry"
+      ],
+      "next": "connecting"
+     },
+     {
+      "guard": "with a reason",
+      "actions": [
+       "entryUnavailable"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 46,
+    "states": [
+     "sending"
+    ],
+    "inputs": [
+     "transferPause"
+    ],
+    "guard": "from the receiver",
+    "actions": [
+     "commitJournal:pauseChanged",
+     "emitTrace:transferPaused",
+     "cancelTimer:growthWindow",
+     "closeIdleStreams"
+    ],
+    "next": "paused"
+   },
+   {
+    "sourceRow": 47,
+    "states": [
+     "paused"
+    ],
+    "inputs": [
+     "transferPause"
+    ],
+    "guard": "from the receiver",
+    "actions": [
+     "commitJournal:pauseChanged",
+     "emitTrace:transferPaused",
+     "closeIdleStreams"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 48,
+    "states": [
+     "paused"
+    ],
+    "inputs": [
+     "transferContinue"
+    ],
+    "guard": "from the receiver",
+    "branches": [
+     {
+      "guard": "a receiver pause is in force and no pause is left",
+      "actions": [
+       "commitJournal:pauseChanged",
+       "emitTrace:transferContinued",
+       "startStreams"
+      ],
+      "next": "sending"
+     },
+     {
+      "guard": "a receiver pause is in force and another pause remains",
+      "actions": [
+       "commitJournal:pauseChanged",
+       "emitTrace:transferContinued"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "no receiver pause is in force",
+      "actions": [],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 49,
+    "states": [
+     "offering",
+     "resuming",
+     "sending",
+     "paused",
+     "cancelling"
+    ],
+    "inputs": [
+     "transferCompleted"
+    ],
+    "actions": [
+     "endTransfer:completed"
+    ],
+    "next": "completed"
+   },
+   {
+    "sourceRow": 50,
+    "states": [
+     "cancelling"
+    ],
+    "inputs": [
+     "transferCancel"
+    ],
+    "actions": [
+     "endTransfer:cancelled"
+    ],
+    "next": "cancelled"
+   },
+   {
+    "sourceRow": 51,
+    "states": [
+     "sending"
+    ],
+    "inputs": [
+     "timerFired.growthWindow"
+    ],
+    "actions": [
+     "growthStep"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 52,
+    "states": [
+     "sending",
+     "paused"
+    ],
+    "inputs": [
+     "timerFired.streamProgress"
+    ],
+    "branches": [
+     {
+      "guard": "another stream had an acknowledgement at most 30,000 ms before",
+      "actions": [
+       "closeSession:abort/superseded",
+       "memory:chunksToResendQueue",
+       "openSession?",
+       "schedule"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [
+       "startTimer:streamProgress"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 53,
+    "states": [
+     "connecting",
+     "offering",
+     "resuming",
+     "sending",
+     "paused",
+     "cancelling",
+     "waitingForDevice"
+    ],
+    "inputs": [
+     "journalCommitted.committed"
+    ],
+    "actions": [
+     "emitTrace:journalCommitted"
+    ],
+    "next": "same",
+    "note": "the sender never waits for its commits"
+   },
+   {
+    "sourceRow": 54,
+    "states": [
+     "connecting",
+     "offering",
+     "resuming",
+     "sending",
+     "paused",
+     "cancelling",
+     "waitingForDevice"
+    ],
+    "inputs": [
+     "journalCommitted.other"
+    ],
+    "actions": [
+     "endTransfer:failed"
+    ],
+    "next": "failed"
+   },
+   {
+    "sourceRow": 55,
+    "states": [
+     "offering",
+     "resuming",
+     "sending",
+     "paused",
+     "cancelling"
+    ],
+    "inputs": [
+     "networkChanged"
+    ],
+    "actions": [
+     "emitTrace:networkChanged"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 0,
+    "states": [
+     "completed",
+     "cancelled",
+     "failed"
+    ],
+    "inputs": [
+     "*"
+    ],
+    "guard": "terminal: every input is ignored",
+    "next": "same"
+   },
+   {
+    "sourceRow": -1,
+    "states": [
+     "offering"
+    ],
+    "inputs": [
+     "chunkAcknowledgementBatch",
+     "chunkRejection",
+     "entryCompletionBatch",
+     "entryRestartRequest",
+     "transferPause",
+     "transferContinue",
+     "resumeState.page",
+     "resumeState.lastPage"
+    ],
+    "guard": "Default rule exception",
+    "actions": [
+     "sendControlMessage:error"
+    ],
+    "next": "same"
+   }
+  ],
+  "ignoredPairs": [
+   {
+    "states": [
+     "connecting"
+    ],
+    "inputs": [
+     "stopping",
+     "timerFired.sessionStable",
+     "timerFired.streamReconnect",
+     "timerFired.entryBatch",
+     "timerFired.growthWindow",
+     "timerFired.streamProgress",
+     "timerFired.sourceReadRetry",
+     "sessionClosed.control",
+     "sessionClosed.data",
+     "connectFailed.data",
+     "peerSeen",
+     "manifestEntriesListed",
+     "dataWritten",
+     "chunkSent",
+     "chunkReadFailed",
+     "chunkHashed",
+     "sourceInspected",
+     "entryDigestComputed",
+     "malformedMessageReceived",
+     "transferDecision.accepted",
+     "transferDecision.other",
+     "chunkAcknowledgementBatch",
+     "chunkRejection",
+     "entryCompletionBatch",
+     "entryRestartRequest",
+     "transferPause",
+     "transferContinue",
+     "resumeState.page",
+     "resumeState.lastPage",
+     "transferCancel",
+     "transferCompleted",
+     "error"
+    ],
+    "reason": "ignoredByDefault"
+   },
+   {
+    "states": [
+     "offering"
+    ],
+    "inputs": [
+     "stopping",
+     "userCommand.retry",
+     "timerFired.reconnect",
+     "timerFired.timedWindow",
+     "timerFired.streamReconnect",
+     "timerFired.entryBatch",
+     "timerFired.growthWindow",
+     "timerFired.streamProgress",
+     "timerFired.sourceReadRetry",
+     "sessionOpened.control",
+     "sessionClosed.data",
+     "connectFailed.control",
+     "connectFailed.data",
+     "peerSeen",
+     "manifestEntriesListed",
+     "dataWritten",
+     "chunkSent",
+     "chunkReadFailed",
+     "chunkHashed",
+     "sourceInspected",
+     "entryDigestComputed"
+    ],
+    "reason": "ignoredByDefault"
+   },
+   {
+    "states": [
+     "resuming"
+    ],
+    "inputs": [
+     "stopping",
+     "userCommand.retry",
+     "timerFired.reconnect",
+     "timerFired.timedWindow",
+     "timerFired.streamReconnect",
+     "timerFired.entryBatch",
+     "timerFired.growthWindow",
+     "timerFired.streamProgress",
+     "timerFired.sourceReadRetry",
+     "sessionOpened.control",
+     "sessionClosed.data",
+     "connectFailed.control",
+     "connectFailed.data",
+     "peerSeen",
+     "manifestEntriesListed",
+     "dataWritten",
+     "chunkSent",
+     "chunkReadFailed",
+     "chunkHashed",
+     "sourceInspected",
+     "entryDigestComputed",
+     "transferDecision.accepted",
+     "transferDecision.other",
+     "chunkAcknowledgementBatch",
+     "chunkRejection",
+     "entryCompletionBatch",
+     "entryRestartRequest"
+    ],
+    "reason": "ignoredByDefault"
+   },
+   {
+    "states": [
+     "sending"
+    ],
+    "inputs": [
+     "stopping",
+     "userCommand.retry",
+     "timerFired.reconnect",
+     "timerFired.timedWindow",
+     "sessionOpened.control",
+     "connectFailed.control",
+     "peerSeen",
+     "transferDecision.accepted",
+     "transferDecision.other",
+     "transferContinue",
+     "resumeState.page",
+     "resumeState.lastPage"
+    ],
+    "reason": "ignoredByDefault"
+   },
+   {
+    "states": [
+     "paused"
+    ],
+    "inputs": [
+     "stopping",
+     "userCommand.retry",
+     "timerFired.reconnect",
+     "timerFired.timedWindow",
+     "timerFired.growthWindow",
+     "sessionOpened.control",
+     "connectFailed.control",
+     "peerSeen",
+     "transferDecision.accepted",
+     "transferDecision.other",
+     "resumeState.page",
+     "resumeState.lastPage"
+    ],
+    "reason": "ignoredByDefault"
+   },
+   {
+    "states": [
+     "cancelling"
+    ],
+    "inputs": [
+     "stopping",
+     "userCommand.cancel",
+     "userCommand.retry",
+     "timerFired.reconnect",
+     "timerFired.timedWindow",
+     "timerFired.streamReconnect",
+     "timerFired.entryBatch",
+     "timerFired.growthWindow",
+     "timerFired.streamProgress",
+     "timerFired.sourceReadRetry",
+     "sessionOpened.control",
+     "sessionClosed.data",
+     "connectFailed.control",
+     "connectFailed.data",
+     "peerSeen",
+     "manifestEntriesListed",
+     "dataWritten",
+     "chunkSent",
+     "chunkReadFailed",
+     "chunkHashed",
+     "sourceInspected",
+     "entryDigestComputed",
+     "transferDecision.accepted",
+     "transferDecision.other",
+     "chunkRejection",
+     "entryRestartRequest",
+     "transferPause",
+     "transferContinue",
+     "resumeState.page",
+     "resumeState.lastPage"
+    ],
+    "reason": "ignoredByDefault"
+   },
+   {
+    "states": [
+     "waitingForDevice"
+    ],
+    "inputs": [
+     "stopping",
+     "timerFired.reconnect",
+     "timerFired.timedWindow",
+     "timerFired.sessionStable",
+     "timerFired.streamReconnect",
+     "timerFired.entryBatch",
+     "timerFired.growthWindow",
+     "timerFired.streamProgress",
+     "timerFired.sourceReadRetry",
+     "sessionClosed.control",
+     "sessionClosed.data",
+     "connectFailed.data",
+     "manifestEntriesListed",
+     "dataWritten",
+     "chunkSent",
+     "chunkReadFailed",
+     "chunkHashed",
+     "sourceInspected",
+     "entryDigestComputed",
+     "malformedMessageReceived",
+     "transferDecision.accepted",
+     "transferDecision.other",
+     "chunkAcknowledgementBatch",
+     "chunkRejection",
+     "entryCompletionBatch",
+     "entryRestartRequest",
+     "transferPause",
+     "transferContinue",
+     "resumeState.page",
+     "resumeState.lastPage",
+     "transferCancel",
+     "transferCompleted",
+     "error"
+    ],
+    "reason": "ignoredByDefault"
+   }
+  ],
+  "defaultExceptions": {
+   "state": "offering",
+   "messages": [
+    "chunkAcknowledgementBatch",
+    "chunkRejection",
+    "entryCompletionBatch",
+    "entryRestartRequest",
+    "transferPause",
+    "transferContinue",
+    "resumeState"
+   ]
+  }
+ },
+ "receiver": {
+  "initialState": "none",
+  "states": [
+   "deciding",
+   "waitingForSender",
+   "resuming",
+   "receiving",
+   "paused",
+   "ending"
+  ],
+  "terminalStates": [
+   "completed",
+   "cancelled",
+   "failed"
+  ],
+  "inputs": [
+   "started",
+   "stopping",
+   "userCommand.pause",
+   "userCommand.continue",
+   "userCommand.cancel",
+   "decisionMade",
+   "timerFired.acknowledgementBatch",
+   "timerFired.entryBatch",
+   "timerFired.freeSpaceCheck",
+   "timerFired.retention",
+   "timerFired.retentionPersist",
+   "sessionOpened.control",
+   "sessionOpened.data",
+   "sessionClosed.control",
+   "sessionClosed.data",
+   "networkChanged",
+   "malformedMessageReceived",
+   "journalCommitted.committed",
+   "journalCommitted.other",
+   "filesFlushed.flushed",
+   "filesFlushed.other",
+   "chunkStarted",
+   "chunkVerified",
+   "chunkFailed",
+   "entryCreated",
+   "entryPublished",
+   "entryDigestComputed",
+   "freeSpaceChecked",
+   "partialEntriesChecked",
+   "storageStateChanged",
+   "transferOffer",
+   "manifestBatch",
+   "entryEndBatch",
+   "entryRestart",
+   "entryUnavailable",
+   "transferPause",
+   "transferContinue",
+   "transferResumeRequest",
+   "transferCancel",
+   "error"
+  ],
+  "procedures": {
+   "decide": [
+    "commitJournal:decisionSent"
+   ],
+   "continueIssuer": [
+    "anyOutput*"
+   ],
+   "startRetention": [
+    "startTimer:retention",
+    "startTimer:retentionPersist"
+   ],
+   "stopRetention": [
+    "cancelTimer:retention",
+    "cancelTimer:retentionPersist",
+    "commitJournal:retentionConsumed"
+   ],
+   "closeBatch": [
+    "cancelTimer:acknowledgementBatch@stream",
+    "flushFiles?",
+    "sendControlMessage:chunkAcknowledgementBatch?",
+    "emitTrace:chunkAcknowledged*",
+    "computeEntryDigest*",
+    "sendControlMessage:chunkRejection*",
+    "addPause?"
+   ],
+   "addPause": [
+    "commitJournal:pauseChanged",
+    "sendControlMessage:transferPause?",
+    "emitTrace:transferPaused",
+    "closeBatch*",
+    "startTimer:freeSpaceCheck?"
+   ],
+   "removePause": [
+    "commitJournal:pauseChanged",
+    "sendControlMessage:transferContinue?",
+    "emitTrace:transferContinued?",
+    "createEntry*",
+    "publishEntry*",
+    "commitJournal*"
+   ],
+   "failEntry": [
+    "deletePartFiles?",
+    "commitJournal:entryOutcomeRecorded",
+    "emitTrace:entryFailed",
+    "addCompletion"
+   ],
+   "addCompletion": [
+    "sendControlMessage:entryCompletionBatch?",
+    "startTimer:entryBatch?",
+    "finishIfComplete?"
+   ],
+   "finishIfComplete": [
+    "endTransfer?"
+   ],
+   "endTransfer": [
+    "deletePartFiles?",
+    "commitJournal:transferEnded"
+   ],
+   "loseControl": [
+    "closeSession:abort/superseded*",
+    "closeBatch*",
+    "startRetention"
+   ],
+   "forgetLostEntries": [
+    "deletePartFiles?",
+    "commitJournal:entryProgressLost*",
+    "emitTrace:entryRestarted*"
+   ]
+  },
+  "records": [
+   "offerReceived",
+   "decisionSent",
+   "manifestEntriesReceived",
+   "chunksVerified",
+   "entryProgressLost",
+   "entryRestartApplied",
+   "entryRestartRequested",
+   "entryEndRecorded",
+   "entryOutcomeRecorded",
+   "retentionConsumed",
+   "pauseChanged",
+   "transferEnded"
+  ],
+  "sourceLines": [
+   "| none | `started` without records | `commitJournal` [`offerReceived`], `emitTrace` `offerReceived`. With `totalBytesEstimate`: `checkFreeSpace`. Otherwise, when `automaticAccept` is true and `clipboardContentKind` is `none`: `decide(accepted, false)`; else `requestDecision`. → `deciding` |",
+   "| none | `started` with records | Memory comes from the records. Manifest complete and every entry with a committed outcome: `endTransfer(completed, transferCompleted)`. The process stopped after the last outcome and before `transferEnded` was committed. It has announced nothing, because the outcome message and the terminal event follow that commit, so the sender has no outcome yet and resumes or repeats its cancel; it then gets `transferCompleted` from the driver, which answers from the outcome records once the machine is terminal (7.3 step 8), and that ends a cancelling sender as completed too (7.5 step 6). Without this row, a transfer whose every entry has an outcome would expire when the sender stays away. A clipboard transfer: `endTransfer(failed, transferExpired)` (7.11 step 9). No decision yet: as `started` without records, without the commit and the trace. Retention time used up: `endTransfer(failed, transferExpired)` (7.3 step 5). Otherwise `startRetention` → `waitingForSender` |",
+   "| `deciding` | `freeSpaceChecked` | Below `totalBytesEstimate` + 128 MiB: `decide(insufficientStorage)`. Otherwise `decide(accepted, false)` when `automaticAccept` is true and `clipboardContentKind` is `none`, else `requestDecision` |",
+   "| `deciding` | `decisionMade` after `requestDecision` | `decide` with its values |",
+   "| `deciding` | `userCommand` `cancel` | `decide(declined, false)` |",
+   "| `deciding` | `sessionOpened` 0 | It becomes the control session; an older one gets `closeSession` (`abort`, `superseded`) |",
+   "| `deciding` | `transferOffer` again | No output. No decision is committed in `deciding`: `decide` leaves `deciding` in the continuation of its commit, and that continuation sends the decision on the control session open then (7.5 step 1) |",
+   "| `deciding`, `waitingForSender`, `resuming`, `receiving`, `paused` | `transferCancel` from the sender | `endTransfer(cancelled, its reason, transferCancel with the same reason)` (7.5 step 5) |",
+   "| `deciding`, `waitingForSender`, `resuming`, `receiving`, `paused` | `malformedMessageReceived` | `endTransfer(failed, malformedMessage, transfer error malformedMessage)` |",
+   "| `deciding`, `waitingForSender`, `resuming`, `receiving`, `paused` | `error` with this `transferIdentifier` | `endTransfer` without a message (6.2 rule 2): cancelled for code `cancelled`, otherwise failed with the code |",
+   "| `deciding`, `waitingForSender`, `resuming`, `receiving`, `paused` | `sessionClosed` of the control session | `emitTrace` `sessionClosed`; in `resuming`, `receiving` and `paused` also `loseControl`; in `waitingForSender`, `startRetention` |",
+   "| `waitingForSender` | `sessionOpened` 0 | `stopRetention` when it runs; an older control session gets `closeSession` (`abort`, `superseded`) |",
+   "| `resuming`, `receiving`, `paused` | `sessionOpened` 0 | Newest wins (7.3 step 7): `closeSession` (`abort`, `superseded`) for each older session of the transfer, `closeBatch` for each stream → `waitingForSender`, without retention: a session is open |",
+   "| `waitingForSender` | `transferOffer` again | `sendControlMessage` the stored decision; then `sendControlMessage` `transferPause` with the newest own reason when an own pause is in force, because a pause that started without a session was never sent. → `paused` when a pause of either side is in force, otherwise `receiving` |",
+   "| `waitingForSender` | `entryRestart` on the newly bound session, before its `transferResumeRequest` | With a count above the entry's: `deletePartFiles` with the entry, `commitJournal` [`entryRestartApplied`], `emitTrace` `entryRestarted`; a pending request for the entry ends. Otherwise nothing (7.13 step 3) |",
+   "| `waitingForSender` | `transferResumeRequest` | The sender's pause reasons are cleared, because the sender sends them again after this request (7.3 step 6); `checkPartialEntries` with every entry without an outcome that has a verified chunk, unless a check is outstanding → `resuming` |",
+   "| `waitingForSender` | `timerFired` `retention` | `endTransfer(failed, transferExpired)` |",
+   "| `waitingForSender` | `timerFired` `retentionPersist` | `commitJournal` [`retentionConsumed`] with the total up to the input; `startTimer` `retentionPersist` (60,000) |",
+   "| any but terminal and `ending` | `stopping` | While retention time runs: `commitJournal` [`retentionConsumed`] with the total up to the input |",
+   "| `resuming` | `partialEntriesChecked` | `forgetLostEntries`; when `storageUnavailable` is in force and the latest `storageStateChanged` said available, `commitJournal` [`pauseChanged`] without it; the pending completion batch is dropped and `cancelTimer` `entryBatch`, because the pages report those outcomes; `sendControlMessage` `transferPause` with the newest own reason when an own pause is in force; the `resumeState` pages (7.3 step 9); `emitTrace` `transferResumed`; `sendControlMessage` `entryRestartRequest` for each pending request; `finishIfComplete`. → `paused` when a pause of either side is in force, otherwise `receiving` |",
+   "| `receiving`, `paused` | `sessionOpened` for stream n of 1 to 3 | n at or above the agreed maximum: `sendControlMessage` `error` `limitExceeded` without `transferIdentifier`, `closeSession` (`graceful`, `refused`) (7.3 step 11). Otherwise an older session of stream n gets `closeSession` (`abort`, `superseded`) and `closeBatch` n |",
+   "| `deciding`, `waitingForSender`, `resuming` | `sessionOpened` for stream 1 to 3 | `closeSession` (`abort`, `superseded`) |",
+   "| `deciding`, `waitingForSender`, `resuming` | `chunkStarted` | `closeSession` (`abort`, `protocolViolation`) for its session: no chunk comes before the decision or the last `resumeState` page |",
+   "| `receiving`, `paused` | `manifestBatch` | First index above the next expected: `endTransfer(failed, malformedMessage, transfer error malformedMessage)`. Entries below the next expected are dropped. File sizes past 2^53 - 1: `endTransfer(failed, limitExceeded, transfer error limitExceeded)`. A clipboard transfer past its offered totals or the limits of section 8: `endTransfer(cancelled, limitExceeded, transferCancel limitExceeded)` (7.11 step 6). Otherwise `commitJournal` [`manifestEntriesReceived`], `emitTrace` `manifestBatchReceived`, `createEntry` for each new entry; with `manifestComplete`, each chunk that waits for an entry that is not listed gets `closeSession` (`abort`, `protocolViolation`) for its session (section 5); then `finishIfComplete` |",
+   "| `waitingForSender`, `resuming`, `receiving`, `paused` | `entryCreated` | `created`, directory: `commitJournal` [`entryOutcomeRecorded` verified with its `savedRelativePath`], `emitTrace` `entryCompleted`, and after the commit `addCompletion`. `created`, file: each chunk waiting for it gets `setChunkDisposition` as for `chunkStarted`. `pathRejected` or `fileTooLargeForDestination`: `failEntry` with it; waiting chunks get `discard`. `insufficientStorage` or `storageUnavailable`: `addPause` with it; waiting chunks get `discard` |",
+   "| `receiving`, `paused` | `chunkStarted` | `setChunkDisposition`, the first that applies: `discard`, unacknowledged, while a storage pause is in force or the entry has a pending restart request; `discard`, acknowledged later, when the entry has an outcome; `wait` when the entry is not listed, or not created yet by this machine instance, in which case `createEntry` follows unless one is outstanding (`DestinationFileStore` opens a `.wdtpart` file that exists, so `createEntry` after a restart is safe); `compare` when the chunk is verified already; `write` |",
+   "| `receiving`, `paused` | `chunkVerified` | A `write` chunk: `emitTrace` `chunkVerified`; its failure counts are cleared; it joins stream n's open batch. A `compare` chunk, or a chunk of an entry with an outcome: it joins the batch. A chunk discarded unacknowledged: nothing. When the batch was empty: `startTimer` `acknowledgementBatch` n (250). When it now holds 16 MiB or more of chunk data, or 32 chunks: `closeBatch` n |",
+   "| `receiving`, `paused` | `chunkFailed` | `digestMismatch`: count + 1; at 1 and 2, `sendControlMessage` `chunkRejection` `digestMismatch` on its session and `emitTrace` `chunkRejected`; at 3, `failEntry(entry, digestMismatch)`, then the chunk joins its stream's open batch as a chunk of an entry with an outcome, with its length derived from the manifest (section 5), and the batch rules of `chunkVerified` follow: `startTimer` `acknowledgementBatch` n (250) when the batch was empty, `closeBatch` n when it now holds 16 MiB or more of chunk data, or 32 chunks. `writeFailed`: count + 1; at 1 and 2, as before with `writeFailed`; at 3, `addPause(storageUnavailable)` (7.6 step 5). `insufficientStorage`, `storageUnavailable`: `addPause` with it. `differsFromVerified`: `commitJournal` [`entryRestartRequested` `sourceChanged`], `sendControlMessage` `entryRestartRequest` (7.5 step 2) |",
+   "| `deciding`, `waitingForSender`, `resuming`, `receiving`, `paused`, `ending` | `filesFlushed`, `journalCommitted` | `flushed` or `committed`: the continuation of the procedure that issued it (`decide`, `closeBatch`, `failEntry`, publishing, `stopRetention`, `endTransfer`). Other results: in `ending`, `insufficientStorage` or `storageUnavailable` gives `startTimer` `freeSpaceCheck` (10,000) while fewer than 90 retries of this commit have failed (section 8), and the receiver announces nothing until a retry commits; after the 90th failed retry, and for `failed`, `endTransfer` completes as after `committed`, which announces an unrecorded outcome (7.5 step 9); for a batch, as `closeBatch` says; for any other commit in `waitingForSender`, `resuming`, `receiving` or `paused`, `insufficientStorage` or `storageUnavailable` gives `addPause` with it, the commit's records are committed again with a new `commitJournal` when that pause lifts, and its continuation waits for that commit; every other case, `deciding` included, gives `endTransfer(failed, internalError, transfer error internalError)` |",
+   "| `receiving`, `paused` | `timerFired` `acknowledgementBatch` n | `closeBatch` n |",
+   "| `receiving`, `paused` | `entryEndBatch` | For the entries without an outcome or a recorded end: a `sizeBytes` other than the manifest's, after restarts: `endTransfer(failed, malformedMessage, transfer error malformedMessage)`. Otherwise `commitJournal` [`entryEndRecorded`, one per entry], `emitTrace` `entryEnded` for each, and `computeEntryDigest` for those with all chunks verified |",
+   "| `waitingForSender`, `resuming`, `receiving`, `paused` | `entryDigestComputed` | Equal to the recorded end: `publishEntry`. Different, the first time for the entry: `commitJournal` [`entryRestartRequested` `entryDigestMismatch`], `sendControlMessage` `entryRestartRequest` (7.2 step 4). Different again: `failEntry(entry, entryDigestMismatch)` |",
+   "| `waitingForSender`, `resuming`, `receiving`, `paused` | `entryPublished` | With a path: `commitJournal` [`entryOutcomeRecorded` verified], `emitTrace` `entryCompleted`, and after the commit `addCompletion`. `insufficientStorage` or `storageUnavailable`: `addPause` with it; the entry is published again when the pause lifts. Another code: `failEntry` with it |",
+   "| `receiving`, `paused` | `timerFired` `entryBatch` | `sendControlMessage` `entryCompletionBatch` with up to 64 pending entries; `startTimer` `entryBatch` (250) when more remain; `finishIfComplete` |",
+   "| `receiving`, `paused` | `entryUnavailable` | `emitTrace` `entryUnavailable`, `failEntry` with its reason |",
+   "| `resuming`, `receiving`, `paused` | `transferPause` from the sender | `commitJournal` [`pauseChanged`], `emitTrace` `transferPaused` (`sender`, its reason); in `receiving` and `paused`, `closeBatch` for each stream when no pause was in force before, → `paused`; `resuming` keeps its state |",
+   "| `resuming`, `paused` | `transferContinue` from the sender | When the sender's pause is in force: `commitJournal` [`pauseChanged`], `emitTrace` `transferContinued` (`sender`); in `paused` with no pause left → `receiving` |",
+   "| `waitingForSender`, `resuming`, `receiving`, `paused` | `userCommand` `pause` | When the user's pause is not in force: `addPause(userRequested)`. Otherwise no output |",
+   "| `waitingForSender`, `resuming`, `paused` | `userCommand` `continue` | When the user's pause is in force: `removePause(userRequested)`. Otherwise no output |",
+   "| `waitingForSender`, `resuming`, `paused` | `timerFired` `freeSpaceCheck` | `checkFreeSpace` |",
+   "| `ending` | `timerFired` `freeSpaceCheck`, after a commit of `transferEnded` that failed for storage | `commitJournal` [`transferEnded`] again; a timer left from an earlier storage pause gives nothing |",
+   "| `ending` | `userCommand` `cancel` while a commit of `transferEnded` waits for its retry | `cancelTimer` `freeSpaceCheck`; `endTransfer` completes as after `committed`, with the outcome it was ending, not a cancel: the commit is what failed, not the transfer |",
+   "| `waitingForSender`, `resuming`, `paused` | `freeSpaceChecked` | `emitTrace` `storageChecked`. When `availableBytes` is at least `bytesStillToAllocate` + 128 MiB: `removePause(insufficientStorage)`; otherwise `startTimer` `freeSpaceCheck` (10,000) |",
+   "| `waitingForSender`, `resuming`, `receiving`, `paused` | `storageStateChanged` | The latest value is kept. `available` false: `addPause(storageUnavailable)`. True while `storageUnavailable` is in force, outside `resuming` (whose check serves it): `checkPartialEntries` with every entry without an outcome that has a verified chunk, unless a check is outstanding |",
+   "| `waitingForSender`, `paused` | `partialEntriesChecked` after storage returned | No entry lost: `removePause(storageUnavailable)`. Otherwise `forgetLostEntries` and `commitJournal` [`pauseChanged`] without `storageUnavailable` and without `transferContinue`; in `paused` then `closeSession` (`abort`, `superseded`) for the control session and `loseControl`, so the sender resumes and `resumeState` reports the actual state (7.6 step 4) |",
+   "| `waitingForSender`, `resuming`, `receiving`, `paused` | `userCommand` `cancel` | `endTransfer(cancelled, its reason, transferCancel)`; the `transferCancel` is sent only when a control session is open (7.5 step 7) |",
+   "| `receiving`, `paused` | `sessionClosed` of stream n of 1 to 3 | `emitTrace` `sessionClosed`, `closeBatch` n |",
+   "| `receiving`, `paused` | `transferOffer` again | `sendControlMessage` the stored decision |",
+   "| `deciding`, `resuming`, `receiving`, `paused` | `entryRestart` | `error` `unexpectedMessage` (7.13 step 3) |",
+   "| `resuming`, `receiving`, `paused` | `transferResumeRequest` on a session that has already sent one | `error` `unexpectedMessage` |",
+   "| any but terminal and `ending` | `networkChanged` | `emitTrace` `networkChanged` |"
+  ],
+  "rows": [
+   {
+    "sourceRow": 1,
+    "states": [
+     "none"
+    ],
+    "inputs": [
+     "started"
+    ],
+    "guard": "without records",
+    "actions": [
+     "commitJournal:offerReceived",
+     "emitTrace:offerReceived"
+    ],
+    "branches": [
+     {
+      "guard": "totalBytesEstimate is present",
+      "actions": [
+       "checkFreeSpace"
+      ],
+      "next": "deciding"
+     },
+     {
+      "guard": "automaticAccept is true and clipboardContentKind is none",
+      "actions": [
+       "decide:accepted"
+      ],
+      "next": "deciding"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [
+       "requestDecision"
+      ],
+      "next": "deciding"
+     }
+    ]
+   },
+   {
+    "sourceRow": 2,
+    "states": [
+     "none"
+    ],
+    "inputs": [
+     "started"
+    ],
+    "guard": "with records",
+    "actions": [
+     "memory:restoreFromRecords"
+    ],
+    "branches": [
+     {
+      "guard": "the manifest is complete and every entry has a committed outcome",
+      "actions": [
+       "endTransfer:completed"
+      ],
+      "next": "ending"
+     },
+     {
+      "guard": "a clipboard transfer",
+      "actions": [
+       "endTransfer:failed"
+      ],
+      "next": "ending"
+     },
+     {
+      "guard": "no decision yet",
+      "actions": [
+       "checkFreeSpace?",
+       "decide:accepted?",
+       "requestDecision?"
+      ],
+      "next": "deciding"
+     },
+     {
+      "guard": "retention time used up",
+      "actions": [
+       "endTransfer:failed"
+      ],
+      "next": "ending"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [
+       "startRetention"
+      ],
+      "next": "waitingForSender"
+     }
+    ]
+   },
+   {
+    "sourceRow": 3,
+    "states": [
+     "deciding"
+    ],
+    "inputs": [
+     "freeSpaceChecked"
+    ],
+    "branches": [
+     {
+      "guard": "below totalBytesEstimate + 128 MiB",
+      "actions": [
+       "decide:insufficientStorage"
+      ],
+      "next": "deciding"
+     },
+     {
+      "guard": "automaticAccept is true and clipboardContentKind is none",
+      "actions": [
+       "decide:accepted"
+      ],
+      "next": "deciding"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [
+       "requestDecision"
+      ],
+      "next": "deciding"
+     }
+    ]
+   },
+   {
+    "sourceRow": 4,
+    "states": [
+     "deciding"
+    ],
+    "inputs": [
+     "decisionMade"
+    ],
+    "guard": "after requestDecision",
+    "actions": [
+     "decide"
+    ],
+    "next": "deciding"
+   },
+   {
+    "sourceRow": 5,
+    "states": [
+     "deciding"
+    ],
+    "inputs": [
+     "userCommand.cancel"
+    ],
+    "actions": [
+     "decide:declined"
+    ],
+    "next": "deciding"
+   },
+   {
+    "sourceRow": 6,
+    "states": [
+     "deciding"
+    ],
+    "inputs": [
+     "sessionOpened.control"
+    ],
+    "actions": [
+     "closeSession:abort/superseded?"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 7,
+    "states": [
+     "deciding"
+    ],
+    "inputs": [
+     "transferOffer"
+    ],
+    "guard": "again",
+    "branches": [
+     {
+      "guard": "always",
+      "actions": [],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 8,
+    "states": [
+     "deciding",
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "transferCancel"
+    ],
+    "guard": "from the sender",
+    "actions": [
+     "endTransfer:cancelled"
+    ],
+    "next": "ending"
+   },
+   {
+    "sourceRow": 9,
+    "states": [
+     "deciding",
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "malformedMessageReceived"
+    ],
+    "actions": [
+     "endTransfer:failed"
+    ],
+    "next": "ending"
+   },
+   {
+    "sourceRow": 10,
+    "states": [
+     "deciding",
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "error"
+    ],
+    "actions": [
+     "endTransfer"
+    ],
+    "next": "ending"
+   },
+   {
+    "sourceRow": 11,
+    "states": [
+     "deciding",
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "sessionClosed.control"
+    ],
+    "actions": [
+     "emitTrace:sessionClosed"
+    ],
+    "branches": [
+     {
+      "guard": "in resuming, receiving or paused",
+      "actions": [
+       "loseControl"
+      ],
+      "next": "waitingForSender"
+     },
+     {
+      "guard": "in waitingForSender",
+      "actions": [
+       "startRetention"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "in deciding",
+      "actions": [],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 12,
+    "states": [
+     "waitingForSender"
+    ],
+    "inputs": [
+     "sessionOpened.control"
+    ],
+    "actions": [
+     "stopRetention?",
+     "closeSession:abort/superseded?"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 13,
+    "states": [
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "sessionOpened.control"
+    ],
+    "actions": [
+     "closeSession:abort/superseded*",
+     "closeBatch*"
+    ],
+    "next": "waitingForSender"
+   },
+   {
+    "sourceRow": 14,
+    "states": [
+     "waitingForSender"
+    ],
+    "inputs": [
+     "transferOffer"
+    ],
+    "guard": "again",
+    "actions": [
+     "sendControlMessage:transferDecision",
+     "sendControlMessage:transferPause?"
+    ],
+    "branches": [
+     {
+      "guard": "a pause of either side is in force",
+      "actions": [],
+      "next": "paused"
+     },
+     {
+      "guard": "no pause is in force",
+      "actions": [],
+      "next": "receiving"
+     }
+    ]
+   },
+   {
+    "sourceRow": 15,
+    "states": [
+     "waitingForSender"
+    ],
+    "inputs": [
+     "entryRestart"
+    ],
+    "guard": "on the newly bound session, before its transferResumeRequest",
+    "branches": [
+     {
+      "guard": "a count above the entry's",
+      "actions": [
+       "deletePartFiles",
+       "commitJournal:entryRestartApplied",
+       "emitTrace:entryRestarted"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 16,
+    "states": [
+     "waitingForSender"
+    ],
+    "inputs": [
+     "transferResumeRequest"
+    ],
+    "actions": [
+     "memory:clearSenderPause",
+     "checkPartialEntries"
+    ],
+    "next": "resuming"
+   },
+   {
+    "sourceRow": 17,
+    "states": [
+     "waitingForSender"
+    ],
+    "inputs": [
+     "timerFired.retention"
+    ],
+    "actions": [
+     "endTransfer:failed"
+    ],
+    "next": "ending"
+   },
+   {
+    "sourceRow": 18,
+    "states": [
+     "waitingForSender"
+    ],
+    "inputs": [
+     "timerFired.retentionPersist"
+    ],
+    "actions": [
+     "commitJournal:retentionConsumed",
+     "startTimer:retentionPersist"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 19,
+    "states": [
+     "deciding",
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "stopping"
+    ],
+    "branches": [
+     {
+      "guard": "retention time runs",
+      "actions": [
+       "commitJournal:retentionConsumed"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 20,
+    "states": [
+     "resuming"
+    ],
+    "inputs": [
+     "partialEntriesChecked"
+    ],
+    "actions": [
+     "forgetLostEntries",
+     "commitJournal:pauseChanged?",
+     "cancelTimer:entryBatch",
+     "sendControlMessage:transferPause?",
+     "sendControlMessage:resumeState+",
+     "emitTrace:transferResumed",
+     "sendControlMessage:entryRestartRequest*",
+     "finishIfComplete"
+    ],
+    "branches": [
+     {
+      "guard": "a pause of either side is in force",
+      "actions": [],
+      "next": [
+       "paused",
+       "ending"
+      ]
+     },
+     {
+      "guard": "no pause is in force",
+      "actions": [],
+      "next": [
+       "receiving",
+       "ending"
+      ]
+     }
+    ]
+   },
+   {
+    "sourceRow": 21,
+    "states": [
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "sessionOpened.data"
+    ],
+    "branches": [
+     {
+      "guard": "n at or above the agreed maximum",
+      "actions": [
+       "sendControlMessage:error",
+       "closeSession:graceful/refused"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [
+       "closeSession:abort/superseded?",
+       "closeBatch?"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 22,
+    "states": [
+     "deciding",
+     "waitingForSender",
+     "resuming"
+    ],
+    "inputs": [
+     "sessionOpened.data"
+    ],
+    "actions": [
+     "closeSession:abort/superseded"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 23,
+    "states": [
+     "deciding",
+     "waitingForSender",
+     "resuming"
+    ],
+    "inputs": [
+     "chunkStarted"
+    ],
+    "actions": [
+     "closeSession:abort/protocolViolation"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 24,
+    "states": [
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "manifestBatch"
+    ],
+    "branches": [
+     {
+      "guard": "the first index is above the next expected",
+      "actions": [
+       "endTransfer:failed"
+      ],
+      "next": "ending"
+     },
+     {
+      "guard": "the file sizes pass 2^53 - 1",
+      "actions": [
+       "endTransfer:failed"
+      ],
+      "next": "ending"
+     },
+     {
+      "guard": "a clipboard transfer passes its offered totals or the limits of section 8",
+      "actions": [
+       "endTransfer:cancelled"
+      ],
+      "next": "ending"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [
+       "commitJournal:manifestEntriesReceived",
+       "emitTrace:manifestBatchReceived",
+       "createEntry*",
+       "closeSession:abort/protocolViolation*",
+       "finishIfComplete"
+      ],
+      "next": [
+       "same",
+       "ending"
+      ]
+     }
+    ]
+   },
+   {
+    "sourceRow": 25,
+    "states": [
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "entryCreated"
+    ],
+    "branches": [
+     {
+      "guard": "created, a directory",
+      "actions": [
+       "commitJournal:entryOutcomeRecorded",
+       "emitTrace:entryCompleted",
+       "addCompletion"
+      ],
+      "next": [
+       "same",
+       "ending"
+      ]
+     },
+     {
+      "guard": "created, a file",
+      "actions": [
+       "setChunkDisposition*"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "pathRejected or fileTooLargeForDestination",
+      "actions": [
+       "failEntry",
+       "setChunkDisposition*"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "insufficientStorage or storageUnavailable",
+      "actions": [
+       "addPause",
+       "setChunkDisposition*"
+      ],
+      "next": [
+       "same",
+       "paused"
+      ]
+     }
+    ]
+   },
+   {
+    "sourceRow": 26,
+    "states": [
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "chunkStarted"
+    ],
+    "actions": [
+     "setChunkDisposition",
+     "createEntry?"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 27,
+    "states": [
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "chunkVerified"
+    ],
+    "actions": [
+     "emitTrace:chunkVerified?",
+     "startTimer:acknowledgementBatch?",
+     "closeBatch?"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 28,
+    "states": [
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "chunkFailed"
+    ],
+    "branches": [
+     {
+      "guard": "digestMismatch, count 1 or 2",
+      "actions": [
+       "sendControlMessage:chunkRejection",
+       "emitTrace:chunkRejected"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "digestMismatch, count 3",
+      "actions": [
+       "failEntry",
+       "memory:chunkJoinsBatch",
+       "startTimer:acknowledgementBatch?",
+       "closeBatch?"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "writeFailed, count 1 or 2",
+      "actions": [
+       "sendControlMessage:chunkRejection",
+       "emitTrace:chunkRejected"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "writeFailed, count 3",
+      "actions": [
+       "addPause"
+      ],
+      "next": [
+       "same",
+       "paused"
+      ]
+     },
+     {
+      "guard": "insufficientStorage or storageUnavailable",
+      "actions": [
+       "addPause"
+      ],
+      "next": [
+       "same",
+       "paused"
+      ]
+     },
+     {
+      "guard": "differsFromVerified",
+      "actions": [
+       "commitJournal:entryRestartRequested",
+       "sendControlMessage:entryRestartRequest"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 29,
+    "states": [
+     "deciding",
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused",
+     "ending"
+    ],
+    "inputs": [
+     "filesFlushed.flushed",
+     "journalCommitted.committed"
+    ],
+    "actions": [
+     "emitTrace:journalCommitted?",
+     "continueIssuer"
+    ],
+    "next": "*",
+    "note": "emitTrace journalCommitted comes first for a committed commit (7.14 Order)"
+   },
+   {
+    "sourceRow": 29,
+    "states": [
+     "deciding",
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused",
+     "ending"
+    ],
+    "inputs": [
+     "filesFlushed.other",
+     "journalCommitted.other"
+    ],
+    "branches": [
+     {
+      "guard": "in ending, insufficientStorage or storageUnavailable, fewer than 90 retries failed",
+      "actions": [
+       "startTimer:freeSpaceCheck"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "in ending, after the 90th failed retry or for failed",
+      "actions": [
+       "continueIssuer"
+      ],
+      "next": [
+       "completed",
+       "cancelled",
+       "failed"
+      ]
+     },
+     {
+      "guard": "a batch, as closeBatch says",
+      "actions": [
+       "sendControlMessage:chunkRejection*",
+       "addPause?"
+      ],
+      "next": [
+       "same",
+       "paused"
+      ]
+     },
+     {
+      "guard": "any other commit in waitingForSender, resuming, receiving or paused with insufficientStorage or storageUnavailable",
+      "actions": [
+       "addPause"
+      ],
+      "next": [
+       "same",
+       "paused"
+      ]
+     },
+     {
+      "guard": "every other case, deciding included",
+      "actions": [
+       "endTransfer:failed"
+      ],
+      "next": "ending"
+     }
+    ]
+   },
+   {
+    "sourceRow": 30,
+    "states": [
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "timerFired.acknowledgementBatch"
+    ],
+    "actions": [
+     "closeBatch"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 31,
+    "states": [
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "entryEndBatch"
+    ],
+    "branches": [
+     {
+      "guard": "a sizeBytes other than the manifest's, after restarts",
+      "actions": [
+       "endTransfer:failed"
+      ],
+      "next": "ending"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [
+       "commitJournal:entryEndRecorded",
+       "emitTrace:entryEnded*",
+       "computeEntryDigest*"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 32,
+    "states": [
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "entryDigestComputed"
+    ],
+    "branches": [
+     {
+      "guard": "equal to the recorded end",
+      "actions": [
+       "publishEntry"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "different, the first time for the entry",
+      "actions": [
+       "commitJournal:entryRestartRequested",
+       "sendControlMessage:entryRestartRequest"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "different again",
+      "actions": [
+       "failEntry"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 33,
+    "states": [
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "entryPublished"
+    ],
+    "branches": [
+     {
+      "guard": "with a path",
+      "actions": [
+       "commitJournal:entryOutcomeRecorded",
+       "emitTrace:entryCompleted",
+       "addCompletion"
+      ],
+      "next": [
+       "same",
+       "ending"
+      ]
+     },
+     {
+      "guard": "insufficientStorage or storageUnavailable",
+      "actions": [
+       "addPause"
+      ],
+      "next": [
+       "same",
+       "paused"
+      ]
+     },
+     {
+      "guard": "another code",
+      "actions": [
+       "failEntry"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 34,
+    "states": [
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "timerFired.entryBatch"
+    ],
+    "actions": [
+     "sendControlMessage:entryCompletionBatch",
+     "startTimer:entryBatch?",
+     "finishIfComplete"
+    ],
+    "next": [
+     "same",
+     "ending"
+    ]
+   },
+   {
+    "sourceRow": 35,
+    "states": [
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "entryUnavailable"
+    ],
+    "actions": [
+     "emitTrace:entryUnavailable",
+     "failEntry"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 36,
+    "states": [
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "transferPause"
+    ],
+    "guard": "from the sender",
+    "actions": [
+     "commitJournal:pauseChanged",
+     "emitTrace:transferPaused"
+    ],
+    "branches": [
+     {
+      "guard": "in resuming",
+      "actions": [],
+      "next": "same"
+     },
+     {
+      "guard": "in receiving or paused",
+      "actions": [
+       "closeBatch*"
+      ],
+      "next": "paused"
+     }
+    ]
+   },
+   {
+    "sourceRow": 37,
+    "states": [
+     "resuming",
+     "paused"
+    ],
+    "inputs": [
+     "transferContinue"
+    ],
+    "guard": "from the sender",
+    "branches": [
+     {
+      "guard": "the sender's pause is in force",
+      "actions": [
+       "commitJournal:pauseChanged",
+       "emitTrace:transferContinued"
+      ],
+      "next": [
+       "same",
+       "receiving"
+      ]
+     },
+     {
+      "guard": "the sender's pause is not in force",
+      "actions": [],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 38,
+    "states": [
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "userCommand.pause"
+    ],
+    "branches": [
+     {
+      "guard": "the user pause is not in force",
+      "actions": [
+       "addPause:userRequested"
+      ],
+      "next": [
+       "same",
+       "paused"
+      ]
+     },
+     {
+      "guard": "the user pause is in force",
+      "actions": [],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 39,
+    "states": [
+     "waitingForSender",
+     "resuming",
+     "paused"
+    ],
+    "inputs": [
+     "userCommand.continue"
+    ],
+    "branches": [
+     {
+      "guard": "the user pause is in force",
+      "actions": [
+       "removePause:userRequested"
+      ],
+      "next": [
+       "same",
+       "receiving"
+      ]
+     },
+     {
+      "guard": "the user pause is not in force",
+      "actions": [],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 40,
+    "states": [
+     "waitingForSender",
+     "resuming",
+     "paused"
+    ],
+    "inputs": [
+     "timerFired.freeSpaceCheck"
+    ],
+    "actions": [
+     "checkFreeSpace"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 41,
+    "states": [
+     "ending"
+    ],
+    "inputs": [
+     "timerFired.freeSpaceCheck"
+    ],
+    "guard": "after a commit of transferEnded that failed for storage",
+    "actions": [
+     "commitJournal:transferEnded"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 42,
+    "states": [
+     "ending"
+    ],
+    "inputs": [
+     "userCommand.cancel"
+    ],
+    "guard": "while a commit of transferEnded waits for its retry",
+    "actions": [
+     "cancelTimer:freeSpaceCheck",
+     "continueIssuer"
+    ],
+    "next": [
+     "completed",
+     "cancelled",
+     "failed"
+    ]
+   },
+   {
+    "sourceRow": 43,
+    "states": [
+     "waitingForSender",
+     "resuming",
+     "paused"
+    ],
+    "inputs": [
+     "freeSpaceChecked"
+    ],
+    "actions": [
+     "emitTrace:storageChecked"
+    ],
+    "branches": [
+     {
+      "guard": "availableBytes is at least bytesStillToAllocate + 128 MiB",
+      "actions": [
+       "removePause:insufficientStorage"
+      ],
+      "next": [
+       "same",
+       "receiving"
+      ]
+     },
+     {
+      "guard": "otherwise",
+      "actions": [
+       "startTimer:freeSpaceCheck"
+      ],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 44,
+    "states": [
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "storageStateChanged"
+    ],
+    "branches": [
+     {
+      "guard": "available is false",
+      "actions": [
+       "addPause:storageUnavailable"
+      ],
+      "next": [
+       "same",
+       "paused"
+      ]
+     },
+     {
+      "guard": "available is true while storageUnavailable is in force, outside resuming",
+      "actions": [
+       "checkPartialEntries"
+      ],
+      "next": "same"
+     },
+     {
+      "guard": "otherwise",
+      "actions": [],
+      "next": "same"
+     }
+    ]
+   },
+   {
+    "sourceRow": 45,
+    "states": [
+     "waitingForSender",
+     "paused"
+    ],
+    "inputs": [
+     "partialEntriesChecked"
+    ],
+    "guard": "after storage returned",
+    "branches": [
+     {
+      "guard": "no entry lost progress",
+      "actions": [
+       "removePause:storageUnavailable"
+      ],
+      "next": [
+       "same",
+       "receiving"
+      ]
+     },
+     {
+      "guard": "some entry lost progress",
+      "actions": [
+       "forgetLostEntries",
+       "commitJournal:pauseChanged",
+       "closeSession:abort/superseded?",
+       "loseControl?"
+      ],
+      "next": [
+       "same",
+       "waitingForSender"
+      ]
+     }
+    ]
+   },
+   {
+    "sourceRow": 46,
+    "states": [
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "userCommand.cancel"
+    ],
+    "actions": [
+     "endTransfer:cancelled"
+    ],
+    "next": "ending"
+   },
+   {
+    "sourceRow": 47,
+    "states": [
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "sessionClosed.data"
+    ],
+    "actions": [
+     "emitTrace:sessionClosed",
+     "closeBatch"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 48,
+    "states": [
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "transferOffer"
+    ],
+    "guard": "again",
+    "actions": [
+     "sendControlMessage:transferDecision"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 49,
+    "states": [
+     "deciding",
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "entryRestart"
+    ],
+    "actions": [
+     "sendControlMessage:error"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 50,
+    "states": [
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "transferResumeRequest"
+    ],
+    "guard": "on a session that has already sent one",
+    "actions": [
+     "sendControlMessage:error"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 51,
+    "states": [
+     "deciding",
+     "waitingForSender",
+     "resuming",
+     "receiving",
+     "paused"
+    ],
+    "inputs": [
+     "networkChanged"
+    ],
+    "actions": [
+     "emitTrace:networkChanged"
+    ],
+    "next": "same"
+   },
+   {
+    "sourceRow": 0,
+    "states": [
+     "completed",
+     "cancelled",
+     "failed"
+    ],
+    "inputs": [
+     "*"
+    ],
+    "guard": "terminal: every input is ignored",
+    "next": "same"
+   },
+   {
+    "sourceRow": -1,
+    "states": [
+     "deciding"
+    ],
+    "inputs": [
+     "manifestBatch",
+     "entryEndBatch",
+     "entryUnavailable",
+     "transferPause",
+     "transferContinue",
+     "transferResumeRequest"
+    ],
+    "guard": "Default rule exception",
+    "actions": [
+     "sendControlMessage:error"
+    ],
+    "next": "same"
+   }
+  ],
+  "ignoredPairs": [
+   {
+    "states": [
+     "deciding"
+    ],
+    "inputs": [
+     "userCommand.pause",
+     "userCommand.continue",
+     "timerFired.acknowledgementBatch",
+     "timerFired.entryBatch",
+     "timerFired.freeSpaceCheck",
+     "timerFired.retention",
+     "timerFired.retentionPersist",
+     "sessionClosed.data",
+     "chunkVerified",
+     "chunkFailed",
+     "entryCreated",
+     "entryPublished",
+     "entryDigestComputed",
+     "partialEntriesChecked",
+     "storageStateChanged"
+    ],
+    "reason": "ignoredByDefault"
+   },
+   {
+    "states": [
+     "waitingForSender"
+    ],
+    "inputs": [
+     "decisionMade",
+     "timerFired.acknowledgementBatch",
+     "timerFired.entryBatch",
+     "sessionClosed.data",
+     "chunkVerified",
+     "chunkFailed",
+     "manifestBatch",
+     "entryEndBatch",
+     "entryUnavailable",
+     "transferPause",
+     "transferContinue"
+    ],
+    "reason": "ignoredByDefault"
+   },
+   {
+    "states": [
+     "resuming"
+    ],
+    "inputs": [
+     "decisionMade",
+     "timerFired.acknowledgementBatch",
+     "timerFired.entryBatch",
+     "timerFired.retention",
+     "timerFired.retentionPersist",
+     "sessionClosed.data",
+     "chunkVerified",
+     "chunkFailed",
+     "transferOffer",
+     "manifestBatch",
+     "entryEndBatch",
+     "entryUnavailable"
+    ],
+    "reason": "ignoredByDefault"
+   },
+   {
+    "states": [
+     "receiving"
+    ],
+    "inputs": [
+     "userCommand.continue",
+     "decisionMade",
+     "timerFired.freeSpaceCheck",
+     "timerFired.retention",
+     "timerFired.retentionPersist",
+     "freeSpaceChecked",
+     "partialEntriesChecked",
+     "transferContinue"
+    ],
+    "reason": "ignoredByDefault"
+   },
+   {
+    "states": [
+     "paused"
+    ],
+    "inputs": [
+     "decisionMade",
+     "timerFired.retention",
+     "timerFired.retentionPersist"
+    ],
+    "reason": "ignoredByDefault"
+   },
+   {
+    "states": [
+     "ending"
+    ],
+    "inputs": [
+     "stopping",
+     "userCommand.pause",
+     "userCommand.continue",
+     "decisionMade",
+     "timerFired.acknowledgementBatch",
+     "timerFired.entryBatch",
+     "timerFired.retention",
+     "timerFired.retentionPersist",
+     "sessionOpened.control",
+     "sessionOpened.data",
+     "sessionClosed.control",
+     "sessionClosed.data",
+     "networkChanged",
+     "malformedMessageReceived",
+     "chunkStarted",
+     "chunkVerified",
+     "chunkFailed",
+     "entryCreated",
+     "entryPublished",
+     "entryDigestComputed",
+     "freeSpaceChecked",
+     "partialEntriesChecked",
+     "storageStateChanged",
+     "transferOffer",
+     "manifestBatch",
+     "entryEndBatch",
+     "entryRestart",
+     "entryUnavailable",
+     "transferPause",
+     "transferContinue",
+     "transferResumeRequest",
+     "transferCancel",
+     "error"
+    ],
+    "reason": "ignoredByDefault"
+   }
+  ],
+  "defaultExceptions": {
+   "state": "deciding",
+   "messages": [
+    "manifestBatch",
+    "entryEndBatch",
+    "entryUnavailable",
+    "transferPause",
+    "transferContinue",
+    "transferResumeRequest"
+   ]
+  }
+ }
+}

@@ -120,6 +120,6 @@
   "chunkBytes": 8388608,
   "dataGeneratorDescription": "byte at file offset o is the exclusive or of the eight bytes of o as a 64-bit unsigned integer",
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, WP-1.2b",
+  "protocolRevision": "2026-12-22, WP-1.2c",
   "vectorSet": "chunkDigests"
 }

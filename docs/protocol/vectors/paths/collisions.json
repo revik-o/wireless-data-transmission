@@ -934,6 +934,6 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, WP-1.2b",
+  "protocolRevision": "2026-12-22, WP-1.2c",
   "vectorSet": "nameCollisions"
 }

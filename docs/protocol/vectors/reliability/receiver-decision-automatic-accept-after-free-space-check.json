@@ -1,0 +1,177 @@
+{
+  "configuration": {
+    "automaticAccept": true,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "pairing",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "A paired sender with automatic accept: the free space check comes first, then the decision without asking",
+  "protocolRevision": "2026-12-22, WP-1.2c",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "offerReceived",
+              "offer": {
+                "clipboardContentKind": "none",
+                "itemCount": 2,
+                "items": [
+                  {
+                    "displayName": "a.jpg",
+                    "itemIndex": 0,
+                    "itemKind": "file",
+                    "sizeBytes": 2048
+                  },
+                  {
+                    "displayName": "b.jpg",
+                    "itemIndex": 1,
+                    "itemKind": "file",
+                    "sizeBytes": 4096
+                  }
+                ],
+                "manifestStreaming": false,
+                "sentAtEpochMilliseconds": 1766400000000,
+                "title": "Holiday photos",
+                "totalBytesEstimate": 6144,
+                "totalEntryCountEstimate": 2,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "type": "transferOffer"
+              }
+            }
+          ]
+        },
+        {
+          "event": "offerReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "offer": {
+          "clipboardContentKind": "none",
+          "itemCount": 2,
+          "items": [
+            {
+              "displayName": "a.jpg",
+              "itemIndex": 0,
+              "itemKind": "file",
+              "sizeBytes": 2048
+            },
+            {
+              "displayName": "b.jpg",
+              "itemIndex": 1,
+              "itemKind": "file",
+              "sizeBytes": 4096
+            }
+          ],
+          "manifestStreaming": false,
+          "sentAtEpochMilliseconds": 1766400000000,
+          "title": "Holiday photos",
+          "totalBytesEstimate": 6144,
+          "totalEntryCountEstimate": 2,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferOffer"
+        },
+        "records": [],
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 2,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": {
+                "decision": "accepted",
+                "maximumParallelStreams": 4,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "trustSender": false,
+                "type": "transferDecision"
+              },
+              "kind": "decisionSent"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "availableBytes": 1000000000000,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 1002,
+        "uptimeMilliseconds": 501002
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1003,
+        "result": "committed",
+        "uptimeMilliseconds": 501003
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "decision": "accepted",
+            "maximumParallelStreams": 4,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "trustSender": false,
+            "type": "transferDecision"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "decision": "accepted",
+          "event": "decisionSent",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 2,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1004,
+        "result": "committed",
+        "uptimeMilliseconds": 501004
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:1",
+    "receiver:3",
+    "receiver:29"
+  ],
+  "vectorSet": "reliability"
+}

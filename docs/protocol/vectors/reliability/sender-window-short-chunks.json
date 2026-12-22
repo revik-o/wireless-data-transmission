@@ -1,0 +1,3778 @@
+{
+  "configuration": {
+    "maximumParallelStreams": 4,
+    "timedWindowMilliseconds": 900000,
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "A stream holds at most 64 unacknowledged chunks: 64 one-byte files start, the 65th waits for an acknowledgement",
+  "protocolRevision": "2026-12-22, WP-1.2c",
+  "role": "sender",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "offerSent",
+              "offer": {
+                "clipboardContentKind": "none",
+                "itemCount": 2,
+                "items": [
+                  {
+                    "displayName": "a.jpg",
+                    "itemIndex": 0,
+                    "itemKind": "file",
+                    "sizeBytes": 2048
+                  },
+                  {
+                    "displayName": "b.jpg",
+                    "itemIndex": 1,
+                    "itemKind": "file",
+                    "sizeBytes": 4096
+                  }
+                ],
+                "manifestStreaming": false,
+                "sentAtEpochMilliseconds": 1766400000000,
+                "title": "Holiday photos",
+                "totalBytesEstimate": 6144,
+                "totalEntryCountEstimate": 2,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "type": "transferOffer"
+              }
+            }
+          ]
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 900000,
+          "kind": "startTimer",
+          "timerName": "timedWindow"
+        },
+        {
+          "kind": "openSession",
+          "streamIndex": 0
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "offer": {
+          "clipboardContentKind": "none",
+          "itemCount": 2,
+          "items": [
+            {
+              "displayName": "a.jpg",
+              "itemIndex": 0,
+              "itemKind": "file",
+              "sizeBytes": 2048
+            },
+            {
+              "displayName": "b.jpg",
+              "itemIndex": 1,
+              "itemKind": "file",
+              "sizeBytes": 4096
+            }
+          ],
+          "manifestStreaming": false,
+          "sentAtEpochMilliseconds": 1766400000000,
+          "title": "Holiday photos",
+          "totalBytesEstimate": 6144,
+          "totalEntryCountEstimate": 2,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferOffer"
+        },
+        "records": []
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "cancelTimer",
+          "timerName": "timedWindow"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "sessionStable"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "clipboardContentKind": "none",
+            "itemCount": 2,
+            "items": [
+              {
+                "displayName": "a.jpg",
+                "itemIndex": 0,
+                "itemKind": "file",
+                "sizeBytes": 2048
+              },
+              {
+                "displayName": "b.jpg",
+                "itemIndex": 1,
+                "itemKind": "file",
+                "sizeBytes": 4096
+              }
+            ],
+            "manifestStreaming": false,
+            "sentAtEpochMilliseconds": 1766400000000,
+            "title": "Holiday photos",
+            "totalBytesEstimate": 6144,
+            "totalEntryCountEstimate": 2,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "transferOffer"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "event": "offerSent",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1002,
+        "sessionIdentifier": "control-1",
+        "streamIndex": 0
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 2,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": {
+                "decision": "accepted",
+                "maximumParallelStreams": 1,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "trustSender": false,
+                "type": "transferDecision"
+              },
+              "kind": "decisionReceived"
+            }
+          ]
+        },
+        {
+          "decision": "accepted",
+          "event": "decisionReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "fromEntryIndex": 0,
+          "kind": "listManifestEntries"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "decision": "accepted",
+          "maximumParallelStreams": 1,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "trustSender": false,
+          "type": "transferDecision"
+        },
+        "monotonicMilliseconds": 1003,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 3,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entries": [
+                {
+                  "entryIndex": 0,
+                  "entryKind": "file",
+                  "itemIndex": 0,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f0.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-0"
+                },
+                {
+                  "entryIndex": 1,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f1.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-1"
+                },
+                {
+                  "entryIndex": 2,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f2.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-2"
+                },
+                {
+                  "entryIndex": 3,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f3.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-3"
+                },
+                {
+                  "entryIndex": 4,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f4.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-4"
+                },
+                {
+                  "entryIndex": 5,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f5.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-5"
+                },
+                {
+                  "entryIndex": 6,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f6.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-6"
+                },
+                {
+                  "entryIndex": 7,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f7.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-7"
+                },
+                {
+                  "entryIndex": 8,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f8.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-8"
+                },
+                {
+                  "entryIndex": 9,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f9.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-9"
+                },
+                {
+                  "entryIndex": 10,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f10.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-10"
+                },
+                {
+                  "entryIndex": 11,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f11.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-11"
+                },
+                {
+                  "entryIndex": 12,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f12.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-12"
+                },
+                {
+                  "entryIndex": 13,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f13.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-13"
+                },
+                {
+                  "entryIndex": 14,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f14.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-14"
+                },
+                {
+                  "entryIndex": 15,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f15.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-15"
+                },
+                {
+                  "entryIndex": 16,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f16.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-16"
+                },
+                {
+                  "entryIndex": 17,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f17.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-17"
+                },
+                {
+                  "entryIndex": 18,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f18.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-18"
+                },
+                {
+                  "entryIndex": 19,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f19.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-19"
+                },
+                {
+                  "entryIndex": 20,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f20.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-20"
+                },
+                {
+                  "entryIndex": 21,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f21.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-21"
+                },
+                {
+                  "entryIndex": 22,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f22.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-22"
+                },
+                {
+                  "entryIndex": 23,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f23.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-23"
+                },
+                {
+                  "entryIndex": 24,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f24.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-24"
+                },
+                {
+                  "entryIndex": 25,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f25.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-25"
+                },
+                {
+                  "entryIndex": 26,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f26.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-26"
+                },
+                {
+                  "entryIndex": 27,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f27.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-27"
+                },
+                {
+                  "entryIndex": 28,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f28.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-28"
+                },
+                {
+                  "entryIndex": 29,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f29.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-29"
+                },
+                {
+                  "entryIndex": 30,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f30.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-30"
+                },
+                {
+                  "entryIndex": 31,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f31.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-31"
+                },
+                {
+                  "entryIndex": 32,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f32.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-32"
+                },
+                {
+                  "entryIndex": 33,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f33.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-33"
+                },
+                {
+                  "entryIndex": 34,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f34.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-34"
+                },
+                {
+                  "entryIndex": 35,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f35.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-35"
+                },
+                {
+                  "entryIndex": 36,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f36.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-36"
+                },
+                {
+                  "entryIndex": 37,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f37.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-37"
+                },
+                {
+                  "entryIndex": 38,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f38.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-38"
+                },
+                {
+                  "entryIndex": 39,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f39.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-39"
+                },
+                {
+                  "entryIndex": 40,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f40.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-40"
+                },
+                {
+                  "entryIndex": 41,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f41.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-41"
+                },
+                {
+                  "entryIndex": 42,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f42.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-42"
+                },
+                {
+                  "entryIndex": 43,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f43.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-43"
+                },
+                {
+                  "entryIndex": 44,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f44.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-44"
+                },
+                {
+                  "entryIndex": 45,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f45.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-45"
+                },
+                {
+                  "entryIndex": 46,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f46.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-46"
+                },
+                {
+                  "entryIndex": 47,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f47.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-47"
+                },
+                {
+                  "entryIndex": 48,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f48.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-48"
+                },
+                {
+                  "entryIndex": 49,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f49.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-49"
+                },
+                {
+                  "entryIndex": 50,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f50.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-50"
+                },
+                {
+                  "entryIndex": 51,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f51.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-51"
+                },
+                {
+                  "entryIndex": 52,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f52.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-52"
+                },
+                {
+                  "entryIndex": 53,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f53.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-53"
+                },
+                {
+                  "entryIndex": 54,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f54.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-54"
+                },
+                {
+                  "entryIndex": 55,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f55.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-55"
+                },
+                {
+                  "entryIndex": 56,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f56.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-56"
+                },
+                {
+                  "entryIndex": 57,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f57.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-57"
+                },
+                {
+                  "entryIndex": 58,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f58.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-58"
+                },
+                {
+                  "entryIndex": 59,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f59.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-59"
+                },
+                {
+                  "entryIndex": 60,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f60.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-60"
+                },
+                {
+                  "entryIndex": 61,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f61.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-61"
+                },
+                {
+                  "entryIndex": 62,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f62.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-62"
+                },
+                {
+                  "entryIndex": 63,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f63.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-63"
+                },
+                {
+                  "entryIndex": 64,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f64.bin",
+                  "sizeBytes": 1,
+                  "sourceReference": "source-64"
+                }
+              ],
+              "kind": "manifestEntriesListed",
+              "listingComplete": true
+            }
+          ]
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "entries": [
+              {
+                "entryIndex": 0,
+                "entryKind": "file",
+                "itemIndex": 0,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f0.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 1,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f1.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 2,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f2.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 3,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f3.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 4,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f4.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 5,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f5.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 6,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f6.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 7,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f7.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 8,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f8.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 9,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f9.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 10,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f10.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 11,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f11.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 12,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f12.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 13,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f13.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 14,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f14.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 15,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f15.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 16,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f16.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 17,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f17.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 18,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f18.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 19,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f19.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 20,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f20.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 21,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f21.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 22,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f22.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 23,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f23.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 24,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f24.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 25,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f25.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 26,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f26.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 27,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f27.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 28,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f28.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 29,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f29.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 30,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f30.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 31,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f31.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 32,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f32.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 33,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f33.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 34,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f34.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 35,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f35.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 36,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f36.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 37,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f37.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 38,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f38.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 39,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f39.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 40,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f40.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 41,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f41.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 42,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f42.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 43,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f43.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 44,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f44.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 45,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f45.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 46,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f46.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 47,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f47.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 48,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f48.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 49,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f49.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 50,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f50.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 51,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f51.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 52,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f52.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 53,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f53.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 54,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f54.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 55,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f55.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 56,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f56.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 57,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f57.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 58,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f58.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 59,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f59.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 60,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f60.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 61,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f61.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 62,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f62.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 63,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f63.bin",
+                "sizeBytes": 1
+              },
+              {
+                "entryIndex": 64,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "f64.bin",
+                "sizeBytes": 1
+              }
+            ],
+            "manifestComplete": true,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "manifestBatch"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "batchEntryCount": 65,
+          "entryIndex": 0,
+          "event": "manifestBatchSent",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 0,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "itemIndex": 0,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f0.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-0"
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f1.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-1"
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f2.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-2"
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f3.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-3"
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f4.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-4"
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f5.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-5"
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f6.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-6"
+          },
+          {
+            "entryIndex": 7,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f7.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-7"
+          },
+          {
+            "entryIndex": 8,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f8.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-8"
+          },
+          {
+            "entryIndex": 9,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f9.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-9"
+          },
+          {
+            "entryIndex": 10,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f10.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-10"
+          },
+          {
+            "entryIndex": 11,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f11.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-11"
+          },
+          {
+            "entryIndex": 12,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f12.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-12"
+          },
+          {
+            "entryIndex": 13,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f13.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-13"
+          },
+          {
+            "entryIndex": 14,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f14.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-14"
+          },
+          {
+            "entryIndex": 15,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f15.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-15"
+          },
+          {
+            "entryIndex": 16,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f16.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-16"
+          },
+          {
+            "entryIndex": 17,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f17.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-17"
+          },
+          {
+            "entryIndex": 18,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f18.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-18"
+          },
+          {
+            "entryIndex": 19,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f19.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-19"
+          },
+          {
+            "entryIndex": 20,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f20.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-20"
+          },
+          {
+            "entryIndex": 21,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f21.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-21"
+          },
+          {
+            "entryIndex": 22,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f22.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-22"
+          },
+          {
+            "entryIndex": 23,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f23.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-23"
+          },
+          {
+            "entryIndex": 24,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f24.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-24"
+          },
+          {
+            "entryIndex": 25,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f25.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-25"
+          },
+          {
+            "entryIndex": 26,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f26.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-26"
+          },
+          {
+            "entryIndex": 27,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f27.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-27"
+          },
+          {
+            "entryIndex": 28,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f28.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-28"
+          },
+          {
+            "entryIndex": 29,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f29.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-29"
+          },
+          {
+            "entryIndex": 30,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f30.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-30"
+          },
+          {
+            "entryIndex": 31,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f31.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-31"
+          },
+          {
+            "entryIndex": 32,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f32.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-32"
+          },
+          {
+            "entryIndex": 33,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f33.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-33"
+          },
+          {
+            "entryIndex": 34,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f34.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-34"
+          },
+          {
+            "entryIndex": 35,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f35.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-35"
+          },
+          {
+            "entryIndex": 36,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f36.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-36"
+          },
+          {
+            "entryIndex": 37,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f37.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-37"
+          },
+          {
+            "entryIndex": 38,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f38.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-38"
+          },
+          {
+            "entryIndex": 39,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f39.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-39"
+          },
+          {
+            "entryIndex": 40,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f40.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-40"
+          },
+          {
+            "entryIndex": 41,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f41.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-41"
+          },
+          {
+            "entryIndex": 42,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f42.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-42"
+          },
+          {
+            "entryIndex": 43,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f43.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-43"
+          },
+          {
+            "entryIndex": 44,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f44.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-44"
+          },
+          {
+            "entryIndex": 45,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f45.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-45"
+          },
+          {
+            "entryIndex": 46,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f46.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-46"
+          },
+          {
+            "entryIndex": 47,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f47.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-47"
+          },
+          {
+            "entryIndex": 48,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f48.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-48"
+          },
+          {
+            "entryIndex": 49,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f49.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-49"
+          },
+          {
+            "entryIndex": 50,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f50.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-50"
+          },
+          {
+            "entryIndex": 51,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f51.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-51"
+          },
+          {
+            "entryIndex": 52,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f52.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-52"
+          },
+          {
+            "entryIndex": 53,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f53.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-53"
+          },
+          {
+            "entryIndex": 54,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f54.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-54"
+          },
+          {
+            "entryIndex": 55,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f55.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-55"
+          },
+          {
+            "entryIndex": 56,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f56.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-56"
+          },
+          {
+            "entryIndex": 57,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f57.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-57"
+          },
+          {
+            "entryIndex": 58,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f58.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-58"
+          },
+          {
+            "entryIndex": 59,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f59.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-59"
+          },
+          {
+            "entryIndex": 60,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f60.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-60"
+          },
+          {
+            "entryIndex": 61,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f61.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-61"
+          },
+          {
+            "entryIndex": 62,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f62.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-62"
+          },
+          {
+            "entryIndex": 63,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f63.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-63"
+          },
+          {
+            "entryIndex": 64,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "f64.bin",
+            "sizeBytes": 1,
+            "sourceReference": "source-64"
+          }
+        ],
+        "kind": "manifestEntriesListed",
+        "listingComplete": true,
+        "monotonicMilliseconds": 1004
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 0,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 1,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 0,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1005,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 1,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 2,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 1,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1006,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 2,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 3,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 2,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1007,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 3,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 4,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 3,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1008,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 4,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 5,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 4,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1009,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 5,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 6,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 5,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1010,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 6,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 7,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 6,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1011,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 7,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 8,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 7,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1012,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 8,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 9,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 8,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1013,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 9,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 10,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 9,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1014,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 10,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 11,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 10,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1015,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 11,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 12,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 11,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1016,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 12,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 13,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 12,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1017,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 13,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 14,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 13,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1018,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 14,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 15,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 14,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1019,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 15,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 16,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 15,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1020,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 16,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 17,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 16,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1021,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 17,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 18,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 17,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1022,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 18,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 19,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 18,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1023,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 19,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 20,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 19,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1024,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 20,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 21,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 20,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1025,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 21,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 22,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 21,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1026,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 22,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 23,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 22,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1027,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 23,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 24,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 23,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1028,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 24,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 25,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 24,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1029,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 25,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 26,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 25,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1030,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 26,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 27,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 26,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1031,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 27,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 28,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 27,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1032,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 28,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 29,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 28,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1033,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 29,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 30,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 29,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1034,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 30,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 31,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 30,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1035,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 31,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 32,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 31,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1036,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 32,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 33,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 32,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1037,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 33,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 34,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 33,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1038,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 34,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 35,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 34,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1039,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 35,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 36,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 35,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1040,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 36,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 37,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 36,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1041,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 37,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 38,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 37,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1042,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 38,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 39,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 38,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1043,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 39,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 40,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 39,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1044,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 40,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 41,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 40,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1045,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 41,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 42,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 41,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1046,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 42,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 43,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 42,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1047,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 43,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 44,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 43,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1048,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 44,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 45,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 44,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1049,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 45,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 46,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 45,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1050,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 46,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 47,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 46,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1051,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 47,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 48,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 47,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1052,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 48,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 49,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 48,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1053,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 49,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 50,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 49,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1054,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 50,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 51,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 50,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1055,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 51,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 52,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 51,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1056,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 52,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 53,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 52,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1057,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 53,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 54,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 53,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1058,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 54,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 55,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 54,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1059,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 55,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 56,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 55,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1060,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 56,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 57,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 56,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1061,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 57,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 58,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 57,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1062,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 58,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 59,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 58,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1063,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 59,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 60,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 59,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1064,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 60,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 61,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 60,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1065,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 61,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 62,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 61,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1066,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 62,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 63,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 62,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1067,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 63,
+          "event": "chunkSent",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 1,
+        "entryIndex": 63,
+        "kind": "chunkSent",
+        "monotonicMilliseconds": 1068,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 1,
+          "chunkIndex": 0,
+          "entryIndex": 0,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "commitIdentifier": 4,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "chunks": [
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 0
+                }
+              ],
+              "kind": "chunksAcknowledged"
+            }
+          ]
+        },
+        {
+          "entryIndex": 0,
+          "kind": "computeEntryDigest"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 64,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "acknowledgements": [
+            {
+              "chunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ],
+              "entryIndex": 0
+            }
+          ],
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "chunkAcknowledgementBatch"
+        },
+        "monotonicMilliseconds": 1069,
+        "sessionIdentifier": "control-1"
+      }
+    }
+  ],
+  "tableRows": [
+    "sender:1",
+    "sender:3",
+    "sender:15",
+    "sender:28",
+    "sender:35",
+    "sender:36"
+  ],
+  "vectorSet": "reliability"
+}

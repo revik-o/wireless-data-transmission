@@ -317,6 +317,78 @@
         {
           "completedEntryIndexRanges": [],
           "failedEntryIndexRanges": [],
+          "manifestEntryCount": 2,
+          "partialEntries": [
+            {
+              "entryIndex": 0,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  3
+                ],
+                [
+                  1073741820,
+                  1073741823
+                ]
+              ]
+            },
+            {
+              "entryIndex": 1,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  512,
+                  512
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ],
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "outcome": null,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                3
+              ],
+              [
+                1073741820,
+                1073741823
+              ]
+            ]
+          },
+          {
+            "entryIndex": 1,
+            "outcome": null,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                512,
+                512
+              ]
+            ]
+          }
+        ],
+        "lostEntryIndexes": [],
+        "manifestEntryCount": 2
+      },
+      "name": "chunk indexes up to the largest of 2^30 - 1",
+      "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    },
+    {
+      "expectedPages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
           "manifestEntryCount": 4,
           "partialEntries": [],
           "resumeStateComplete": true,
@@ -152347,6 +152419,6 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, WP-1.2b",
+  "protocolRevision": "2026-12-22, WP-1.2c",
   "vectorSet": "resumeStates"
 }

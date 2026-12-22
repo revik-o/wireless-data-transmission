@@ -52,6 +52,7 @@ def resume_journals():
         ("a restarted entry with no verified chunk", journal(3, [entry(1, None, 2)])),
         ("an unpublished entry with all chunks verified", journal(3, [entry(1, None, 0, [(0, 7)])])),
         ("chunk indexes of 512 and above", journal(2, [entry(0, None, 0, [(0, 600)]), entry(1, None, 1, [(510, 515), (1024, 1024)])])),
+        ("chunk indexes up to the largest of 2^30 - 1", journal(2, [entry(0, None, 0, [(0, 3), (1073741820, 1073741823)]), entry(1, None, 0, [(512, 512)])])),
         ("an entry without verified chunks or restarts is not listed", journal(4, [entry(2)])),
         ("an entry with an outcome is not listed as partial", journal(3, [entry(1, "verified", 0, [(0, 3)])])),
         ("lost progress keeps the restart count", journal(4, [entry(1, None, 1, [(0, 3)]), entry(2, None, 0, [(0, 3)])], [1, 2])),

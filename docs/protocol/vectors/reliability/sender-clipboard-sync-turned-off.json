@@ -1,0 +1,248 @@
+{
+  "configuration": {
+    "maximumParallelStreams": 1,
+    "timedWindowMilliseconds": 900000,
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "Clipboard sync turned off during a clipboard transfer cancels it with clipboardSyncDisabled",
+  "protocolRevision": "2026-12-22, WP-1.2c",
+  "role": "sender",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "offerSent",
+              "offer": {
+                "clipboardContentKind": "image",
+                "itemCount": 1,
+                "items": [
+                  {
+                    "displayName": "image.png",
+                    "itemIndex": 0,
+                    "itemKind": "file",
+                    "sizeBytes": 1000
+                  }
+                ],
+                "manifestStreaming": false,
+                "sentAtEpochMilliseconds": 1766400000000,
+                "title": "Holiday photos",
+                "totalBytesEstimate": 1000,
+                "totalEntryCountEstimate": 1,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "type": "transferOffer"
+              }
+            }
+          ]
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 900000,
+          "kind": "startTimer",
+          "timerName": "timedWindow"
+        },
+        {
+          "kind": "openSession",
+          "streamIndex": 0
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "offer": {
+          "clipboardContentKind": "image",
+          "itemCount": 1,
+          "items": [
+            {
+              "displayName": "image.png",
+              "itemIndex": 0,
+              "itemKind": "file",
+              "sizeBytes": 1000
+            }
+          ],
+          "manifestStreaming": false,
+          "sentAtEpochMilliseconds": 1766400000000,
+          "title": "Holiday photos",
+          "totalBytesEstimate": 1000,
+          "totalEntryCountEstimate": 1,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferOffer"
+        },
+        "records": []
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "cancelTimer",
+          "timerName": "timedWindow"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "sessionStable"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "clipboardContentKind": "image",
+            "itemCount": 1,
+            "items": [
+              {
+                "displayName": "image.png",
+                "itemIndex": 0,
+                "itemKind": "file",
+                "sizeBytes": 1000
+              }
+            ],
+            "manifestStreaming": false,
+            "sentAtEpochMilliseconds": 1766400000000,
+            "title": "Holiday photos",
+            "totalBytesEstimate": 1000,
+            "totalEntryCountEstimate": 1,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "transferOffer"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "event": "offerSent",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1002,
+        "sessionIdentifier": "control-1",
+        "streamIndex": 0
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 2,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": {
+                "decision": "accepted",
+                "maximumParallelStreams": 1,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "trustSender": false,
+                "type": "transferDecision"
+              },
+              "kind": "decisionReceived"
+            }
+          ]
+        },
+        {
+          "decision": "accepted",
+          "event": "decisionReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "fromEntryIndex": 0,
+          "kind": "listManifestEntries"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "decision": "accepted",
+          "maximumParallelStreams": 1,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "trustSender": false,
+          "type": "transferDecision"
+        },
+        "monotonicMilliseconds": 1003,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 3,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "cancelRequested",
+              "reason": "clipboardSyncDisabled"
+            }
+          ]
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "reason": "clipboardSyncDisabled",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "transferCancel"
+          },
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "command": "cancel",
+        "kind": "userCommand",
+        "monotonicMilliseconds": 1004,
+        "reason": "clipboardSyncDisabled"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 4,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "transferEnded",
+              "outcome": "cancelled",
+              "reason": "clipboardSyncDisabled"
+            }
+          ]
+        },
+        {
+          "kind": "closeSession",
+          "mode": "graceful",
+          "reason": "completed",
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "event": "transferCancelled",
+          "kind": "emitTrace",
+          "reason": "clipboardSyncDisabled",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "transferEnded",
+          "outcome": "cancelled",
+          "reason": "clipboardSyncDisabled"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "clipboardSyncDisabled",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferCancel"
+        },
+        "monotonicMilliseconds": 1005,
+        "sessionIdentifier": "control-1"
+      }
+    }
+  ],
+  "tableRows": [
+    "sender:1",
+    "sender:3",
+    "sender:15",
+    "sender:21",
+    "sender:50"
+  ],
+  "vectorSet": "reliability"
+}

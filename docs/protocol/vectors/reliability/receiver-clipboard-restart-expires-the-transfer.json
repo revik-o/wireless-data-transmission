@@ -1,0 +1,108 @@
+{
+  "configuration": {
+    "automaticAccept": false,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "pairing",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "A receiver that restarts with an unfinished clipboard transfer records it as failed with transferExpired",
+  "protocolRevision": "2026-12-22, WP-1.2c",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "allWithoutOutcome": true,
+          "kind": "deletePartFiles"
+        },
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "errorCode": "transferExpired",
+              "kind": "transferEnded",
+              "outcome": "failed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "records": [
+          {
+            "kind": "offerReceived",
+            "offer": {
+              "clipboardContentKind": "image",
+              "itemCount": 1,
+              "items": [
+                {
+                  "displayName": "image.png",
+                  "itemIndex": 0,
+                  "itemKind": "file",
+                  "sizeBytes": 1000
+                }
+              ],
+              "manifestStreaming": false,
+              "sentAtEpochMilliseconds": 1766400000000,
+              "title": "Holiday photos",
+              "totalBytesEstimate": 1000,
+              "totalEntryCountEstimate": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferOffer"
+            }
+          },
+          {
+            "decision": {
+              "decision": "accepted",
+              "maximumParallelStreams": 4,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "kind": "decisionSent"
+          }
+        ],
+        "uptimeMilliseconds": 501001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "errorCode": "transferExpired",
+          "event": "transferFailed",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "errorCode": "transferExpired",
+          "kind": "transferEnded",
+          "outcome": "failed"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1002,
+        "result": "committed",
+        "uptimeMilliseconds": 501002
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:2",
+    "receiver:29"
+  ],
+  "vectorSet": "reliability"
+}

@@ -12,14 +12,14 @@ This list is complete for protocol version 1 as of WP-1.1 (2026-12-22); WP-1.1b 
 | `sas/` | 2 | RFC 5869 cases, then handshake hash to code | generated (WP-1.2a) |
 | `records/` | 3, 11 | Record encodings, malformed records, frames, stream order | generated (WP-1.2b) |
 | `messages/` | 4, 16, 17, 18 | One file per schema, cases below | generated (WP-1.2a) |
-| `discovery/` | 5, 28 | Datagram payloads | generated (WP-1.2a): `payloads.json` and `datagrams.json`; caps and rates pending WP-1.2c (`scenarios/`) |
+| `discovery/` | 5, 28 | Datagram payloads | generated (WP-1.2a): `payloads.json` and `datagrams.json`; caps and rates in `scenarios/discovery.json` (WP-1.2c) |
 | `paths/` | 6, 10 | Path rules and name mapping | generated (WP-1.2a); long components and long collisions with the BLAKE3 suffix (WP-1.2b) |
 | `digests/` | 7, 9 | Chunk digests, chunk geometry, entry digests | generated (WP-1.2b) |
-| `resume/` | 8, 11 | Journal states and `resumeState` pages | generated (WP-1.2a); journal states with digests pending WP-1.2b |
+| `resume/` | 8, 11 | Journal states and `resumeState` pages | generated (WP-1.2a); chunk indexes of 512 and above up to 2^30 - 1 (WP-1.2c, FU-76); journal states with digests pending WP-1.2e |
 | `qr/` | 29 | QR URIs against the grammar of 4.5, and QR hosts and manual addresses against the local address rule of 4.6 | generated (WP-1.2a) |
 | `trace/` | 27 | Trace lines and trace sequences | generated (WP-1.2a) |
-| `reliability/` | 12, 16, 20, 21 to 26 | Transfer state machine sequences in the format of PROTOCOL.md 7.14 (for items 16 and 20 only the parts that item names) | pending WP-1.2c |
-| `scenarios/` | 5, 16, 17, 19, 20 | Session-level scenarios in the format below: discovery caps and replies, clipboard requests and decisions, phone alerts, pairing, trust and session purposes | pending WP-1.2c |
+| `reliability/` | 12, 16, 20, 21 to 26 | Transfer state machine sequences in the format of PROTOCOL.md 7.14 (for items 16 and 20 only the parts that item names) | generated (WP-1.2c): one file per sequence, produced by walking the tables in `tools/vector-generator/transition_tables.json`; growth sequences (item 12, `growthStep`) pending WP-1.2e; the 7.3 step 8 answers belong to the driver, not the machine |
+| `scenarios/` | 5, 16, 17, 19, 20 | Session-level scenarios in the format below: discovery caps and replies, clipboard requests and decisions, phone alerts, pairing, trust and session purposes | partly generated (WP-1.2c): `discovery.json` and `clipboard.json`; phone alerts, pairing, trust and session purposes pending WP-1.2e |
 | `export/` | none | Trust export files (WP-7.4, PAIRING.md section 5) | pending WP-7.4 |
 
 ## Message vector format
@@ -174,6 +174,15 @@ The table lists 96 valid and 153 invalid items for the 37 schemas, and the JSON 
 
 `qr/codes.json` has `vectorSet` `qrCodes` and `cases` with `name`, `uri` (the exact text), `expected`, `context` (`localSubnet`) where the host needs it, and `decoded` for a valid code; the scanner checks in the order of PROTOCOL.md 4.5. `qr/addresses.json` has `vectorSet` `qrAddresses` and `cases` with `name`, `address` (dotted IPv4 text), `context` (`localSubnet`, for example `192.168.1.0/24`, which the broadcast case needs) and `expected` (`valid` or `addressNotLocal`); every address case runs both as the `host` of an otherwise valid QR code and as a manual address.
 
+## Reliability sequence format (`reliability/`)
+
+One file per sequence, `vectorSet` `reliability`, with `name`, `role` (`sender` or `receiver`), `configuration`, `tableRows` (the rows of the PROTOCOL.md 7.14 table that the sequence exercises, informative) and `steps`. Each step has an `input` and the `expectedOutputs` of the machine, in order. The generator walks `tools/vector-generator/transition_tables.json` for every step and fails when the next state, or the outputs that a row lists (kind, argument, order and fields), differ from the table. It also checks:
+
+- timers: a `cancelTimer` is present exactly for a timer that runs and absent otherwise, in timer-name order; a `timerFired` is not earlier than its due time and no due timer is skipped; the monotonic clock and the uptime clock never go backwards;
+- durability: a `chunkAcknowledgementBatch` is sent only in the step of the committed result of the commit that recorded its chunks, and the `journalCommitted` trace carries the chunk count of its commit.
+
+Not checked: the content of the continuation outputs after a commit or flush result other than the acknowledgement (`continueIssuer`), and which chunk `schedule` starts on which stream.
+
 ## Scenario format (`scenarios/`)
 
 Session-level behaviour is not a transfer state machine, so its vectors are scripted exchanges with the device under test, run by the interop suite (WP-1.10) against `wdt-cli` and `jvm-peer` in both directions. The harness plays the other devices with the other implementation's protocol code. One file per item, `vectorSet` `scenarios`, with `cases`:
@@ -183,4 +192,5 @@ Session-level behaviour is not a transfer state machine, so its vectors are scri
   - `peer`: an action of a harness peer: `connect` (with `connectionPurpose` and, for `transferData`, `transferIdentifier` and `streamIndex`), `send` (a control message as exact JSON text), `sendDatagram` (a discovery payload and source address), `ping`, `close`, `wait` (milliseconds);
   - `local`: an action on the device under test through its test interface: `removeTrustedDevice`, `resetIdentity`, `setVisibility`, `openPairingScreen`, `closePairingScreen`, `answerPairing` (`codesMatch` true or false), `decide` (`decisionMade` values), `copyFiles`, `phoneAlert` (a call state or a message), `advanceTestClock` (only where the test clock replaces a period, as in L2);
   - `expect`: what a harness peer observes within `withinMilliseconds`: `message` (a control message, compared as a parsed value, unknown members of the device under test allowed), `error` (`code`, with or without `transferIdentifier`), `sessionClosed` (`byPeer` true or false), `datagram`, `noMessage` (nothing for the whole period), `noDatagram`, `connectionRefused`.
+- `expect` also takes `livePeerList` (`count`, `contains`, `notContains`, `entries` with member values) and `localState`; `local` also takes `copyText`, `deleteCopiedLocation`, `sendClipboardFilesRequest` and `setSettings`, and a case with `testClock` true takes `advanceTestClock`.
 - Periods of section 8 (the 10-second binding deadline, the 10 minutes that a phone keeps an unacknowledged alert, the rate limits per minute) run on real time unless the case sets `testClock` true; implementations then expose a test clock to the harness, never in release builds.

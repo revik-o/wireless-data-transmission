@@ -1,0 +1,3557 @@
+{
+  "configuration": {
+    "automaticAccept": true,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "pairing",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "A transferEnded commit that keeps failing for storage is retried every 10 seconds, 90 times, then the outcome is announced although it was not recorded",
+  "protocolRevision": "2026-12-22, WP-1.2c",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "records": [
+          {
+            "kind": "offerReceived",
+            "offer": {
+              "clipboardContentKind": "none",
+              "itemCount": 2,
+              "items": [
+                {
+                  "displayName": "a.jpg",
+                  "itemIndex": 0,
+                  "itemKind": "file",
+                  "sizeBytes": 2048
+                },
+                {
+                  "displayName": "b.jpg",
+                  "itemIndex": 1,
+                  "itemKind": "file",
+                  "sizeBytes": 4096
+                }
+              ],
+              "manifestStreaming": false,
+              "sentAtEpochMilliseconds": 1766400000000,
+              "title": "Holiday photos",
+              "totalEntryCountEstimate": 2,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferOffer"
+            }
+          },
+          {
+            "decision": {
+              "decision": "accepted",
+              "maximumParallelStreams": 4,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "kind": "decisionSent"
+          },
+          {
+            "entries": [
+              {
+                "entryIndex": 0,
+                "entryKind": "file",
+                "itemIndex": 0,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "a.jpg",
+                "sizeBytes": 2048
+              },
+              {
+                "entryIndex": 1,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "b.jpg",
+                "sizeBytes": 4096
+              }
+            ],
+            "kind": "manifestEntriesReceived",
+            "manifestComplete": true
+          },
+          {
+            "entryIndex": 0,
+            "kind": "entryOutcomeRecorded",
+            "outcome": "verified",
+            "savedRelativePath": "a.jpg"
+          },
+          {
+            "entryIndex": 1,
+            "kind": "entryOutcomeRecorded",
+            "outcome": "verified",
+            "savedRelativePath": "b.jpg"
+          }
+        ],
+        "uptimeMilliseconds": 501001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1002,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 501002
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 2,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 11002,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 511002
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 2,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 11003,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 511003
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 3,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 21003,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 521003
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 3,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 21004,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 521004
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 4,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 31004,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 531004
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 4,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 31005,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 531005
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 5,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 41005,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 541005
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 5,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 41006,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 541006
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 6,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 51006,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 551006
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 6,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 51007,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 551007
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 7,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 61007,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 561007
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 7,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 61008,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 561008
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 8,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 71008,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 571008
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 8,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 71009,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 571009
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 9,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 81009,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 581009
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 9,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 81010,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 581010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 10,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 91010,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 591010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 10,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 91011,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 591011
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 11,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 101011,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 601011
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 11,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 101012,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 601012
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 12,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 111012,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 611012
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 12,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 111013,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 611013
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 13,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 121013,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 621013
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 13,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 121014,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 621014
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 14,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 131014,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 631014
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 14,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 131015,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 631015
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 15,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 141015,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 641015
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 15,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 141016,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 641016
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 16,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 151016,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 651016
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 16,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 151017,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 651017
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 17,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 161017,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 661017
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 17,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 161018,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 661018
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 18,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 171018,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 671018
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 18,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 171019,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 671019
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 19,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 181019,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 681019
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 19,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 181020,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 681020
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 20,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 191020,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 691020
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 20,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 191021,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 691021
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 21,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 201021,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 701021
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 21,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 201022,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 701022
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 22,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 211022,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 711022
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 22,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 211023,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 711023
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 23,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 221023,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 721023
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 23,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 221024,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 721024
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 24,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 231024,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 731024
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 24,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 231025,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 731025
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 25,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 241025,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 741025
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 25,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 241026,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 741026
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 26,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 251026,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 751026
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 26,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 251027,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 751027
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 27,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 261027,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 761027
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 27,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 261028,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 761028
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 28,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 271028,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 771028
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 28,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 271029,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 771029
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 29,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 281029,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 781029
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 29,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 281030,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 781030
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 30,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 291030,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 791030
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 30,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 291031,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 791031
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 31,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 301031,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 801031
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 31,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 301032,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 801032
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 32,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 311032,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 811032
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 32,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 311033,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 811033
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 33,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 321033,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 821033
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 33,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 321034,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 821034
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 34,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 331034,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 831034
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 34,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 331035,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 831035
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 35,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 341035,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 841035
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 35,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 341036,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 841036
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 36,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 351036,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 851036
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 36,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 351037,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 851037
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 37,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 361037,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 861037
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 37,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 361038,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 861038
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 38,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 371038,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 871038
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 38,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 371039,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 871039
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 39,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 381039,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 881039
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 39,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 381040,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 881040
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 40,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 391040,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 891040
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 40,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 391041,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 891041
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 41,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 401041,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 901041
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 41,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 401042,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 901042
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 42,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 411042,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 911042
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 42,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 411043,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 911043
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 43,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 421043,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 921043
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 43,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 421044,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 921044
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 44,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 431044,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 931044
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 44,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 431045,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 931045
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 45,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 441045,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 941045
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 45,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 441046,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 941046
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 46,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 451046,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 951046
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 46,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 451047,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 951047
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 47,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 461047,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 961047
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 47,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 461048,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 961048
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 48,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 471048,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 971048
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 48,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 471049,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 971049
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 49,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 481049,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 981049
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 49,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 481050,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 981050
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 50,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 491050,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 991050
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 50,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 491051,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 991051
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 51,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 501051,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1001051
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 51,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 501052,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1001052
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 52,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 511052,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1011052
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 52,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 511053,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1011053
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 53,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 521053,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1021053
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 53,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 521054,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1021054
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 54,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 531054,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1031054
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 54,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 531055,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1031055
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 55,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 541055,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1041055
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 55,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 541056,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1041056
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 56,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 551056,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1051056
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 56,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 551057,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1051057
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 57,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 561057,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1061057
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 57,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 561058,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1061058
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 58,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 571058,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1071058
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 58,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 571059,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1071059
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 59,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 581059,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1081059
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 59,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 581060,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1081060
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 60,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 591060,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1091060
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 60,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 591061,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1091061
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 61,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 601061,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1101061
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 61,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 601062,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1101062
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 62,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 611062,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1111062
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 62,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 611063,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1111063
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 63,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 621063,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1121063
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 63,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 621064,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1121064
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 64,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 631064,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1131064
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 64,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 631065,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1131065
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 65,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 641065,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1141065
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 65,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 641066,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1141066
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 66,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 651066,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1151066
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 66,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 651067,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1151067
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 67,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 661067,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1161067
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 67,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 661068,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1161068
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 68,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 671068,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1171068
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 68,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 671069,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1171069
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 69,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 681069,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1181069
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 69,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 681070,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1181070
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 70,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 691070,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1191070
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 70,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 691071,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1191071
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 71,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 701071,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1201071
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 71,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 701072,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1201072
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 72,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 711072,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1211072
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 72,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 711073,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1211073
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 73,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 721073,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1221073
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 73,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 721074,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1221074
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 74,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 731074,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1231074
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 74,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 731075,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1231075
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 75,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 741075,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1241075
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 75,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 741076,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1241076
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 76,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 751076,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1251076
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 76,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 751077,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1251077
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 77,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 761077,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1261077
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 77,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 761078,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1261078
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 78,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 771078,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1271078
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 78,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 771079,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1271079
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 79,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 781079,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1281079
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 79,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 781080,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1281080
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 80,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 791080,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1291080
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 80,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 791081,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1291081
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 81,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 801081,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1301081
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 81,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 801082,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1301082
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 82,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 811082,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1311082
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 82,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 811083,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1311083
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 83,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 821083,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1321083
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 83,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 821084,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1321084
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 84,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 831084,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1331084
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 84,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 831085,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1331085
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 85,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 841085,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1341085
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 85,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 841086,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1341086
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 86,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 851086,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1351086
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 86,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 851087,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1351087
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 87,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 861087,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1361087
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 87,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 861088,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1361088
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 88,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 871088,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1371088
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 88,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 871089,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1371089
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 89,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 881089,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1381089
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 89,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 881090,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1381090
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 90,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 891090,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1391090
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 90,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 891091,
+        "result": "insufficientStorage",
+        "uptimeMilliseconds": 1391091
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 91,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 901091,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 1401091
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "event": "transferCompleted",
+          "failedEntryCount": 0,
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "verifiedEntryCount": 2
+        },
+        {
+          "kind": "transferEnded",
+          "outcome": "completed"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 91,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 901092,
+        "result": "storageUnavailable",
+        "uptimeMilliseconds": 1401092
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:2",
+    "receiver:29",
+    "receiver:41"
+  ],
+  "vectorSet": "reliability"
+}

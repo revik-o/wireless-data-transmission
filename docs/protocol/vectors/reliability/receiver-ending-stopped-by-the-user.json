@@ -1,0 +1,158 @@
+{
+  "configuration": {
+    "automaticAccept": true,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "pairing",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "The user stops the retries of the transferEnded commit: the outcome is announced as it was, not as a cancel",
+  "protocolRevision": "2026-12-22, WP-1.2c",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "records": [
+          {
+            "kind": "offerReceived",
+            "offer": {
+              "clipboardContentKind": "none",
+              "itemCount": 2,
+              "items": [
+                {
+                  "displayName": "a.jpg",
+                  "itemIndex": 0,
+                  "itemKind": "file",
+                  "sizeBytes": 2048
+                },
+                {
+                  "displayName": "b.jpg",
+                  "itemIndex": 1,
+                  "itemKind": "file",
+                  "sizeBytes": 4096
+                }
+              ],
+              "manifestStreaming": false,
+              "sentAtEpochMilliseconds": 1766400000000,
+              "title": "Holiday photos",
+              "totalEntryCountEstimate": 2,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferOffer"
+            }
+          },
+          {
+            "decision": {
+              "decision": "accepted",
+              "maximumParallelStreams": 4,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "kind": "decisionSent"
+          },
+          {
+            "entries": [
+              {
+                "entryIndex": 0,
+                "entryKind": "file",
+                "itemIndex": 0,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "a.jpg",
+                "sizeBytes": 2048
+              },
+              {
+                "entryIndex": 1,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "b.jpg",
+                "sizeBytes": 4096
+              }
+            ],
+            "kind": "manifestEntriesReceived",
+            "manifestComplete": true
+          },
+          {
+            "entryIndex": 0,
+            "kind": "entryOutcomeRecorded",
+            "outcome": "verified",
+            "savedRelativePath": "a.jpg"
+          },
+          {
+            "entryIndex": 1,
+            "kind": "entryOutcomeRecorded",
+            "outcome": "verified",
+            "savedRelativePath": "b.jpg"
+          }
+        ],
+        "uptimeMilliseconds": 501001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1002,
+        "result": "storageUnavailable",
+        "uptimeMilliseconds": 501002
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "cancelTimer",
+          "timerName": "freeSpaceCheck"
+        },
+        {
+          "event": "transferCompleted",
+          "failedEntryCount": 0,
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "verifiedEntryCount": 2
+        },
+        {
+          "kind": "transferEnded",
+          "outcome": "completed"
+        }
+      ],
+      "input": {
+        "command": "cancel",
+        "kind": "userCommand",
+        "monotonicMilliseconds": 1003,
+        "reason": "userRequested",
+        "uptimeMilliseconds": 501003
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:2",
+    "receiver:29",
+    "receiver:42"
+  ],
+  "vectorSet": "reliability"
+}

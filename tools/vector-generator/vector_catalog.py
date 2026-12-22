@@ -17,10 +17,13 @@ from official_noise_cases import official_noise_document
 from path_cases import collision_document, name_mapping_document, path_rules_document
 from qr_cases import address_document, code_documents
 from record_cases import frame_document, record_document
+from reliability_catalog import build_reliability
+from scenario_catalog import build_scenarios
 from resume_cases import resume_document
 from sas_cases import hkdf_document, sas_document
 from stream_order_cases import stream_order_document
 from text_case_builder import build_text_cases
+from transition_tables import load_tables
 from trace_cases import classify_trace_history, sequence_cases, trace_line_cases
 from vector_mismatch import require_same
 
@@ -78,4 +81,7 @@ def build_documents(library, statistics):
     documents["records/stream-order.json"] = stream_order_document()
     documents.update(trace_documents(library))
     documents["resume/states.json"] = resume_document(library)
+    reliability, _ = build_reliability(library, load_tables())
+    documents.update(reliability)
+    documents.update(build_scenarios())
     return documents

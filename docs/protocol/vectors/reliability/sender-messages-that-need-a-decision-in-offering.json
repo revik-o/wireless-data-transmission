@@ -1,0 +1,353 @@
+{
+  "configuration": {
+    "maximumParallelStreams": 4,
+    "timedWindowMilliseconds": 900000,
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "In offering, a message that needs an accepted transfer is answered with unexpectedMessage and changes nothing",
+  "protocolRevision": "2026-12-22, WP-1.2c",
+  "role": "sender",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "offerSent",
+              "offer": {
+                "clipboardContentKind": "none",
+                "itemCount": 2,
+                "items": [
+                  {
+                    "displayName": "a.jpg",
+                    "itemIndex": 0,
+                    "itemKind": "file",
+                    "sizeBytes": 2048
+                  },
+                  {
+                    "displayName": "b.jpg",
+                    "itemIndex": 1,
+                    "itemKind": "file",
+                    "sizeBytes": 4096
+                  }
+                ],
+                "manifestStreaming": false,
+                "sentAtEpochMilliseconds": 1766400000000,
+                "title": "Holiday photos",
+                "totalBytesEstimate": 6144,
+                "totalEntryCountEstimate": 2,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "type": "transferOffer"
+              }
+            }
+          ]
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 900000,
+          "kind": "startTimer",
+          "timerName": "timedWindow"
+        },
+        {
+          "kind": "openSession",
+          "streamIndex": 0
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "offer": {
+          "clipboardContentKind": "none",
+          "itemCount": 2,
+          "items": [
+            {
+              "displayName": "a.jpg",
+              "itemIndex": 0,
+              "itemKind": "file",
+              "sizeBytes": 2048
+            },
+            {
+              "displayName": "b.jpg",
+              "itemIndex": 1,
+              "itemKind": "file",
+              "sizeBytes": 4096
+            }
+          ],
+          "manifestStreaming": false,
+          "sentAtEpochMilliseconds": 1766400000000,
+          "title": "Holiday photos",
+          "totalBytesEstimate": 6144,
+          "totalEntryCountEstimate": 2,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferOffer"
+        },
+        "records": []
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "cancelTimer",
+          "timerName": "timedWindow"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "sessionStable"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "clipboardContentKind": "none",
+            "itemCount": 2,
+            "items": [
+              {
+                "displayName": "a.jpg",
+                "itemIndex": 0,
+                "itemKind": "file",
+                "sizeBytes": 2048
+              },
+              {
+                "displayName": "b.jpg",
+                "itemIndex": 1,
+                "itemKind": "file",
+                "sizeBytes": 4096
+              }
+            ],
+            "manifestStreaming": false,
+            "sentAtEpochMilliseconds": 1766400000000,
+            "title": "Holiday photos",
+            "totalBytesEstimate": 6144,
+            "totalEntryCountEstimate": 2,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "transferOffer"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "event": "offerSent",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1002,
+        "sessionIdentifier": "control-1",
+        "streamIndex": 0
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "code": "unexpectedMessage",
+            "type": "error"
+          },
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "acknowledgements": [
+            {
+              "chunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ],
+              "entryIndex": 0
+            }
+          ],
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "chunkAcknowledgementBatch"
+        },
+        "monotonicMilliseconds": 1003,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "code": "unexpectedMessage",
+            "type": "error"
+          },
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "chunkIndex": 0,
+          "entryIndex": 0,
+          "reason": "digestMismatch",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "chunkRejection"
+        },
+        "monotonicMilliseconds": 1004,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "code": "unexpectedMessage",
+            "type": "error"
+          },
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entries": [
+            {
+              "entryIndex": 0,
+              "outcome": "verified"
+            }
+          ],
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "entryCompletionBatch"
+        },
+        "monotonicMilliseconds": 1005,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "code": "unexpectedMessage",
+            "type": "error"
+          },
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entryIndex": 0,
+          "reason": "sourceChanged",
+          "restartCount": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "entryRestartRequest"
+        },
+        "monotonicMilliseconds": 1006,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "code": "unexpectedMessage",
+            "type": "error"
+          },
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "reason": "userRequested",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferPause"
+        },
+        "monotonicMilliseconds": 1007,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "code": "unexpectedMessage",
+            "type": "error"
+          },
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferContinue"
+        },
+        "monotonicMilliseconds": 1008,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "code": "unexpectedMessage",
+            "type": "error"
+          },
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 2,
+          "partialEntries": [],
+          "resumeStateComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        "monotonicMilliseconds": 1009,
+        "sessionIdentifier": "control-1"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "code": "unexpectedMessage",
+            "type": "error"
+          },
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 2,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        "monotonicMilliseconds": 1010,
+        "sessionIdentifier": "control-1"
+      }
+    }
+  ],
+  "tableRows": [
+    "sender:-1",
+    "sender:1",
+    "sender:3"
+  ],
+  "vectorSet": "reliability"
+}

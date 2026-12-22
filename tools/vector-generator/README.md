@@ -16,6 +16,10 @@ The generator needs no dependency and does not call the Kotlin or Rust code. `bl
 
 `official_vectors/noise_xx_25519_chachapoly_sha256_vectors.json` holds the entries named `Noise_XX_25519_ChaChaPoly_SHA256` of the two source files, unchanged, selected once by name; `rfc_7748_and_8439_vectors.json` holds the values of the RFC sections above as lowercase hex. BLAKE3 keyed hash and key derivation are not implemented, because the protocol uses the default hash mode only. The reference also reproduces every case of the architect's hostile public key file of 2026-12-14 byte for byte, which is a second check of X25519 and of the Noise code, and the unchecked X25519 gives the all-zero result for every low-order input, as the file's provenance states.
 
+## Transition tables
+
+`transition_tables.json` holds the PROTOCOL.md 7.14 sender and receiver tables as data: the verbatim source lines, the rows transcribed from them, the procedures they name, and the `(state, input)` pairs that the default rule ignores (`ignoredPairs`, with the reason `ignoredByDefault` or `ambiguous`). `transition_completeness.py` fails on a pair with no row, an undefined state, input, action, timer, trace event, message type or journal record, a terminal state that can be left, and a source line that differs from PROTOCOL.md. `generate_vectors.py` runs it on every run and `--check`. `transition_walker.py` walks a sequence of steps through the tables; the `reliability_*_cases.py` files hold the sequences, and every generated sequence must walk. When PROTOCOL.md 7.14 changes, edit the JSON in the same change.
+
 ## Unicode simple case folding table
 
 `unicode_16_0_0_simple_case_folding.json` holds the mappings of status C (common) and S (simple) of `CaseFolding.txt` from Unicode 16.0.0, as PROTOCOL.md 7.9 requires for `windowsCompatible` collisions. It is extracted by `extract_case_folding.py` and used by `name_mapping_reference.py` and by the vector files under `paths/`. The generator never calls `str.casefold` or `str.upper` for names.

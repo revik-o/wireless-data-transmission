@@ -1,0 +1,3355 @@
+{
+  "configuration": {
+    "automaticAccept": true,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "pairing",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "A batch of 32 chunks closes at once, even when it is far below 16 MiB",
+  "protocolRevision": "2026-12-22, WP-1.2c",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "offerReceived",
+              "offer": {
+                "clipboardContentKind": "none",
+                "itemCount": 2,
+                "items": [
+                  {
+                    "displayName": "a.jpg",
+                    "itemIndex": 0,
+                    "itemKind": "file",
+                    "sizeBytes": 2048
+                  },
+                  {
+                    "displayName": "b.jpg",
+                    "itemIndex": 1,
+                    "itemKind": "file",
+                    "sizeBytes": 4096
+                  }
+                ],
+                "manifestStreaming": false,
+                "sentAtEpochMilliseconds": 1766400000000,
+                "title": "Holiday photos",
+                "totalEntryCountEstimate": 2,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "type": "transferOffer"
+              }
+            }
+          ]
+        },
+        {
+          "event": "offerReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "commitIdentifier": 2,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": {
+                "decision": "accepted",
+                "maximumParallelStreams": 4,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "trustSender": false,
+                "type": "transferDecision"
+              },
+              "kind": "decisionSent"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "offer": {
+          "clipboardContentKind": "none",
+          "itemCount": 2,
+          "items": [
+            {
+              "displayName": "a.jpg",
+              "itemIndex": 0,
+              "itemKind": "file",
+              "sizeBytes": 2048
+            },
+            {
+              "displayName": "b.jpg",
+              "itemIndex": 1,
+              "itemKind": "file",
+              "sizeBytes": 4096
+            }
+          ],
+          "manifestStreaming": false,
+          "sentAtEpochMilliseconds": 1766400000000,
+          "title": "Holiday photos",
+          "totalEntryCountEstimate": 2,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferOffer"
+        },
+        "records": [],
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1002,
+        "result": "committed",
+        "uptimeMilliseconds": 501002
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "decision": "accepted",
+            "maximumParallelStreams": 4,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "trustSender": false,
+            "type": "transferDecision"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "decision": "accepted",
+          "event": "decisionSent",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 2,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1003,
+        "result": "committed",
+        "uptimeMilliseconds": 501003
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 3,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entries": [
+                {
+                  "entryIndex": 0,
+                  "entryKind": "file",
+                  "itemIndex": 0,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f0.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 1,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f1.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 2,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f2.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 3,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f3.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 4,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f4.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 5,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f5.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 6,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f6.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 7,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f7.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 8,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f8.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 9,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f9.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 10,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f10.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 11,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f11.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 12,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f12.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 13,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f13.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 14,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f14.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 15,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f15.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 16,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f16.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 17,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f17.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 18,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f18.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 19,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f19.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 20,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f20.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 21,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f21.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 22,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f22.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 23,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f23.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 24,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f24.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 25,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f25.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 26,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f26.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 27,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f27.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 28,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f28.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 29,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f29.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 30,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f30.bin",
+                  "sizeBytes": 100
+                },
+                {
+                  "entryIndex": 31,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "f31.bin",
+                  "sizeBytes": 100
+                }
+              ],
+              "kind": "manifestEntriesReceived",
+              "manifestComplete": true
+            }
+          ]
+        },
+        {
+          "batchEntryCount": 32,
+          "entryIndex": 0,
+          "event": "manifestBatchReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "entryIndex": 0,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 1,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 2,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 3,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 4,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 5,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 6,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 7,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 8,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 9,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 10,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 11,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 12,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 13,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 14,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 15,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 16,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 17,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 18,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 19,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 20,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 21,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 22,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 23,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 24,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 25,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 26,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 27,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 28,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 29,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 30,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 31,
+          "kind": "createEntry"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entries": [
+            {
+              "entryIndex": 0,
+              "entryKind": "file",
+              "itemIndex": 0,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f0.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 1,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f1.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 2,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f2.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 3,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f3.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 4,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f4.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 5,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f5.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 6,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f6.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 7,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f7.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 8,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f8.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 9,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f9.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 10,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f10.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 11,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f11.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 12,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f12.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 13,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f13.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 14,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f14.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 15,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f15.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 16,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f16.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 17,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f17.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 18,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f18.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 19,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f19.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 20,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f20.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 21,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f21.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 22,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f22.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 23,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f23.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 24,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f24.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 25,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f25.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 26,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f26.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 27,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f27.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 28,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f28.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 29,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f29.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 30,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f30.bin",
+              "sizeBytes": 100
+            },
+            {
+              "entryIndex": 31,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "f31.bin",
+              "sizeBytes": 100
+            }
+          ],
+          "manifestComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "manifestBatch"
+        },
+        "monotonicMilliseconds": 1004,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501004
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 3,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1005,
+        "result": "committed",
+        "uptimeMilliseconds": 501005
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 0,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1006,
+        "result": "created",
+        "uptimeMilliseconds": 501006
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 1,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1007,
+        "result": "created",
+        "uptimeMilliseconds": 501007
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 2,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1008,
+        "result": "created",
+        "uptimeMilliseconds": 501008
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 3,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1009,
+        "result": "created",
+        "uptimeMilliseconds": 501009
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 4,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1010,
+        "result": "created",
+        "uptimeMilliseconds": 501010
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 5,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1011,
+        "result": "created",
+        "uptimeMilliseconds": 501011
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 6,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1012,
+        "result": "created",
+        "uptimeMilliseconds": 501012
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 7,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1013,
+        "result": "created",
+        "uptimeMilliseconds": 501013
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 8,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1014,
+        "result": "created",
+        "uptimeMilliseconds": 501014
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 9,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1015,
+        "result": "created",
+        "uptimeMilliseconds": 501015
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 10,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1016,
+        "result": "created",
+        "uptimeMilliseconds": 501016
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 11,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1017,
+        "result": "created",
+        "uptimeMilliseconds": 501017
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 12,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1018,
+        "result": "created",
+        "uptimeMilliseconds": 501018
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 13,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1019,
+        "result": "created",
+        "uptimeMilliseconds": 501019
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 14,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1020,
+        "result": "created",
+        "uptimeMilliseconds": 501020
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 15,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1021,
+        "result": "created",
+        "uptimeMilliseconds": 501021
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 16,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1022,
+        "result": "created",
+        "uptimeMilliseconds": 501022
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 17,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1023,
+        "result": "created",
+        "uptimeMilliseconds": 501023
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 18,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1024,
+        "result": "created",
+        "uptimeMilliseconds": 501024
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 19,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1025,
+        "result": "created",
+        "uptimeMilliseconds": 501025
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 20,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1026,
+        "result": "created",
+        "uptimeMilliseconds": 501026
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 21,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1027,
+        "result": "created",
+        "uptimeMilliseconds": 501027
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 22,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1028,
+        "result": "created",
+        "uptimeMilliseconds": 501028
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 23,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1029,
+        "result": "created",
+        "uptimeMilliseconds": 501029
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 24,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1030,
+        "result": "created",
+        "uptimeMilliseconds": 501030
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 25,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1031,
+        "result": "created",
+        "uptimeMilliseconds": 501031
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 26,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1032,
+        "result": "created",
+        "uptimeMilliseconds": 501032
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 27,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1033,
+        "result": "created",
+        "uptimeMilliseconds": 501033
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 28,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1034,
+        "result": "created",
+        "uptimeMilliseconds": 501034
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 29,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1035,
+        "result": "created",
+        "uptimeMilliseconds": 501035
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 30,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1036,
+        "result": "created",
+        "uptimeMilliseconds": 501036
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 31,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1037,
+        "result": "created",
+        "uptimeMilliseconds": 501037
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 0,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 0,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1038,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501038
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 0,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 250,
+          "kind": "startTimer",
+          "timerName": "acknowledgementBatch0"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 0,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1039,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501039
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 1,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 1,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1040,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501040
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 1,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 1,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1041,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501041
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 2,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 2,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1042,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501042
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 2,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 2,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1043,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501043
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 3,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 3,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1044,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501044
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 3,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 3,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1045,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501045
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 4,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 4,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1046,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501046
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 4,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 4,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1047,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501047
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 5,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 5,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1048,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501048
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 5,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 5,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1049,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501049
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 6,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 6,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1050,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501050
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 6,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 6,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1051,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501051
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 7,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 7,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1052,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501052
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 7,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 7,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1053,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501053
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 8,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 8,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1054,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501054
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 8,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 8,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1055,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501055
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 9,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 9,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1056,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501056
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 9,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 9,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1057,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501057
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 10,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 10,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1058,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501058
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 10,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 10,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1059,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501059
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 11,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 11,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1060,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501060
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 11,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 11,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1061,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501061
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 12,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 12,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1062,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501062
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 12,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 12,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1063,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501063
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 13,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 13,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1064,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501064
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 13,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 13,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1065,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501065
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 14,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 14,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1066,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501066
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 14,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 14,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1067,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501067
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 15,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 15,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1068,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501068
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 15,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 15,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1069,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501069
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 16,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 16,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1070,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501070
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 16,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 16,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1071,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501071
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 17,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 17,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1072,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501072
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 17,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 17,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1073,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501073
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 18,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 18,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1074,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501074
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 18,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 18,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1075,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501075
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 19,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 19,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1076,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501076
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 19,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 19,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1077,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501077
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 20,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 20,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1078,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501078
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 20,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 20,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1079,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501079
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 21,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 21,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1080,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501080
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 21,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 21,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1081,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501081
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 22,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 22,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1082,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501082
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 22,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 22,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1083,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501083
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 23,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 23,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1084,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501084
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 23,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 23,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1085,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501085
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 24,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 24,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1086,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501086
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 24,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 24,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1087,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501087
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 25,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 25,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1088,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501088
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 25,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 25,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1089,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501089
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 26,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 26,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1090,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501090
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 26,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 26,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1091,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501091
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 27,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 27,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1092,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501092
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 27,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 27,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1093,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501093
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 28,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 28,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1094,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501094
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 28,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 28,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1095,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501095
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 29,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 29,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1096,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501096
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 29,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 29,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1097,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501097
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 30,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 30,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1098,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501098
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 30,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 30,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1099,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501099
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 31,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 31,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1100,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501100
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 31,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "cancelTimer",
+          "timerName": "acknowledgementBatch0"
+        },
+        {
+          "entryIndexes": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "flushIdentifier": 1,
+          "kind": "flushFiles"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 31,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1101,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501101
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 4,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "chunks": [
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 0
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 1
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 2
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 3
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 4
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 5
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 6
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 7
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 8
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 9
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 10
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 11
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 12
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 13
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 14
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 15
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 16
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 17
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 18
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 19
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 20
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 21
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 22
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 23
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 24
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 25
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 26
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 27
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 28
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 29
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 30
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 31
+                }
+              ],
+              "kind": "chunksVerified"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "flushIdentifier": 1,
+        "kind": "filesFlushed",
+        "monotonicMilliseconds": 1102,
+        "result": "flushed",
+        "uptimeMilliseconds": 501102
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 32,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "acknowledgements": [
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 0
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 1
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 2
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 3
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 4
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 5
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 6
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 7
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 8
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 9
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 10
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 11
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 12
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 13
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 14
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 15
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 16
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 17
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 18
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 19
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 20
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 21
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 22
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 23
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 24
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 25
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 26
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 27
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 28
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 29
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 30
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 31
+              }
+            ],
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "chunkAcknowledgementBatch"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 0,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 1,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 2,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 3,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 4,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 5,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 6,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 7,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 8,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 9,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 10,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 11,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 12,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 13,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 14,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 15,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 16,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 17,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 18,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 19,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 20,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 21,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 22,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 23,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 24,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 25,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 26,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 27,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 28,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 29,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 30,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 100,
+          "chunkIndex": 0,
+          "entryIndex": 31,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 4,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1103,
+        "result": "committed",
+        "uptimeMilliseconds": 501103
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:1",
+    "receiver:24",
+    "receiver:25",
+    "receiver:26",
+    "receiver:27",
+    "receiver:29"
+  ],
+  "vectorSet": "reliability"
+}

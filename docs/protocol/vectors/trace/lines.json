@@ -767,6 +767,21 @@
     },
     {
       "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkVerified\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1,\"byteCount\":8388608,\"reason\":\"digestMismatch\"}",
+      "name": "chunkVerified with the valid reason digestMismatch of chunkRejected"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionOpened\",\"streamIndex\":1,\"reason\":\"peerClosed\"}",
+      "name": "sessionOpened with the valid reason peerClosed of sessionClosed"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferResumed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+      "name": "transferResumed with the valid reason userRequested of transferCancelled"
+    },
+    {
+      "expected": "invalid",
       "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"networkChanged\",\"reason\":\"networkLost\"}",
       "name": "networkChanged with a reason"
     },
@@ -852,7 +867,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, WP-1.2b",
+  "protocolRevision": "2026-12-22, WP-1.2c",
   "schema": "trace-event.schema.json",
   "vectorSet": "traceLines"
 }

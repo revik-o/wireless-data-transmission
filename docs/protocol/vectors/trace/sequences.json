@@ -81,10 +81,10 @@
     },
     {
       "expected": "complete",
-      "name": "a receiver whose announced outcome was not recorded ends differently after a restart, and the last decides",
+      "name": "a receiver whose announced cancellation was not recorded ends as expired after a restart, and the last decides",
       "outcome": "transferFailed",
       "runs": [
-        "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"offerSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}\n{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"decisionReceived\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"accepted\"}\n{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":2,\"failedEntryCount\":0}\n",
+        "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"offerSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}\n{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"decisionReceived\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"accepted\"}\n{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}\n",
         "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"reconnectSucceeded\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}\n{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"errorCode\":\"transferExpired\"}\n"
       ]
     },
@@ -118,6 +118,6 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, WP-1.2b",
+  "protocolRevision": "2026-12-22, WP-1.2c",
   "vectorSet": "traceSequences"
 }

@@ -10,6 +10,8 @@ sys.path.insert(0, str(GENERATOR_DIRECTORY))
 from official_vector_checks import verify_official_vectors
 from protocol_revision import read_protocol_revision
 from schema_validator import SchemaLibrary
+from transition_completeness import table_problems, transcription_problems
+from transition_tables import load_tables
 from vector_catalog import build_documents
 from vector_output import rendered_files, stale_problems, write_files
 
@@ -18,7 +20,7 @@ def case_counts(documents):
     counts = collections.OrderedDict()
     for relative_path, document in sorted(documents.items()):
         folder = relative_path.split("/")[0]
-        cases = document["cases"]
+        cases = document.get("cases", [document])
         valid = sum(1 for case in cases if case.get("expected") == "valid")
         total, previous_valid = counts.get(folder, (0, 0))
         counts[folder] = (total + len(cases), previous_valid + valid)
@@ -33,6 +35,17 @@ def print_counts(documents, statistics):
     print(f"messages: {len(invalid)} invalid cases, {by_schema} rejected by the schema keywords alone, {len(invalid) - by_schema} by lexical, cross-field, size or type rules")
 
 
+def verify_transition_tables(protocol_text):
+    tables = load_tables()
+    problems = table_problems(tables) + transcription_problems(tables, protocol_text)
+    if problems:
+        raise TransitionTableViolation("\n".join(problems))
+
+
+class TransitionTableViolation(Exception):
+    pass
+
+
 def main(arguments):
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
@@ -41,6 +54,7 @@ def main(arguments):
     parser.add_argument("--schemas", type=Path, default=REPOSITORY / "docs" / "protocol" / "schemas")
     options = parser.parse_args(arguments)
     verify_official_vectors()
+    verify_transition_tables(options.protocol.read_text(encoding="utf-8"))
     library = SchemaLibrary(options.schemas)
     statistics = []
     documents = build_documents(library, statistics)

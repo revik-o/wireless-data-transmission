@@ -1,0 +1,67 @@
+from control_message_classifier import VALID, classify_control_message, classify_trace_line
+from json_text import compact_text
+from message_bases import EPOCH_MILLISECONDS
+from reliability_durability import DurabilityLog
+from reliability_timers import RunningTimers
+from transition_walker import WalkViolation, walk_step
+from vector_mismatch import require_same
+
+TRACE_IMPLEMENTATION = "kotlin"
+
+
+def embedded_messages(value):
+    if isinstance(value, dict):
+        if value.get("type") and "kind" not in value:
+            yield value
+        for member in value.values():
+            yield from embedded_messages(member)
+    elif isinstance(value, list):
+        for element in value:
+            yield from embedded_messages(element)
+
+
+def message_problems(library, step_part, label):
+    messages = [member for key in ("message", "offer", "decision") for member in embedded_messages(step_part.get(key))]
+    return [f"{label}: {message.get('type')} is not valid" for message in messages if classify_control_message(library, compact_text(message).encode("utf-8")) != VALID]
+
+
+def trace_problems(library, output):
+    if output["kind"] != "emitTrace":
+        return []
+    line = {"monotonicMilliseconds": 1, "epochMilliseconds": EPOCH_MILLISECONDS, "implementation": TRACE_IMPLEMENTATION, **{name: value for name, value in output.items() if name != "kind"}}
+    result = classify_trace_line(library, compact_text(line))
+    return [] if result == VALID else [f"trace {output['event']} is {result}"]
+
+
+def walk_sequence(library, tables, builder):
+    role = tables[builder.role_name]
+    state, sessions, rows, steps, timers, durability = role["initialState"], {}, set(), [], RunningTimers(), DurabilityLog()
+    for position, step in enumerate(builder.steps):
+        label = f"{builder.identifier} step {position}"
+        problems = message_problems(library, step["input"], label)
+        for output in step["expectedOutputs"]:
+            problems += message_problems(library, output, label) + [f"{label}: {text}" for text in trace_problems(library, output)]
+        if problems:
+            raise WalkViolation("; ".join(problems))
+        try:
+            timers.apply_input(step["input"])
+            state = walk_step(builder.role_name, role, state, step["input"], step["expectedOutputs"], step["state"], step["via"], sessions, rows, timers.running)
+            timers.apply_outputs(step["input"], step["expectedOutputs"], state)
+            durability.check_step(step["input"], step["expectedOutputs"])
+        except WalkViolation as violation:
+            raise WalkViolation(f"{label}: {violation}") from violation
+        steps.append({"input": step["input"], "expectedOutputs": step["expectedOutputs"]})
+    return steps, {f"{builder.role_name}:{number}" for number in rows}
+
+
+def reliability_documents(library, tables, builders):
+    documents, covered = {}, set()
+    for builder in builders:
+        steps, rows = walk_sequence(library, tables, builder)
+        covered |= rows
+        require_same(f"reliability identifier {builder.identifier}", False, f"reliability/{builder.identifier}.json" in documents)
+        documents[f"reliability/{builder.identifier}.json"] = {
+            "vectorSet": "reliability", "name": builder.title, "role": builder.role_name, "configuration": builder.configuration,
+            "tableRows": sorted(rows, key=lambda text: (text.split(":")[0], int(text.split(":")[1]))), "steps": steps,
+        }
+    return documents, covered
