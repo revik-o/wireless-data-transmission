@@ -156,6 +156,16 @@
           }
         },
         {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "ping",
             "name": "remote device"
@@ -2163,6 +2173,16 @@
           }
         },
         {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
@@ -3198,6 +3218,17 @@
           }
         },
         {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "remote device",
+            "session": "presence",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "connect",
             "connectionPurpose": "control",
@@ -3519,6 +3550,17 @@
             "connectionPurpose": "presence",
             "name": "remote device",
             "session": "presence"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "remote device",
+            "session": "presence",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -4017,10 +4059,30 @@
           }
         },
         {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "connect",
             "connectionPurpose": "presence",
             "name": "other device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "other device",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -4059,7 +4121,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "scenarioSet": "trust",
   "vectorSet": "scenarios"
 }

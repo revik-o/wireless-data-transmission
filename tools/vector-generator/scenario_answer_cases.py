@@ -31,8 +31,11 @@ def asked(identifier, name, request, expected, *records, test_clock=False, **cha
     return scenario
 
 
-def message_answer(message):
-    return lambda scenario: scenario.expect_message(SENDER, message)
+def message_answer(message, closes=True):
+    def expected(scenario):
+        scenario.expect_message(SENDER, message)
+        return scenario.expect_closed(SENDER) if closes else scenario
+    return expected
 
 
 def pending_decision(scenario):
@@ -61,9 +64,9 @@ def outcome_answers():
     broken = transfer_record("failed", decision="accepted", failureCode="internalError")
     stored_accept = decision("accepted", 2)
     cases = [
-        asked("answer-unfinished-transfer-resume-request", "A resume request for an accepted unfinished transfer gets resumeState", RESUME_REQUEST, message_answer(resume_page(True, count=2)), unfinished),
-        asked("answer-unfinished-transfer-offer", "A repeated offer for an accepted unfinished transfer gets the stored decision", OFFER, message_answer(stored_accept), {**unfinished, "decisionMessage": stored_accept}),
-        asked("answer-unfinished-transfer-cancel", "A cancel for an accepted unfinished transfer is answered with the same transferCancel and ends the transfer as cancelled", CANCEL_REQUEST, lambda scenario: scenario.expect_message(SENDER, cancel("userRequested")).expect(localState={"transfer": {"transferIdentifier": TRANSFER_IDENTIFIER, "outcome": "cancelled", "reason": "userRequested"}}), unfinished),
+        asked("answer-unfinished-transfer-resume-request", "A resume request for an accepted unfinished transfer gets resumeState", RESUME_REQUEST, message_answer(resume_page(True, count=2), closes=False), unfinished),
+        asked("answer-unfinished-transfer-offer", "A repeated offer for an accepted unfinished transfer gets the stored decision", OFFER, message_answer(stored_accept, closes=False), {**unfinished, "decisionMessage": stored_accept}),
+        asked("answer-unfinished-transfer-cancel", "A cancel for an accepted unfinished transfer is answered with the same transferCancel and ends the transfer as cancelled", CANCEL_REQUEST, lambda scenario: scenario.expect_message(SENDER, cancel("userRequested")).expect_closed(SENDER).expect(localState={"transfer": {"transferIdentifier": TRANSFER_IDENTIFIER, "outcome": "cancelled", "reason": "userRequested"}}), unfinished),
     ]
     for label, request in REQUESTS:
         cases.append(asked(f"answer-completed-transfer-{slug(label)}", f"A {label} for a completed transfer gets transferCompleted again", request, message_answer(completed_message()), completed))
@@ -90,13 +93,13 @@ def seven_day_answers():
     record = transfer_record("decided", decision="declined", decisionMessage=stored_decision("declined"), ageMilliseconds=SEVEN_DAYS_MILLISECONDS - 1000)
     within = Scenario("answer-repeated-offer-within-7-days", "A repeated offer 500 ms before the outcome record is 7 days old gets the stored decision, and the user is not asked", answer_setup(record), test_clock=True)
     within.local("advanceTestClock", milliseconds=500).connect(SENDER, "control").send(SENDER, OFFER)
-    within.expect_message(SENDER, stored_decision("declined")).expect(localState={"pendingDecisions": 0})
+    within.expect_message(SENDER, stored_decision("declined")).expect_closed(SENDER).expect(localState={"pendingDecisions": 0})
     after = Scenario("answer-repeated-offer-after-7-days", "A repeated offer at the moment the outcome record is exactly 7 days old is a new offer: the record is gone and the user is asked", answer_setup(record), test_clock=True)
     after.local("advanceTestClock", milliseconds=1000).connect(SENDER, "control").send(SENDER, OFFER)
     pending_decision(after)
     after_cancel = Scenario("answer-resume-after-the-record-expired", "A resume request at the moment the outcome record is exactly 7 days old gets error transferNotFound", answer_setup(transfer_record("failed", decision="accepted", failureCode="transferExpired", ageMilliseconds=SEVEN_DAYS_MILLISECONDS - 1000)), test_clock=True)
     after_cancel.local("advanceTestClock", milliseconds=1000).connect(SENDER, "control").send(SENDER, RESUME_REQUEST)
-    after_cancel.expect_message(SENDER, error_message("transferNotFound"))
+    after_cancel.expect_message(SENDER, error_message("transferNotFound")).expect_closed(SENDER)
     return [within, after, after_cancel]
 
 

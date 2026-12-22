@@ -48,7 +48,7 @@ def phone_setup(*, switches=None, **changes):
 
 def phone_scenario(identifier, name, test_clock=False, **changes):
     scenario = PhoneScenario(identifier, name, phone_setup(**changes), test_clock=test_clock)
-    scenario.connect(COMPUTER, "presence", capabilities=["transfer", "presence"])
+    scenario.open_presence(COMPUTER, capabilities=["transfer", "presence"])
     scenario.expect_message(COMPUTER, alert_state(scenario.switches))
     return scenario
 
@@ -58,7 +58,7 @@ def subscribe(scenario, message=SUBSCRIBED, session=None):
 
 
 def reopened(scenario, session=None):
-    scenario.peer(COMPUTER, "close", session).connect(COMPUTER, "presence", session, capabilities=["transfer", "presence"]).expect_message(COMPUTER, alert_state(scenario.switches), session=session)
+    scenario.peer(COMPUTER, "close", session).open_presence(COMPUTER, session, capabilities=["transfer", "presence"]).expect_message(COMPUTER, alert_state(scenario.switches), session=session)
     return scenario
 
 
@@ -174,7 +174,7 @@ def command_cases():
     offered.send(COMPUTER, call_command("answer", 1)).expect_error(COMPUTER, "unexpectedMessage")
     offered.expect(COMPUTER, noMessage=True).expect(localState={"phoneCallActions": {"count": 0}})
     no_calls = Scenario("phone-alerts-call-command-to-a-device-without-call-events", "A callCommand sent to a device that does not announce callEvents is answered with error callUnsupported", computer_setup(PHONE, capabilities=["transfer", "clipboard", "presence"]))
-    no_calls.connect(PHONE, "presence", capabilities=["transfer", "presence"])
+    no_calls.open_presence(PHONE, capabilities=["transfer", "presence"])
     no_calls.send(PHONE, variant("callCommand", {"command": "answer"})).expect_error(PHONE, "callUnsupported")
     future = phone_scenario("phone-alerts-a-later-message-type-is-unsupported", "A message type that version 1 does not define, such as the later reply to a text message of section 12, is answered with unsupportedMessageType")
     future.send(COMPUTER, {"type": "phoneMessageReply", "messageIdentifier": alert_identifier(1), "messageText": "On my way"}).expect_error(COMPUTER, "unsupportedMessageType")
@@ -187,17 +187,17 @@ def computer_setup(*phones, alert_devices=None, **changes):
 
 def computer_cases():
     sub = Scenario("phone-alerts-computer-subscribes-to-a-phone-that-announces-events", "A computer sends phoneAlertSubscription after the deviceHello exchange to a peer that announces callEvents or messageEvents, and none to a peer that announces neither", computer_setup(PHONE, SECOND_PHONE))
-    sub.connect(PHONE, "presence", capabilities=["transfer", "presence", "callEvents"]).expect_message(PHONE, SUBSCRIBED)
-    sub.connect(SECOND_PHONE, "presence", capabilities=["transfer", "presence"]).expect(SECOND_PHONE, noMessage=True)
+    sub.open_presence(PHONE, capabilities=["transfer", "presence", "callEvents"]).expect_message(PHONE, SUBSCRIBED)
+    sub.open_presence(SECOND_PHONE, capabilities=["transfer", "presence"]).expect(SECOND_PHONE, noMessage=True)
     changed = Scenario("phone-alerts-computer-sends-the-subscription-again-when-the-setting-changes", "Changing the Phone alerts setting for a phone sends a new subscription on its session", computer_setup(PHONE))
-    changed.connect(PHONE, "presence", capabilities=["transfer", "presence", "messageEvents"]).expect_message(PHONE, SUBSCRIBED)
+    changed.open_presence(PHONE, capabilities=["transfer", "presence", "messageEvents"]).expect_message(PHONE, SUBSCRIBED)
     changed.local("setAlertDevice", peer=PHONE, enabled=False).expect_message(PHONE, UNSUBSCRIBED)
     changed.local("setAlertDevice", peer=PHONE, enabled=True).expect_message(PHONE, SUBSCRIBED)
     off_phone = Scenario("phone-alerts-computer-never-enables-a-phone-outside-the-alert-list", "A phone that the alert-device list leaves out gets enabled false", computer_setup(PHONE, SECOND_PHONE, alert_devices={PHONE: True, SECOND_PHONE: False}))
-    off_phone.connect(PHONE, "presence", capabilities=["presence", "callEvents"]).expect_message(PHONE, SUBSCRIBED)
-    off_phone.connect(SECOND_PHONE, "presence", capabilities=["presence", "callEvents"]).expect_message(SECOND_PHONE, UNSUBSCRIBED)
+    off_phone.open_presence(PHONE, capabilities=["presence", "callEvents"]).expect_message(PHONE, SUBSCRIBED)
+    off_phone.open_presence(SECOND_PHONE, capabilities=["presence", "callEvents"]).expect_message(SECOND_PHONE, UNSUBSCRIBED)
     ack = Scenario("phone-alerts-computer-acknowledges-each-copy-and-records-one", "A repeated phoneMessage is acknowledged again and recorded once", computer_setup(PHONE))
-    ack.connect(PHONE, "presence", capabilities=["presence", "messageEvents"]).expect_message(PHONE, SUBSCRIBED)
+    ack.open_presence(PHONE, capabilities=["presence", "messageEvents"]).expect_message(PHONE, SUBSCRIBED)
     for _ in range(2):
         ack.send(PHONE, message_alert(1)).expect_message(PHONE, variant("phoneAlertAcknowledgement", {"alertIdentifier": alert_identifier(1)}))
     ack.expect(localState={"alertHistory": {"count": 1}})
@@ -205,13 +205,13 @@ def computer_cases():
     ack.send(PHONE, ringing_call(3)).expect(PHONE, noMessage=True)
     two = Scenario("phone-alerts-two-phones-with-the-same-identifier-are-two-alerts", "Alerts are keyed by the phone's fingerprint and the identifier: the same identifier from two phones makes two alerts, both acknowledged", computer_setup(PHONE, SECOND_PHONE))
     for label in (PHONE, SECOND_PHONE):
-        two.connect(label, "presence", capabilities=["presence", "messageEvents"]).expect_message(label, SUBSCRIBED)
+        two.open_presence(label, capabilities=["presence", "messageEvents"]).expect_message(label, SUBSCRIBED)
     for label in (PHONE, SECOND_PHONE):
         two.send(label, message_alert(1)).expect_message(label, variant("phoneAlertAcknowledgement", {"alertIdentifier": alert_identifier(1)}))
     two.expect(localState={"alertHistory": {"count": 2, "peers": [PHONE, SECOND_PHONE]}})
     malformed = Scenario("phone-alerts-a-malformed-alert-is-not-acknowledged", "A phoneMessage without textTruncated is malformedMessage and gets no acknowledgement", computer_setup(PHONE))
     broken = {key: value for key, value in message_alert(1).items() if key != "textTruncated"}
-    malformed.connect(PHONE, "presence", capabilities=["presence", "messageEvents"]).expect_message(PHONE, SUBSCRIBED)
+    malformed.open_presence(PHONE, capabilities=["presence", "messageEvents"]).expect_message(PHONE, SUBSCRIBED)
     malformed.send(PHONE, broken).expect_error(PHONE, "malformedMessage").expect(PHONE, noMessage=True).expect(localState={"alertHistory": {"count": 0}})
     return [sub, changed, off_phone, ack, two, malformed]
 

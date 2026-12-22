@@ -21,7 +21,7 @@ def files_request(transfer_identifier=TRANSFER_IDENTIFIER, item=OTHER_IDENTIFIER
 
 def request_scenario(identifier, name, expected_reason, transfer_identifier=TRANSFER_IDENTIFIER, item=OTHER_IDENTIFIER, **setup_changes):
     scenario = Scenario(identifier, name, source_setup(**setup_changes))
-    scenario.connect(REQUESTER, "presence")
+    scenario.open_presence(REQUESTER)
     scenario.send(REQUESTER, files_request(transfer_identifier, item))
     scenario.expect_message(REQUESTER, variant("transferCancel", {"transferIdentifier": transfer_identifier, "reason": expected_reason}))
     return scenario
@@ -35,7 +35,7 @@ def source_checks():
     files_off = request_scenario("clipboard-request-sync-copied-files-off", "The setting Sync copied files turned off: clipboardSyncDisabled", "clipboardSyncDisabled", settings={"syncCopiedFiles": False})
     gone = Scenario("clipboard-request-location-gone", "A copied location that was deleted: clipboardItemUnavailable", source_setup())
     gone.local("deleteCopiedLocation", clipboardItemIdentifier=OTHER_IDENTIFIER, itemIndex=0)
-    gone.connect(REQUESTER, "presence").send(REQUESTER, files_request())
+    gone.open_presence(REQUESTER).send(REQUESTER, files_request())
     gone.expect_message(REQUESTER, variant("transferCancel", {"transferIdentifier": TRANSFER_IDENTIFIER, "reason": "clipboardItemUnavailable"}))
     too_many = request_scenario("clipboard-request-over-the-files-limit", "A walk that passes the 10,000 entries of the files limit: limitExceeded", "limitExceeded", clipboardHistory=[{"clipboardItemIdentifier": OTHER_IDENTIFIER, "contentKind": "files", "topLevelItemCount": 1, "walkEntryCount": FILES_CLIPBOARD_MAXIMUM_ENTRIES + 1, "locationsAvailable": True}])
     return [unknown_item, unpaired, sync_off, files_off, gone, too_many]
@@ -43,12 +43,12 @@ def source_checks():
 
 def request_flow():
     superseded = Scenario("clipboard-second-request-supersedes-the-first", "A newer request from the same requester stops the running walk: the first request gets transferCancel superseded", source_setup(clipboardHistory=[{"clipboardItemIdentifier": OTHER_IDENTIFIER, "contentKind": "files", "topLevelItemCount": 1, "walkDurationMilliseconds": 5000, "locationsAvailable": True}]))
-    superseded.connect(REQUESTER, "presence")
+    superseded.open_presence(REQUESTER)
     superseded.send(REQUESTER, files_request())
     superseded.send(REQUESTER, files_request(SECOND_REQUEST_IDENTIFIER))
     superseded.expect_message(REQUESTER, variant("transferCancel", {"transferIdentifier": TRANSFER_IDENTIFIER, "reason": "superseded"}))
     limited = Scenario("clipboard-eleventh-request-in-a-minute-is-ignored", "The 11th request within one minute gets no answer", source_setup(settings={"clipboardSync": False}), test_clock=True)
-    limited.connect(REQUESTER, "presence")
+    limited.open_presence(REQUESTER)
     limited.local("setSettings", clipboardSync=True)
     for number in range(FILES_PER_MINUTE + 1):
         limited.send(REQUESTER, files_request(f"e{number:07d}-0000-4000-8000-000000000000", "d6e8f4a5-0b1e-4dcf-9a3b-5c6d7e8f9a0b"))

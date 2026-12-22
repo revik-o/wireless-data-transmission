@@ -167,15 +167,52 @@ class ScenarioVectorTest(unittest.TestCase):
                     with self.subTest(case=case["name"]):
                         self.assertIn("sessionClosed", later[0] if later else {})
 
-    def test_a_clipboard_files_request_of_the_device_is_expected_on_a_listening_session(self):
+    def test_a_clipboard_files_request_of_the_device_is_expected_on_its_session(self):
         for case in self.documents["scenarios/clipboard.json"]["cases"]:
             steps = case["steps"]
             for position, step in enumerate(steps):
                 if step.get("local", {}).get("action") != "sendClipboardFilesRequest":
                     continue
                 with self.subTest(case=case["name"]):
-                    self.assertEqual("listen", steps[position + 1]["peer"]["action"])
-                    self.assertEqual("clipboardFilesRequest", steps[position + 2]["expect"]["message"]["type"])
+                    following = [other for other in steps[position + 1:position + 3]]
+                    self.assertTrue(all("peer" not in other or other["peer"]["action"] == "listen" for other in following))
+                    self.assertEqual("clipboardFilesRequest", next(other["expect"]["message"]["type"] for other in following if "expect" in other))
+
+    def test_a_presence_session_that_is_allowed_starts_with_presence_status(self):
+        for name, document in self.documents.items():
+            if not name.startswith("scenarios/"):
+                continue
+            for case in document["cases"]:
+                steps = case["steps"]
+                for position, step in enumerate(steps):
+                    if step.get("peer", {}).get("action") != "connect" or step["peer"]["connectionPurpose"] != "presence":
+                        continue
+                    key = (step["peer"]["name"], step["peer"].get("session"))
+                    following = next(other["expect"] for other in steps[position + 1:] if "expect" in other and (other["expect"].get("peer"), other["expect"].get("session")) == key)
+                    with self.subTest(case=case["name"]):
+                        self.assertTrue(following.get("message", {}).get("type") == "presenceStatus" or following.get("error", {}).get("code") == "untrustedPeer")
+
+    def test_presence_status_is_sent_again_exactly_when_the_battery_differs_by_5_points(self):
+        case = next(entry for entry in self.documents["scenarios/phoneAlerts.json"]["cases"] if entry["name"].startswith("presence-status-battery") or "battery change of 4" in entry["name"] or entry["name"].startswith("presenceStatus is sent again only when the battery"))
+        steps = case["steps"]
+        last_sent = next(step["expect"]["message"]["batteryPercent"] for step in steps if step.get("expect", {}).get("message", {}).get("type") == "presenceStatus")
+        for position, step in enumerate(steps):
+            if step.get("local", {}).get("action") != "setBattery":
+                continue
+            percent = step["local"]["percent"]
+            reply = steps[position + 1]["expect"]
+            sent = abs(percent - last_sent) >= 5
+            self.assertEqual(sent, "message" in reply)
+            last_sent = percent if sent else last_sent
+
+    def test_an_answer_that_ends_the_exchange_is_followed_by_the_close_of_the_receiver(self):
+        for case in self.documents["scenarios/answers.json"]["cases"]:
+            expects = [step["expect"] for step in case["steps"] if "expect" in step and "localState" not in step["expect"]]
+            answer = expects[0]
+            message = answer.get("message", {})
+            exempt = "noMessage" in answer or message.get("type") == "resumeState" or (message.get("type") == "transferDecision" and message["decision"] == "accepted")
+            with self.subTest(case=case["name"]):
+                self.assertEqual(not exempt, len(expects) > 1 and expects[1].get("sessionClosed") == {"byPeer": False})
 
 
 if __name__ == "__main__":

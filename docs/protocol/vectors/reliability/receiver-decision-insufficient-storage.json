@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Free space below the total plus the 128 MiB reserve: insufficientStorage with both byte fields, failed on both sides",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "role": "receiver",
   "steps": [
     {

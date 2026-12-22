@@ -37,6 +37,14 @@ class Scenario:
     def connect(self, label, purpose, session=None, **fields):
         return self.peer(label, "connect", session, connectionPurpose=purpose, **fields)
 
+    def presence_status(self):
+        battery = self.setup.get("battery")
+        return {"type": "presenceStatus", "visibility": self.setup.get("visibility", "everyone"), **({"batteryPercent": battery["percent"], "charging": battery["charging"]} if battery else {})}
+
+    def open_presence(self, label, session=None, **fields):
+        self.connect(label, "presence", session, **fields)
+        return self.expect_message(label, self.presence_status(), session=session)
+
     def send(self, label, message, session=None):
         return self.peer(label, "send", session, json=compact_text(message))
 

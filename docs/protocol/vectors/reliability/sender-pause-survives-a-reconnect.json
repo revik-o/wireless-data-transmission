@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The sender's pause is sent again after the resume request, and the transfer stays paused after the last resumeState page",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "role": "sender",
   "steps": [
     {

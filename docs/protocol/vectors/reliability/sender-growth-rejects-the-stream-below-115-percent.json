@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A new stream whose rate is one byte per window below 115 percent is rejected: it gets no new chunk and closes gracefully after its last acknowledgement, and growth ends",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "role": "sender",
   "steps": [
     {

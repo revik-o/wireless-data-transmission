@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "In offering, a message that needs an accepted transfer is answered with unexpectedMessage and changes nothing",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "role": "sender",
   "steps": [
     {

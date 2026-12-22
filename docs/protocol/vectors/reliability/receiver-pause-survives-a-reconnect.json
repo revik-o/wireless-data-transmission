@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A receiver pause stays in force when the control session is lost and the sender reconnects: the pause is sent again before the first resumeState page and the transfer resumes paused",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "role": "receiver",
   "steps": [
     {

@@ -57,7 +57,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "schema": "chunkAcknowledgementBatch.schema.json",
   "vectorSet": "controlMessages"
 }

@@ -41,6 +41,16 @@
           }
         },
         {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "requester",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"clipboardFilesRequest\",\"clipboardItemIdentifier\":\"d6e8f4a5-0b1e-4dcf-9a3b-5c6d7e8f9a0b\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
@@ -98,6 +108,16 @@
             "action": "connect",
             "connectionPurpose": "control",
             "name": "requester"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "requester",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -161,6 +181,16 @@
           }
         },
         {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "requester",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"clipboardFilesRequest\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
@@ -218,6 +248,16 @@
             "action": "connect",
             "connectionPurpose": "presence",
             "name": "requester"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "requester",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -288,6 +328,16 @@
           }
         },
         {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "requester",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"clipboardFilesRequest\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
@@ -348,6 +398,16 @@
           }
         },
         {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "requester",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"clipboardFilesRequest\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
@@ -405,6 +465,16 @@
             "action": "connect",
             "connectionPurpose": "presence",
             "name": "requester"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "requester",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -472,6 +542,16 @@
             "action": "connect",
             "connectionPurpose": "presence",
             "name": "requester"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "requester",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -1502,6 +1582,16 @@
           }
         },
         {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "requester",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"clipboardFilesRequest\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
@@ -1550,7 +1640,7 @@
       "testClock": true
     },
     {
-      "name": "A files offer that answers a request that the receiver's user cancelled is declined",
+      "name": "A user cancel of a pending request on a control session opened for it sends transferCancel userRequested with the request's identifier and closes that session; a files offer that answers the request afterwards is declined",
       "setup": {
         "peers": [
           {
@@ -1610,6 +1700,28 @@
           }
         },
         {
+          "expect": {
+            "message": {
+              "reason": "userRequested",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCancel"
+            },
+            "peer": "source",
+            "session": "request",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "source",
+            "session": "request",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "connect",
             "connectionPurpose": "control",
@@ -1641,10 +1753,291 @@
         }
       ],
       "testClock": true
+    },
+    {
+      "name": "A user cancel of a pending request that travelled on a presence session sends transferCancel userRequested on that session, which stays open; a files offer that answers the request afterwards is declined",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "5539578a1cc324f86d21176e557c76410e1aa4eb6e2ae7a16f6c31bfb31986fa",
+            "name": "source",
+            "staticPrivateKeyHex": "56b46f037844b5ffbb14826b4330a1fab26cf70be92e767c75dfe5c934904aa8",
+            "staticPublicKeyHex": "62592011b92855162e15354f49b12495f01ca4e68d3e7ec53f08d1d0e748a116"
+          }
+        ],
+        "pendingClipboardRequests": [],
+        "settings": {
+          "clipboardSync": true,
+          "syncCopiedFiles": true
+        },
+        "storageFreeBytes": 1000,
+        "trustStore": [
+          {
+            "peer": "source",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "source",
+            "session": "presence"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "source",
+            "session": "presence",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "sendClipboardFilesRequest",
+            "clipboardItemIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+            "toPeer": "source",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "clipboardItemIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "clipboardFilesRequest"
+            },
+            "peer": "source",
+            "session": "presence",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "cancelClipboardFilesRequest",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "reason": "userRequested",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCancel"
+            },
+            "peer": "source",
+            "session": "presence",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "source",
+            "session": "presence"
+          }
+        },
+        {
+          "expect": {
+            "peer": "source",
+            "pong": true,
+            "session": "presence",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "source",
+            "session": "offer"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":1,\"items\":[{\"itemIndex\":0,\"displayName\":\"doc.txt\",\"itemKind\":\"file\",\"sizeBytes\":2048}],\"totalBytesEstimate\":2048,\"totalEntryCountEstimate\":1,\"manifestStreaming\":false,\"clipboardContentKind\":\"files\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "source",
+            "session": "offer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "decision": "declined",
+              "maximumParallelStreams": 4,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "source",
+            "session": "offer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A user cancel of a request whose transfer has started ends that transfer as cancelled: transferCancel userRequested on the transfer's session and on the request's control session, and both sessions close",
+      "setup": {
+        "peers": [
+          {
+            "deviceFingerprint": "5539578a1cc324f86d21176e557c76410e1aa4eb6e2ae7a16f6c31bfb31986fa",
+            "name": "source",
+            "staticPrivateKeyHex": "56b46f037844b5ffbb14826b4330a1fab26cf70be92e767c75dfe5c934904aa8",
+            "staticPublicKeyHex": "62592011b92855162e15354f49b12495f01ca4e68d3e7ec53f08d1d0e748a116"
+          }
+        ],
+        "pendingClipboardRequests": [],
+        "settings": {
+          "clipboardSync": true,
+          "syncCopiedFiles": true
+        },
+        "storageFreeBytes": 1000,
+        "trustStore": [
+          {
+            "peer": "source",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "sendClipboardFilesRequest",
+            "clipboardItemIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+            "toPeer": "source",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "source",
+            "session": "request"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "clipboardItemIdentifier": "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "clipboardFilesRequest"
+            },
+            "peer": "source",
+            "session": "request",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "source",
+            "session": "offer"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":1,\"items\":[{\"itemIndex\":0,\"displayName\":\"doc.txt\",\"itemKind\":\"file\",\"sizeBytes\":2048}],\"totalBytesEstimate\":2048,\"totalEntryCountEstimate\":1,\"manifestStreaming\":false,\"clipboardContentKind\":\"files\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "source",
+            "session": "offer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "decision": "accepted",
+              "maximumParallelStreams": 4,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "source",
+            "session": "offer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "cancelClipboardFilesRequest",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "reason": "userRequested",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCancel"
+            },
+            "peer": "source",
+            "session": "request",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "source",
+            "session": "request",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "reason": "userRequested",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCancel"
+            },
+            "peer": "source",
+            "session": "offer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "source",
+            "session": "offer",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "transfer": {
+                "outcome": "cancelled",
+                "peer": "source",
+                "reason": "userRequested",
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "scenarioSet": "clipboard",
   "vectorSet": "scenarios"
 }

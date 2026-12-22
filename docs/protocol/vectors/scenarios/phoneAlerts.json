@@ -43,6 +43,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "callCommandsAllowed": [
                 "answer",
                 "decline",
@@ -153,6 +163,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -277,6 +297,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "callCommandsAllowed": [
                 "answer",
                 "decline"
@@ -390,6 +420,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "callCommandsAllowed": [
                 "answer",
                 "decline",
@@ -483,6 +523,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -575,6 +625,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "callCommandsAllowed": [
                 "answer",
                 "decline",
@@ -666,6 +726,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -754,6 +824,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "callCommandsAllowed": [
                 "answer",
                 "decline",
@@ -821,6 +901,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -2238,6 +2328,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -3015,6 +3115,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "callCommandsAllowed": [
                 "answer",
                 "decline",
@@ -3121,6 +3231,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "callCommandsAllowed": [
                 "answer",
                 "decline",
@@ -3203,6 +3323,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -3332,6 +3462,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "callCommandsAllowed": [
                 "answer",
                 "decline",
@@ -3456,6 +3596,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "callCommandsAllowed": [
                 "answer",
                 "decline",
@@ -3538,6 +3688,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -3647,6 +3807,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -3928,6 +4098,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "callCommandsAllowed": [
                 "answer",
                 "decline"
@@ -4087,6 +4267,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "callCommandsAllowed": [
                 "answer",
                 "decline",
@@ -4237,6 +4427,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -4466,6 +4666,16 @@
           }
         },
         {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"callCommand\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"command\":\"answer\"}",
@@ -4521,6 +4731,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -4607,6 +4827,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "enabled": true,
               "type": "phoneAlertSubscription"
             },
@@ -4623,6 +4853,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "second phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "second phone",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -4668,6 +4908,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -4765,6 +5015,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "enabled": true,
               "type": "phoneAlertSubscription"
             },
@@ -4781,6 +5041,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "second phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "second phone",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -4828,6 +5098,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -4966,6 +5246,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "enabled": true,
               "type": "phoneAlertSubscription"
             },
@@ -4982,6 +5272,16 @@
             ],
             "connectionPurpose": "presence",
             "name": "second phone"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "second phone",
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -5082,6 +5382,16 @@
         {
           "expect": {
             "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "phone",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
               "enabled": true,
               "type": "phoneAlertSubscription"
             },
@@ -5123,10 +5433,398 @@
           }
         }
       ]
+    },
+    {
+      "name": "presenceStatus is sent again only when the battery differs by 5 or more points from the value last sent on the session: 4 points give no message, 5 points give one, and the next 4 points from that value give none",
+      "setup": {
+        "battery": {
+          "charging": false,
+          "percent": 80
+        },
+        "capabilities": [
+          "transfer",
+          "clipboard",
+          "presence"
+        ],
+        "deviceRole": "computer",
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "batteryPercent": 80,
+              "charging": false,
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setBattery",
+            "percent": 76
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setBattery",
+            "percent": 75
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "batteryPercent": 75,
+              "charging": false,
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setBattery",
+            "percent": 71
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setBattery",
+            "percent": 70
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "batteryPercent": 70,
+              "charging": false,
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A change of visibility and a change of charging each send presenceStatus again, and nothing else does",
+      "setup": {
+        "battery": {
+          "charging": false,
+          "percent": 80
+        },
+        "capabilities": [
+          "transfer",
+          "clipboard",
+          "presence"
+        ],
+        "deviceRole": "computer",
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "batteryPercent": 80,
+              "charging": false,
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setVisibility",
+            "visibility": "trustedOnly"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "batteryPercent": 80,
+              "charging": false,
+              "type": "presenceStatus",
+              "visibility": "trustedOnly"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setBattery",
+            "charging": true,
+            "percent": 80
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "batteryPercent": 80,
+              "charging": true,
+              "type": "presenceStatus",
+              "visibility": "trustedOnly"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setBattery",
+            "charging": true,
+            "percent": 80
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "capabilitiesUpdate is sent only when the capabilities change: none after presenceStatus without a change, one after the change",
+      "setup": {
+        "battery": {
+          "charging": false,
+          "percent": 80
+        },
+        "capabilities": [
+          "transfer",
+          "clipboard",
+          "presence"
+        ],
+        "deviceRole": "computer",
+        "peers": [
+          {
+            "deviceFingerprint": "6b9b6d26d049c3b4cdd09d523b910c5ef6032195d2fe474cc34bb1a8fc38c450",
+            "name": "remote device",
+            "staticPrivateKeyHex": "57f2a997717fd435d500275a8b151c84a21d8a5d30d791cf10e989a6d71a1b38",
+            "staticPublicKeyHex": "cb9a11df17d912131587585bfb0f466291cbb95e29ee18cc0c6c16dfdf001216"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "remote device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "remote device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "batteryPercent": 80,
+              "charging": false,
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setCapabilities",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ]
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "capabilities": [
+                "transfer",
+                "presence"
+              ],
+              "type": "capabilitiesUpdate"
+            },
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setCapabilities",
+            "capabilities": [
+              "transfer",
+              "presence"
+            ]
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "remote device",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The first message of a presence session is presenceStatus, before the phoneAlertState of the phone",
+      "setup": {
+        "battery": {
+          "charging": false,
+          "percent": 80
+        },
+        "deviceRole": "phone",
+        "peers": [
+          {
+            "deviceFingerprint": "4b93ebb21b72f099dbc0033425b13121d9c1e6d3ecae6ec351ec9d9bf89f8d34",
+            "name": "computer",
+            "staticPrivateKeyHex": "478c5fbdaee7515e442e1713fd71560c8549c73878259bbfee7d8cd8a16b27d4",
+            "staticPublicKeyHex": "a452ffc53088d232e47991bf3534030d78bf9a16d73089ebf4ca1d928714663b"
+          }
+        ],
+        "phoneSwitches": {
+          "computer": {
+            "answer": true,
+            "calls": true,
+            "messages": true,
+            "textReplies": true
+          }
+        },
+        "trustStore": [
+          {
+            "peer": "computer",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "computer"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "batteryPercent": 80,
+              "charging": false,
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "callCommandsAllowed": [
+                "answer",
+                "decline",
+                "replyWithMessage"
+              ],
+              "callEventsShared": true,
+              "messageEventsShared": true,
+              "type": "phoneAlertState"
+            },
+            "peer": "computer",
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "scenarioSet": "phoneAlerts",
   "vectorSet": "scenarios"
 }

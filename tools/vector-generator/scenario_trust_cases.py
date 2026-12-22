@@ -33,11 +33,16 @@ def purpose_connection(scenario, label, purpose):
     return scenario.connect(label, purpose)
 
 
+def allowed_connection(scenario, label, purpose):
+    return scenario.open_presence(label) if purpose == "presence" else purpose_connection(scenario, label, purpose)
+
+
 def row_case(row, purpose, allowed, identifier_suffix, **setup_changes):
     verb = "is allowed" if allowed else "is refused with untrustedPeer"
     scenario = Scenario(f"trust-{row}-{purpose}", f"Trust table, {identifier_suffix}: a {purpose} session {verb}", setup(DEVICE, **setup_changes))
-    purpose_connection(scenario, DEVICE, purpose)
-    return alive(scenario, DEVICE) if allowed else refused(scenario, DEVICE)
+    if allowed:
+        return alive(allowed_connection(scenario, DEVICE, purpose), DEVICE)
+    return refused(purpose_connection(scenario, DEVICE, purpose), DEVICE)
 
 
 def table_cases():
@@ -120,7 +125,7 @@ def purpose_cases():
     )
     for name, first, types, purpose in rows:
         scenario = Scenario(f"purpose-{name}-rejects-messages-of-other-purposes", f"A {name} session answers each message that its purpose does not carry with unexpectedMessage and stays open", setup(DEVICE, trust=[(DEVICE, "pairing")]))
-        scenario.connect(DEVICE, purpose)
+        allowed_connection(scenario, DEVICE, purpose)
         if first:
             scenario.send(DEVICE, first)
             scenario.expect(DEVICE, noMessage=True)
@@ -141,7 +146,7 @@ def purpose_cases():
 
 
 def all_sessions(scenario, label):
-    scenario.connect(label, "presence", "presence").connect(label, "control", "control").connect(label, "transferData", "data", transferIdentifier=TRANSFER_IDENTIFIER, streamIndex=1)
+    scenario.open_presence(label, "presence").connect(label, "control", "control").connect(label, "transferData", "data", transferIdentifier=TRANSFER_IDENTIFIER, streamIndex=1)
     return scenario
 
 
@@ -158,7 +163,7 @@ def revocation_cases():
     refused(reconnect.connect(DEVICE, "control").send(DEVICE, simple("transferResumeRequest")), DEVICE)
     reset = Scenario("trust-reset-identity-closes-the-sessions-of-two-peers", "Reset identity deletes every trust entry, then ends every session at once, a running pairing attempt included, with transferCancel where a transfer is unfinished, then error untrustedPeer and the close; every queue is dropped, every unfinished transfer ends as cancelled, and a presence connection of a formerly trusted device afterwards is refused as unknown", setup(DEVICE, OTHER_DEVICE, THIRD_DEVICE, pairing_screen_open=True, trust=[(DEVICE, "pairing"), (OTHER_DEVICE, "pairing")], transfers=[ACCEPTED_TRANSFER, {**ACCEPTED_TRANSFER, "peer": OTHER_DEVICE, "transferIdentifier": OTHER_IDENTIFIER}], phoneAlertQueue=[{"peer": DEVICE, "count": 2}, {"peer": OTHER_DEVICE, "count": 1}]))
     reset.connect(THIRD_DEVICE, "control", "attempt").send(THIRD_DEVICE, request(), "attempt").expect(THIRD_DEVICE, session="attempt", noMessage=True)
-    reset.connect(DEVICE, "presence", "presence").connect(OTHER_DEVICE, "control").send(OTHER_DEVICE, simple("transferResumeRequest", transferIdentifier=OTHER_IDENTIFIER)).expect_message(OTHER_DEVICE, resume_page(True, count=2) | {"transferIdentifier": OTHER_IDENTIFIER})
+    reset.open_presence(DEVICE, "presence").connect(OTHER_DEVICE, "control").send(OTHER_DEVICE, simple("transferResumeRequest", transferIdentifier=OTHER_IDENTIFIER)).expect_message(OTHER_DEVICE, resume_page(True, count=2) | {"transferIdentifier": OTHER_IDENTIFIER})
     reset.local("resetIdentity").expect_message(OTHER_DEVICE, cancel("userRequested") | {"transferIdentifier": OTHER_IDENTIFIER})
     refused(reset, OTHER_DEVICE)
     refused(reset, DEVICE, "presence")
@@ -183,7 +188,7 @@ def scoping_cases():
     data.connect(DEVICE, "transferData", transferIdentifier=TRANSFER_IDENTIFIER, streamIndex=1).expect_error(DEVICE, "transferNotFound").expect_closed(DEVICE)
     twin = Scenario("scope-two-requesters-with-one-clipboard-request-identifier", "Two requesters that choose the same clipboardFilesRequest identifier at one source start two independent transfers", setup(DEVICE, OTHER_DEVICE, trust=[(DEVICE, "pairing"), (OTHER_DEVICE, "pairing")], settings={"clipboardSync": True, "syncCopiedFiles": True}, clipboardHistory=[{"clipboardItemIdentifier": OTHER_IDENTIFIER, "contentKind": "files", "topLevelItemCount": 1, "walkDurationMilliseconds": 5000, "locationsAvailable": True}]))
     request_message = variant("clipboardFilesRequest", {"clipboardItemIdentifier": OTHER_IDENTIFIER, "transferIdentifier": TRANSFER_IDENTIFIER})
-    twin.connect(DEVICE, "presence").connect(OTHER_DEVICE, "presence").send(DEVICE, request_message).send(OTHER_DEVICE, request_message)
+    twin.open_presence(DEVICE).open_presence(OTHER_DEVICE).send(DEVICE, request_message).send(OTHER_DEVICE, request_message)
     twin.expect(DEVICE, noMessage=True).expect(localState={"clipboardRequests": {"count": 2, "independent": True}})
     return [*cases, data, twin]
 

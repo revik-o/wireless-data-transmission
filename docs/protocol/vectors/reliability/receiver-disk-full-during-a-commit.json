@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A full disk during the journal commit of a batch pauses the transfer; the chunks stay unacknowledged",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "role": "receiver",
   "steps": [
     {

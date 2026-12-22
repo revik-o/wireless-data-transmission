@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An acknowledgement on the stream sets its stalls in a row back to 0, so the next stall is the first again and the stream is reopened, not retired",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "role": "sender",
   "steps": [
     {

@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A repeated offer while deciding and after the decision, a message that needs an accepted transfer while deciding, and a message in flight after the state changed",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "role": "receiver",
   "steps": [
     {

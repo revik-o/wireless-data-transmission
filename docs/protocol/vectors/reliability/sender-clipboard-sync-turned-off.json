@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Clipboard sync turned off during a clipboard transfer cancels it with clipboardSyncDisabled",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "role": "sender",
   "steps": [
     {

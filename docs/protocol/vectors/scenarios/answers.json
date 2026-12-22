@@ -71,6 +71,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -143,6 +152,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -213,6 +231,15 @@
               "type": "error"
             },
             "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
             "withinMilliseconds": 1000
           }
         }
@@ -289,6 +316,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -361,6 +397,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -431,6 +476,15 @@
               "type": "error"
             },
             "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
             "withinMilliseconds": 1000
           }
         }
@@ -511,6 +565,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -585,6 +648,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -657,6 +729,15 @@
               "type": "error"
             },
             "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
             "withinMilliseconds": 1000
           }
         }
@@ -873,6 +954,15 @@
         },
         {
           "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
             "localState": {
               "transfer": {
                 "outcome": "cancelled",
@@ -956,6 +1046,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -1020,6 +1119,15 @@
               "type": "error"
             },
             "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
             "withinMilliseconds": 1000
           }
         }
@@ -1088,6 +1196,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -1152,6 +1269,15 @@
               "type": "error"
             },
             "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
             "withinMilliseconds": 1000
           }
         }
@@ -1228,6 +1354,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -1292,6 +1427,15 @@
               "type": "error"
             },
             "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
             "withinMilliseconds": 1000
           }
         }
@@ -1360,6 +1504,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -1424,6 +1577,15 @@
               "type": "error"
             },
             "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
             "withinMilliseconds": 1000
           }
         }
@@ -1500,6 +1662,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -1564,6 +1735,15 @@
               "type": "transferCancel"
             },
             "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
             "withinMilliseconds": 1000
           }
         }
@@ -1632,6 +1812,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -1698,6 +1887,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -1755,6 +1953,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -1810,6 +2017,15 @@
               "type": "error"
             },
             "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
             "withinMilliseconds": 1000
           }
         }
@@ -2033,6 +2249,15 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ]
     },
@@ -2103,6 +2328,15 @@
               "type": "error"
             },
             "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
             "withinMilliseconds": 1000
           }
         }
@@ -2183,6 +2417,15 @@
               "type": "transferDecision"
             },
             "peer": "sender",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
             "withinMilliseconds": 1000
           }
         },
@@ -2349,13 +2592,22 @@
             "peer": "sender",
             "withinMilliseconds": 1000
           }
+        },
+        {
+          "expect": {
+            "peer": "sender",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
         }
       ],
       "testClock": true
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "scenarioSet": "answers",
   "vectorSet": "scenarios"
 }

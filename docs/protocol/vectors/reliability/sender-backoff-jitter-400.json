@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Reconnect attempts with jitterPermille 400: the delay doubles from 1 second to the 30 second cap, with floor(base * (800 + jitter) / 1000)",
-  "protocolRevision": "2026-12-22, WP-1.2e",
+  "protocolRevision": "2026-12-22, FU-78",
   "role": "sender",
   "steps": [
     {
