@@ -9,6 +9,7 @@ on:
       - design/tokens.json
       - docs/protocol/vectors/**
       - tools/performance-lab/startup_trace.py
+      - tools/python-support/**
       - .gitattributes
       - .github/scripts/**
       - .github/workflows/desktop-windows.yml
@@ -20,6 +21,7 @@ on:
       - design/tokens.json
       - docs/protocol/vectors/**
       - tools/performance-lab/startup_trace.py
+      - tools/python-support/**
       - .gitattributes
       - .github/scripts/**
       - .github/workflows/desktop-windows.yml

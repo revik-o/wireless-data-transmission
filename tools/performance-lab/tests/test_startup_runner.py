@@ -7,8 +7,8 @@ from unittest import mock
 from pathlib import Path
 
 from frame_recorder import RecordingError
+from host_platform import current_platform
 from startup_metrics import STARTUP_METRICS
-from startup_platform import current_platform
 from startup_runner import StartupRunner, StartupRunSettings
 
 STUB_SOURCE = """#!{interpreter}

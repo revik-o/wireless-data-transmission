@@ -5,12 +5,14 @@ on:
     branches:
       - v2.0.0-AI-agents
     paths:
-      - .github/workflows/desktop-extended.yml
+      - desktop/**
+      - design/tokens.json
+      - spikes/S5/desktop/windows/**
       - tools/package-check/**
-      - desktop/src-tauri/tauri.conf.json
-      - desktop/src-tauri/Cargo.toml
-      - desktop/src-tauri/capabilities/**
-      - desktop/frontend/src/index.html
+      - tools/performance-lab/startup_trace.py
+      - tools/python-support/**
+      - .github/scripts/**
+      - .github/workflows/desktop-extended.yml
   pull_request:
     branches:
       - main
@@ -20,6 +22,7 @@ on:
       - spikes/S5/desktop/windows/**
       - tools/package-check/**
       - tools/performance-lab/startup_trace.py
+      - tools/python-support/**
       - .github/scripts/**
       - .github/workflows/desktop-extended.yml
   schedule:

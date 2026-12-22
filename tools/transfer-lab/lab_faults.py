@@ -2,7 +2,8 @@ import http.client
 import json
 import socket
 import subprocess
-import threading
+
+from condition_waiting import wait_until
 
 API_ADDRESS = "127.0.0.1"
 API_PORT = 8474
@@ -24,14 +25,15 @@ class Toxiproxy:
         self.wait_until_ready()
 
     def wait_until_ready(self):
-        waiter = threading.Event()
-        for _ in range(int(READY_TIMEOUT_SECONDS / READY_POLL_SECONDS)):
-            try:
-                socket.create_connection((API_ADDRESS, API_PORT), READY_POLL_SECONDS).close()
-                return
-            except OSError:
-                waiter.wait(READY_POLL_SECONDS)
-        raise FaultError("toxiproxy did not open its API port")
+        if not wait_until(self._accepts_connections, READY_TIMEOUT_SECONDS, READY_POLL_SECONDS):
+            raise FaultError("toxiproxy did not open its API port")
+
+    def _accepts_connections(self):
+        try:
+            socket.create_connection((API_ADDRESS, API_PORT), READY_POLL_SECONDS).close()
+            return True
+        except OSError:
+            return False
 
     def request(self, path, body):
         connection = http.client.HTTPConnection(API_ADDRESS, API_PORT, timeout=10)

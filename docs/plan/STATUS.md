@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E WP-0.8a, docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -84,7 +84,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.7 | Transfer reliability lab foundation | test | 0.5, 0.S3 | split | | into 0.7a (namespaces, Toxiproxy, runner, I1 to I6 checker, trace and scenario schemas, smoke scenario in CI: the Phase 0 exit criterion) and 0.7b (FAT32 images, netem, trace_diff.py, Kotlin S3 traces; early Phase 1); turmoil and coroutines-test evaluation to the researcher |
 | 0.7a | S3 prototype resume, reconnect and trace writing | test | 0.5, 0.S3 | done | see log | code review 1 round plus orchestrator-found race (fixed at source); split: the prototype had no resume (about 1,100 lines in spikes/S3/desktop); the lab moves to 0.7a2 |
 | 0.7a2 | Reliability lab: rootless namespaces, Toxiproxy, runner, I1 to I6 checker, schemas, smoke scenario in CI | test | 0.7a | done | see log | code review round 1 changes (vacuous I3 pass, SIGTERM orphans, tests), round 2 confirmed by the orchestrator's own run; the Phase 0 exit criterion |
-| 0.8a | Phase 0 cleanup: Python tool helpers and performance-lab tests in CI (D1, X2, CI part of S1) | devops | 0 exit | in-progress | | whole-phase review; lane E |
+| 0.8a | Phase 0 cleanup: Python tool helpers and performance-lab tests in CI (D1, X2, CI part of S1) | devops | 0 exit | done | see log | shared `tools/python-support` (condition_waiting, host_platform, process_stopping); new python-tools.yml; code review approve (sonnet) |
 | 0.8b | Phase 0 cleanup: composite CI actions (rust, tauri-cli, gradle), license and permission consistency test (D2, D3) | devops | 0 exit | todo | | whole-phase review |
 | 0.8c | Phase 0 cleanup: IPC names from wdt-ipc-contract, one platform enum, test temp dirs, dead resize-border code (D4, D5, X1, X3) | rust | 0 exit | done | see log | code review approve (sonnet), follow-ups confirmed by grep; `get_application_information` kept, provisional for WP-3.1 |
 | 0.8d | Phase 0 cleanup: design token colors generated once into :design-resources (D6) | devops | 0 exit | done | see log | colors generated once into :design-resources; code review approve (sonnet) |
@@ -178,6 +178,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-22: WP-0.8a committed: shared Python package `tools/python-support` for the lab and CI tools; performance-lab tests in CI (python-tools.yml); desktop-extended push filter fixed.
 - 2026-12-22: WP-0.8d committed: design token colors generated once into :design-resources.
 - 2026-12-22: WP-0.8e committed: dependency refresh (scan 162018a applied), npm 12.2.3, Gradle 9.9.4 (conditional on the emulator run), emulator workflow now runs on `android/gradle/**` changes.
 - 2026-12-22: WP-0.8g committed: packages `uimodern`, `uilegacy`, `interoptests`; the design-token generator takes its package from one constant.

@@ -12,13 +12,11 @@ GOOD_CONTENT = b"genuine toxiproxy"
 class FetchToxiproxyTest(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
         self.lock = self.root / "lock.json"
         self.lock.write_text(json.dumps({"version": "9.9.9", "url": "https://example.invalid/toxiproxy", "sha256": hashlib.sha256(GOOD_CONTENT).hexdigest()}))
         self.downloads = []
-
-    def tearDown(self):
-        self.directory.cleanup()
 
     def downloader(self, content):
         def download(url, destination):

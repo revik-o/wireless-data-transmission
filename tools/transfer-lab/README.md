@@ -26,7 +26,7 @@ tools/transfer-lab/
 
 Not built yet: `lab_privileged.sh`, netem, `trace_diff.py`, `device_campaign.py`, the `replay` and `soak` commands, FAT32 images (WP-0.7b and later).
 
-Python 3.12 or newer, standard library only (`os.unshare`). The style gate applies: no comments, full names. One responsibility per module.
+Python 3.12 or newer, standard library only (`os.unshare`). The style gate applies: no comments, full names. One responsibility per module. Waiting for a condition and stopping a process come from `tools/python-support`.
 
 ## Commands
 

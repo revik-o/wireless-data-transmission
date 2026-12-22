@@ -9,12 +9,11 @@ WP-0.4e adds the first command, `desktop-startup`. Later work packages add throu
 ```
 tools/performance-lab/
   performance_lab.py       command line
-  startup_trace.py         reads the JSON lines written under WDT_STARTUP_TRACE
+  startup_trace.py         reads the JSON lines written under WDT_STARTUP_TRACE, from text or from a file
   startup_metrics.py       DS1 to DS4: end mark per platform, warm and cold budget
-  startup_platform.py      the platform of the run, from the interpreter; an unsupported platform fails before the app starts
   startup_sample.py        marks to milliseconds after the spawn reading, failure reasons
   sample_statistics.py     median and nearest-rank percentile
-  startup_runner.py        starts the app once, waits for mainInterfaceInteractive, stops it by process id
+  startup_runner.py        starts the app once, waits for mainInterfaceInteractive, stops it by process id; an unsupported platform fails before the app starts
   frame_recorder.py        starts and stops the FFmpeg x11grab process, pairs frames with timestamps
   frame_analysis.py        window first frame, first non-canvas frame, light-frame count (pure functions)
   startup_evaluation.py    budget checks (median and 90th percentile), DS5 and the DS2 cross-check
@@ -23,6 +22,8 @@ tools/performance-lab/
   x11_display.py           screen size and server of an X display (xdpyinfo)
   tests/                   unit tests with fixture traces and synthetic frames
 ```
+
+Waiting for a condition, stopping a process and naming the platform come from `tools/python-support` (its README says how a tool finds it).
 
 ## Commands
 

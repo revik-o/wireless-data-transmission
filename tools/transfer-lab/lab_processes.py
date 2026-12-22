@@ -4,6 +4,8 @@ import signal
 import subprocess
 import threading
 
+from process_stopping import stop_process
+
 STOP_GRACE_SECONDS = 5
 
 
@@ -22,13 +24,7 @@ class ProcessRegistry:
         process.wait()
 
     def stop(self, process):
-        if process.poll() is None:
-            process.terminate()
-            try:
-                process.wait(STOP_GRACE_SECONDS)
-            except subprocess.TimeoutExpired:
-                process.kill()
-        process.wait()
+        stop_process(process, STOP_GRACE_SECONDS)
         for stream in (process.stdin, process.stdout, process.stderr):
             if stream:
                 stream.close()

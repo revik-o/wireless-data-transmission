@@ -1,3 +1,4 @@
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,6 +12,18 @@ def load(name: str) -> StartupTrace:
 
 
 class StartupTraceTest(unittest.TestCase):
+    def test_a_file_that_does_not_exist_reads_as_no_trace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.assertIsNone(StartupTrace.read(Path(directory) / "missing.jsonl"))
+
+    def test_a_malformed_file_reads_as_no_trace(self):
+        self.assertIsNone(StartupTrace.read(FIXTURES / "trace-malformed.jsonl"))
+
+    def test_a_readable_file_reads_as_its_trace(self):
+        trace = StartupTrace.read(FIXTURES / "trace-normal.jsonl")
+
+        self.assertEqual(trace.first_nanoseconds("windowCreated"), 1_100_000_000)
+
     def test_a_normal_trace_lists_every_mark_in_order(self):
         trace = load("trace-normal.jsonl")
 

@@ -1,19 +1,19 @@
 import os
 import shutil
-import signal
 import subprocess
 import tempfile
-import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from condition_waiting import wait_until
 from frame_analysis import FrameAnalysis, analyse_frames
 from frame_recorder import RecordingError
+from host_platform import current_platform
+from process_stopping import stop_process
 from startup_metrics import FADE_MILLISECONDS, MAIN_INTERFACE_INTERACTIVE_MARK, NANOSECONDS_PER_MILLISECOND
-from startup_platform import current_platform
 from startup_sample import StartupSample
-from startup_trace import StartupTrace, StartupTraceError
+from startup_trace import StartupTrace
 
 STATE_POLL_SECONDS = 0.01
 
@@ -34,25 +34,6 @@ class StartupRunResult:
     sample: StartupSample | None
     frame_analysis: FrameAnalysis | None
     failures: list[str] = field(default_factory=list)
-
-
-def wait_for_state(condition, timeout_seconds: float) -> bool:
-    deadline = time.monotonic() + timeout_seconds
-    never_set = threading.Event()
-    while True:
-        if condition():
-            return True
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            return False
-        never_set.wait(min(STATE_POLL_SECONDS, remaining))
-
-
-def read_trace(path: Path) -> StartupTrace | None:
-    try:
-        return StartupTrace.parse(path.read_text(encoding="utf-8"))
-    except (OSError, StartupTraceError):
-        return None
 
 
 class StartupRunner:
@@ -85,8 +66,10 @@ class StartupRunner:
         interactive = False
         try:
             try:
-                interactive = wait_for_state(
-                    lambda: self._interactive_reached(trace_path, process), self._settings.interactive_timeout_seconds
+                interactive = wait_until(
+                    lambda: self._interactive_reached(trace_path, process),
+                    self._settings.interactive_timeout_seconds,
+                    STATE_POLL_SECONDS,
                 )
                 frames = self._finish_recording(recorder, trace_path)
             except RecordingError as failure:
@@ -94,8 +77,8 @@ class StartupRunner:
             finally:
                 self._release_recorder(recorder)
         finally:
-            self._stop_process(process)
-        trace = read_trace(trace_path)
+            stop_process(process, self._settings.exit_timeout_seconds)
+        trace = StartupTrace.read(trace_path)
         if trace is None:
             result.failures.append("the application wrote no readable startup trace")
             return result
@@ -147,7 +130,7 @@ class StartupRunner:
             pass
 
     def _interactive_reached(self, trace_path: Path, process: subprocess.Popen) -> bool:
-        trace = read_trace(trace_path)
+        trace = StartupTrace.read(trace_path)
         if trace is not None and trace.has_mark(MAIN_INTERFACE_INTERACTIVE_MARK):
             return True
         return process.poll() is not None
@@ -155,7 +138,7 @@ class StartupRunner:
     def _finish_recording(self, recorder, trace_path: Path):
         if recorder is None:
             return None
-        trace = read_trace(trace_path)
+        trace = StartupTrace.read(trace_path)
         interactive_nanoseconds = trace.first_nanoseconds(MAIN_INTERFACE_INTERACTIVE_MARK) if trace else None
         if interactive_nanoseconds is not None:
             recorder.wait_until_recorded(
@@ -163,15 +146,6 @@ class StartupRunner:
                 timeout_seconds=5,
             )
         return recorder.stop()
-
-    def _stop_process(self, process: subprocess.Popen) -> None:
-        if process.poll() is None:
-            process.send_signal(signal.SIGTERM)
-        try:
-            process.wait(timeout=self._settings.exit_timeout_seconds)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait()
 
     def _keep_trace(self, trace_path: Path, run_index: int) -> None:
         directory = self._settings.trace_directory

@@ -11,6 +11,7 @@ INSIDE_VARIABLE = "WDT_TRANSFER_LAB_INSIDE"
 DEFAULT_PEER = REPOSITORY / "spikes" / "S3" / "desktop" / "target" / "release" / "s3-peer"
 SELFTEST_VIOLATION = "I3"
 
+sys.path.insert(0, str(REPOSITORY / "tools" / "python-support"))
 sys.path.insert(0, str(LAB_DIRECTORY))
 
 import lab_processes

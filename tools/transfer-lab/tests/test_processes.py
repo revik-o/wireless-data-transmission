@@ -10,9 +10,10 @@ from pathlib import Path
 from lab_processes import ProcessRegistry, TraceReader
 
 LAB_DIRECTORY = Path(__file__).resolve().parent.parent
+PYTHON_SUPPORT_DIRECTORY = LAB_DIRECTORY.parent / "python-support"
 TERMINATION_SCRIPT = """
 import sys
-sys.path.insert(0, sys.argv[1])
+sys.path[:0] = sys.argv[1:3]
 from lab_processes import ProcessRegistry, raise_on_termination
 raise_on_termination()
 registry = ProcessRegistry()
@@ -28,12 +29,10 @@ finally:
 class TraceReaderTest(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
         self.events = []
         self.reader = TraceReader(str(self.root / "trace.fifo"), str(self.root / "trace.jsonl"), self.events.append)
-
-    def tearDown(self):
-        self.directory.cleanup()
 
     def test_reads_lines_from_the_fifo_and_keeps_a_copy(self):
         with open(self.root / "trace.fifo", "w") as writer:
@@ -84,7 +83,7 @@ class ProcessRegistryTest(unittest.TestCase):
 
 class TerminationTest(unittest.TestCase):
     def assert_child_stopped_by(self, signal_number):
-        lab = subprocess.Popen([sys.executable, "-c", TERMINATION_SCRIPT, str(LAB_DIRECTORY)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        lab = subprocess.Popen([sys.executable, "-c", TERMINATION_SCRIPT, str(LAB_DIRECTORY), str(PYTHON_SUPPORT_DIRECTORY)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         child_pid = int(lab.stdout.readline())
         lab.send_signal(signal_number)
         lab.wait(timeout=30)

@@ -1,8 +1,7 @@
 from dataclasses import dataclass, field
 
-LINUX_PLATFORM = "linux"
-WINDOWS_PLATFORM = "windows"
-SUPPORTED_PLATFORMS = (LINUX_PLATFORM, WINDOWS_PLATFORM)
+from host_platform import LINUX_PLATFORM, SUPPORTED_PLATFORMS
+
 WINDOW_CREATED_MARK = "windowCreated"
 WINDOW_SHOWN_MARK = "windowShown"
 FIRST_CONTENTFUL_PAINT_MARK = "firstContentfulPaint"

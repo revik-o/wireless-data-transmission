@@ -1,5 +1,6 @@
 import json
 from dataclasses import dataclass
+from pathlib import Path
 
 CONTENT_SECURITY_POLICY_VIOLATION_MARK = "contentSecurityPolicyViolation"
 
@@ -29,6 +30,13 @@ class StartupTrace:
                 continue
             entries.append(StartupTrace._parse_entry(line, line_number))
         return StartupTrace(entries=tuple(entries))
+
+    @staticmethod
+    def read(path: Path) -> "StartupTrace | None":
+        try:
+            return StartupTrace.parse(path.read_text(encoding="utf-8"))
+        except (OSError, StartupTraceError):
+            return None
 
     @staticmethod
     def _parse_entry(line: str, line_number: int) -> StartupTraceEntry:

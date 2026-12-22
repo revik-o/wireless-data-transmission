@@ -34,13 +34,11 @@ def with_resume():
 class InvariantTest(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
         self.destination = Path(self.directory.name)
         (self.destination / "received.bin").write_bytes(expected_bytes(0, TOTAL_BYTES))
         (self.destination / "canary.txt").write_text("keep")
         self.canaries = {"canary.txt": hashlib.sha256(b"keep").hexdigest()}
-
-    def tearDown(self):
-        self.directory.cleanup()
 
     def evidence(self, **changes):
         fields = dict(

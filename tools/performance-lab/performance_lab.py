@@ -5,6 +5,8 @@ import os
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "python-support"))
+
 from frame_recorder import FrameRecorder, RecordingSettings
 from host_description import describe_host
 from startup_evaluation import evaluate_startup

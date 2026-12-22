@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
-from startup_metrics import LINUX_PLATFORM, NANOSECONDS_PER_MILLISECOND, STARTUP_METRICS, WINDOW_SHOWN_MARK
+from host_platform import LINUX_PLATFORM
+from startup_metrics import NANOSECONDS_PER_MILLISECOND, STARTUP_METRICS, WINDOW_SHOWN_MARK
 from startup_trace import StartupTrace
 
 
