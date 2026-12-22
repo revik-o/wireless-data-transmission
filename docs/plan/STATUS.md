@@ -182,6 +182,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-22: owner answered Q-65 (private and link-local IPv4 only, the default).
 - 2026-12-22: WP-1.1b committed: strict RFC 8259 JSON and lexical pass scope, Android write rule per API range (no links on shared storage), 12 more JSON vectors; security review approve with a test condition (FU-74).
 - 2026-12-22: WP-1.1 committed: protocol v1 final for implementation (version stays 1; freeze at G1), 37 schemas, vector list, D-76 and D-77; owner questions Q-63 to Q-65 with defaults.
 - 2026-12-22: architect batch 7 committed (D-73 owner answers, D-75 Accepted, D-55 done by WP-0.8f, PROTOCOL: unknown capability strings ignored and section 12 SMS reply extension; netem local only in ARCHITECTURE); MASTER_PLAN amendment for Q-56 to Q-62; FU-71 D-55 note and FU-73 done. WP-0.7b-fix2 CI green (run 50971001014: netem `localOnly`, FAT32 4 GiB expectedFailure with fault evidence). Open: `spikes/README.md` should point to D-75 (lane A or B, small, with the next spike-touching WP).
