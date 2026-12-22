@@ -20,6 +20,7 @@ desktop/frontend/playwright-report/
 spikes/**/build/
 spikes/**/target/
 lab-reports/
+.lab-cache/
 __pycache__/
 tools/style-gate/.python-packages/
 *.pyc

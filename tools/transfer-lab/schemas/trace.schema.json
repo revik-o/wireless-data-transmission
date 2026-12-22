@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "required": ["monotonicMilliseconds", "epochMilliseconds", "implementation", "event"],
+  "additionalProperties": false,
+  "properties": {
+    "monotonicMilliseconds": {"type": "integer", "minimum": 0},
+    "epochMilliseconds": {"type": "integer", "minimum": 0},
+    "implementation": {"enum": ["kotlin", "rust"]},
+    "transferIdentifier": {"type": "string"},
+    "event": {"enum": ["sessionOpened", "sessionClosed", "handshakeCompleted", "offerSent", "decisionReceived", "manifestBatchSent", "chunkSent", "chunkVerified", "chunkRejected", "chunkAcknowledged", "journalCommitted", "entryEnded", "entryCompleted", "entryRestarted", "entryUnavailable", "transferPaused", "reconnectScheduled", "reconnectSucceeded", "transferResumed", "transferCompleted", "transferCancelled", "transferFailed", "storageChecked", "networkChanged"]},
+    "entryIndex": {"type": "integer", "minimum": 0},
+    "chunkIndex": {"type": "integer", "minimum": 0},
+    "streamIndex": {"type": "integer", "minimum": 0},
+    "byteCount": {"type": "integer", "minimum": 0},
+    "availableBytes": {"type": "integer", "minimum": 0},
+    "reason": {"type": "string"},
+    "errorCode": {"type": "string"},
+    "attempt": {"type": "integer", "minimum": 1},
+    "delayMilliseconds": {"type": "integer", "minimum": 0}
+  }
+}

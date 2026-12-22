@@ -1,0 +1,23 @@
+{
+  "scenarioIdentifier": "network-link-flap-smoke",
+  "description": "The link between the peers goes down for 5 seconds at 30 percent of a 1 GiB generated payload, after acknowledged data. The transfer must resume by itself and finish byte-identical, re-sending at most the unacknowledged window plus one chunk per stream.",
+  "seed": 1,
+  "failureIdentifiers": ["F-N1", "F-N4"],
+  "suites": ["ci"],
+  "peerPairings": ["rust-to-rust"],
+  "repetitions": 1,
+  "requires": [],
+  "dataset": {"kind": "generatedPayload", "sizeBytes": 1073741824},
+  "network": {"latencyMilliseconds": 2, "bandwidthMegabitsPerSecond": 100},
+  "steps": [
+    {"trigger": {"atProgressPercent": 30}, "action": {"kind": "linkDown"}},
+    {"trigger": {"afterSeconds": 5}, "action": {"kind": "linkUp"}}
+  ],
+  "deadlineSeconds": 180,
+  "expectations": {
+    "terminalState": "completed",
+    "maximumResentBytes": 301989888,
+    "maximumSecondsToContinueAfterRecovery": 10,
+    "invariants": ["I1", "I2", "I3", "I4", "I5", "I6"]
+  }
+}

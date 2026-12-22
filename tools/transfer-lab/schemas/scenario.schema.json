@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "required": ["scenarioIdentifier", "description", "seed", "failureIdentifiers", "suites", "peerPairings", "repetitions", "requires", "dataset", "network", "steps", "deadlineSeconds", "expectations"],
+  "additionalProperties": false,
+  "properties": {
+    "scenarioIdentifier": {"type": "string", "pattern": "[a-z0-9]+(-[a-z0-9]+)*"},
+    "description": {"type": "string"},
+    "seed": {"type": "integer", "minimum": 0},
+    "failureIdentifiers": {"type": "array", "items": {"type": "string", "pattern": "F-[NPSRU][0-9]+"}},
+    "suites": {"type": "array", "minItems": 1, "items": {"enum": ["ci", "full", "soak", "selftest"]}},
+    "peerPairings": {"type": "array", "minItems": 1, "items": {"enum": ["kotlin-to-rust", "rust-to-kotlin", "rust-to-rust", "kotlin-to-kotlin"]}},
+    "repetitions": {"type": "integer", "minimum": 1},
+    "requires": {"type": "array", "items": {"enum": ["netem", "sudo", "fat32Image"]}},
+    "peerOptions": {"type": "object", "additionalProperties": false, "properties": {
+      "disableResume": {"type": "boolean"},
+      "chunkMebibytes": {"type": "integer", "minimum": 1},
+      "streams": {"type": "integer", "minimum": 1},
+      "batchChunks": {"type": "integer", "minimum": 1},
+      "flush": {"enum": ["none", "chunk", "batch"]}}},
+    "dataset": {"type": "object", "required": ["kind", "sizeBytes"], "properties": {
+      "kind": {"enum": ["generatedPayload", "singleSparseFile", "folderOfSmallFiles", "mixedTree", "namesInvalidOnWindows", "growingFile"]},
+      "sizeBytes": {"type": "integer", "minimum": 1}}},
+    "network": {"type": "object", "additionalProperties": false, "properties": {
+      "latencyMilliseconds": {"type": "integer", "minimum": 0},
+      "bandwidthMegabitsPerSecond": {"type": "integer", "minimum": 1}}},
+    "steps": {"type": "array", "items": {"type": "object", "required": ["trigger", "action"], "additionalProperties": false, "properties": {
+      "trigger": {"type": "object", "additionalProperties": false, "properties": {
+        "atProgressPercent": {"type": "integer", "minimum": 0},
+        "afterSeconds": {"type": "number", "minimum": 0},
+        "onTraceEvent": {"type": "object", "required": ["role", "event"], "properties": {"role": {"enum": ["sender", "receiver"]}, "event": {"type": "string"}}}}},
+      "action": {"type": "object", "required": ["kind"], "properties": {
+        "kind": {"enum": ["linkDown", "linkUp", "changeAddress", "blackholeStart", "blackholeStop", "resetConnections", "setLatency", "setBandwidth", "setLoss", "setReordering", "blockMulticast", "isolateClients", "killSender", "killReceiver", "restartSender", "restartReceiver", "freezeSender", "thawSender", "freezeReceiver", "thawReceiver", "limitFreeSpace", "releaseFreeSpace", "unmountDestination", "remountDestination", "removeDestinationFolder", "revokeDestinationAccess", "restoreDestinationAccess", "appendToSourceFile", "deleteSourceFile", "lockSourceFile", "applyFaultPlan"]}}}}}},
+    "deadlineSeconds": {"type": "integer", "minimum": 1},
+    "expectations": {"type": "object", "required": ["terminalState", "invariants"], "additionalProperties": false, "properties": {
+      "terminalState": {"enum": ["completed", "failed", "cancelled"]},
+      "maximumResentBytes": {"type": "integer", "minimum": 0},
+      "maximumSecondsToContinueAfterRecovery": {"type": "number", "minimum": 0},
+      "invariants": {"type": "array", "items": {"enum": ["I1", "I2", "I3", "I4", "I5", "I6"]}}}}
+  }
+}

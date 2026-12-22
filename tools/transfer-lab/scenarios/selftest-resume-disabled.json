@@ -1,0 +1,59 @@
+{
+  "scenarioIdentifier": "selftest-resume-disabled",
+  "description": "The smoke scenario with resume disabled in the sender. The transfer cannot continue after the link drops, so the run must fail and name I3. The self-test passes when it does.",
+  "seed": 1,
+  "failureIdentifiers": [
+    "F-N1"
+  ],
+  "suites": [
+    "selftest"
+  ],
+  "peerPairings": [
+    "rust-to-rust"
+  ],
+  "repetitions": 1,
+  "requires": [],
+  "dataset": {
+    "kind": "generatedPayload",
+    "sizeBytes": 134217728
+  },
+  "network": {
+    "latencyMilliseconds": 2,
+    "bandwidthMegabitsPerSecond": 100
+  },
+  "steps": [
+    {
+      "trigger": {
+        "atProgressPercent": 30
+      },
+      "action": {
+        "kind": "linkDown"
+      }
+    },
+    {
+      "trigger": {
+        "afterSeconds": 5
+      },
+      "action": {
+        "kind": "linkUp"
+      }
+    }
+  ],
+  "deadlineSeconds": 60,
+  "expectations": {
+    "terminalState": "completed",
+    "maximumResentBytes": 301989888,
+    "maximumSecondsToContinueAfterRecovery": 10,
+    "invariants": [
+      "I1",
+      "I2",
+      "I3",
+      "I4",
+      "I5",
+      "I6"
+    ]
+  },
+  "peerOptions": {
+    "disableResume": true
+  }
+}

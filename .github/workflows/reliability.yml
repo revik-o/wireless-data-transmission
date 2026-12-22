@@ -6,6 +6,8 @@ on:
       - v2.0.0-AI-agents
     paths:
       - .github/workflows/reliability.yml
+      - tools/transfer-lab/**
+      - spikes/S3/desktop/**
   pull_request:
     branches:
       - main
@@ -18,11 +20,51 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CARGO_INCREMENTAL: "0"
+  XDG_CACHE_HOME: ${{ github.workspace }}/.lab-cache
+
 jobs:
   reliability:
-    name: Reliability suite placeholder
+    name: Reliability suite, CI scenarios and self-test
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
-      - name: Name the work package that fills this workflow
-        run: printf '%s\n' 'This workflow is a placeholder. WP-0.7 replaces it with the real reliability suite.'
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust toolchain
+        run: rustup toolchain install stable --profile minimal
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: spikes/S3/desktop
+          save-if: ${{ github.ref == 'refs/heads/v2.0.0-AI-agents' }}
+
+      - name: Build the S3 peer
+        working-directory: spikes/S3/desktop
+        run: cargo build --release --locked
+
+      - name: Fetch Toxiproxy with its pinned checksum
+        run: python3 tools/transfer-lab/transfer_lab.py fetch-toxiproxy
+
+      - name: Lab unit tests
+        working-directory: tools/transfer-lab
+        run: python3 -B -m unittest discover -s tests -t .
+
+      - name: CI scenarios
+        run: sudo --preserve-env=XDG_CACHE_HOME python3 -B tools/transfer-lab/transfer_lab.py run --suite ci --output-directory "$RUNNER_TEMP/lab-reports"
+
+      - name: Self-test, resume disabled must fail
+        run: sudo --preserve-env=XDG_CACHE_HOME python3 -B tools/transfer-lab/transfer_lab.py selftest --output-directory "$RUNNER_TEMP/lab-reports"
+
+      - name: Upload the reports and traces
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reliability-reports
+          path: ${{ runner.temp }}/lab-reports
+          if-no-files-found: warn

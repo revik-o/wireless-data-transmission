@@ -1,8 +1,9 @@
 {
   "scenarioIdentifier": "network-short-outage",
   "description": "The link between the peers goes down for 20 seconds at 30 percent of a 2 GiB file. The transfer must continue by itself and finish verified, re-sending at most the unacknowledged window plus one chunk per stream.",
+  "seed": 1,
   "failureIdentifiers": ["F-N1"],
-  "suites": ["ci", "full", "soak"],
+  "suites": ["full", "soak"],
   "peerPairings": ["kotlin-to-rust", "rust-to-kotlin", "rust-to-rust", "kotlin-to-kotlin"],
   "repetitions": 10,
   "requires": [],
