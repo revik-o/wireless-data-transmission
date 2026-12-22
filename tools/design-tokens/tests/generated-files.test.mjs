@@ -81,10 +81,26 @@ test('every bundled font file exists in the web folder and in the shared Android
 
 test('the generator reads only the dark theme', () => {
   const colors = readFileSync(
-    `${scratchRoot}android/ui-legacy/src/main/res/values/design_tokens_colors.xml`,
+    `${scratchRoot}android/design-resources/src/main/res/values/design_tokens_colors.xml`,
     'utf8',
   );
 
   assert.match(colors, /<color name="color_background_canvas">#0d0d0f<\/color>/);
   assert.doesNotMatch(colors, /f5f5f7<\/color>\s*<color name="color_background_surface/);
+});
+
+test('the colors are generated once, into the shared design resources module', () => {
+  const colorOutputPaths = listOutputPaths().filter((outputPath) =>
+    outputPath.endsWith('design_tokens_colors.xml'),
+  );
+
+  assert.deepEqual(colorOutputPaths, [
+    'android/design-resources/src/main/res/values/design_tokens_colors.xml',
+  ]);
+  for (const staleDirectory of ['android/ui-modern', 'android/ui-legacy']) {
+    assert.ok(
+      !existsSync(`${repositoryRoot}${staleDirectory}/src/main/res/values/design_tokens_colors.xml`),
+      staleDirectory,
+    );
+  }
 });

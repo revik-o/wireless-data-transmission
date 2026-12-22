@@ -20,15 +20,14 @@ const relativeOutputTargets = [
     files: [{ destination: 'WdtDesignTokens.kt', format: 'wdt/compose/token-object' }],
   },
   {
-    name: 'android-modern-resources',
-    buildPath: 'android/ui-modern/src/main/res/',
+    name: 'android-shared-resources',
+    buildPath: 'android/design-resources/src/main/res/',
     files: [{ destination: 'values/design_tokens_colors.xml', format: 'wdt/android/colors' }],
   },
   {
     name: 'android-legacy',
     buildPath: 'android/ui-legacy/src/main/res/',
     files: [
-      { destination: 'values/design_tokens_colors.xml', format: 'wdt/android/colors' },
       { destination: 'values/design_tokens_dimensions.xml', format: 'wdt/android/dimensions' },
       {
         destination: 'values/design_tokens_text_appearances.xml',

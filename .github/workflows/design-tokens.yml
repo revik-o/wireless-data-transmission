@@ -12,7 +12,7 @@ on:
       - desktop/frontend/src/design-fonts.scss
       - desktop/frontend/src/fonts/**
       - android/ui-modern/src/main/kotlin/com/revik/wdt/uimodern/designsystem/WdtDesignTokens.kt
-      - android/ui-modern/src/main/res/values/design_tokens_colors.xml
+      - android/design-resources/src/main/res/values/design_tokens_colors.xml
       - android/ui-legacy/src/main/res/values/design_tokens_*.xml
       - android/ui-legacy/src/main/res/values-v21/design_tokens_*.xml
       - android/design-resources/src/main/res/font/**
@@ -32,7 +32,7 @@ on:
       - desktop/frontend/src/design-fonts.scss
       - desktop/frontend/src/fonts/**
       - android/ui-modern/src/main/kotlin/com/revik/wdt/uimodern/designsystem/WdtDesignTokens.kt
-      - android/ui-modern/src/main/res/values/design_tokens_colors.xml
+      - android/design-resources/src/main/res/values/design_tokens_colors.xml
       - android/ui-legacy/src/main/res/values/design_tokens_*.xml
       - android/ui-legacy/src/main/res/values-v21/design_tokens_*.xml
       - android/design-resources/src/main/res/font/**

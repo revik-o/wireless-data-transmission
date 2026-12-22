@@ -18,8 +18,8 @@ Reads `design/tokens.json` (W3C Design Tokens, D-13) with Style Dictionary and w
 | `desktop/frontend/src/design-tokens.scss` | CSS custom properties on `:root` |
 | `desktop/frontend/src/design-fonts.scss` | `@font-face` rules for the files in `desktop/frontend/src/fonts/` |
 | `android/ui-modern/src/main/kotlin/com/revik/wdt/uimodern/designsystem/WdtDesignTokens.kt` | Compose token object |
-| `android/ui-modern/src/main/res/values/design_tokens_colors.xml` | Colors for the window theme of the modern flavor |
-| `android/ui-legacy/src/main/res/values/design_tokens_*.xml` | Colors, dimensions and text appearances |
+| `android/design-resources/src/main/res/values/design_tokens_colors.xml` | Colors, generated once for both UI modules, with `tools:keep="@color/color_*"`. Kotlin code reads them as `com.revik.wdt.designresources.R.color` |
+| `android/ui-legacy/src/main/res/values/design_tokens_*.xml` | Dimensions and text appearances |
 | `android/ui-legacy/src/main/res/values-v21/design_tokens_text_appearances.xml` | The same text appearances with `android:letterSpacing`, which exists from API 21 |
 | `android/design-resources/src/main/res/drawable/icon_<name>.xml` | One vector drawable per icon, 24 dp, solid stroke |
 | `android/design-resources/src/main/res/values/design_resources_icons.xml` | `tools:keep="@drawable/icon_*"` |

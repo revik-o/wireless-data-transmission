@@ -12,6 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import com.revik.wdt.designresources.R as DesignResources
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -27,8 +28,8 @@ class DesignTokenResourcesTest {
 
     @Test
     fun `colors are the dark theme tokens with the alpha byte first`() {
-        assertEquals(Color.rgb(13, 13, 15), context.getColor(R.color.color_background_canvas))
-        assertEquals(Color.argb(168, 0, 0, 0), context.getColor(R.color.color_background_scrim))
+        assertEquals(Color.rgb(13, 13, 15), context.getColor(DesignResources.color.color_background_canvas))
+        assertEquals(Color.argb(168, 0, 0, 0), context.getColor(DesignResources.color.color_background_scrim))
     }
 
     @Test
@@ -45,7 +46,7 @@ class DesignTokenResourcesTest {
 
         context.theme.resolveAttribute(android.R.attr.windowBackground, windowBackground, true)
 
-        assertEquals(context.getColor(R.color.color_background_canvas), windowBackground.data)
+        assertEquals(context.getColor(DesignResources.color.color_background_canvas), windowBackground.data)
     }
 
     @Test
@@ -61,7 +62,7 @@ class DesignTokenResourcesTest {
             homeView.findViewById<TextView>(R.id.home_session_status).textSize,
         )
         assertEquals(
-            context.getColor(R.color.color_text_primary),
+            context.getColor(DesignResources.color.color_text_primary),
             homeView.findViewById<TextView>(R.id.home_title).currentTextColor,
         )
     }
