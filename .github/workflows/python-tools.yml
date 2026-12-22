@@ -66,3 +66,6 @@ jobs:
 
       - name: Consistency of the license and permission lists
         run: python -B -m unittest discover -s .github/scripts/tests -p test_policy_list_consistency.py
+
+      - name: Dex report of the Android APKs
+        run: python -B -m unittest discover -s .github/scripts/tests -p test_apk_dex_report.py

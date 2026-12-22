@@ -26,6 +26,13 @@ extensions.configure<ApplicationExtension> {
         generateLocaleConfig = true
         localeFilters += listOf("en", "ru", "uk")
     }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
     flavorDimensions += "platformGeneration"
     productFlavors {
         create("legacy") {

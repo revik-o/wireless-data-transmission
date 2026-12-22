@@ -8,6 +8,7 @@ on:
       - android/**
       - docs/protocol/vectors/**
       - .github/workflows/android.yml
+      - .github/scripts/apk_dex_report.py
       - .github/actions/android-sdk-setup/**
       - .github/actions/jdk-gradle-setup/**
   pull_request:
@@ -17,12 +18,16 @@ on:
       - android/**
       - docs/protocol/vectors/**
       - .github/workflows/android.yml
+      - .github/scripts/apk_dex_report.py
       - .github/actions/android-sdk-setup/**
       - .github/actions/jdk-gradle-setup/**
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  ARTIFACT_RETENTION_DAYS: 7
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -53,6 +58,41 @@ jobs:
         working-directory: android
         run: ./gradlew lint detektMain detektTest ktlintCheck animalsnifferMain
 
-      - name: Build both flavors
+      - name: Build both flavors, debug and release
         working-directory: android
-        run: ./gradlew assembleLegacyDebug assembleModernDebug
+        run: ./gradlew assembleLegacyDebug assembleModernDebug assembleLegacyRelease assembleModernRelease
+
+      - name: Install Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Check that R8 shrank both release builds
+        working-directory: android/app/build/outputs/mapping
+        run: test -s legacyRelease/mapping.txt && test -s modernRelease/mapping.txt
+
+      - name: Report the dex files and check that the legacy release APK has one
+        run: >-
+          python -B .github/scripts/apk_dex_report.py
+          --single-dex-apk android/app/build/outputs/apk/legacy/release/app-legacy-release-unsigned.apk
+          --unsigned-apk android/app/build/outputs/apk/legacy/release/app-legacy-release-unsigned.apk
+          --unsigned-apk android/app/build/outputs/apk/modern/release/app-modern-release-unsigned.apk
+          --report-apk android/app/build/outputs/apk/legacy/debug/app-legacy-debug.apk
+          --report-apk android/app/build/outputs/apk/modern/release/app-modern-release-unsigned.apk
+          --report-apk android/app/build/outputs/apk/modern/debug/app-modern-debug.apk
+
+      - name: Keep the legacy release APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-legacy-apk-unsigned
+          path: android/app/build/outputs/apk/legacy/release/app-legacy-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+
+      - name: Keep the modern release APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-modern-apk-unsigned
+          path: android/app/build/outputs/apk/modern/release/app-modern-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
