@@ -1,4 +1,5 @@
 CHUNK_BYTES = 8388608
+MAXIMUM_CHUNK_COUNT = 2**30
 
 
 def chunk_count(size_bytes):

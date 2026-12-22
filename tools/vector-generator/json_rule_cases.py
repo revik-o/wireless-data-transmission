@@ -62,11 +62,25 @@ RESUME_RULES = [
 
 INVALID_UTF8_BODY = CONTINUE_TEXT.replace(TRANSFER_IDENTIFIER, "ab").encode("utf-8").replace(b"ab", b"a\xffb")
 
+ENUM_RULES = [
+    spec(rule(24, "object as an enum value"), {"reason": {"a": 1}}, MALFORMED),
+    spec(rule(24, "array as an enum value"), {"reason": ["digestMismatch"]}, MALFORMED),
+]
+
+NESTED_STRUCT_RULES = [spec(rule(25, "array where a nested object belongs"), {"acknowledgements": [[0, [[0, 3]]]]}, MALFORMED)]
+
+TYPE_RULES = [
+    text_case(26, "unpaired surrogate escape inside type", "unsupportedMessageType", f'{{"type":"transfer\\ud800Continue",{IDENTIFIER_MEMBER}}}'),
+]
+
 OFFER_RULES = [spec(rule(10, "unpaired surrogate in a free-text field"), {"title": Raw('"\\ud800"')}, MALFORMED)]
 
 JSON_RULES = [
     ("transferOffer", OFFER_RULES),
     (CONTINUE, CONTINUE_RULES),
+    (CONTINUE, TYPE_RULES),
+    ("chunkRejection", ENUM_RULES),
+    ("chunkAcknowledgementBatch", NESTED_STRUCT_RULES),
     (RESUME, RESUME_RULES),
     (CONTINUE, [spec(rule(22, "invalid UTF-8 byte in the body"), expected=VIOLATION, body=INVALID_UTF8_BODY)]),
 ]

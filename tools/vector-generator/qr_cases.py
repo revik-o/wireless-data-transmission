@@ -5,6 +5,30 @@ from vector_mismatch import require_same
 PARAMETER_ORDER = ("version", "host", "port", "fingerprint", "token", "name")
 DEFAULTS = {"version": "1", "host": "192.168.1.20", "port": "47002", "fingerprint": FINGERPRINT, "token": PAIRING_TOKEN, "name": "Vector%20Phone"}
 BROADCAST_CONTEXT = {"localSubnet": "192.168.1.0/24"}
+TWO_INTERFACES_CONTEXT = {"localSubnet": "192.168.1.0/24", "additionalLocalSubnets": ["10.0.0.0/24"]}
+SMALL_SUBNETS_CONTEXT = {"localSubnet": "192.168.1.4/31", "additionalLocalSubnets": ["192.168.1.9/32", "192.168.1.12/30"]}
+FORBIDDEN_NAME_CHARACTERS = (
+    ("a raw space", " "),
+    ("a raw TAB", "\t"),
+    ("a raw line feed", "\n"),
+    ("a raw NUL", "\u0000"),
+    ("a raw DEL", "\u007f"),
+    ("a double quote", '"'),
+    ("a less-than sign", "<"),
+    ("a left square bracket", "["),
+    ("a backslash", "\\"),
+    ("a caret", "^"),
+    ("a backtick", "`"),
+    ("a left brace", "{"),
+    ("a vertical bar", "|"),
+)
+INVALID_UTF8_NAMES = (
+    ("a lone continuation byte", "%80"),
+    ("an overlong NUL", "%C0%80"),
+    ("an encoded surrogate", "%ED%A0%80"),
+    ("a truncated sequence", "%E2%80"),
+    ("a code point above U+10FFFF", "%F4%90%80%80"),
+)
 
 
 def uri_from(order=PARAMETER_ORDER, extra=(), scheme_and_path="wdt://pair", fragment="", **changes):
@@ -24,6 +48,37 @@ def percent_encoded(text):
 
 def qr_case(name, uri, expected, context=None):
     return name, uri, expected, context
+
+
+def query_syntax_cases():
+    invalid = "invalidCode"
+    cases = [
+        qr_case("a part without =", uri_from(extra=("flag",)), invalid),
+        qr_case("an empty part after a trailing ampersand", uri_from(extra=("",)), invalid),
+        qr_case("version 2 with a part without =, the query is checked first", uri_from(version="2", extra=("flag",)), invalid),
+        qr_case("version 2 with a bad percent sign in an unknown parameter, the query is checked first", uri_from(version="2", extra=("x=%G1",)), invalid),
+        qr_case("version 2 with a raw space in another parameter, the query is checked first", uri_from(version="2", name="a b"), invalid),
+        qr_case("an encoded host name is an unknown parameter, host is missing", uri_from(host=None, extra=("%68ost=192.168.1.20",)), invalid),
+        qr_case("an encoded host name is an unknown parameter, ignored", uri_from(extra=("%68ost=8.8.8.8",)), "valid"),
+        qr_case("an encoded name name is an unknown parameter, name is missing", uri_from(name=None, extra=("%6Eame=Vector",)), invalid),
+        qr_case("an encoded version name is an unknown parameter, version is missing", uri_from(version=None, extra=("%76ersion=1",)), invalid),
+        qr_case("a plus sign in name is a plus sign", uri_from(name="a+b"), "valid"),
+        qr_case("an equals sign inside the value of name", uri_from(name="a=b"), "valid"),
+        qr_case("an empty parameter name, ignored", uri_from(extra=("=1",)), "valid"),
+        qr_case("every other character that RFC 3986 allows in an unknown parameter", uri_from(extra=("x=a:b@c/d?e!$'()*,;~-._",)), "valid"),
+        qr_case("lowercase hexadecimal digits in a percent-encoding", uri_from(name="Caf%c3%a9"), "valid"),
+        qr_case("a percent sign with one hexadecimal digit before an ampersand", uri_from(order=("name", "version", "host", "port", "fingerprint", "token"), name="Vector%4"), invalid),
+        qr_case("a bad percent sign in an unknown parameter", uri_from(extra=("x=%G1",)), invalid),
+        qr_case("a bad percent sign in a parameter name", uri_from(extra=("%G1=x",)), invalid),
+        qr_case("a raw space in an unknown parameter", uri_from(extra=("x=a b",)), invalid),
+        qr_case("a name of one NUL", uri_from(name="%00"), "valid"),
+        qr_case("a name with NUL, line feed and U+202E", uri_from(name="Vector%00%0A%E2%80%AE"), "valid"),
+        qr_case("a name of 64 code points that include NUL and U+202E", uri_from(name="%00%E2%80%AE" + "n" * 62), "valid"),
+        qr_case("a name of 65 code points that include NUL and U+202E", uri_from(name="%00%E2%80%AE" + "n" * 63), invalid),
+    ]
+    cases += [qr_case(f"{label} in name", uri_from(name="Vector" + character), invalid) for label, character in FORBIDDEN_NAME_CHARACTERS]
+    cases += [qr_case(f"name that decodes to invalid UTF-8: {label}", uri_from(name="Vector" + encoded), invalid) for label, encoded in INVALID_UTF8_NAMES]
+    return cases
 
 
 def code_cases():
@@ -69,6 +124,17 @@ def code_cases():
         qr_case("a host octet above 255", uri_from(host="192.168.1.256"), invalid),
         qr_case("a host that is not local", uri_from(host="8.8.8.8"), "addressNotLocal"),
         qr_case("a host that is the broadcast address of the local subnet", uri_from(host="192.168.1.255"), "addressNotLocal", BROADCAST_CONTEXT),
+        qr_case("a host that is the network address of the local subnet", uri_from(host="192.168.1.0"), "addressNotLocal", BROADCAST_CONTEXT),
+        qr_case("a host that is the broadcast address of a second local subnet", uri_from(host="10.0.0.255"), "addressNotLocal", TWO_INTERFACES_CONTEXT),
+        qr_case("a host that is the network address of a second local subnet", uri_from(host="10.0.0.0"), "addressNotLocal", TWO_INTERFACES_CONTEXT),
+        qr_case("a host that is an ordinary address of a second local subnet", uri_from(host="10.0.0.254"), "valid", TWO_INTERFACES_CONTEXT),
+        qr_case("a host outside every local subnet that looks like a network address", uri_from(host="192.168.5.0"), "valid", BROADCAST_CONTEXT),
+        qr_case("the first address of a /31 subnet", uri_from(host="192.168.1.4"), "valid", SMALL_SUBNETS_CONTEXT),
+        qr_case("the second address of a /31 subnet", uri_from(host="192.168.1.5"), "valid", SMALL_SUBNETS_CONTEXT),
+        qr_case("the address of a /32 subnet", uri_from(host="192.168.1.9"), "valid", SMALL_SUBNETS_CONTEXT),
+        qr_case("the network address of a /30 subnet", uri_from(host="192.168.1.12"), "addressNotLocal", SMALL_SUBNETS_CONTEXT),
+        qr_case("the broadcast address of a /30 subnet", uri_from(host="192.168.1.15"), "addressNotLocal", SMALL_SUBNETS_CONTEXT),
+        *query_syntax_cases(),
     ]
     for parameter in PARAMETER_ORDER:
         cases.append(qr_case(f"missing {parameter}", uri_from(**{parameter: None}), invalid))
@@ -86,6 +152,32 @@ def address_cases():
         ("an ordinary host next to the broadcast address", "192.168.1.254", BROADCAST_CONTEXT, "valid"),
         ("a broadcast value of another subnet size is an ordinary host", "192.168.1.255", {"localSubnet": "192.168.0.0/16"}, "valid"),
         ("the broadcast address of a 10.0.0.0/16 subnet", "10.0.255.255", {"localSubnet": "10.0.0.0/16"}, "addressNotLocal"),
+        ("the network address of the local subnet", "192.168.1.0", BROADCAST_CONTEXT, "addressNotLocal"),
+        ("the network address of a 192.168.0.0/16 subnet", "192.168.0.0", {"localSubnet": "192.168.0.0/16"}, "addressNotLocal"),
+        ("the broadcast address of a 192.168.0.0/16 subnet", "192.168.255.255", {"localSubnet": "192.168.0.0/16"}, "addressNotLocal"),
+        ("the network address of a 10.0.0.0/8 subnet", "10.0.0.0", {"localSubnet": "10.0.0.0/8"}, "addressNotLocal"),
+        ("the broadcast address of a 10.0.0.0/8 subnet", "10.255.255.255", {"localSubnet": "10.0.0.0/8"}, "addressNotLocal"),
+        ("the network address of a link-local subnet", "169.254.0.0", {"localSubnet": "169.254.0.0/16"}, "addressNotLocal"),
+        ("the broadcast address of a link-local subnet", "169.254.255.255", {"localSubnet": "169.254.0.0/16"}, "addressNotLocal"),
+        ("the network address of a /30 subnet", "192.168.1.4", {"localSubnet": "192.168.1.4/30"}, "addressNotLocal"),
+        ("the first host of a /30 subnet", "192.168.1.5", {"localSubnet": "192.168.1.4/30"}, "valid"),
+        ("the second host of a /30 subnet", "192.168.1.6", {"localSubnet": "192.168.1.4/30"}, "valid"),
+        ("the broadcast address of a /30 subnet", "192.168.1.7", {"localSubnet": "192.168.1.4/30"}, "addressNotLocal"),
+        ("the first address of a /31 subnet", "192.168.1.4", {"localSubnet": "192.168.1.4/31"}, "valid"),
+        ("the second address of a /31 subnet", "192.168.1.5", {"localSubnet": "192.168.1.4/31"}, "valid"),
+        ("the address of a /32 subnet", "192.168.1.4", {"localSubnet": "192.168.1.4/32"}, "valid"),
+        ("an address outside every local subnet that looks like a network address", "192.168.5.0", BROADCAST_CONTEXT, "valid"),
+        ("an address outside every local subnet that looks like a broadcast address", "192.168.5.255", BROADCAST_CONTEXT, "valid"),
+        ("the network address of a second local subnet", "10.0.0.0", TWO_INTERFACES_CONTEXT, "addressNotLocal"),
+        ("the broadcast address of a second local subnet", "10.0.0.255", TWO_INTERFACES_CONTEXT, "addressNotLocal"),
+        ("the broadcast address of the first of two local subnets", "192.168.1.255", TWO_INTERFACES_CONTEXT, "addressNotLocal"),
+        ("an ordinary address of a second local subnet", "10.0.0.1", TWO_INTERFACES_CONTEXT, "valid"),
+        ("an address that is a broadcast address only outside the second subnet", "10.0.1.255", TWO_INTERFACES_CONTEXT, "valid"),
+        ("a /24 broadcast address is refused although a wider local subnet holds it as a host", "192.168.1.255", {"localSubnet": "192.168.0.0/16", "additionalLocalSubnets": ["192.168.1.0/24"]}, "addressNotLocal"),
+        ("a /24 broadcast address is refused although a /31 local subnet holds it as a host", "192.168.1.255", {"localSubnet": "192.168.1.254/31", "additionalLocalSubnets": ["192.168.1.0/24"]}, "addressNotLocal"),
+        ("the address of a /32 subnet among several local subnets", "192.168.1.9", SMALL_SUBNETS_CONTEXT, "valid"),
+        ("the network address of a third small subnet", "192.168.1.12", SMALL_SUBNETS_CONTEXT, "addressNotLocal"),
+        ("the broadcast address of a third small subnet", "192.168.1.15", SMALL_SUBNETS_CONTEXT, "addressNotLocal"),
     ]
     return cases
 
@@ -93,7 +185,7 @@ def address_cases():
 def code_documents():
     cases = []
     for name, uri, declared, context in code_cases():
-        expected, decoded = parse_qr_uri(uri, (context or BROADCAST_CONTEXT)["localSubnet"])
+        expected, decoded = parse_qr_uri(uri, context)
         require_same(f"qr codes: {name}", declared, expected)
         cases.append({"name": name, "uri": uri, "expected": expected, **({"decoded": decoded} if decoded else {}), **({"context": context} if context else {})})
     return {"vectorSet": "qrCodes", "cases": cases}
@@ -102,6 +194,6 @@ def code_documents():
 def address_document():
     cases = []
     for name, address, context, expected in address_cases():
-        require_same(f"qr addresses: {name}", expected, "valid" if is_local_address(address, context["localSubnet"]) else "addressNotLocal")
+        require_same(f"qr addresses: {name}", expected, "valid" if is_local_address(address, context) else "addressNotLocal")
         cases.append({"name": name, "address": address, "context": context, "expected": expected})
     return {"vectorSet": "qrAddresses", "cases": cases}

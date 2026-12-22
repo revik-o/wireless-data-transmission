@@ -159,9 +159,250 @@
       },
       "expected": "addressNotLocal",
       "name": "the broadcast address of a 10.0.0.0/16 subnet"
+    },
+    {
+      "address": "192.168.1.0",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "the network address of the local subnet"
+    },
+    {
+      "address": "192.168.0.0",
+      "context": {
+        "localSubnet": "192.168.0.0/16"
+      },
+      "expected": "addressNotLocal",
+      "name": "the network address of a 192.168.0.0/16 subnet"
+    },
+    {
+      "address": "192.168.255.255",
+      "context": {
+        "localSubnet": "192.168.0.0/16"
+      },
+      "expected": "addressNotLocal",
+      "name": "the broadcast address of a 192.168.0.0/16 subnet"
+    },
+    {
+      "address": "10.0.0.0",
+      "context": {
+        "localSubnet": "10.0.0.0/8"
+      },
+      "expected": "addressNotLocal",
+      "name": "the network address of a 10.0.0.0/8 subnet"
+    },
+    {
+      "address": "10.255.255.255",
+      "context": {
+        "localSubnet": "10.0.0.0/8"
+      },
+      "expected": "addressNotLocal",
+      "name": "the broadcast address of a 10.0.0.0/8 subnet"
+    },
+    {
+      "address": "169.254.0.0",
+      "context": {
+        "localSubnet": "169.254.0.0/16"
+      },
+      "expected": "addressNotLocal",
+      "name": "the network address of a link-local subnet"
+    },
+    {
+      "address": "169.254.255.255",
+      "context": {
+        "localSubnet": "169.254.0.0/16"
+      },
+      "expected": "addressNotLocal",
+      "name": "the broadcast address of a link-local subnet"
+    },
+    {
+      "address": "192.168.1.4",
+      "context": {
+        "localSubnet": "192.168.1.4/30"
+      },
+      "expected": "addressNotLocal",
+      "name": "the network address of a /30 subnet"
+    },
+    {
+      "address": "192.168.1.5",
+      "context": {
+        "localSubnet": "192.168.1.4/30"
+      },
+      "expected": "valid",
+      "name": "the first host of a /30 subnet"
+    },
+    {
+      "address": "192.168.1.6",
+      "context": {
+        "localSubnet": "192.168.1.4/30"
+      },
+      "expected": "valid",
+      "name": "the second host of a /30 subnet"
+    },
+    {
+      "address": "192.168.1.7",
+      "context": {
+        "localSubnet": "192.168.1.4/30"
+      },
+      "expected": "addressNotLocal",
+      "name": "the broadcast address of a /30 subnet"
+    },
+    {
+      "address": "192.168.1.4",
+      "context": {
+        "localSubnet": "192.168.1.4/31"
+      },
+      "expected": "valid",
+      "name": "the first address of a /31 subnet"
+    },
+    {
+      "address": "192.168.1.5",
+      "context": {
+        "localSubnet": "192.168.1.4/31"
+      },
+      "expected": "valid",
+      "name": "the second address of a /31 subnet"
+    },
+    {
+      "address": "192.168.1.4",
+      "context": {
+        "localSubnet": "192.168.1.4/32"
+      },
+      "expected": "valid",
+      "name": "the address of a /32 subnet"
+    },
+    {
+      "address": "192.168.5.0",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "valid",
+      "name": "an address outside every local subnet that looks like a network address"
+    },
+    {
+      "address": "192.168.5.255",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "valid",
+      "name": "an address outside every local subnet that looks like a broadcast address"
+    },
+    {
+      "address": "10.0.0.0",
+      "context": {
+        "additionalLocalSubnets": [
+          "10.0.0.0/24"
+        ],
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "the network address of a second local subnet"
+    },
+    {
+      "address": "10.0.0.255",
+      "context": {
+        "additionalLocalSubnets": [
+          "10.0.0.0/24"
+        ],
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "the broadcast address of a second local subnet"
+    },
+    {
+      "address": "192.168.1.255",
+      "context": {
+        "additionalLocalSubnets": [
+          "10.0.0.0/24"
+        ],
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "the broadcast address of the first of two local subnets"
+    },
+    {
+      "address": "10.0.0.1",
+      "context": {
+        "additionalLocalSubnets": [
+          "10.0.0.0/24"
+        ],
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "valid",
+      "name": "an ordinary address of a second local subnet"
+    },
+    {
+      "address": "10.0.1.255",
+      "context": {
+        "additionalLocalSubnets": [
+          "10.0.0.0/24"
+        ],
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "valid",
+      "name": "an address that is a broadcast address only outside the second subnet"
+    },
+    {
+      "address": "192.168.1.255",
+      "context": {
+        "additionalLocalSubnets": [
+          "192.168.1.0/24"
+        ],
+        "localSubnet": "192.168.0.0/16"
+      },
+      "expected": "addressNotLocal",
+      "name": "a /24 broadcast address is refused although a wider local subnet holds it as a host"
+    },
+    {
+      "address": "192.168.1.255",
+      "context": {
+        "additionalLocalSubnets": [
+          "192.168.1.0/24"
+        ],
+        "localSubnet": "192.168.1.254/31"
+      },
+      "expected": "addressNotLocal",
+      "name": "a /24 broadcast address is refused although a /31 local subnet holds it as a host"
+    },
+    {
+      "address": "192.168.1.9",
+      "context": {
+        "additionalLocalSubnets": [
+          "192.168.1.9/32",
+          "192.168.1.12/30"
+        ],
+        "localSubnet": "192.168.1.4/31"
+      },
+      "expected": "valid",
+      "name": "the address of a /32 subnet among several local subnets"
+    },
+    {
+      "address": "192.168.1.12",
+      "context": {
+        "additionalLocalSubnets": [
+          "192.168.1.9/32",
+          "192.168.1.12/30"
+        ],
+        "localSubnet": "192.168.1.4/31"
+      },
+      "expected": "addressNotLocal",
+      "name": "the network address of a third small subnet"
+    },
+    {
+      "address": "192.168.1.15",
+      "context": {
+        "additionalLocalSubnets": [
+          "192.168.1.9/32",
+          "192.168.1.12/30"
+        ],
+        "localSubnet": "192.168.1.4/31"
+      },
+      "expected": "addressNotLocal",
+      "name": "the broadcast address of a third small subnet"
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, FU-78",
+  "protocolRevision": "2026-12-23, WP-1.3a",
   "vectorSet": "qrAddresses"
 }

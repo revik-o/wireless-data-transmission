@@ -1713,6 +1713,272 @@
     },
     {
       "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of chunk 2^30 of an entry that an incomplete manifest does not list yet",
+      "recordHex": "0200000009400000000000000000010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a ChunkEnd of chunk 2^30 of an entry that an incomplete manifest does not list yet",
+      "recordHex": "030000000940000000000000640000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ],
+        "manifestComplete": true
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of chunk 2^30 of an entry that a complete manifest does not list",
+      "recordHex": "0200000009400000000000000000010203040506070809"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a DataSegment of chunk 2^30 without a manifest",
+      "recordHex": "0200000000400000000000000000010203040506070809"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a ChunkEnd of chunk 2^30 without a manifest",
+      "recordHex": "030000000040000000000000640000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a DataSegment of chunk 2^32 - 1 without a manifest",
+      "recordHex": "0200000000ffffffff0000000000010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "chunkIndex": 1073741823,
+        "entryIndex": 9,
+        "fileOffset": "9007199246352384",
+        "payloadHex": "00010203040506070809",
+        "payloadLength": 10,
+        "recordType": "dataSegment",
+        "segmentOffset": 0
+      },
+      "expected": "waitsForEntry",
+      "name": "a DataSegment of chunk 2^30 - 1 of an entry that an incomplete manifest does not list yet",
+      "recordHex": "02000000093fffffff0000000000010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "blake3DigestHex": "0000000000000000000000000000000000000000000000000000000000000000",
+        "chunkIndex": 1073741823,
+        "chunkLength": 100,
+        "entryIndex": 9,
+        "recordType": "chunkEnd"
+      },
+      "expected": "waitsForEntry",
+      "name": "a ChunkEnd of chunk 2^30 - 1 of an entry that an incomplete manifest does not list yet",
+      "recordHex": "03000000093fffffff000000640000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "decoded": {
+        "chunkIndex": 1073741823,
+        "entryIndex": 0,
+        "fileOffset": "9007199246352384",
+        "payloadHex": "00010203040506070809",
+        "payloadLength": 10,
+        "recordType": "dataSegment",
+        "segmentOffset": 0
+      },
+      "expected": "valid",
+      "name": "a DataSegment of chunk 2^30 - 1 without a manifest",
+      "recordHex": "02000000003fffffff0000000000010203040506070809"
+    },
+    {
+      "context": {
         "sessionKind": "presence"
       },
       "expected": "protocolViolation",
@@ -1834,7 +2100,7 @@
   ],
   "dataGeneratorDescription": "byte at file offset o is the exclusive or of the eight bytes of o as a 64-bit unsigned integer",
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, FU-78",
+  "protocolRevision": "2026-12-23, WP-1.3a",
   "scope": "The record layer only: a ControlMessage body is checked for its length, not for JSON (messages/ and json-rules.json do that). Plaintexts above 65,519 bytes cannot arrive, because a frame has at most 65,535 bytes of ciphertext.",
   "specification": "PROTOCOL.md section 5 and section 11 items 3 and 11",
   "vectorSet": "records"

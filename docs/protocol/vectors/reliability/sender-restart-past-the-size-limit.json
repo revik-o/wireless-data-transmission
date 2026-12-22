@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A source change that grows an entry so that the size sum of the listed entries passes 2^53 - 1 fails the transfer with limitExceeded and the same error",
-  "protocolRevision": "2026-12-22, FU-78",
+  "protocolRevision": "2026-12-23, WP-1.3a",
   "role": "sender",
   "steps": [
     {

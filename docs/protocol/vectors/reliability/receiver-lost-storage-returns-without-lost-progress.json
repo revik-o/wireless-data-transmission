@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Storage returns and no partial entry lost progress: the receiver lifts its pause and sends transferContinue on the same session",
-  "protocolRevision": "2026-12-22, FU-78",
+  "protocolRevision": "2026-12-23, WP-1.3a",
   "role": "receiver",
   "steps": [
     {

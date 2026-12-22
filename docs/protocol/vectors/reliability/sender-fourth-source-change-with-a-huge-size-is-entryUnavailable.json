@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "After three restarts a fourth source change is entryUnavailable even when its new size would pass the size limit: the count of restarts is checked first",
-  "protocolRevision": "2026-12-22, FU-78",
+  "protocolRevision": "2026-12-23, WP-1.3a",
   "role": "sender",
   "steps": [
     {

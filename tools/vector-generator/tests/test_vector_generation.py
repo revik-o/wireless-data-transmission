@@ -16,7 +16,7 @@ from vector_output import rendered_files, stale_problems, write_files
 REPOSITORY = Path(__file__).resolve().parents[3]
 PROTOCOL = REPOSITORY / "docs" / "protocol" / "PROTOCOL.md"
 SCHEMAS = REPOSITORY / "docs" / "protocol" / "schemas"
-REVISION = "2026-12-22, FU-78"
+REVISION = "2026-12-23, WP-1.3a"
 
 
 class VectorGenerationTest(unittest.TestCase):
@@ -41,10 +41,10 @@ class VectorGenerationTest(unittest.TestCase):
                 self.assertIn("valid", {case["expected"] for case in cases})
                 self.assertTrue({case["expected"] for case in cases} - {"valid"})
 
-    def test_the_json_rules_cover_all_twenty_three_rows(self):
+    def test_the_json_rules_cover_all_twenty_six_rows(self):
         names = [case["name"] for case in self.documents["messages/json-rules.json"]["cases"]]
 
-        self.assertEqual(set(range(1, 24)), {int(re.match(r"rule (\d+)", name).group(1)) for name in names})
+        self.assertEqual(set(range(1, 27)), {int(re.match(r"rule (\d+)", name).group(1)) for name in names})
 
     def test_every_vector_file_records_the_protocol_revision(self):
         for text in rendered_files(self.documents, REVISION).values():

@@ -366,6 +366,413 @@
       "uri": "wdt://pair?version=1&host=192.168.1.255&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
     },
     {
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "a host that is the network address of the local subnet",
+      "uri": "wdt://pair?version=1&host=192.168.1.0&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
+    },
+    {
+      "context": {
+        "additionalLocalSubnets": [
+          "10.0.0.0/24"
+        ],
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "a host that is the broadcast address of a second local subnet",
+      "uri": "wdt://pair?version=1&host=10.0.0.255&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
+    },
+    {
+      "context": {
+        "additionalLocalSubnets": [
+          "10.0.0.0/24"
+        ],
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "a host that is the network address of a second local subnet",
+      "uri": "wdt://pair?version=1&host=10.0.0.0&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
+    },
+    {
+      "context": {
+        "additionalLocalSubnets": [
+          "10.0.0.0/24"
+        ],
+        "localSubnet": "192.168.1.0/24"
+      },
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "10.0.0.254",
+        "name": "Vector Phone",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "a host that is an ordinary address of a second local subnet",
+      "uri": "wdt://pair?version=1&host=10.0.0.254&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
+    },
+    {
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "192.168.5.0",
+        "name": "Vector Phone",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "a host outside every local subnet that looks like a network address",
+      "uri": "wdt://pair?version=1&host=192.168.5.0&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
+    },
+    {
+      "context": {
+        "additionalLocalSubnets": [
+          "192.168.1.9/32",
+          "192.168.1.12/30"
+        ],
+        "localSubnet": "192.168.1.4/31"
+      },
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "192.168.1.4",
+        "name": "Vector Phone",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "the first address of a /31 subnet",
+      "uri": "wdt://pair?version=1&host=192.168.1.4&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
+    },
+    {
+      "context": {
+        "additionalLocalSubnets": [
+          "192.168.1.9/32",
+          "192.168.1.12/30"
+        ],
+        "localSubnet": "192.168.1.4/31"
+      },
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "192.168.1.5",
+        "name": "Vector Phone",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "the second address of a /31 subnet",
+      "uri": "wdt://pair?version=1&host=192.168.1.5&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
+    },
+    {
+      "context": {
+        "additionalLocalSubnets": [
+          "192.168.1.9/32",
+          "192.168.1.12/30"
+        ],
+        "localSubnet": "192.168.1.4/31"
+      },
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "192.168.1.9",
+        "name": "Vector Phone",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "the address of a /32 subnet",
+      "uri": "wdt://pair?version=1&host=192.168.1.9&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
+    },
+    {
+      "context": {
+        "additionalLocalSubnets": [
+          "192.168.1.9/32",
+          "192.168.1.12/30"
+        ],
+        "localSubnet": "192.168.1.4/31"
+      },
+      "expected": "addressNotLocal",
+      "name": "the network address of a /30 subnet",
+      "uri": "wdt://pair?version=1&host=192.168.1.12&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
+    },
+    {
+      "context": {
+        "additionalLocalSubnets": [
+          "192.168.1.9/32",
+          "192.168.1.12/30"
+        ],
+        "localSubnet": "192.168.1.4/31"
+      },
+      "expected": "addressNotLocal",
+      "name": "the broadcast address of a /30 subnet",
+      "uri": "wdt://pair?version=1&host=192.168.1.15&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a part without =",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone&flag"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "an empty part after a trailing ampersand",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone&"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "version 2 with a part without =, the query is checked first",
+      "uri": "wdt://pair?version=2&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone&flag"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "version 2 with a bad percent sign in an unknown parameter, the query is checked first",
+      "uri": "wdt://pair?version=2&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone&x=%G1"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "version 2 with a raw space in another parameter, the query is checked first",
+      "uri": "wdt://pair?version=2&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=a b"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "an encoded host name is an unknown parameter, host is missing",
+      "uri": "wdt://pair?version=1&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone&%68ost=192.168.1.20"
+    },
+    {
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "192.168.1.20",
+        "name": "Vector Phone",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "an encoded host name is an unknown parameter, ignored",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone&%68ost=8.8.8.8"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "an encoded name name is an unknown parameter, name is missing",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&%6Eame=Vector"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "an encoded version name is an unknown parameter, version is missing",
+      "uri": "wdt://pair?host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone&%76ersion=1"
+    },
+    {
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "192.168.1.20",
+        "name": "a+b",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "a plus sign in name is a plus sign",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=a+b"
+    },
+    {
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "192.168.1.20",
+        "name": "a=b",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "an equals sign inside the value of name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=a=b"
+    },
+    {
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "192.168.1.20",
+        "name": "Vector Phone",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "an empty parameter name, ignored",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone&=1"
+    },
+    {
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "192.168.1.20",
+        "name": "Vector Phone",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "every other character that RFC 3986 allows in an unknown parameter",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone&x=a:b@c/d?e!$'()*,;~-._"
+    },
+    {
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "192.168.1.20",
+        "name": "Caf\u00e9",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "lowercase hexadecimal digits in a percent-encoding",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Caf%c3%a9"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a percent sign with one hexadecimal digit before an ampersand",
+      "uri": "wdt://pair?name=Vector%4&version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a bad percent sign in an unknown parameter",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone&x=%G1"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a bad percent sign in a parameter name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone&%G1=x"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a raw space in an unknown parameter",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone&x=a b"
+    },
+    {
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "192.168.1.20",
+        "name": "\u0000",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "a name of one NUL",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=%00"
+    },
+    {
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "192.168.1.20",
+        "name": "Vector\u0000\n\u202e",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "a name with NUL, line feed and U+202E",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%00%0A%E2%80%AE"
+    },
+    {
+      "decoded": {
+        "fingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "host": "192.168.1.20",
+        "name": "\u0000\u202ennnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "port": 47002,
+        "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+      },
+      "expected": "valid",
+      "name": "a name of 64 code points that include NUL and U+202E",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=%00%E2%80%AEnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a name of 65 code points that include NUL and U+202E",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=%00%E2%80%AEnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a raw space in name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector "
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a raw TAB in name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector\t"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a raw line feed in name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector\n"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a raw NUL in name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector\u0000"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a raw DEL in name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector\u007f"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a double quote in name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector\""
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a less-than sign in name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector<"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a left square bracket in name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector["
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a backslash in name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector\\"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a caret in name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector^"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a backtick in name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector`"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a left brace in name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector{"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "a vertical bar in name",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector|"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "name that decodes to invalid UTF-8: a lone continuation byte",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%80"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "name that decodes to invalid UTF-8: an overlong NUL",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%C0%80"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "name that decodes to invalid UTF-8: an encoded surrogate",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%ED%A0%80"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "name that decodes to invalid UTF-8: a truncated sequence",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%E2%80"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "name that decodes to invalid UTF-8: a code point above U+10FFFF",
+      "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%F4%90%80%80"
+    },
+    {
       "expected": "invalidCode",
       "name": "missing version",
       "uri": "wdt://pair?host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
@@ -427,6 +834,6 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, FU-78",
+  "protocolRevision": "2026-12-23, WP-1.3a",
   "vectorSet": "qrCodes"
 }

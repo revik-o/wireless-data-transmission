@@ -1,7 +1,7 @@
 import struct
 
 from blake3_reference import blake3
-from chunk_geometry import CHUNK_BYTES, chunk_count, chunk_length, chunk_offset
+from chunk_geometry import CHUNK_BYTES, MAXIMUM_CHUNK_COUNT, chunk_count, chunk_length, chunk_offset
 from record_codec import CHUNK_END, CONTROL_MESSAGE, DATA_SEGMENT, MAXIMUM_PLAINTEXT_BYTES, PING, PONG
 
 VALID = "valid"
@@ -51,7 +51,7 @@ def context_outcome(decoded, context):
         return VALID
     if context.get("sessionKind", TRANSFER_STREAM) != TRANSFER_STREAM:
         return VIOLATION
-    if decoded["entryIndex"] >= MAXIMUM_ENTRY_COUNT:
+    if decoded["entryIndex"] >= MAXIMUM_ENTRY_COUNT or decoded["chunkIndex"] >= MAXIMUM_CHUNK_COUNT:
         return VIOLATION
     if "manifest" not in context:
         return VALID

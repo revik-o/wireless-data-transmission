@@ -1,8 +1,12 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+use crate::string_only::wire_string;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(remote = "Self", rename_all = "camelCase")]
 pub enum ChunkRejectionReason {
     DigestMismatch,
     WriteFailed,
 }
+
+wire_string!(ChunkRejectionReason);

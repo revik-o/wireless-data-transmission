@@ -113,6 +113,30 @@
       "schema": "transferContinue.schema.json"
     },
     {
+      "expected": "unsupportedMessageType",
+      "json": "{\"type\":\"transfer\\ud800Continue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "rule 26: unpaired surrogate escape inside type",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"chunkRejection\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"chunkIndex\":2,\"reason\":{\"a\":1}}",
+      "name": "rule 24: object as an enum value",
+      "schema": "chunkRejection.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"chunkRejection\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"chunkIndex\":2,\"reason\":[\"digestMismatch\"]}",
+      "name": "rule 24: array as an enum value",
+      "schema": "chunkRejection.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"chunkAcknowledgementBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"acknowledgements\":[[0,[[0,3]]]]}",
+      "name": "rule 25: array where a nested object belongs",
+      "schema": "chunkAcknowledgementBatch.schema.json"
+    },
+    {
       "expected": "malformedMessage",
       "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
       "name": "rule 02: repeated nested member in partialEntries",
@@ -248,6 +272,6 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, FU-78",
+  "protocolRevision": "2026-12-23, WP-1.3a",
   "vectorSet": "controlMessages"
 }

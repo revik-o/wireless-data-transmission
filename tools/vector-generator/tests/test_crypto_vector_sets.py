@@ -385,7 +385,7 @@ class GeneratedSetsTest(unittest.TestCase):
                 "paths/long-collisions.json": 21,
                 "paths/long-components.json": 42,
                 "records/frames.json": 7,
-                "records/records.json": 67,
+                "records/records.json": 76,
                 "records/stream-order.json": 31,
             },
             counts,

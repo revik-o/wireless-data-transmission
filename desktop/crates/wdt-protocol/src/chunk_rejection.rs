@@ -1,30 +1,15 @@
 use serde::{Deserialize, Serialize};
 
-use crate::ChunkRejectionReason;
+use crate::object_only::wire_object;
+use crate::{ChunkIndex, ChunkRejectionReason, EntryIndex, UuidIdentifier};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, bon::Builder)]
-#[serde(rename_all = "camelCase")]
+#[serde(remote = "Self", rename_all = "camelCase")]
 pub struct ChunkRejection {
-    transfer_identifier: String,
-    entry_index: u32,
-    chunk_index: u32,
-    reason: ChunkRejectionReason,
+    pub transfer_identifier: UuidIdentifier,
+    pub entry_index: EntryIndex,
+    pub chunk_index: ChunkIndex,
+    pub reason: ChunkRejectionReason,
 }
 
-impl ChunkRejection {
-    pub fn transfer_identifier(&self) -> &str {
-        &self.transfer_identifier
-    }
-
-    pub fn entry_index(&self) -> u32 {
-        self.entry_index
-    }
-
-    pub fn chunk_index(&self) -> u32 {
-        self.chunk_index
-    }
-
-    pub fn reason(&self) -> ChunkRejectionReason {
-        self.reason
-    }
-}
+wire_object!(ChunkRejection);

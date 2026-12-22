@@ -101,6 +101,20 @@ class QrOrderTest(unittest.TestCase):
             self.assertEqual("invalidCode", parse_qr_uri(f"wdt://pair?version={version}")[0])
         self.assertEqual("invalidCode", parse_qr_uri("wdt://pair/x?version=2")[0])
 
+    def test_the_query_syntax_is_checked_with_the_whole_uri_before_version(self):
+        from qr_reference import parse_qr_uri
+
+        for query in ("version=2&flag", "version=2&x=%G1", "version=2&x=a b", "version=2&"):
+            self.assertEqual("invalidCode", parse_qr_uri(f"wdt://pair?{query}")[0])
+        self.assertEqual("newerVersion", parse_qr_uri("wdt://pair?version=2&x=a%20b")[0])
+
+    def test_a_small_subnet_has_no_network_or_broadcast_address(self):
+        from qr_reference import is_local_address
+
+        for prefix, expected in (("30", False), ("31", True), ("32", True)):
+            self.assertEqual(expected, is_local_address("192.168.1.4", {"localSubnet": f"192.168.1.4/{prefix}"}))
+        self.assertFalse(is_local_address("192.168.1.255", {"localSubnet": "192.168.1.254/31", "additionalLocalSubnets": ["192.168.1.0/24"]}))
+
 
 class TraceHistoryTest(unittest.TestCase):
     @classmethod

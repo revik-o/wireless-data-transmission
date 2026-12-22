@@ -1,0 +1,16 @@
+use crate::{BoundedInteger, ProtocolLimits};
+
+pub type EntryIndex = BoundedInteger<0, { ProtocolLimits::MAXIMUM_ENTRY_INDEX }>;
+pub type EntryCount = BoundedInteger<0, { ProtocolLimits::MAXIMUM_ENTRIES_PER_TRANSFER }>;
+pub type ItemIndex = BoundedInteger<0, { ProtocolLimits::MAXIMUM_ITEM_INDEX }>;
+pub type ItemCount = BoundedInteger<1, { ProtocolLimits::MAXIMUM_OFFER_ITEM_COUNT }>;
+pub type FileItemCount = BoundedInteger<1, { ProtocolLimits::MAXIMUM_CLIPBOARD_FILE_ITEM_COUNT }>;
+pub type ChunkIndex = BoundedInteger<0, { ProtocolLimits::MAXIMUM_ENCODED_CHUNK_INDEX }>;
+pub type ChunkCount = BoundedInteger<1, { ProtocolLimits::MAXIMUM_ENCODED_CHUNK_INDEX }>;
+pub type RestartCount = BoundedInteger<0, { ProtocolLimits::MAXIMUM_ENTRY_RESTARTS }>;
+pub type PositiveRestartCount = BoundedInteger<1, { ProtocolLimits::MAXIMUM_ENTRY_RESTARTS }>;
+pub type ParallelStreamCount = BoundedInteger<1, { ProtocolLimits::MAXIMUM_PARALLEL_STREAMS }>;
+pub type ProtocolVersionNumber = BoundedInteger<1, { ProtocolLimits::MAXIMUM_PROTOCOL_VERSION }>;
+pub type TcpPort = BoundedInteger<1, { ProtocolLimits::MAXIMUM_TCP_PORT }>;
+pub type AnnouncementSequence = BoundedInteger<0, { ProtocolLimits::MAXIMUM_ENCODED_CHUNK_INDEX }>;
+pub type BatteryPercent = BoundedInteger<0, { ProtocolLimits::MAXIMUM_BATTERY_PERCENT }>;
