@@ -1,14 +1,16 @@
 use std::net::TcpListener;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use clap::{Parser, Subcommand};
 use wdt_spike_s3::contract::BYTES_PER_MEBIBYTE;
 use wdt_spike_s3::error::SpikeError;
 use wdt_spike_s3::flush_mode::FlushMode;
-use wdt_spike_s3::receiver::run_receiver;
+use wdt_spike_s3::receiver::run_receiver_traced;
 use wdt_spike_s3::run_report::RunReport;
 use wdt_spike_s3::sender::{SenderSettings, run_sender};
+use wdt_spike_s3::trace_writer::TraceWriter;
 
 #[derive(Parser)]
 #[command(name = "s3-peer")]
@@ -24,6 +26,10 @@ enum RoleCommand {
         listen: String,
         #[arg(long)]
         output: PathBuf,
+        #[arg(long)]
+        trace: Option<PathBuf>,
+        #[arg(long)]
+        transfer_identifier: Option<String>,
     },
     Send {
         #[arg(long)]
@@ -38,6 +44,12 @@ enum RoleCommand {
         batch: u32,
         #[arg(long, value_enum)]
         flush: FlushMode,
+        #[arg(long)]
+        disable_resume: bool,
+        #[arg(long)]
+        trace: Option<PathBuf>,
+        #[arg(long)]
+        transfer_identifier: Option<String>,
     },
 }
 
@@ -63,10 +75,16 @@ fn fail(error: &SpikeError) -> ExitCode {
 
 fn run(role: RoleCommand) -> Result<RunReport, SpikeError> {
     match role {
-        RoleCommand::Receive { listen, output } => {
+        RoleCommand::Receive {
+            listen,
+            output,
+            trace,
+            transfer_identifier,
+        } => {
+            let trace = Arc::new(open_trace(trace.as_deref(), transfer_identifier)?);
             let listener = TcpListener::bind(listen)?;
             eprintln!("listening {}", listener.local_addr()?);
-            run_receiver(&listener, &output)
+            run_receiver_traced(&listener, &output, &trace)
         }
         RoleCommand::Send {
             connect,
@@ -75,6 +93,9 @@ fn run(role: RoleCommand) -> Result<RunReport, SpikeError> {
             streams,
             batch,
             flush,
+            disable_resume,
+            trace,
+            transfer_identifier,
         } => run_sender(
             &SenderSettings::builder()
                 .address(connect)
@@ -83,7 +104,22 @@ fn run(role: RoleCommand) -> Result<RunReport, SpikeError> {
                 .stream_count(streams)
                 .batch_chunks(batch)
                 .flush_mode(flush)
+                .resumable(!disable_resume)
+                .trace(Arc::new(open_trace(trace.as_deref(), transfer_identifier)?))
                 .build(),
         ),
+    }
+}
+
+fn open_trace(
+    path: Option<&Path>,
+    transfer_identifier: Option<String>,
+) -> Result<TraceWriter, SpikeError> {
+    match path {
+        Some(path) => TraceWriter::builder()
+            .path(path)
+            .maybe_transfer_identifier(transfer_identifier)
+            .build(),
+        None => Ok(TraceWriter::disabled()),
     }
 }

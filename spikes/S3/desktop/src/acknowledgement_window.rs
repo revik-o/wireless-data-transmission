@@ -14,6 +14,14 @@ impl AcknowledgementWindow {
         }
     }
 
+    pub fn starting_at_batch(maximum_unacknowledged_batches: u64, batch_number: u64) -> Self {
+        Self {
+            maximum_unacknowledged_batches,
+            sent_batches: batch_number,
+            acknowledged_batches: batch_number,
+        }
+    }
+
     pub fn is_full(&self) -> bool {
         self.unacknowledged_batches() >= self.maximum_unacknowledged_batches
     }
@@ -50,6 +58,14 @@ mod tests {
         assert!(!window.is_full());
         assert!(!window.has_unacknowledged_batches());
         assert_eq!(window.next_acknowledged_batch(), 0);
+    }
+
+    #[test]
+    fn a_window_starting_at_a_batch_is_empty_and_expects_that_batch() {
+        let window = AcknowledgementWindow::starting_at_batch(2, 5);
+
+        assert!(!window.has_unacknowledged_batches());
+        assert_eq!(window.next_acknowledged_batch(), 5);
     }
 
     #[test]

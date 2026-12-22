@@ -1,5 +1,13 @@
 use std::time::Duration;
 
+pub const RESUMABLE_FLAG: u32 = 0x100;
+pub const FLUSH_MODE_MASK: u32 = 0xFF;
+pub const RESUME_POSITION_BYTES: usize = 8;
+pub const RECONNECT_INITIAL_DELAY: Duration = Duration::from_millis(200);
+pub const RECONNECT_MAXIMUM_DELAY: Duration = Duration::from_secs(2);
+pub const RESUME_WINDOW: Duration = Duration::from_secs(120);
+pub const ACCEPT_POLL_WINDOW: Duration = Duration::from_millis(100);
+
 pub const NOISE_PROTOCOL_NAME: &str = "Noise_XX_25519_ChaChaPoly_SHA256";
 pub const PROLOGUE: &[u8] = b"WDT-spike-S3";
 pub const MAXIMUM_NOISE_MESSAGE_BYTES: usize = 65535;

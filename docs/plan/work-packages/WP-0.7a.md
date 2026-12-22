@@ -1,4 +1,7 @@
-# WP-0.7a: Transfer reliability lab foundation: namespaces, Toxiproxy, scenario runner, invariant checker, smoke scenario in CI
+# WP-0.7a: S3 prototype resume and trace writing (first half of the reliability lab foundation)
+
+Split on 2026-12-22. The S3 prototype had no resume at all, so building it took about 1,100 lines. This WP is now the Rust half: resume, reconnect, the `--disable-resume` switch and JSON-lines trace writing in `spikes/S3/desktop/`. The Python lab, its schemas, the smoke scenario and the workflow move to WP-0.7a2. The original text follows for the record.
+
 
 - Owner agent: wdt-test-engineer
 - Lane: E exclusive

@@ -4,6 +4,8 @@ use thiserror::Error;
 pub enum SpikeError {
     #[error("input or output failure: {0}")]
     InputOutput(#[from] std::io::Error),
+    #[error("storage failure: {0}")]
+    Storage(std::io::Error),
     #[error("noise failure: {0}")]
     Noise(#[from] snow::Error),
     #[error("report serialization failure: {0}")]
@@ -59,4 +61,26 @@ pub enum SpikeError {
     StreamThreadPanicked,
     #[error("unreadable process statistics")]
     UnreadableProcessStatistics,
+    #[error("the peer reported resume position {position} but the stream has {chunk_count} chunks")]
+    InvalidResumePosition { position: u64, chunk_count: u64 },
+    #[error("the connection was not restored before the resume window elapsed")]
+    ResumeWindowElapsed,
+}
+
+impl SpikeError {
+    pub fn trace_code(&self) -> &'static str {
+        match self {
+            SpikeError::InputOutput(_) => "connectionLost",
+            SpikeError::Storage(_) => "storageFailure",
+            SpikeError::DigestMismatch => "digestMismatch",
+            SpikeError::ResumeWindowElapsed | SpikeError::AcceptDeadlineElapsed => {
+                "peerNotReachable"
+            }
+            _ => "protocolViolation",
+        }
+    }
+
+    pub fn is_connection_loss(&self) -> bool {
+        matches!(self, SpikeError::InputOutput(_))
+    }
 }

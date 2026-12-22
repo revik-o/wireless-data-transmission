@@ -1,4 +1,7 @@
-use crate::contract::{MAXIMUM_CHUNK_BYTES, MAXIMUM_STREAM_COUNT, SESSION_HEADER_BYTES};
+use crate::contract::{
+    FLUSH_MODE_MASK, MAXIMUM_CHUNK_BYTES, MAXIMUM_STREAM_COUNT, RESUMABLE_FLAG,
+    SESSION_HEADER_BYTES,
+};
 use crate::error::SpikeError;
 use crate::flush_mode::FlushMode;
 
@@ -10,6 +13,8 @@ pub struct SessionHeader {
     pub stream_index: u16,
     pub batch_chunks: u32,
     pub flush_mode: FlushMode,
+    #[builder(default)]
+    pub resumable: bool,
 }
 
 impl SessionHeader {
@@ -20,7 +25,8 @@ impl SessionHeader {
         bytes[12..14].copy_from_slice(&self.stream_count.to_be_bytes());
         bytes[14..16].copy_from_slice(&self.stream_index.to_be_bytes());
         bytes[16..20].copy_from_slice(&self.batch_chunks.to_be_bytes());
-        bytes[20..24].copy_from_slice(&self.flush_mode.to_wire().to_be_bytes());
+        let resumable_flag = if self.resumable { RESUMABLE_FLAG } else { 0 };
+        bytes[20..24].copy_from_slice(&(self.flush_mode.to_wire() | resumable_flag).to_be_bytes());
         bytes
     }
 
@@ -33,16 +39,21 @@ impl SessionHeader {
                     received_length: bytes.len(),
                     expected_length: SESSION_HEADER_BYTES,
                 })?;
+        let flush_word = u32::from_be_bytes(fixed[20..24].try_into().unwrap_or([0; 4]));
         let header = Self {
             total_bytes: u64::from_be_bytes(fixed[0..8].try_into().unwrap_or([0; 8])),
             chunk_bytes: u32::from_be_bytes(fixed[8..12].try_into().unwrap_or([0; 4])),
             stream_count: u16::from_be_bytes(fixed[12..14].try_into().unwrap_or([0; 2])),
             stream_index: u16::from_be_bytes(fixed[14..16].try_into().unwrap_or([0; 2])),
             batch_chunks: u32::from_be_bytes(fixed[16..20].try_into().unwrap_or([0; 4])),
-            flush_mode: FlushMode::from_wire(u32::from_be_bytes(
-                fixed[20..24].try_into().unwrap_or([0; 4]),
-            ))?,
+            flush_mode: FlushMode::from_wire(flush_word & FLUSH_MODE_MASK)?,
+            resumable: flush_word & !FLUSH_MODE_MASK == RESUMABLE_FLAG,
         };
+        if flush_word & !FLUSH_MODE_MASK & !RESUMABLE_FLAG != 0 {
+            return Err(SpikeError::InvalidSessionHeader {
+                reason: "unknown header flags",
+            });
+        }
         header.validate()?;
         Ok(header)
     }
@@ -71,6 +82,7 @@ impl SessionHeader {
             && self.stream_count == other.stream_count
             && self.batch_chunks == other.batch_chunks
             && self.flush_mode == other.flush_mode
+            && self.resumable == other.resumable
     }
 
     pub fn chunk_count(&self) -> u64 {
@@ -105,6 +117,22 @@ impl SessionHeader {
         let processed = position + 1;
         processed.is_multiple_of(u64::from(self.batch_chunks))
             || processed == self.stream_chunk_count()
+    }
+
+    pub fn validate_resume_position(&self, position: u64) -> Result<u64, SpikeError> {
+        let chunk_count = self.stream_chunk_count();
+        let is_batch_aligned = position.is_multiple_of(u64::from(self.batch_chunks));
+        if position > chunk_count || (!is_batch_aligned && position != chunk_count) {
+            return Err(SpikeError::InvalidResumePosition {
+                position,
+                chunk_count,
+            });
+        }
+        Ok(position)
+    }
+
+    pub fn batch_first_position(&self, batch_number: u64) -> u64 {
+        batch_number * u64::from(self.batch_chunks)
     }
 
     pub fn batch_last_position(&self, batch_number: u64) -> u64 {
@@ -160,6 +188,49 @@ mod tests {
     }
 
     #[test]
+    fn the_resumable_flag_round_trips_and_keeps_the_flush_mode() {
+        let original = SessionHeader::builder()
+            .total_bytes(100)
+            .chunk_bytes(10)
+            .stream_count(2)
+            .stream_index(1)
+            .batch_chunks(4)
+            .flush_mode(FlushMode::Chunk)
+            .resumable(true)
+            .build();
+
+        let decoded = SessionHeader::decode(&original.encode()).unwrap();
+
+        assert_eq!(decoded, original);
+        assert_eq!(original.encode()[21..24], [0, 1, 1]);
+    }
+
+    #[test]
+    fn accepts_batch_aligned_and_final_resume_positions() {
+        let stream = header(11 * 1024, 1024, 1, 0);
+
+        assert_eq!(stream.validate_resume_position(0).unwrap(), 0);
+        assert_eq!(stream.validate_resume_position(8).unwrap(), 8);
+        assert_eq!(stream.validate_resume_position(11).unwrap(), 11);
+    }
+
+    #[test]
+    fn rejects_unaligned_and_out_of_range_resume_positions() {
+        let stream = header(11 * 1024, 1024, 1, 0);
+
+        assert!(stream.validate_resume_position(3).is_err());
+        assert!(stream.validate_resume_position(16).is_err());
+        assert!(stream.validate_resume_position(12).is_err());
+    }
+
+    #[test]
+    fn rejects_unknown_header_flags() {
+        let mut bytes = header(100, 10, 2, 0).encode();
+        bytes[21] = 2;
+        assert!(SessionHeader::decode(&bytes).is_err());
+    }
+
+    #[test]
     fn rejects_a_wrong_length() {
         assert!(SessionHeader::decode(&[0u8; 23]).is_err());
     }
@@ -212,6 +283,7 @@ mod tests {
         assert!(stream.is_batch_boundary(10));
         assert_eq!(stream.batch_last_position(0), 7);
         assert_eq!(stream.batch_last_position(1), 10);
+        assert_eq!(stream.batch_first_position(1), 8);
     }
 
     #[test]
