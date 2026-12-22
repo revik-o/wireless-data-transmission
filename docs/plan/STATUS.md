@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B WP-0.8c, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -86,7 +86,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.7a2 | Reliability lab: rootless namespaces, Toxiproxy, runner, I1 to I6 checker, schemas, smoke scenario in CI | test | 0.7a | done | see log | code review round 1 changes (vacuous I3 pass, SIGTERM orphans, tests), round 2 confirmed by the orchestrator's own run; the Phase 0 exit criterion |
 | 0.8a | Phase 0 cleanup: Python tool helpers and performance-lab tests in CI (D1, X2, CI part of S1) | devops | 0 exit | todo | | whole-phase review |
 | 0.8b | Phase 0 cleanup: composite CI actions (rust, tauri-cli, gradle), license and permission consistency test (D2, D3) | devops | 0 exit | todo | | whole-phase review |
-| 0.8c | Phase 0 cleanup: IPC names from wdt-ipc-contract, one platform enum, test temp dirs, dead resize-border code (D4, D5, X1, X3) | rust | 0 exit | todo | | whole-phase review; lane B |
+| 0.8c | Phase 0 cleanup: IPC names from wdt-ipc-contract, one platform enum, test temp dirs, dead resize-border code (D4, D5, X1, X3) | rust | 0 exit | in-progress | | whole-phase review; lane B |
 | 0.8d | Phase 0 cleanup: design token colors generated once into :design-resources (D6) | devops | 0 exit | todo | | whole-phase review |
 | 0.8e | Dependency refresh: 14 updates, npm 12, try Gradle 9.9.4, pin rows G5 | devops | 0 exit | todo | | researcher scan 162018a |
 | 0.8f | Android release builds with R8, unsigned release APKs in CI, legacy single-dex check (D-55, FU-64) | devops | 0 exit | todo | | drift check |
