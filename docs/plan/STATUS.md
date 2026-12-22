@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B none, E none, docs WP-1.1
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -113,7 +113,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.S5b | Spike S5: Windows 11 shell entries, Send To, path forwarding, sparse package | rust | 0.4, 0.S5a | done | 78bbe7d | CI style gate green; 1 review round (sonnet), approve; 7 non-blocking findings carried to WP-5.1 (research note section 7); 848 lines without Cargo.lock, cap overrun accepted; Windows part in docs/research/spike-S5-os-integration.md |
 | 0.S5c | Harden the spike private-session scripts (was FU-44) | rust | 0.S5a, 0.S6 | done | db8b0a4 | 1 review round (sonnet), approve; CI style gate green; non-blocking notes in reviews/WP-0.S5c.md for the WP-4.2 and WP-5.2 harnesses |
 | 0.S6 | Spike: desktop window chrome | rust | 0.4 | done | 6a517a4 | 5 code rounds (naming the spike-excluded gate could not see), 2 design rounds; D-31 and D-46 hold on Linux, Windows rows H1; D-59 amendment pending (FU-40); research note docs/research/spike-S6-window-chrome.md; CI green |
-| 1.1 | Protocol v1 final | architect | Phase 0 | todo | | |
+| 1.1 | Protocol v1 final | architect | Phase 0 | in-progress | | docs lane |
 | 1.2 | Conformance vectors | test | 1.1 | todo | | |
 | 1.3 | Rust protocol, crypto, session | rust | 1.2 | todo | | |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | todo | | |
