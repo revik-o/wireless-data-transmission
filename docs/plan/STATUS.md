@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B none, E WP-0.8f, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -89,7 +89,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.8c | Phase 0 cleanup: IPC names from wdt-ipc-contract, one platform enum, test temp dirs, dead resize-border code (D4, D5, X1, X3) | rust | 0 exit | done | see log | code review approve (sonnet), follow-ups confirmed by grep; `get_application_information` kept, provisional for WP-3.1 |
 | 0.8d | Phase 0 cleanup: design token colors generated once into :design-resources (D6) | devops | 0 exit | done | see log | colors generated once into :design-resources; code review approve (sonnet) |
 | 0.8e | Dependency refresh: 14 updates, npm 12, try Gradle 9.9.4, pin rows G5 | devops | 0 exit | done | see log | code review 2 rounds (Gradle 9.9.4 conditional on the CI emulator run of this push); npm 12, Gradle 9.9.4, tauri and style-dictionary no longer exact |
-| 0.8f | Android release builds with R8, unsigned release APKs in CI, legacy single-dex check (D-55, FU-64) | devops | 0 exit | todo | | drift check |
+| 0.8f | Android release builds with R8, unsigned release APKs in CI, legacy single-dex check (D-55, FU-64) | devops | 0 exit | in-progress | | drift check; lane E |
 | 0.8g | Package rename uimodern, uilegacy, interoptests (D-53, Q-60 default, FU-65) | android | 0 exit | done | see log | Android part plus the lane E generator change in one commit; code review approve (sonnet); FU-65 closed |
 | 0.7b | Reliability lab: storage images, netem, trace_diff, Kotlin traces | test | 0.7a | todo | | |
 | 0.S1 | Spike: Noise on JVM and KitKat | android, rust | 0.3, 0.4 | done | b9fa1b3 | report docs/research/spike-S1-noise.md |
@@ -178,6 +178,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-22: WP-0.8b CI green on 0d91243 (all eight workflows).
 - 2026-12-22: architect batch 6 committed (status notes D-02, D-53, D-66, D-68, D-73; G5 and the simulation item closed; SUPPLY_CHAIN list consistency); CLAUDE.md supply-chain row names the list consistency test.
 - 2026-12-22: WP-0.8b committed: composite CI actions (JDK and Gradle, Rust toolchain, Tauri CLI) and a test that keeps the three license lists and the three permission lists consistent.
 - 2026-12-22: WP-0.8a committed: shared Python package `tools/python-support` for the lab and CI tools; performance-lab tests in CI (python-tools.yml); desktop-extended push filter fixed.
