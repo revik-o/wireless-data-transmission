@@ -187,6 +187,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-23: owner answered Q-66: yes, no second read of resumed shared-storage entries.
 - 2026-12-22: WP-1.2g committed: largest-payload record vector fixed (found by WP-1.3a), record cases checked against the reference.
 - 2026-12-22: WP-1.2f committed with the FU-78 PROTOCOL revision.
 - 2026-12-22: WP-1.2e CI green (all 5 workflows). WP-1.2f paused by the usage limit (resets 20:30 Helsinki): uncommitted = architect FU-78 text (PROTOCOL.md revision "2026-12-22, FU-78", D-78 note w) plus partial engineer vector work; commit them together after WP-1.2f review. Do not push PROTOCOL.md alone: `--check` goes stale.
