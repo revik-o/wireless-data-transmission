@@ -2,7 +2,7 @@
 
 Owner of the list: `wdt-architect` (PROTOCOL.md section 11). Owner of the files: `wdt-test-engineer`, who writes them in WP-1.2 with the independent generator in `tools/vector-generator/`. Both implementations run every file: the Rust crates in `cargo test`, the Kotlin modules in their JVM tests and, through `core/conformance`, on the API 19 emulator (D-77).
 
-This list is complete for protocol version 1 as of WP-1.1 (2026-12-22). A vector that the list does not name may be added; a case that the list names may not be dropped without a decision entry.
+This list is complete for protocol version 1 as of WP-1.1 (2026-12-22); WP-1.1b added the JSON rule cases from the decoder research (D-76 status note). A vector that the list does not name may be added; a case that the list names may not be dropped without a decision entry.
 
 ## Layout
 
@@ -97,25 +97,37 @@ Each row names the cases that WP-1.2 writes. Every schema has at least one valid
 
 ## JSON rule cases (section 11 item 18)
 
-In `messages/json-rules.json`, applied to `transferContinue` and `resumeState`:
+In `messages/json-rules.json`, applied to `transferContinue` and `resumeState`. The lexical pass of PROTOCOL.md 1.3 checks unknown members like known ones, so the cases inside an unknown member fail although both libraries skip such a member unchecked; the quoted integer and boolean cases fail although kotlinx.serialization converts them by default:
 
 | Case | Expected |
 |---|---|
 | repeated top-level member, same value | `malformedMessage` |
 | repeated nested member in `resumeState.partialEntries` | `malformedMessage` |
+| top-level unknown members that are equal after unescaping, `{"type":...,"a":1,"\u0061":2}` | `malformedMessage` |
+| `type` and `\u0074ype` in one object | `protocolViolation` |
 | `null` for an optional field | `malformedMessage` |
-| integer as `1.0`, `1e3`, `-1`, 2^53 | `malformedMessage` |
-| `"\ud800"` in a string | `malformedMessage` |
+| integer as `1.0`, `1e3`, `1E3`, `-0`, `-1`, 2^53 | `malformedMessage` |
+| integer as `01` (not RFC 8259 syntax) | `protocolViolation` |
+| `"1"` for an integer (`resumeState.manifestEntryCount`) | `malformedMessage` |
+| `"true"` for a boolean (`resumeState.resumeStateComplete`) | `malformedMessage` |
+| `"\ud800"`, `"\udc00"` and `"\ud800\u0041"` in a string | `malformedMessage` |
+| raw TAB (byte `09`) inside a string | `protocolViolation` |
+| repeated member name inside an unknown member | `malformedMessage` |
+| `null` inside an unknown member | `malformedMessage` |
+| `"\ud800"` inside an unknown member | `malformedMessage` |
+| `1E3` inside an unknown member | `malformedMessage` |
 | repeated `type` member | `protocolViolation` |
 | repeated member in a message of an unknown `type` | `unsupportedMessageType` |
 | nesting of exactly 8 levels | `valid` |
 | nesting of 9 levels | `protocolViolation` |
+| nesting of 8 levels reached inside an unknown member | `valid`, member dropped |
+| nesting of 9 levels reached inside an unknown member | `protocolViolation` |
 | invalid UTF-8 byte in the body | `protocolViolation` |
 | unknown member at the top level and nested | `valid`, member dropped |
 
 ## Count
 
-The table lists 96 valid and 153 invalid items for the 37 schemas, and the JSON rules add 11 cases. Items that say "each" or name two values expand to about 340 message, discovery, intent and trace cases. The other folders come on top. WP-1.2 reports the exact count of each folder in its report.
+The table lists 96 valid and 153 invalid items for the 37 schemas, and the JSON rules add 23 cases. Items that say "each" or name two values expand to about 350 message, discovery, intent and trace cases. The other folders come on top. WP-1.2 reports the exact count of each folder in its report.
 
 ## QR vector format (section 11 item 29)
 
