@@ -10,7 +10,7 @@ Owner: `wdt-architect`. Decisions D-44 (license policy) and D-70 (lists, excepti
 | npm | `npm run check:licenses` in `desktop/frontend/`, `license-policy.json` | Lock file: production tree against the shipped list, development tree against the build and test list; the source of every entry. Bundle inputs against the production tree exceptions (D-70 point 4) | A license outside its list; a lock entry whose `resolved` is not under `https://registry.npmjs.org/` or that has no `integrity` (section "Sources"); a production tree exception for a package with a file in the bundle |
 | npm | `npm run audit:production` | Production tree | A high or critical advisory |
 | npm | `npm run audit:development` | Whole tree | Never; it reports only |
-| npm, generator | `npm run check:licenses` in `tools/design-tokens/`, which runs `desktop/frontend/scripts/check-licenses.mjs` on its own lock file with `desktop/frontend/license-policy.json` | The generator's lock file: a development tree only (`style-dictionary`, exact pin 5.8.1, and its dependencies; nothing of it ships), against the build and test list; the source of every entry | A license outside the build and test list; a lock entry that breaks the source rule (section "Sources") |
+| npm, generator | `npm run check:licenses` in `tools/design-tokens/`, which runs `desktop/frontend/scripts/check-licenses.mjs` on its own lock file with `desktop/frontend/license-policy.json` | The generator's lock file: a development tree only (`style-dictionary` `^5.8.1`, resolved by the lock file, and its dependencies; nothing of it ships), against the build and test list; the source of every entry | A license outside the build and test list; a lock entry that breaks the source rule (section "Sources") |
 | npm, generator | `npm run audit:development` in `tools/design-tokens/` | Whole tree | Never; it reports only |
 | Gradle | `./gradlew checkLicenses` in `android/`, `android/config/licenses/` | `legacyReleaseRuntimeClasspath` and `modernReleaseRuntimeClasspath` against the shipped list; every other configuration against the build and test list | A license outside its list; a shipped classpath name that does not exist (a renamed flavor would otherwise pass empty) |
 
@@ -23,7 +23,17 @@ The workflow `.github/workflows/supply-chain.yml` has four jobs: `cargo`, `npm` 
 
 The same list appears in each check: `deny.toml` carries the shipped list, `license-policy.json` and the Gradle files carry both.
 
+## List consistency
+
+The consistency test `.github/scripts/policy_list_consistency.py` (WP-0.8b), with its tests in `.github/scripts/tests/test_policy_list_consistency.py`, keeps the copies of each list equal. The step "Consistency of the license and permission lists" of `.github/workflows/python-tools.yml` runs it on every push that changes one of the files below, the scripts or the workflow, on pull requests into `main`, and on demand. It fails when:
+
+- the three license lists disagree: `desktop/deny.toml` `licenses.allow`, `desktop/frontend/license-policy.json` `shippedLicenses` and `android/config/licenses/shipped-licenses.json` hold the same shipped list; `android/config/licenses/build-and-test-licenses.json` holds the shipped list plus `buildAndTestExtraLicenses`; the named modules of each Gradle file equal the entries of `.github/scripts/policy_list_exceptions.json` for that list (section "Named license exceptions");
+- the three Tauri permission sources disagree: the permissions of the capability files in `desktop/src-tauri/capabilities/` equal the `allowed` list of `tools/package-check/release-policy.json`; the application permissions among them (those without a `:`) equal `allow-<command>` for each command in `IpcCommandNames::WITH_HANDLER` of `desktop/crates/wdt-ipc-contract/src/ipc_command_names.rs`, and `desktop/src-tauri/build.rs` still generates the permissions from that list; and no permission that the release policy forbids is allowed or granted;
+- any list holds an entry twice, or an exception has no list or no reason.
+
 ## Named license exceptions
+
+The named license exceptions live in `.github/scripts/policy_list_exceptions.json`: one entry per exception, with its name, the list it belongs to, the module pattern, the license string and the reason with its exit. It holds the Gradle rows of the table below and the JMH entry of the build and test list; no entry belongs to the shipped Gradle list. The consistency test (section "List consistency") fails when a Gradle file names a module that the file lacks, or the reverse. The npm exception stays in the `exceptions` of `desktop/frontend/license-policy.json`, which the npm check reads. A work package that adds, changes or removes an exception changes the file and the row here together.
 
 The npm exception is limited to its tree. A Gradle exception applies to every configuration outside the two shipped classpaths, for the same jk1 reason as the JMH entry; the column says where the package was found. The shipped check keeps every one of them out of release artifacts (D-70 point 3).
 
@@ -80,11 +90,12 @@ The OFL asks that every copy of the fonts carries the copyright notice and the l
 
 ## Configuration
 
-The state that D-70 asks for, reached in the WP-0.5b commit (7527d50); WP-0.5c removed the `zbus@5` skip, and WP-0.6a added the generator scope.
+The state that D-70 asks for, reached in the WP-0.5b commit (7527d50); WP-0.5c removed the `zbus@5` skip, WP-0.6a added the generator scope, and WP-0.8b added the consistency test and the exceptions file.
 
 - `desktop/deny.toml`: `0BSD` and `Apache-2.0 WITH LLVM-exception` in `licenses.allow`; no `licenses.exceptions`. Advisories and bans as in the table above.
 - `desktop/frontend/license-policy.json`: both new licenses in `shippedLicenses`, and `BlueOak-1.0.0` in `buildAndTestExtraLicenses`. `exceptions` holds `caniuse-lite` with `CC-BY-4.0` and its tree, `production`. `scripts/license-policy.mjs` matches the tree of an exception, and a bundle check fails when an input of the esbuild metafile from `ng build --stats-json` lies inside a package with a production tree exception. Both have tests.
-- `tools/design-tokens/package.json`: `style-dictionary` 5.8.1 as an exact development dependency and the script `check:licenses`, which reuses the frontend's check script and policy file, so both npm scopes follow one list.
+- `tools/design-tokens/package.json`: `style-dictionary` `^5.8.1`, resolved by the lock file, as a development dependency (WP-0.8e), and the script `check:licenses`, which reuses the frontend's check script and policy file, so both npm scopes follow one list.
 - `android/config/licenses/shipped-licenses.json`: both new licenses.
 - `android/config/licenses/build-and-test-licenses.json`: both new licenses, plus `CC-BY-4.0` and `BlueOak-1.0.0`; the JMH entry and the five named entries stay.
+- `.github/scripts/policy_list_exceptions.json`: the JMH entry and the five named Gradle entries, each with its reason (section "List consistency").
 - Workflows: `npm ci --ignore-scripts` in the supply chain npm job, which also builds with `--stats-json` for the bundle check, in the `npm-design-tokens` job and `design-tokens.yml`, and in `desktop-linux.yml`, `desktop-windows.yml` and `desktop-extended.yml`.
