@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Two digest failures are answered with chunkRejection, the third fails the entry with digestMismatch",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "role": "receiver",
   "steps": [
     {

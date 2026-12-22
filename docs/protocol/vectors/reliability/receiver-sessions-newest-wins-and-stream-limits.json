@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A newer control session supersedes the older one, and a data session above the agreed maximum is refused; a data session that opens before the decision is closed",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "role": "receiver",
   "steps": [
     {

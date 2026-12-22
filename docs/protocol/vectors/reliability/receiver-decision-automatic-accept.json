@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A paired sender with automatic accept and no size estimate is accepted at once",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "role": "receiver",
   "steps": [
     {

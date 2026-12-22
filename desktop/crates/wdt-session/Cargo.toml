@@ -10,8 +10,21 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+bon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+socket2.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+tokio-stream.workspace = true
+wdt-crypto.workspace = true
 wdt-eventstream.workspace = true
+wdt-protocol.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { workspace = true, features = ["process"] }
 
 [dev-dependencies]
 futures.workspace = true
-tokio = { workspace = true, features = ["macros", "rt", "time"] }
+wdt-crypto = { workspace = true, features = ["test-support"] }
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "rt-multi-thread", "sync", "test-util", "time"] }

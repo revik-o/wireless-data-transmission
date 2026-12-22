@@ -81,6 +81,7 @@ impl NoiseHandshake {
         self.state.as_ref().is_some_and(HandshakeState::is_handshake_finished)
     }
 
+    #[allow(clippy::disallowed_methods)]
     pub fn into_session(mut self) -> Result<NoiseSession, CryptoError> {
         let mut state = self.state.take().ok_or(CryptoError::HandshakeOutOfOrder)?;
         if !state.is_handshake_finished() {
@@ -177,10 +178,10 @@ impl NoiseHandshake {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 impl NoiseHandshake {
     #[allow(clippy::disallowed_methods)]
-    pub(crate) fn with_fixed_ephemeral_key(
+    pub fn with_fixed_ephemeral_key(
         role: NoiseRole,
         static_key_pair: &StaticKeyPair,
         prologue: &[u8],

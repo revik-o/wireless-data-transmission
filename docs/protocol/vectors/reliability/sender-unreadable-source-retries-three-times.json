@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An unreadable source is retried after 1, 3 and 6 seconds, then the entry is reported with entryUnavailable sourceUnreadable",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "role": "sender",
   "steps": [
     {

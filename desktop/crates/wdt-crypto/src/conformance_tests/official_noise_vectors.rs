@@ -8,6 +8,7 @@ fn message_hex(vector: &serde_json::Value, index: usize, member: &str) -> Vec<u8
 }
 
 #[test]
+#[allow(clippy::disallowed_methods)]
 fn both_roles_reproduce_every_official_vector_through_the_checked_resolver() {
     let cases = read_cases("noise/official-noise-vectors.json");
     assert_eq!(cases.len(), 2);

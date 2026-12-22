@@ -6,7 +6,7 @@ use crate::LowercaseHex;
 pub struct DeviceFingerprint([u8; 32]);
 
 impl DeviceFingerprint {
-    pub fn of_public_key(public_key: &[u8]) -> Self {
+    pub fn of_public_key(public_key: &[u8; 32]) -> Self {
         Self(Sha256::digest(public_key).into())
     }
 
@@ -34,11 +34,11 @@ mod tests {
 
     #[test]
     fn hashes_the_public_key_with_sha_256() {
-        let fingerprint = DeviceFingerprint::of_public_key(b"abc");
+        let fingerprint = DeviceFingerprint::of_public_key(&[0; 32]);
 
         assert_eq!(
             fingerprint.to_lowercase_hex(),
-            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+            "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
         );
     }
 }

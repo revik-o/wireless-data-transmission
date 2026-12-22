@@ -1,0 +1,205 @@
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, PoisonError};
+
+use serde_json::Value;
+use tokio::sync::{broadcast, watch};
+use wdt_crypto::{DeviceFingerprint, HandshakePrologue, NoiseHandshake, NoiseRole, StaticKeyPair, TransportCipher};
+use wdt_protocol::{ControlMessage, DeviceHello, PairingToken, PresenceVisibility, UuidIdentifier};
+
+use crate::{LocalTrustView, PeerStanding, TrustRevocation};
+
+pub const DEVICE_HELLO_JSON: &str = r#"{"type":"deviceHello","deviceName":"Vector Laptop","deviceKind":"laptop","platform":"linux","operatingSystemVersion":"Debian 13","applicationVersion":"2.0.0","protocolVersion":1,"capabilities":["transfer","clipboard","presence","callEvents"],"maximumParallelStreams":4}"#;
+
+pub fn sample_device_hello() -> DeviceHello {
+    match ControlMessage::decode(DEVICE_HELLO_JSON.as_bytes()) {
+        Ok(ControlMessage::DeviceHello(device_hello)) => device_hello,
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+pub fn key_pair(seed: u8) -> StaticKeyPair {
+    StaticKeyPair::from_private_key(&[seed; 32]).unwrap()
+}
+
+pub fn static_key_pair_from_hex(private_key_hex: &str) -> StaticKeyPair {
+    StaticKeyPair::from_private_key(&hex_to_bytes(private_key_hex).try_into().unwrap()).unwrap()
+}
+
+pub fn fingerprint_of_key_seed(seed: u8) -> DeviceFingerprint {
+    key_pair(seed).fingerprint()
+}
+
+pub fn finished_sessions() -> ((TransportCipher, TransportCipher), (TransportCipher, TransportCipher)) {
+    let prologue = HandshakePrologue::compose(&[1; 8], &[2; 8]);
+    let (initiator_keys, responder_keys) = (key_pair(1), key_pair(2));
+    let build = |role, keys: &StaticKeyPair| {
+        NoiseHandshake::builder()
+            .role(role)
+            .static_key_pair(keys)
+            .prologue(&prologue)
+            .build()
+            .unwrap()
+    };
+    let mut initiator = build(NoiseRole::Initiator, &initiator_keys);
+    let mut responder = build(NoiseRole::Responder, &responder_keys);
+    let message_one = initiator.write_message(&[]).unwrap();
+    responder.read_message(&message_one).unwrap();
+    let message_two = responder.write_message(&[]).unwrap();
+    initiator.read_message(&message_two).unwrap();
+    let message_three = initiator.write_message(b"{\"connectionPurpose\":\"control\"}").unwrap();
+    responder.read_message(&message_three).unwrap();
+    (
+        initiator.into_session().unwrap().into_ciphers(),
+        responder.into_session().unwrap().into_ciphers(),
+    )
+}
+
+struct TrustState {
+    standings: HashMap<DeviceFingerprint, PeerStanding>,
+    accepted_transfers: HashMap<DeviceFingerprint, Vec<UuidIdentifier>>,
+    visibility: PresenceVisibility,
+    is_pairing_screen_open: bool,
+    valid_token: Option<PairingToken>,
+}
+
+pub struct FakeTrustView {
+    state: Mutex<TrustState>,
+    revocations: broadcast::Sender<TrustRevocation>,
+    listening_allowed: watch::Sender<bool>,
+}
+
+impl Default for FakeTrustView {
+    fn default() -> Self {
+        Self {
+            state: Mutex::new(TrustState {
+                standings: HashMap::new(),
+                accepted_transfers: HashMap::new(),
+                visibility: PresenceVisibility::TrustedOnly,
+                is_pairing_screen_open: false,
+                valid_token: None,
+            }),
+            revocations: broadcast::channel(8).0,
+            listening_allowed: watch::channel(true).0,
+        }
+    }
+}
+
+impl FakeTrustView {
+    pub fn with_standing(fingerprint: DeviceFingerprint, standing: PeerStanding) -> Self {
+        let view = Self::default();
+        view.set_standing(fingerprint, standing);
+        view
+    }
+
+    pub fn arc() -> Arc<Self> {
+        Arc::new(Self::default())
+    }
+
+    fn state(&self) -> std::sync::MutexGuard<'_, TrustState> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub fn standing_of_key_seed(&self, seed: u8) -> PeerStanding {
+        self.standing_of(&fingerprint_of_key_seed(seed))
+    }
+
+    pub fn set_standing(&self, fingerprint: DeviceFingerprint, standing: PeerStanding) {
+        self.state().standings.insert(fingerprint, standing);
+    }
+
+    pub fn remove_device(&self, fingerprint: DeviceFingerprint) {
+        let mut state = self.state();
+        state.standings.remove(&fingerprint);
+        state.accepted_transfers.remove(&fingerprint);
+        drop(state);
+        let _ = self.revocations.send(TrustRevocation::Device(fingerprint));
+    }
+
+    pub fn accept_transfer_with_identifier(&self, fingerprint: DeviceFingerprint, identifier: UuidIdentifier) {
+        self.state()
+            .accepted_transfers
+            .entry(fingerprint)
+            .or_default()
+            .push(identifier);
+    }
+
+    pub fn accept_transfer(&self, fingerprint: DeviceFingerprint) {
+        let identifier = UuidIdentifier::new("6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b".to_owned()).unwrap();
+        self.accept_transfer_with_identifier(fingerprint, identifier);
+    }
+
+    pub fn set_visibility(&self, visibility: PresenceVisibility) {
+        self.state().visibility = visibility;
+        self.publish_listening_allowed();
+    }
+
+    pub fn set_pairing_screen_open(&self, is_open: bool) {
+        self.state().is_pairing_screen_open = is_open;
+        self.publish_listening_allowed();
+    }
+
+    fn publish_listening_allowed(&self) {
+        let state = self.state();
+        let is_allowed = state.visibility != PresenceVisibility::Hidden || state.is_pairing_screen_open;
+        drop(state);
+        self.listening_allowed.send_replace(is_allowed);
+    }
+
+    pub fn set_valid_token(&self, token: PairingToken) {
+        self.state().valid_token = Some(token);
+    }
+}
+
+impl LocalTrustView for FakeTrustView {
+    fn standing_of(&self, fingerprint: &DeviceFingerprint) -> PeerStanding {
+        self.state()
+            .standings
+            .get(fingerprint)
+            .copied()
+            .unwrap_or(PeerStanding::Unknown)
+    }
+
+    fn accepted_unfinished_transfers(&self, fingerprint: &DeviceFingerprint) -> Vec<UuidIdentifier> {
+        self.state()
+            .accepted_transfers
+            .get(fingerprint)
+            .cloned()
+            .unwrap_or_default()
+    }
+
+    fn visibility(&self) -> PresenceVisibility {
+        self.state().visibility
+    }
+
+    fn is_pairing_screen_open(&self) -> bool {
+        self.state().is_pairing_screen_open
+    }
+
+    fn is_pairing_token_valid(&self, token: &PairingToken) -> bool {
+        self.state().valid_token.as_ref() == Some(token)
+    }
+
+    fn subscribe_revocations(&self) -> broadcast::Receiver<TrustRevocation> {
+        self.revocations.subscribe()
+    }
+
+    fn subscribe_listening_allowed(&self) -> watch::Receiver<bool> {
+        self.listening_allowed.subscribe()
+    }
+}
+
+pub fn read_vector_cases(relative_path: &str) -> Vec<Value> {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../docs/protocol/vectors")
+        .join(relative_path);
+    let vector_file: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    vector_file["cases"].as_array().unwrap().clone()
+}
+
+pub fn hex_to_bytes(hex: &str) -> Vec<u8> {
+    (0..hex.len())
+        .step_by(2)
+        .map(|position| u8::from_str_radix(&hex[position..position + 2], 16).unwrap())
+        .collect()
+}

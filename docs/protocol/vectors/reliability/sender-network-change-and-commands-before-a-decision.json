@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A network change reconnects at once; a pause or continue before a decision does nothing; a second data session before the decision is closed",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "role": "sender",
   "steps": [
     {

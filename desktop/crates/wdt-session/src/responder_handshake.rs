@@ -1,0 +1,129 @@
+use std::sync::Arc;
+
+use tokio::io::{AsyncRead, AsyncWrite};
+use wdt_crypto::{CryptoError, DeviceFingerprint, HandshakePrologue, NoiseHandshake, NoiseRole, StaticKeyPair};
+use wdt_protocol::{DeviceHello, ErrorCode};
+
+use crate::preamble::PreambleStatus;
+use crate::{
+    ConnectionIntent, ConnectionLimits, EstablishedHandshake, FrameReader, HandshakeChannel, HandshakeMessage,
+    LocalTrustView, Preamble, RecordCodec, ResponderTrustCheck, SessionError,
+};
+
+#[derive(bon::Builder)]
+pub struct ResponderHandshake<'keys> {
+    static_key_pair: &'keys StaticKeyPair,
+    local_device_hello: DeviceHello,
+    trust_view: Arc<dyn LocalTrustView>,
+    #[cfg(test)]
+    ephemeral_private_key: Option<Vec<u8>>,
+    connection_limits: Arc<ConnectionLimits>,
+    #[builder(default = true)]
+    is_serving: bool,
+}
+
+impl ResponderHandshake<'_> {
+    #[cfg(not(test))]
+    fn begin_noise(&self, prologue: &[u8]) -> Result<NoiseHandshake, CryptoError> {
+        NoiseHandshake::builder()
+            .role(NoiseRole::Responder)
+            .static_key_pair(self.static_key_pair)
+            .prologue(prologue)
+            .build()
+    }
+
+    #[cfg(test)]
+    fn begin_noise(&self, prologue: &[u8]) -> Result<NoiseHandshake, CryptoError> {
+        match &self.ephemeral_private_key {
+            Some(ephemeral_private_key) => NoiseHandshake::with_fixed_ephemeral_key(
+                NoiseRole::Responder,
+                self.static_key_pair,
+                prologue,
+                ephemeral_private_key,
+            ),
+            None => NoiseHandshake::builder()
+                .role(NoiseRole::Responder)
+                .static_key_pair(self.static_key_pair)
+                .prologue(prologue)
+                .build(),
+        }
+    }
+
+    pub async fn run<Source, Sink>(
+        self,
+        reader: &mut FrameReader<Source>,
+        writer: &mut Sink,
+    ) -> Result<EstablishedHandshake, SessionError>
+    where
+        Source: AsyncRead + Unpin,
+        Sink: AsyncWrite + Unpin,
+    {
+        let mut channel = HandshakeChannel::starting_now(reader, writer);
+        let initiator_preamble = channel.read_preamble().await?;
+        let answer = Preamble::answer(initiator_preamble, !self.is_serving).map_err(SessionError::Handshake)?;
+        channel.write_preamble(&answer.bytes).await?;
+        match answer.status {
+            PreambleStatus::Ok => {}
+            PreambleStatus::VersionUnsupported => return Err(SessionError::VersionUnsupported),
+            PreambleStatus::Busy => return Err(SessionError::PeerBusy),
+        }
+
+        let prologue = HandshakePrologue::compose(&initiator_preamble, &answer.bytes);
+        let mut noise = self.begin_noise(&prologue)?;
+        noise.read_message(&channel.read_noise_message(HandshakeMessage::One).await?)?;
+        channel.write_noise_message(&noise.write_message(&[])?).await?;
+        let message_three = channel.read_noise_message(HandshakeMessage::Three).await?;
+        let connection_intent = ConnectionIntent::decode(&noise.read_message(&message_three)?)?;
+
+        let remote_public_key = noise
+            .remote_static_public_key()
+            .ok_or(CryptoError::HandshakeOutOfOrder)?;
+        let remote_fingerprint = DeviceFingerprint::of_public_key(&remote_public_key);
+        let session = noise.into_session()?;
+        let sas_code = session.sas_code()?;
+        let (mut send_cipher, mut receive_cipher) = session.into_ciphers();
+
+        let scope = match ResponderTrustCheck::evaluate(&*self.trust_view, &remote_fingerprint, &connection_intent) {
+            Ok(scope) => scope,
+            Err(code) => return Self::refuse(&mut channel, &mut send_cipher, code).await,
+        };
+        let unknown_session_permit = if scope.is_unknown_device() {
+            match self.connection_limits.acquire_unknown_session(remote_fingerprint) {
+                Ok(permit) => Some(permit),
+                Err(_) => return Self::refuse(&mut channel, &mut send_cipher, ErrorCode::LimitExceeded).await,
+            }
+        } else {
+            None
+        };
+
+        channel
+            .write_device_hello(&mut send_cipher, &self.local_device_hello)
+            .await?;
+        let remote_device_hello = channel
+            .read_device_hello(&mut receive_cipher, answer.selected_version, false)
+            .await?;
+        Ok(EstablishedHandshake::builder()
+            .role(NoiseRole::Responder)
+            .remote_fingerprint(remote_fingerprint)
+            .remote_device_hello(remote_device_hello)
+            .connection_intent(connection_intent)
+            .sas_code(sas_code)
+            .send_cipher(send_cipher)
+            .receive_cipher(receive_cipher)
+            .scope(scope)
+            .admitted_standing(self.trust_view.standing_of(&remote_fingerprint))
+            .maybe_unknown_session_permit(unknown_session_permit)
+            .build())
+    }
+
+    async fn refuse<Source: AsyncRead + Unpin, Sink: AsyncWrite + Unpin>(
+        channel: &mut HandshakeChannel<'_, Source, Sink>,
+        send_cipher: &mut wdt_crypto::TransportCipher,
+        code: ErrorCode,
+    ) -> Result<EstablishedHandshake, SessionError> {
+        channel
+            .write_record(send_cipher, &RecordCodec::error_record(code)?)
+            .await?;
+        Err(SessionError::RefusedLocally(code))
+    }
+}

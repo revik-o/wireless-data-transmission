@@ -339,7 +339,7 @@
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "protocolName": "Noise_XX_25519_ChaChaPoly_SHA256",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "specification": "PROTOCOL.md 4.2, 5 and section 11 item 13",
   "vectorSet": "noiseHandshakes"
 }

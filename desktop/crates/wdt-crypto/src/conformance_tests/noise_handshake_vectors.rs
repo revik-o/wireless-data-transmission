@@ -1,5 +1,5 @@
 use super::vector_loader::{bytes_of, hex_to_bytes, read_cases, text_of};
-use crate::LowercaseHex;
+use crate::{DeviceFingerprint, LowercaseHex};
 use crate::{HandshakePrologue, NoiseHandshake, NoiseRole, SasCode, StaticKeyPair};
 
 fn handshake_for(case: &serde_json::Value, role: NoiseRole, prologue: &[u8]) -> NoiseHandshake {
@@ -63,6 +63,16 @@ fn every_fixed_key_handshake_reproduces_its_messages_hash_code_and_transport_fra
         );
 
         assert!(initiator.is_finished() && responder.is_finished());
+        let observed_responder_key = initiator.remote_static_public_key().unwrap();
+        let observed_initiator_key = responder.remote_static_public_key().unwrap();
+        assert_eq!(
+            DeviceFingerprint::of_public_key(&observed_initiator_key).to_lowercase_hex(),
+            text_of(case, "initiatorDeviceFingerprint")
+        );
+        assert_eq!(
+            DeviceFingerprint::of_public_key(&observed_responder_key).to_lowercase_hex(),
+            text_of(case, "responderDeviceFingerprint")
+        );
         let initiator_session = initiator.into_session().unwrap();
         let responder_session = responder.into_session().unwrap();
         assert_eq!(

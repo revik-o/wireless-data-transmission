@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A chunk that is verified but whose batch has not finished waits; after the commit it is compared, and a batch of compared chunks is acknowledged at once",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "role": "receiver",
   "steps": [
     {

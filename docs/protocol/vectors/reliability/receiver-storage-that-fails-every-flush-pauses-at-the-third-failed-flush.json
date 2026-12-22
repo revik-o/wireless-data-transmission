@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A storage that fails every flush: the first chunk is rejected after its first and second failed flush and sent again each time, its third failed flush pauses with storageUnavailable, and the other chunk of that batch is not rejected either",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "role": "receiver",
   "steps": [
     {

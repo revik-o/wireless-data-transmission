@@ -16,7 +16,8 @@ from vector_output import rendered_files, stale_problems, write_files
 REPOSITORY = Path(__file__).resolve().parents[3]
 PROTOCOL = REPOSITORY / "docs" / "protocol" / "PROTOCOL.md"
 SCHEMAS = REPOSITORY / "docs" / "protocol" / "schemas"
-REVISION = "2026-12-23, WP-1.3a"
+VECTORS = REPOSITORY / "docs" / "protocol" / "vectors"
+REVISION = read_protocol_revision(PROTOCOL.read_text(encoding="utf-8"))
 
 
 class VectorGenerationTest(unittest.TestCase):
@@ -50,8 +51,16 @@ class VectorGenerationTest(unittest.TestCase):
         for text in rendered_files(self.documents, REVISION).values():
             self.assertEqual(REVISION, json.loads(text)["protocolRevision"])
 
-    def test_reads_the_newest_revision_of_the_protocol(self):
-        self.assertEqual(REVISION, read_protocol_revision(PROTOCOL.read_text(encoding="utf-8")))
+    def test_reads_the_first_entry_of_the_revision_history(self):
+        history = "## 13. Revision history\n\n- 2030-01-02, WP-9.9 (a note): text\n- 2029-01-01, WP-1.1: older\n"
+
+        self.assertEqual("2030-01-02, WP-9.9", read_protocol_revision(history))
+
+    def test_the_committed_vector_files_carry_the_newest_revision_of_the_protocol(self):
+        for path in VECTORS.rglob("*.json"):
+            document = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(document, dict) and "protocolRevision" in document:
+                self.assertEqual(REVISION, document["protocolRevision"], path.name)
 
     def test_the_trace_has_one_valid_line_for_each_of_the_twenty_nine_events(self):
         events = {json.loads(case["json"])["event"] for case in self.documents["trace/lines.json"]["cases"] if case["expected"] == "valid"}

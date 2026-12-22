@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A batch with no new entry and no new completion gives no output; a batch with new entries journals and traces only those; a batch that only completes the manifest traces the next expected index with a count of 0",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "role": "receiver",
   "steps": [
     {

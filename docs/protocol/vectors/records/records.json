@@ -2100,7 +2100,7 @@
   ],
   "dataGeneratorDescription": "byte at file offset o is the exclusive or of the eight bytes of o as a 64-bit unsigned integer",
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "scope": "The record layer only: a ControlMessage body is checked for its length, not for JSON (messages/ and json-rules.json do that). Plaintexts above 65,519 bytes cannot arrive, because a frame has at most 65,535 bytes of ciphertext.",
   "specification": "PROTOCOL.md section 5 and section 11 items 3 and 11",
   "vectorSet": "records"

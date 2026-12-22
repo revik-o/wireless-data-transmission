@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A 61st message exactly 60,000 ms after the first is within the rate, so is the 62nd 60,000 ms after the second, and the 63rd, 59,999 ms after the third, ends the transfer",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "role": "sender",
   "steps": [
     {

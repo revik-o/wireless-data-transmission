@@ -27,7 +27,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "schema": "entryUnavailable.schema.json",
   "vectorSet": "controlMessages"
 }

@@ -1,0 +1,116 @@
+use std::sync::Arc;
+
+use tokio::io::{AsyncRead, AsyncWrite};
+use wdt_crypto::{CryptoError, DeviceFingerprint, HandshakePrologue, NoiseHandshake, NoiseRole, StaticKeyPair};
+use wdt_protocol::DeviceHello;
+
+use crate::{
+    ConnectionIntent, ConnectionPurpose, EstablishedHandshake, FrameReader, HandshakeChannel, HandshakeFailureKind,
+    HandshakeMessage, LocalTrustView, Preamble, SessionError, SessionScope,
+};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExpectedPeer {
+    Fingerprint(DeviceFingerprint),
+    Unverified,
+}
+
+#[derive(bon::Builder)]
+pub struct InitiatorHandshake<'keys> {
+    static_key_pair: &'keys StaticKeyPair,
+    expected_peer: ExpectedPeer,
+    connection_intent: ConnectionIntent,
+    local_device_hello: DeviceHello,
+    trust_view: Arc<dyn LocalTrustView>,
+    #[cfg(test)]
+    ephemeral_private_key: Option<Vec<u8>>,
+}
+
+impl InitiatorHandshake<'_> {
+    #[cfg(not(test))]
+    fn begin_noise(&self, prologue: &[u8]) -> Result<NoiseHandshake, CryptoError> {
+        NoiseHandshake::builder()
+            .role(NoiseRole::Initiator)
+            .static_key_pair(self.static_key_pair)
+            .prologue(prologue)
+            .build()
+    }
+
+    #[cfg(test)]
+    fn begin_noise(&self, prologue: &[u8]) -> Result<NoiseHandshake, CryptoError> {
+        match &self.ephemeral_private_key {
+            Some(ephemeral_private_key) => NoiseHandshake::with_fixed_ephemeral_key(
+                NoiseRole::Initiator,
+                self.static_key_pair,
+                prologue,
+                ephemeral_private_key,
+            ),
+            None => NoiseHandshake::builder()
+                .role(NoiseRole::Initiator)
+                .static_key_pair(self.static_key_pair)
+                .prologue(prologue)
+                .build(),
+        }
+    }
+
+    pub async fn run<Source, Sink>(
+        self,
+        reader: &mut FrameReader<Source>,
+        writer: &mut Sink,
+    ) -> Result<EstablishedHandshake, SessionError>
+    where
+        Source: AsyncRead + Unpin,
+        Sink: AsyncWrite + Unpin,
+    {
+        let may_only_pair = self.expected_peer == ExpectedPeer::Unverified
+            && self.connection_intent.connection_purpose != ConnectionPurpose::Control;
+        if may_only_pair {
+            return Err(SessionError::UnverifiedPeerMayOnlyPair);
+        }
+        let mut channel = HandshakeChannel::starting_now(reader, writer);
+        let initiator_preamble = Preamble::initiator_bytes();
+        channel.write_preamble(&initiator_preamble).await?;
+        let responder_preamble = channel.read_preamble().await?;
+        let selected_version = Preamble::read_answer(responder_preamble, Preamble::HIGHEST_VERSION)?;
+
+        let prologue = HandshakePrologue::compose(&initiator_preamble, &responder_preamble);
+        let mut noise = self.begin_noise(&prologue)?;
+        channel.write_noise_message(&noise.write_message(&[])?).await?;
+        let message_two = channel.read_noise_message(HandshakeMessage::Two).await?;
+        noise.read_message(&message_two)?;
+
+        let remote_public_key = noise
+            .remote_static_public_key()
+            .ok_or(CryptoError::HandshakeOutOfOrder)?;
+        let remote_fingerprint = DeviceFingerprint::of_public_key(&remote_public_key);
+        if let ExpectedPeer::Fingerprint(expected) = self.expected_peer
+            && expected != remote_fingerprint
+        {
+            return Err(SessionError::Handshake(HandshakeFailureKind::RemoteKeyMismatch));
+        }
+
+        let message_three = noise.write_message(&self.connection_intent.encode()?)?;
+        channel.write_noise_message(&message_three).await?;
+        let session = noise.into_session()?;
+        let sas_code = session.sas_code()?;
+        let (mut send_cipher, mut receive_cipher) = session.into_ciphers();
+
+        channel
+            .write_device_hello(&mut send_cipher, &self.local_device_hello)
+            .await?;
+        let remote_device_hello = channel
+            .read_device_hello(&mut receive_cipher, selected_version, true)
+            .await?;
+        Ok(EstablishedHandshake::builder()
+            .role(NoiseRole::Initiator)
+            .remote_fingerprint(remote_fingerprint)
+            .remote_device_hello(remote_device_hello)
+            .connection_intent(self.connection_intent)
+            .sas_code(sas_code)
+            .send_cipher(send_cipher)
+            .receive_cipher(receive_cipher)
+            .scope(SessionScope::FullTrust)
+            .admitted_standing(self.trust_view.standing_of(&remote_fingerprint))
+            .build())
+    }
+}

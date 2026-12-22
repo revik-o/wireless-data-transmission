@@ -33,6 +33,7 @@ fn finished_pair(case: &serde_json::Value) -> (snow::HandshakeState, snow::Hands
 }
 
 #[test]
+#[allow(clippy::disallowed_methods)]
 fn our_counter_produces_the_same_frames_as_snow_for_the_same_nonces() {
     let case = &read_cases("noise/handshakes.json")[0];
     let (mut raw_initiator, _) = finished_pair(case);

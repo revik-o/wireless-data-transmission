@@ -1217,7 +1217,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "scope": "One stream of one transfer on a session that carries data. A runner feeds the records in order. A violation ends the session at the record named by violationAtRecordIndex, and expectedChunkResults lists the outcome of every ChunkEnd before it. manifestComplete says whether the manifest has been received completely: a record of an entry that a complete manifest does not list is a violation at that record (a receiver that waited for the entry ends the session when the manifest completes, with the same result), and with an incomplete manifest the receiver stops reading the stream at that record, waitsForEntry at waitsAtRecordIndex, which is no violation. expectedChunkResults has one entry per ChunkEnd: verified when the BLAKE3 digest of the bytes received matches, digestMismatch otherwise (7 item 6, which is a chunkRejection and not a protocol violation).",
   "specification": "PROTOCOL.md section 5 and 7 item 5, section 11 item 3",
   "vectorSet": "streamOrder"

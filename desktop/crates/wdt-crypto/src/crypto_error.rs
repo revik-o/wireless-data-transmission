@@ -14,6 +14,8 @@ pub enum CryptoError {
     NonceExhausted,
     #[error("transport frame failed to decrypt")]
     TransportDecryptionFailed,
+    #[error("transport cipher refuses every call after a failed decryption")]
+    TransportCipherDisabled,
     #[error("plaintext is empty or longer than the record limit")]
     PlaintextLength,
     #[error("key derivation failed")]

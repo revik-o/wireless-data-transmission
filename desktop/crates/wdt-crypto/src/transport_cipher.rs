@@ -14,6 +14,7 @@ const FORBIDDEN_COUNTER: u64 = u64::MAX;
 pub struct TransportCipher {
     cipher: Box<dyn Cipher>,
     next_counter: u64,
+    is_usable: bool,
 }
 
 impl TransportCipher {
@@ -26,6 +27,7 @@ impl TransportCipher {
         Ok(Self {
             cipher: Box::new(cipher),
             next_counter: 0,
+            is_usable: true,
         })
     }
 
@@ -33,7 +35,7 @@ impl TransportCipher {
         if !(1..=MAXIMUM_PLAINTEXT_LENGTH).contains(&plaintext.len()) {
             return Err(CryptoError::PlaintextLength);
         }
-        self.ensure_counter_is_usable()?;
+        self.ensure_cipher_is_usable()?;
         let mut ciphertext = vec![0_u8; plaintext.len() + TAG_LENGTH];
         let written = self.cipher.encrypt(self.next_counter, &[], plaintext, &mut ciphertext);
         ciphertext.truncate(written);
@@ -42,21 +44,29 @@ impl TransportCipher {
     }
 
     pub fn open(&mut self, ciphertext: &[u8]) -> Result<Vec<u8>, CryptoError> {
-        self.ensure_counter_is_usable()?;
+        self.ensure_cipher_is_usable()?;
         if ciphertext.len() <= TAG_LENGTH || ciphertext.len() > MAXIMUM_CIPHERTEXT_LENGTH {
-            return Err(CryptoError::TransportDecryptionFailed);
+            return Err(self.disable_after_failed_open());
         }
         let mut plaintext = vec![0_u8; ciphertext.len() - TAG_LENGTH];
         let written = self
             .cipher
             .decrypt(self.next_counter, &[], ciphertext, &mut plaintext)
-            .map_err(|_| CryptoError::TransportDecryptionFailed)?;
+            .map_err(|_| self.disable_after_failed_open())?;
         plaintext.truncate(written);
         self.next_counter += 1;
         Ok(plaintext)
     }
 
-    fn ensure_counter_is_usable(&self) -> Result<(), CryptoError> {
+    fn disable_after_failed_open(&mut self) -> CryptoError {
+        self.is_usable = false;
+        CryptoError::TransportDecryptionFailed
+    }
+
+    fn ensure_cipher_is_usable(&self) -> Result<(), CryptoError> {
+        if !self.is_usable {
+            return Err(CryptoError::TransportCipherDisabled);
+        }
         if self.next_counter == FORBIDDEN_COUNTER {
             return Err(CryptoError::NonceExhausted);
         }
@@ -109,10 +119,39 @@ mod tests {
             receiver.open(&second),
             Err(CryptoError::TransportDecryptionFailed)
         ));
+        assert!(matches!(
+            receiver.open(&first),
+            Err(CryptoError::TransportCipherDisabled)
+        ));
+    }
+
+    #[test]
+    fn a_replayed_frame_fails_to_decrypt_after_its_first_opening() {
+        let (mut sender, mut receiver) = pair();
+        let first = sender.seal(b"first").unwrap();
+
         assert!(receiver.open(&first).is_ok());
         assert!(matches!(
             receiver.open(&first),
             Err(CryptoError::TransportDecryptionFailed)
+        ));
+    }
+
+    #[test]
+    fn refuses_every_call_after_a_failed_open() {
+        let (mut sender, mut receiver) = pair();
+        let mut forged = sender.seal(b"payload").unwrap();
+        forged[0] ^= 1;
+        let genuine = sender.seal(b"later").unwrap();
+
+        assert!(receiver.open(&forged).is_err());
+        assert!(matches!(
+            receiver.open(&genuine),
+            Err(CryptoError::TransportCipherDisabled)
+        ));
+        assert!(matches!(
+            receiver.seal(b"reply"),
+            Err(CryptoError::TransportCipherDisabled)
         ));
     }
 

@@ -3,4 +3,7 @@ allow-expect-in-tests = true
 allow-panic-in-tests = true
 disallowed-methods = [
     { path = "snow::Builder::fixed_ephemeral_key_for_testing_only", reason = "fixed ephemeral keys exist only in test code" },
+    { path = "snow::HandshakeState::dangerously_get_raw_split", reason = "raw split keys are taken only in noise_handshake.rs" },
+    { path = "snow::HandshakeState::into_transport_mode", reason = "transport ciphers come only from NoiseHandshake::into_session" },
+    { path = "snow::HandshakeState::into_stateless_transport_mode", reason = "transport ciphers come only from NoiseHandshake::into_session" },
 ]

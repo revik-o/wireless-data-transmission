@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Growth with four streams: windows discarded by an opened stream and settling windows give no measurement, a rate of exactly 115 percent keeps the stream, and growth ends at the agreed maximum",
-  "protocolRevision": "2026-12-23, WP-1.3a",
+  "protocolRevision": "2026-12-23, WP-1.3c",
   "role": "sender",
   "steps": [
     {
