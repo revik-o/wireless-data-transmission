@@ -9,8 +9,6 @@ Rules for reading this file:
 - A minSdk value for an AndroidX artifact was read from the `AndroidManifest.xml` inside the AAR of that exact version, not inferred. The scan covered every stable version of the artifact. Where an artifact is a plain JAR (no manifest), the row says so and the API 19 claim is limited to what was checked.
 - Rows or cells marked "unverified" say why. They are repeated in the report to the orchestrator.
 
-| tempfile | 3.27.0 | MIT OR Apache-2.0 | crates.io | dev-dependency of wdt-desktop for test temp dirs (WP-0.8c); already transitive in Cargo.lock |
-
 ## Refresh checked 2026-12-22 (Phase 0 exit, FU-43)
 
 Every row of this file and every dependency declared in `android/gradle/libs.versions.toml`, `android/gradle/legacyLibs.versions.toml`, `android/build-logic`, `desktop/Cargo.toml` (workspace; the crate manifests only use `workspace = true`), `desktop/Cargo.lock`, `desktop/frontend/package.json` and `tools/design-tokens/package.json` was compared on 2026-12-22 with Maven Central, Google Maven, the Gradle plugin portal, crates.io, npm, the Rust channel manifest, nodejs.org and the GitHub releases API. Rows that changed carry 2026-12-22 in their date or Checked cell. Rows that are not mentioned here were still the newest stable release. No build file was changed.
@@ -263,6 +261,7 @@ All crate rows were read from the crates.io API (newest non-yanked, non-prerelea
 | Crate | Version | Released | License | Minimum Rust | Notes |
 |---|---|---|---|---|---|
 | tokio | 1.55.0 | 2026-12-20 | MIT | 1.85 | |
+| tempfile | 3.27.0 | unverified | MIT OR Apache-2.0 | unverified | dev-dependency of wdt-desktop for test temp dirs (WP-0.8c); already transitive in Cargo.lock |
 | tokio-stream | 0.1.19 | 2026-07-22 | MIT | 1.71 | |
 | futures | 0.3.34 | 2026-08-11 | MIT OR Apache-2.0 | 1.71 | |
 | snow | 0.10.3 | 2026-12-01 | Apache-2.0 OR MIT | 1.87 | Noise XX |
