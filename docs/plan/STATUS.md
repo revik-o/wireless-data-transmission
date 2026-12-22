@@ -118,7 +118,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2a | Vector generator and stdlib-only sets (messages, qr, paths, sas, trace, discovery, resume) | test | 1.1b | done | see log | 48 vector files, D-78 spec answers; code review 3 rounds (opus) |
 | 1.2b | Crypto vector sets: BLAKE3 digests, Noise fixed-key and hostile keys, records (stdlib primitives proven by official vectors) | test | 1.2a | done | see log | digests, records, noise, long paths; code review 2 rounds plus delta, security 2 rounds (opus) |
 | 1.2c | Reliability tables as data with completeness check, `reliability/`, discovery and clipboard scenarios, FU-75/76 vectors | test | 1.2b | done | see log | 97 reliability sequences, 28 scenarios; code review 2 rounds, security 1 round plus mechanical fix (opus) |
-| 1.2e | Scenarios for pairing, trust and session purposes, phone alerts; item 12 growth sequences (row 51); AC2 cases moved from 1.2c (items 12, 16, 21 to 26); FU-76 digest journal states; 7.3 step 8 and item 24 driver answers; continuation and `schedule` content checks | test | 1.2c, FU-77 | todo | | lane E |
+| 1.2e | Scenarios for pairing, trust and session purposes, phone alerts; item 12 growth sequences (row 51); AC2 cases moved from 1.2c (items 12, 16, 21 to 26); FU-76 digest journal states; 7.3 step 8 and item 24 driver answers; continuation and `schedule` content checks | test | 1.2c, FU-77 | todo | | lane E; also encode the FU-77 rows (stall-out, pause rate cap, discovery identity cases); security review covers the FU-77 text |
 | 1.3 | Rust protocol, crypto, session | rust | 1.2 | todo | | |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | todo | | |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
@@ -185,6 +185,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-22: FU-77 spec hardening (architect): discovery one entry per fingerprint, per-address cap decides, honest flood wording; data stream retired after 3 stalls in a row; pause/continue cap 60 per 60 s per transfer (`limitExceeded`); receiver clears stale sender pause on a repeated offer; README localState and clocks notes. Security review of this text runs with WP-1.2e.
 - 2026-12-22: WP-1.2c committed: 7.14 tables as data with a completeness check, 97 reliability sequences, discovery and clipboard scenarios; PROTOCOL WP-1.2c revision (table gaps, stalled streams, trusted-peer eviction). Split at the size cap; rest is WP-1.2e.
 - 2026-12-22: WP-1.2b committed: stdlib BLAKE3, X25519, ChaCha20-Poly1305, Noise XX proven by official vectors; digests, records, noise and long-path sets; PROTOCOL WP-1.2b revision (extension cap, nonceExhausted, entryIndex cap, 7.8 before 7.9).
 - 2026-12-22: WP-1.2a committed: vector generator (stdlib, independent), 48 vector files, D-78 (vector formats, paging, extensions, QR order, crashed traces, canonical tokens, case folding, link order, receiver restart, bounded transferEnded retry).
