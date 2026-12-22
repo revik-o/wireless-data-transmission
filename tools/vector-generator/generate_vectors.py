@@ -7,6 +7,7 @@ GENERATOR_DIRECTORY = Path(__file__).resolve().parent
 REPOSITORY = GENERATOR_DIRECTORY.parents[1]
 sys.path.insert(0, str(GENERATOR_DIRECTORY))
 
+from official_vector_checks import verify_official_vectors
 from protocol_revision import read_protocol_revision
 from schema_validator import SchemaLibrary
 from vector_catalog import build_documents
@@ -39,6 +40,7 @@ def main(arguments):
     parser.add_argument("--protocol", type=Path, default=REPOSITORY / "docs" / "protocol" / "PROTOCOL.md")
     parser.add_argument("--schemas", type=Path, default=REPOSITORY / "docs" / "protocol" / "schemas")
     options = parser.parse_args(arguments)
+    verify_official_vectors()
     library = SchemaLibrary(options.schemas)
     statistics = []
     documents = build_documents(library, statistics)

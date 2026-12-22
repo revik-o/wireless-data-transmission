@@ -754,6 +754,136 @@
       "entries": [
         {
           "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "notes.abcdefghijklmnop"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "notes.abcdefghijklmnop"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "notes.abcdefghijklmnop",
+        "notes.abcdefghijklmnop (1)"
+      ],
+      "name": "posix: an extension of 17 code points, the dot included, is no extension",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "notes.abcdefghijklmno"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "notes.abcdefghijklmno"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "notes.abcdefghijklmno",
+        "notes (1).abcdefghijklmno"
+      ],
+      "name": "posix: an extension of 16 code points, the dot included, is an extension",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        "pathRejected"
+      ],
+      "expectedSavedRelativePaths": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        null
+      ],
+      "name": "posix: a received component of 256 bytes is rejected before the mapping, one of 255 bytes is not",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        "pathRejected",
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        null,
+        "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+      ],
+      "name": "windowsCompatible: a component of 128 two-byte characters, 256 bytes, is rejected although it has 128 UTF-16 code units",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "directory",
+          "relativePath": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/f.txt"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        "pathRejected",
+        "pathRejected"
+      ],
+      "expectedSavedRelativePaths": [
+        null,
+        null
+      ],
+      "name": "posix: a directory of 256 bytes is rejected and so is the entry below it",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
           "entryKind": "directory",
           "relativePath": "v1.2"
         },
@@ -804,6 +934,6 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-22, WP-1.2a",
+  "protocolRevision": "2026-12-22, WP-1.2b",
   "vectorSet": "nameCollisions"
 }

@@ -1,0 +1,108 @@
+{
+  "cases": [
+    {
+      "chunkCount": 1,
+      "chunkDigestSource": "BLAKE3 of the chunks of the offsetFold file",
+      "chunkDigestsHex": [
+        "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+      ],
+      "entryDigestHex": "82878ed8a480ee41775636820e05a934ca5c747223ca64306658ee5982e6c227",
+      "entrySizeBytes": 0,
+      "name": "the zero-byte file, BLAKE3 of the digest of empty input"
+    },
+    {
+      "chunkCount": 1,
+      "chunkDigestSource": "BLAKE3 of the chunks of the offsetFold file",
+      "chunkDigestsHex": [
+        "2d3adedff11b61f14c886e35afa036736dcd87a74d27b5c1510225d0f592e213"
+      ],
+      "entryDigestHex": "2bf4d007e0cefcaf167e4641bb0f343b402775122dbff17b11514e9cbd21eefa",
+      "entrySizeBytes": 1,
+      "name": "a file of 1 byte, the entry digest is not the chunk digest"
+    },
+    {
+      "chunkCount": 1,
+      "chunkDigestSource": "BLAKE3 of the chunks of the offsetFold file",
+      "chunkDigestsHex": [
+        "efbd0c40959215364cb1638f0c5c38f9264de6132efc6c9db3947f7683103d86"
+      ],
+      "entryDigestHex": "fff0edfc02e1279845f34a1d73ea9dea2e36c76c3ee269b1f179022d96325d6a",
+      "entrySizeBytes": 8388608,
+      "name": "a file of exactly 8,388,608 bytes, one chunk"
+    },
+    {
+      "chunkCount": 2,
+      "chunkDigestSource": "BLAKE3 of the chunks of the offsetFold file",
+      "chunkDigestsHex": [
+        "efbd0c40959215364cb1638f0c5c38f9264de6132efc6c9db3947f7683103d86",
+        "bbe6a9f5a0146a1f4d0381e9b0ed1ac2f1a979ce9d5ad84e46ff0b58f36b5f46"
+      ],
+      "entryDigestHex": "3ed58c038c10ada4d58830a55a3e6921a72e7ea2b3c306abf5e842f39f10b131",
+      "entrySizeBytes": 8388609,
+      "name": "a file of 8,388,609 bytes, two chunks"
+    },
+    {
+      "chunkCount": 2,
+      "chunkDigestRule": "chunkDigest[0] is BLAKE3 of the 4-byte big-endian number 1 and chunkDigest[1] is BLAKE3 of the 4-byte big-endian number 0",
+      "chunkDigestsHex": [
+        "a4b6064b23dbaa408b171b0fed5628afa267ef40a4f5a806ae2405e85fa6f1c4",
+        "ec2bd03bf86b935fa34d71ad7ebb049f1f10f87d343e521511d8f9e6625620cd"
+      ],
+      "entryDigestHex": "5c19da2724007d1a4a3d516a26652e4f736bd622a2e3fbf584108b5c2a658671",
+      "entrySizeBytes": 8388609,
+      "name": "the digests of two chunks in the other order give another entry digest"
+    },
+    {
+      "chunkCount": 3,
+      "chunkDigestRule": "chunkDigest[i] is BLAKE3 of the 4-byte big-endian chunk index i",
+      "chunkDigestsHex": [
+        "ec2bd03bf86b935fa34d71ad7ebb049f1f10f87d343e521511d8f9e6625620cd",
+        "a4b6064b23dbaa408b171b0fed5628afa267ef40a4f5a806ae2405e85fa6f1c4",
+        "60604abfd7695c05c911fd1ba39654b8381bcee3797692bb863134aa16b68a2c"
+      ],
+      "entryDigestHex": "66409a2a465b00fe8bbd6aa9059ce26d6c0421fcdfda6a6b24a701b513703258",
+      "entrySizeBytes": 16777217,
+      "name": "3 chunks"
+    },
+    {
+      "chunkCount": 31,
+      "chunkDigestRule": "chunkDigest[i] is BLAKE3 of the 4-byte big-endian chunk index i",
+      "entryDigestHex": "4dea3a0d4c95f09767474aee2f93e8f9b1b22afe09a5cc281a8830c2fcead1ee",
+      "entrySizeBytes": 251658241,
+      "name": "31 chunks, 992 bytes of digests"
+    },
+    {
+      "chunkCount": 32,
+      "chunkDigestRule": "chunkDigest[i] is BLAKE3 of the 4-byte big-endian chunk index i",
+      "entryDigestHex": "e9d9c9b93926ee91cf0bbf290c203ecec8ceedb2b976213b4fe209880aaf52f6",
+      "entrySizeBytes": 260046849,
+      "name": "32 chunks, exactly one BLAKE3 chunk of digests"
+    },
+    {
+      "chunkCount": 33,
+      "chunkDigestRule": "chunkDigest[i] is BLAKE3 of the 4-byte big-endian chunk index i",
+      "entryDigestHex": "4e4f139657e89645049c902a1af0e81dc53110dfd83cbaff6428ded466be1fa2",
+      "entrySizeBytes": 268435457,
+      "name": "33 chunks, two BLAKE3 chunks of digests"
+    },
+    {
+      "chunkCount": 513,
+      "chunkDigestRule": "chunkDigest[i] is BLAKE3 of the 4-byte big-endian chunk index i",
+      "entryDigestHex": "455e1e4bebe5d149debc3e3839139b7da2921b8b70acb23c25729843c41bb0de",
+      "entrySizeBytes": 4294967297,
+      "name": "513 chunks, a file of 2^32 + 1 bytes"
+    },
+    {
+      "chunkCount": 1025,
+      "chunkDigestRule": "chunkDigest[i] is BLAKE3 of the 4-byte big-endian chunk index i",
+      "entryDigestHex": "ac74b5597fca586ae8643505a3471698fcf3bd66dfad7c88542c40f287a3d4ad",
+      "entrySizeBytes": 8589934593,
+      "name": "1,025 chunks"
+    }
+  ],
+  "dataGeneratorDescription": "byte at file offset o is the exclusive or of the eight bytes of o as a 64-bit unsigned integer",
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2b",
+  "rule": "entryDigest is BLAKE3 of the concatenation of the 32-byte chunk digests in chunk index order (PROTOCOL.md 7.2 item 1)",
+  "vectorSet": "entryDigests"
+}

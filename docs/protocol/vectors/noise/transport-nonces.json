@@ -1,0 +1,131 @@
+{
+  "associatedDataHex": "",
+  "cases": [
+    {
+      "ciphertextHex": "075c81887e20c9f5c0964a1f8cde660ad4215a4c346aba61dc321aea7b4d234d",
+      "counter": "0",
+      "expected": "valid",
+      "name": "counter 0",
+      "nonceHex": "000000000000000000000000",
+      "operation": "sealAndOpen",
+      "plaintextHex": "574454206e6f6e636520766563746f72"
+    },
+    {
+      "ciphertextHex": "b33306307e5908cacd5bf1eecf7786a456b2524dd28e789cb70dd9d8c18b30a3",
+      "counter": "1",
+      "expected": "valid",
+      "name": "counter 1",
+      "nonceHex": "000000000100000000000000",
+      "operation": "sealAndOpen",
+      "plaintextHex": "574454206e6f6e636520766563746f72"
+    },
+    {
+      "ciphertextHex": "dad0a3f2929b77feabc2456af95e559365a7bb1acaec2f22ac67dfb3e31e9f62",
+      "counter": "255",
+      "expected": "valid",
+      "name": "counter 255",
+      "nonceHex": "00000000ff00000000000000",
+      "operation": "sealAndOpen",
+      "plaintextHex": "574454206e6f6e636520766563746f72"
+    },
+    {
+      "ciphertextHex": "7f878f88572068ccb70ca87a7d0013bc45e4f595f4cb279d027acb48c168ec07",
+      "counter": "256",
+      "expected": "valid",
+      "name": "counter 256",
+      "nonceHex": "000000000001000000000000",
+      "operation": "sealAndOpen",
+      "plaintextHex": "574454206e6f6e636520766563746f72"
+    },
+    {
+      "ciphertextHex": "91dd9d351132a263d1d8d4e187fbfa6b910bd586f901037fec77445653587781",
+      "counter": "65535",
+      "expected": "valid",
+      "name": "counter 65535",
+      "nonceHex": "00000000ffff000000000000",
+      "operation": "sealAndOpen",
+      "plaintextHex": "574454206e6f6e636520766563746f72"
+    },
+    {
+      "ciphertextHex": "273f115d7b1150de369a043e766170aa55a8376d6ed1e11d93d8a603fcd60980",
+      "counter": "4294967295",
+      "expected": "valid",
+      "name": "counter 4294967295",
+      "nonceHex": "00000000ffffffff00000000",
+      "operation": "sealAndOpen",
+      "plaintextHex": "574454206e6f6e636520766563746f72"
+    },
+    {
+      "ciphertextHex": "8007e44667aaed84a1305a00c21852f40ad33f637bf5e6d59005be715f909c4e",
+      "counter": "4294967296",
+      "expected": "valid",
+      "name": "counter 4294967296",
+      "nonceHex": "000000000000000001000000",
+      "operation": "sealAndOpen",
+      "plaintextHex": "574454206e6f6e636520766563746f72"
+    },
+    {
+      "ciphertextHex": "33fddf73206299ce0638c54031df7140c3ccbdfaaf2dd0e5509efc6ae4b5f868",
+      "counter": "9007199254740992",
+      "expected": "valid",
+      "name": "counter 9007199254740992",
+      "nonceHex": "000000000000000000002000",
+      "operation": "sealAndOpen",
+      "plaintextHex": "574454206e6f6e636520766563746f72"
+    },
+    {
+      "ciphertextHex": "162f54355f59500289e087856d2f4413dc7bf0b163e2e933e9fa4ba6e0d06fee",
+      "counter": "9223372036854775808",
+      "expected": "valid",
+      "name": "counter 9223372036854775808",
+      "nonceHex": "000000000000000000000080",
+      "operation": "sealAndOpen",
+      "plaintextHex": "574454206e6f6e636520766563746f72"
+    },
+    {
+      "ciphertextHex": "aa5a25a3343faebc7fe418d805144196697f1246bc955913af3cff5edc9cc601",
+      "counter": "18446744073709551614",
+      "expected": "valid",
+      "name": "counter 18446744073709551614",
+      "nonceHex": "00000000feffffffffffffff",
+      "operation": "sealAndOpen",
+      "plaintextHex": "574454206e6f6e636520766563746f72"
+    },
+    {
+      "counter": "18446744073709551615",
+      "expected": "nonceExhausted",
+      "name": "send with the next counter 2^64 - 1 produces no frame",
+      "operation": "seal",
+      "plaintextHex": "574454206e6f6e636520766563746f72"
+    },
+    {
+      "ciphertextHex": "2ca65c104e5005d523f7c24fdbc7bb8ace033d40287a68935451ca0712734485",
+      "counter": "18446744073709551615",
+      "expected": "nonceExhausted",
+      "name": "receive with the next counter 2^64 - 1 does not decrypt a frame that is sealed under that nonce",
+      "nonceHex": "00000000ffffffffffffffff",
+      "operation": "open"
+    },
+    {
+      "frames": [
+        {
+          "ciphertextHex": "aa5a25a3343faebc7fe418d805144196697f1246bc955913af3cff5edc9cc601",
+          "expected": "valid",
+          "plaintextHex": "574454206e6f6e636520766563746f72"
+        },
+        {
+          "ciphertextHex": "2ca65c104e5005d523f7c24fdbc7bb8ace033d40287a68935451ca0712734485",
+          "expected": "nonceExhausted"
+        }
+      ],
+      "name": "receive the frame at counter 2^64 - 2, then the next frame is not decrypted",
+      "operation": "openSequence",
+      "startCounter": "18446744073709551614"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "keyHex": "ba259c68d9ab9f23a7faf5eb5922e5be1b8b125f79a7d360c4afdb1ee7bf4b9b",
+  "nonceLayout": "4 zero bytes, then the counter as 64-bit little-endian",
+  "protocolRevision": "2026-12-22, WP-1.2b",
+  "vectorSet": "transportNonces"
+}

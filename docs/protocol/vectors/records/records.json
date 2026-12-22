@@ -1,0 +1,1821 @@
+{
+  "cases": [
+    {
+      "decoded": {
+        "bodyHex": "7b2274797065223a227472616e73666572436f6e74696e7565222c227472616e736665724964656e746966696572223a2236663163326139652d356237642d346538662d396130622d316332643365346635613662227d",
+        "recordType": "controlMessage"
+      },
+      "expected": "valid",
+      "name": "a control message record",
+      "recordHex": "017b2274797065223a227472616e73666572436f6e74696e7565222c227472616e736665724964656e746966696572223a2236663163326139652d356237642d346538662d396130622d316332643365346635613662227d"
+    },
+    {
+      "decoded": {
+        "bodyHex": "7b7d",
+        "recordType": "controlMessage"
+      },
+      "expected": "valid",
+      "name": "a control message record of 2 bytes, the shortest body",
+      "recordHex": "017b7d"
+    },
+    {
+      "decoded": {
+        "recordType": "ping"
+      },
+      "expected": "valid",
+      "name": "a Ping",
+      "recordHex": "04"
+    },
+    {
+      "decoded": {
+        "recordType": "pong"
+      },
+      "expected": "valid",
+      "name": "a Pong",
+      "recordHex": "05"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "chunkIndex": 0,
+        "entryIndex": 0,
+        "fileOffset": "0",
+        "payloadHex": "00010203040506070809",
+        "payloadLength": 10,
+        "recordType": "dataSegment",
+        "segmentOffset": 0
+      },
+      "expected": "valid",
+      "name": "a DataSegment of 10 bytes",
+      "recordHex": "0200000000000000000000000000010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "chunkIndex": 0,
+        "entryIndex": 0,
+        "fileOffset": "99",
+        "payloadHex": "aa",
+        "payloadLength": 1,
+        "recordType": "dataSegment",
+        "segmentOffset": 99
+      },
+      "expected": "valid",
+      "name": "a DataSegment of 1 byte, the shortest payload",
+      "recordHex": "02000000000000000000000063aa"
+    },
+    {
+      "decoded": {
+        "chunkIndex": 513,
+        "entryIndex": 3,
+        "fileOffset": "4303421410",
+        "payloadHex": "00010203040506070809",
+        "payloadLength": 10,
+        "recordType": "dataSegment",
+        "segmentOffset": 65506
+      },
+      "expected": "valid",
+      "name": "a DataSegment of entry 3, chunk 513 at segment offset 65,506 (the worked example of CROSS_LANGUAGE_NETWORKING.md 6)",
+      "recordHex": "0200000003000002010000ffe200010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "chunkIndex": 512,
+        "entryIndex": 4,
+        "fileOffset": "4294967296",
+        "payloadHex": "0100030205",
+        "payloadLength": 5,
+        "recordType": "dataSegment",
+        "segmentOffset": 0
+      },
+      "expected": "valid",
+      "name": "a DataSegment of chunk 512, the first chunk above 4 GiB, of entry 4",
+      "recordHex": "020000000400000200000000000100030205"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a DataSegment of chunk 511, the last chunk below 4 GiB, ending at segment offset 8,388,608",
+      "recordHex": "02ffffffff000001ff007ffff600010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "chunkIndex": 1073741823,
+        "entryIndex": 5,
+        "fileOffset": "9007199246352384",
+        "payloadHex": "606162",
+        "payloadLength": 3,
+        "recordType": "dataSegment",
+        "segmentOffset": 0
+      },
+      "expected": "valid",
+      "name": "a DataSegment of the last chunk 2^30 - 1 of the largest file, 2^53 - 1 bytes",
+      "recordHex": "02000000053fffffff00000000606162"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "chunkIndex": 1073741823,
+        "entryIndex": 5,
+        "fileOffset": "9007199254740988",
+        "payloadHex": "1c1d1e",
+        "payloadLength": 3,
+        "recordType": "dataSegment",
+        "segmentOffset": 8388604
+      },
+      "expected": "valid",
+      "name": "a DataSegment of the largest file covering the last three bytes of the entry",
+      "recordHex": "02000000053fffffff007ffffc1c1d1e"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a DataSegment with every u32 field at its maximum minus the payload",
+      "recordHex": "02ffffffffffffffff007fffff01"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "blake3DigestHex": "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262",
+        "chunkIndex": 0,
+        "chunkLength": 0,
+        "entryIndex": 2,
+        "recordType": "chunkEnd"
+      },
+      "expected": "valid",
+      "name": "a ChunkEnd of the zero-byte file with the BLAKE3 digest of empty input",
+      "recordHex": "03000000020000000000000000af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "blake3DigestHex": "8e2eb1bba3040b8f611a1240a0e111c74b45cfc9caed10b95f6372db1c40b8b5",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 0,
+        "recordType": "chunkEnd"
+      },
+      "expected": "valid",
+      "name": "a ChunkEnd of a file of 100 bytes with its BLAKE3 digest",
+      "recordHex": "030000000000000000000000648e2eb1bba3040b8f611a1240a0e111c74b45cfc9caed10b95f6372db1c40b8b5"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "blake3DigestHex": "efbd0c40959215364cb1638f0c5c38f9264de6132efc6c9db3947f7683103d86",
+        "chunkIndex": 0,
+        "chunkLength": 8388608,
+        "entryIndex": 3,
+        "recordType": "chunkEnd"
+      },
+      "expected": "valid",
+      "name": "a ChunkEnd of 8,388,608 bytes with its BLAKE3 digest",
+      "recordHex": "03000000030000000000800000efbd0c40959215364cb1638f0c5c38f9264de6132efc6c9db3947f7683103d86"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "blake3DigestHex": "70d789d8f69aa5eb092439f2aa6253938375b928f431162d4a44ed72619896e1",
+        "chunkIndex": 2,
+        "chunkLength": 10,
+        "entryIndex": 3,
+        "recordType": "chunkEnd"
+      },
+      "expected": "valid",
+      "name": "a ChunkEnd of chunk 2, the last chunk, 10 bytes",
+      "recordHex": "0300000003000000020000000a70d789d8f69aa5eb092439f2aa6253938375b928f431162d4a44ed72619896e1"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "blake3DigestHex": "2c5f5f9a1454b5f5f190a91bd1f24b07f175270560152d9f1cc69a7e286b7d7e",
+        "chunkIndex": 512,
+        "chunkLength": 5,
+        "entryIndex": 4,
+        "recordType": "chunkEnd"
+      },
+      "expected": "valid",
+      "name": "a ChunkEnd of chunk 512, 5 bytes above 4 GiB",
+      "recordHex": "030000000400000200000000052c5f5f9a1454b5f5f190a91bd1f24b07f175270560152d9f1cc69a7e286b7d7e"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "blake3DigestHex": "e0018e3841c4b4194a4a73a98d474d89b073d5c9a99ca48b3027573e670a387a",
+        "chunkIndex": 1073741823,
+        "chunkLength": 3,
+        "entryIndex": 6,
+        "recordType": "chunkEnd"
+      },
+      "expected": "valid",
+      "name": "a ChunkEnd of chunk 2^30 - 1, 3 bytes",
+      "recordHex": "03000000063fffffff00000003e0018e3841c4b4194a4a73a98d474d89b073d5c9a99ca48b3027573e670a387a"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a record of 0 bytes, the plaintext of a frame of 16 bytes",
+      "recordHex": ""
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "an unknown record type 0",
+      "recordHex": "00"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "an unknown record type 6",
+      "recordHex": "060000000000000000"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "an unknown record type 255",
+      "recordHex": "ff"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a control message record without a body",
+      "recordHex": "01"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a control message record with a body of 1 byte",
+      "recordHex": "017b"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a Ping with a body",
+      "recordHex": "0400"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a Pong with a body",
+      "recordHex": "0500"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a ChunkEnd of 43 bytes",
+      "recordHex": "0300000000000000000000006400000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a ChunkEnd of 45 bytes",
+      "recordHex": "03000000000000000000000064000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a ChunkEnd of 1 byte",
+      "recordHex": "03"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a DataSegment without payload",
+      "recordHex": "02000000000000000000000000"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a DataSegment with a header of 11 bytes",
+      "recordHex": "020000000000000000000000"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a DataSegment with only its type byte",
+      "recordHex": "02"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a DataSegment that ends one byte past 8,388,608",
+      "recordHex": "020000000000000000007ffff700010203040506070809"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a DataSegment at segment offset 8,388,608",
+      "recordHex": "0200000000000000000080000001"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a DataSegment at segment offset 2^32 - 1",
+      "recordHex": "020000000000000000ffffffff01"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of chunk 1 of a file of 100 bytes, at the chunk count",
+      "recordHex": "0200000000000000010000000000010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of chunk 2^32 - 1, outside every entry",
+      "recordHex": "0200000000ffffffff0000000000010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of chunk 2^30 of the largest file, at the chunk count",
+      "recordHex": "0200000005400000000000000000010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of chunk 513 of a file with 513 chunks, at the chunk count",
+      "recordHex": "0200000004000002010000000000010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of 10 bytes at segment offset 95 of a file of 100 bytes, ending 5 bytes past the chunk",
+      "recordHex": "0200000000000000000000005f00010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of 6 bytes at segment offset 95 of a file of 100 bytes, ending past the chunk by one",
+      "recordHex": "0200000000000000000000005f000102030405"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "chunkIndex": 0,
+        "entryIndex": 0,
+        "fileOffset": "95",
+        "payloadHex": "0001020304",
+        "payloadLength": 5,
+        "recordType": "dataSegment",
+        "segmentOffset": 95
+      },
+      "expected": "valid",
+      "name": "a DataSegment of 5 bytes at segment offset 95 of a file of 100 bytes, ending exactly at the chunk end",
+      "recordHex": "0200000000000000000000005f0001020304"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of 1 byte for the zero-byte file",
+      "recordHex": "0200000002000000000000000001"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of 11 bytes in the last chunk of 10 bytes",
+      "recordHex": "020000000300000002000000000001020304050607080901"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of an entry that the manifest lists as a directory",
+      "recordHex": "0200000001000000000000000000010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a ChunkEnd of an entry that the manifest lists as a directory",
+      "recordHex": "03000000010000000000000000af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a ChunkEnd of chunk 1 of the zero-byte file, at the chunk count",
+      "recordHex": "03000000020000000100000000af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "chunkIndex": 0,
+        "entryIndex": 9,
+        "fileOffset": "0",
+        "payloadHex": "00010203040506070809",
+        "payloadLength": 10,
+        "recordType": "dataSegment",
+        "segmentOffset": 0
+      },
+      "expected": "waitsForEntry",
+      "name": "a DataSegment of an entry that an incomplete manifest does not list yet",
+      "recordHex": "0200000009000000000000000000010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "blake3DigestHex": "0000000000000000000000000000000000000000000000000000000000000000",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 9,
+        "recordType": "chunkEnd"
+      },
+      "expected": "waitsForEntry",
+      "name": "a ChunkEnd of an entry that an incomplete manifest does not list yet",
+      "recordHex": "030000000900000000000000640000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ],
+        "manifestComplete": true
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of an entry that a complete manifest does not list",
+      "recordHex": "0200000009000000000000000000010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ],
+        "manifestComplete": true
+      },
+      "expected": "protocolViolation",
+      "name": "a ChunkEnd of an entry that a complete manifest does not list",
+      "recordHex": "030000000900000000000000640000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "chunkIndex": 0,
+        "entryIndex": 9999999,
+        "fileOffset": "0",
+        "payloadHex": "00010203040506070809",
+        "payloadLength": 10,
+        "recordType": "dataSegment",
+        "segmentOffset": 0
+      },
+      "expected": "waitsForEntry",
+      "name": "a DataSegment of entry 9,999,999, the last possible entry, that the incomplete manifest does not list yet",
+      "recordHex": "020098967f000000000000000000010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "blake3DigestHex": "0000000000000000000000000000000000000000000000000000000000000000",
+        "chunkIndex": 0,
+        "chunkLength": 100,
+        "entryIndex": 9999999,
+        "recordType": "chunkEnd"
+      },
+      "expected": "waitsForEntry",
+      "name": "a ChunkEnd of entry 9,999,999 that the incomplete manifest does not list yet",
+      "recordHex": "030098967f00000000000000640000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of entry 10,000,000, which no manifest can list",
+      "recordHex": "0200989680000000000000000000010203040506070809"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "expected": "protocolViolation",
+      "name": "a ChunkEnd of entry 10,000,000, which no manifest can list",
+      "recordHex": "030098968000000000000000640000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ],
+        "manifestComplete": true
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment of entry 10,000,000 with a complete manifest",
+      "recordHex": "0200989680000000000000000000010203040506070809"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a DataSegment of entry 10,000,000 without a manifest",
+      "recordHex": "0200989680000000000000000000010203040506070809"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a ChunkEnd of entry 10,000,000 without a manifest",
+      "recordHex": "030098968000000000000000640000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "expected": "protocolViolation",
+      "name": "a DataSegment of entry 2^32 - 1 without a manifest",
+      "recordHex": "02ffffffff000000000000000000010203040506070809"
+    },
+    {
+      "decoded": {
+        "chunkIndex": 0,
+        "entryIndex": 9999999,
+        "fileOffset": "0",
+        "payloadHex": "00010203040506070809",
+        "payloadLength": 10,
+        "recordType": "dataSegment",
+        "segmentOffset": 0
+      },
+      "expected": "valid",
+      "name": "a DataSegment of entry 9,999,999 without a manifest",
+      "recordHex": "020098967f000000000000000000010203040506070809"
+    },
+    {
+      "context": {
+        "sessionKind": "presence"
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment on a presence session",
+      "recordHex": "0200000000000000000000000000010203040506070809"
+    },
+    {
+      "context": {
+        "sessionKind": "presence"
+      },
+      "expected": "protocolViolation",
+      "name": "a ChunkEnd on a presence session",
+      "recordHex": "030000000000000000000000640000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "context": {
+        "sessionKind": "withoutTransfer"
+      },
+      "expected": "protocolViolation",
+      "name": "a DataSegment on a session without a transfer",
+      "recordHex": "0200000000000000000000000000010203040506070809"
+    },
+    {
+      "context": {
+        "sessionKind": "withoutTransfer"
+      },
+      "expected": "protocolViolation",
+      "name": "a ChunkEnd on a session without a transfer",
+      "recordHex": "030000000000000000000000640000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "context": {
+        "sessionKind": "presence"
+      },
+      "decoded": {
+        "recordType": "ping"
+      },
+      "expected": "valid",
+      "name": "a Ping on a presence session",
+      "recordHex": "04"
+    },
+    {
+      "context": {
+        "manifest": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "sizeBytes": 100
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "directory",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "file",
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "sizeBytes": 16777226
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "sizeBytes": 4294967301
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "sizeBytes": 9007199254740991
+          },
+          {
+            "entryIndex": 6,
+            "entryKind": "file",
+            "sizeBytes": 9007199246352387
+          }
+        ]
+      },
+      "decoded": {
+        "chunkIndex": 0,
+        "entryIndex": 0,
+        "fileOffset": "0",
+        "payloadLength": 65506,
+        "recordType": "dataSegment",
+        "segmentOffset": 0
+      },
+      "expected": "valid",
+      "name": "a DataSegment with the largest payload, 65,506 bytes, a record of 65,519 bytes",
+      "payloadGenerator": {
+        "generator": "offsetFold",
+        "length": 65506,
+        "startOffset": 0
+      },
+      "recordHeaderHex": "02000000000000000000000000"
+    }
+  ],
+  "dataGeneratorDescription": "byte at file offset o is the exclusive or of the eight bytes of o as a 64-bit unsigned integer",
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2b",
+  "scope": "The record layer only: a ControlMessage body is checked for its length, not for JSON (messages/ and json-rules.json do that). Plaintexts above 65,519 bytes cannot arrive, because a frame has at most 65,535 bytes of ciphertext.",
+  "specification": "PROTOCOL.md section 5 and section 11 items 3 and 11",
+  "vectorSet": "records"
+}

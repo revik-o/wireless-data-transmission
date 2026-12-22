@@ -1,0 +1,43 @@
+{
+  "cases": [
+    {
+      "expected": "protocolViolation",
+      "frameLength": 0,
+      "name": "a frame of 0 bytes"
+    },
+    {
+      "expected": "protocolViolation",
+      "frameLength": 1,
+      "name": "a frame of 1 bytes"
+    },
+    {
+      "expected": "protocolViolation",
+      "frameLength": 15,
+      "name": "a frame of 15 bytes"
+    },
+    {
+      "expected": "protocolViolation",
+      "frameLength": 16,
+      "name": "a frame of 16 bytes"
+    },
+    {
+      "expected": "valid",
+      "frameLength": 17,
+      "name": "a frame of 17 bytes"
+    },
+    {
+      "expected": "valid",
+      "frameLength": 18,
+      "name": "a frame of 18 bytes"
+    },
+    {
+      "expected": "valid",
+      "frameLength": 65535,
+      "name": "a frame of 65535 bytes"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2b",
+  "rule": "A transport frame is a 2-byte length and that many bytes of ciphertext, 17 to 65,535 (PROTOCOL.md section 5). A shorter frame is protocolViolation before decryption.",
+  "vectorSet": "transportFrames"
+}

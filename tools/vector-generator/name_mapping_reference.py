@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+from name_length_rule import NameParts, counted_parts, name_parts
+
 POSIX = "posix"
 WINDOWS_COMPATIBLE = "windowsCompatible"
 FORMAT_CHARACTERS = {0x200E, 0x200F, *range(0x202A, 0x202F), *range(0x2066, 0x206A)}
@@ -47,31 +49,24 @@ def comparison_key(name, profile):
     return name if profile == POSIX else simple_case_folded(name)
 
 
-def split_extension(name, is_directory):
-    last_dot = name.rfind(".")
-    if is_directory or last_dot <= 0 or last_dot == len(name) - 1:
-        return name, ""
-    return name[:last_dot], name[last_dot:]
+def with_counter(name, counter, is_directory, destination_limit=None):
+    parts = name if isinstance(name, NameParts) else name_parts(name, name, is_directory, None)
+    return counted_parts(parts, counter, destination_limit).text()
 
 
-def with_counter(name, counter, is_directory):
-    stem, extension = split_extension(name, is_directory)
-    return f"{stem} ({counter}){extension}"
-
-
-def choose_name(mapped, taken, links, profile, is_directory):
-    candidate, counter = mapped, 0
+def choose_name(parts, taken, links, profile, is_directory, destination_limit=None):
+    candidate, counter = parts, 0
     while True:
-        key = comparison_key(candidate, profile)
+        key = comparison_key(candidate.text(), profile)
         if key in links:
             return None
         if key not in taken:
-            return candidate
+            return candidate.text()
         counter += 1
-        candidate = with_counter(mapped, counter, is_directory)
+        candidate = counted_parts(parts, counter, destination_limit)
 
 
-def saved_paths(profile, existing_names, entries, existing_links=()):
+def saved_paths(profile, existing_names, entries, existing_links=(), destination_limit=None):
     taken_by_parent = {"": {comparison_key(name, profile) for name in existing_names}}
     links_by_parent = {"": {comparison_key(name, profile) for name in existing_links}}
     saved_by_original = {}
@@ -84,7 +79,8 @@ def saved_paths(profile, existing_names, entries, existing_links=()):
             original = f"{parent_original}/{component}"
             if not is_directory or original not in saved_by_original:
                 taken = taken_by_parent.setdefault(parent_saved, set())
-                chosen = choose_name(map_component(component, profile), taken, links_by_parent.get(parent_saved, set()), profile, is_directory)
+                parts = name_parts(map_component(component, profile), component, is_directory, destination_limit)
+                chosen = choose_name(parts, taken, links_by_parent.get(parent_saved, set()), profile, is_directory, destination_limit)
                 if chosen is None:
                     rejected = True
                     break

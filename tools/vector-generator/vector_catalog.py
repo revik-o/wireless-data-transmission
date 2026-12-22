@@ -5,13 +5,21 @@ from control_message_classifier import (
     classify_discovery_payload,
     classify_trace_line,
 )
+from digest_cases import digest_documents
 from discovery_cases import datagram_cases, discovery_cases
+from handshake_limit_cases import handshake_limit_document
+from hostile_key_cases import hostile_document
 from json_text import compact_text
+from long_component_cases import long_component_documents
 from message_vector_files import message_documents
+from noise_handshake_cases import handshake_documents
+from official_noise_cases import official_noise_document
 from path_cases import collision_document, name_mapping_document, path_rules_document
 from qr_cases import address_document, code_documents
+from record_cases import frame_document, record_document
 from resume_cases import resume_document
 from sas_cases import hkdf_document, sas_document
+from stream_order_cases import stream_order_document
 from text_case_builder import build_text_cases
 from trace_cases import classify_trace_history, sequence_cases, trace_line_cases
 from vector_mismatch import require_same
@@ -59,6 +67,15 @@ def build_documents(library, statistics):
     documents["paths/collisions.json"] = collision_document()
     documents["sas/hkdf-rfc5869.json"] = hkdf_document()
     documents["sas/codes.json"] = sas_document()
+    documents["noise/official-noise-vectors.json"] = official_noise_document()
+    documents["noise/hostile-public-keys.json"] = hostile_document()
+    documents["noise/handshake-limits.json"] = handshake_limit_document()
+    documents.update(handshake_documents())
+    documents.update(digest_documents())
+    documents.update(long_component_documents())
+    documents["records/records.json"] = record_document()
+    documents["records/frames.json"] = frame_document()
+    documents["records/stream-order.json"] = stream_order_document()
     documents.update(trace_documents(library))
     documents["resume/states.json"] = resume_document(library)
     return documents

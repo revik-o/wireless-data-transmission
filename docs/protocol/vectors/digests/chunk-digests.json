@@ -1,0 +1,125 @@
+{
+  "cases": [
+    {
+      "chunkDigestHex": "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262",
+      "chunkIndex": 0,
+      "chunkLength": 0,
+      "chunkOffset": 0,
+      "dataGenerator": "offsetFold",
+      "dataHex": "",
+      "entrySizeBytes": 0,
+      "name": "the zero-byte file has one chunk of length 0"
+    },
+    {
+      "chunkDigestHex": "2d3adedff11b61f14c886e35afa036736dcd87a74d27b5c1510225d0f592e213",
+      "chunkIndex": 0,
+      "chunkLength": 1,
+      "chunkOffset": 0,
+      "dataGenerator": "offsetFold",
+      "dataHex": "00",
+      "entrySizeBytes": 1,
+      "name": "a file of 1 byte"
+    },
+    {
+      "chunkDigestHex": "04f4f51125a0fae5fab309a01fbe8338edf97f325b28229b4ec6db6a9e951862",
+      "chunkIndex": 0,
+      "chunkLength": 1024,
+      "chunkOffset": 0,
+      "dataGenerator": "offsetFold",
+      "dataHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff010003020504070609080b0a0d0c0f0e111013121514171619181b1a1d1c1f1e212023222524272629282b2a2d2c2f2e313033323534373639383b3a3d3c3f3e414043424544474649484b4a4d4c4f4e515053525554575659585b5a5d5c5f5e616063626564676669686b6a6d6c6f6e717073727574777679787b7a7d7c7f7e818083828584878689888b8a8d8c8f8e919093929594979699989b9a9d9c9f9ea1a0a3a2a5a4a7a6a9a8abaaadacafaeb1b0b3b2b5b4b7b6b9b8bbbabdbcbfbec1c0c3c2c5c4c7c6c9c8cbcacdcccfced1d0d3d2d5d4d7d6d9d8dbdadddcdfdee1e0e3e2e5e4e7e6e9e8ebeaedecefeef1f0f3f2f5f4f7f6f9f8fbfafdfcfffe02030001060704050a0b08090e0f0c0d12131011161714151a1b18191e1f1c1d22232021262724252a2b28292e2f2c2d32333031363734353a3b38393e3f3c3d42434041464744454a4b48494e4f4c4d52535051565754555a5b58595e5f5c5d62636061666764656a6b68696e6f6c6d72737071767774757a7b78797e7f7c7d82838081868784858a8b88898e8f8c8d92939091969794959a9b98999e9f9c9da2a3a0a1a6a7a4a5aaaba8a9aeafacadb2b3b0b1b6b7b4b5babbb8b9bebfbcbdc2c3c0c1c6c7c4c5cacbc8c9cecfcccdd2d3d0d1d6d7d4d5dadbd8d9dedfdcdde2e3e0e1e6e7e4e5eaebe8e9eeefecedf2f3f0f1f6f7f4f5fafbf8f9fefffcfd03020100070605040b0a09080f0e0d0c13121110171615141b1a19181f1e1d1c23222120272625242b2a29282f2e2d2c33323130373635343b3a39383f3e3d3c43424140474645444b4a49484f4e4d4c53525150575655545b5a59585f5e5d5c63626160676665646b6a69686f6e6d6c73727170777675747b7a79787f7e7d7c83828180878685848b8a89888f8e8d8c93929190979695949b9a99989f9e9d9ca3a2a1a0a7a6a5a4abaaa9a8afaeadacb3b2b1b0b7b6b5b4bbbab9b8bfbebdbcc3c2c1c0c7c6c5c4cbcac9c8cfcecdccd3d2d1d0d7d6d5d4dbdad9d8dfdedddce3e2e1e0e7e6e5e4ebeae9e8efeeedecf3f2f1f0f7f6f5f4fbfaf9f8fffefdfc",
+      "entrySizeBytes": 1024,
+      "name": "a file of 1,024 bytes, one BLAKE3 chunk"
+    },
+    {
+      "chunkDigestHex": "027893a4f3291363e00900701a3463a0075e8f4d81b1d88535c62f02aaff1d0f",
+      "chunkIndex": 0,
+      "chunkLength": 1025,
+      "chunkOffset": 0,
+      "dataGenerator": "offsetFold",
+      "dataHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff010003020504070609080b0a0d0c0f0e111013121514171619181b1a1d1c1f1e212023222524272629282b2a2d2c2f2e313033323534373639383b3a3d3c3f3e414043424544474649484b4a4d4c4f4e515053525554575659585b5a5d5c5f5e616063626564676669686b6a6d6c6f6e717073727574777679787b7a7d7c7f7e818083828584878689888b8a8d8c8f8e919093929594979699989b9a9d9c9f9ea1a0a3a2a5a4a7a6a9a8abaaadacafaeb1b0b3b2b5b4b7b6b9b8bbbabdbcbfbec1c0c3c2c5c4c7c6c9c8cbcacdcccfced1d0d3d2d5d4d7d6d9d8dbdadddcdfdee1e0e3e2e5e4e7e6e9e8ebeaedecefeef1f0f3f2f5f4f7f6f9f8fbfafdfcfffe02030001060704050a0b08090e0f0c0d12131011161714151a1b18191e1f1c1d22232021262724252a2b28292e2f2c2d32333031363734353a3b38393e3f3c3d42434041464744454a4b48494e4f4c4d52535051565754555a5b58595e5f5c5d62636061666764656a6b68696e6f6c6d72737071767774757a7b78797e7f7c7d82838081868784858a8b88898e8f8c8d92939091969794959a9b98999e9f9c9da2a3a0a1a6a7a4a5aaaba8a9aeafacadb2b3b0b1b6b7b4b5babbb8b9bebfbcbdc2c3c0c1c6c7c4c5cacbc8c9cecfcccdd2d3d0d1d6d7d4d5dadbd8d9dedfdcdde2e3e0e1e6e7e4e5eaebe8e9eeefecedf2f3f0f1f6f7f4f5fafbf8f9fefffcfd03020100070605040b0a09080f0e0d0c13121110171615141b1a19181f1e1d1c23222120272625242b2a29282f2e2d2c33323130373635343b3a39383f3e3d3c43424140474645444b4a49484f4e4d4c53525150575655545b5a59585f5e5d5c63626160676665646b6a69686f6e6d6c73727170777675747b7a79787f7e7d7c83828180878685848b8a89888f8e8d8c93929190979695949b9a99989f9e9d9ca3a2a1a0a7a6a5a4abaaa9a8afaeadacb3b2b1b0b7b6b5b4bbbab9b8bfbebdbcc3c2c1c0c7c6c5c4cbcac9c8cfcecdccd3d2d1d0d7d6d5d4dbdad9d8dfdedddce3e2e1e0e7e6e5e4ebeae9e8efeeedecf3f2f1f0f7f6f5f4fbfaf9f8fffefdfc04",
+      "entrySizeBytes": 1025,
+      "name": "a file of 1,025 bytes, two BLAKE3 chunks"
+    },
+    {
+      "chunkDigestHex": "233914072b2b0ad19f5b174c6c9b00790fb4d59941076ae47365b3f27c010b55",
+      "chunkIndex": 0,
+      "chunkLength": 65506,
+      "chunkOffset": 0,
+      "dataGenerator": "offsetFold",
+      "entrySizeBytes": 65506,
+      "name": "a file of 65,506 bytes, the largest DataSegment payload"
+    },
+    {
+      "chunkDigestHex": "efbd0c40959215364cb1638f0c5c38f9264de6132efc6c9db3947f7683103d86",
+      "chunkIndex": 0,
+      "chunkLength": 8388608,
+      "chunkOffset": 0,
+      "dataGenerator": "offsetFold",
+      "entrySizeBytes": 8388608,
+      "name": "a file of exactly 8,388,608 bytes"
+    },
+    {
+      "chunkDigestHex": "efbd0c40959215364cb1638f0c5c38f9264de6132efc6c9db3947f7683103d86",
+      "chunkIndex": 0,
+      "chunkLength": 8388608,
+      "chunkOffset": 0,
+      "dataGenerator": "offsetFold",
+      "entrySizeBytes": 8388609,
+      "name": "a file of 8,388,609 bytes, chunk 0 is full"
+    },
+    {
+      "chunkDigestHex": "bbe6a9f5a0146a1f4d0381e9b0ed1ac2f1a979ce9d5ad84e46ff0b58f36b5f46",
+      "chunkIndex": 1,
+      "chunkLength": 1,
+      "chunkOffset": 8388608,
+      "dataGenerator": "offsetFold",
+      "dataHex": "80",
+      "entrySizeBytes": 8388609,
+      "name": "a file of 8,388,609 bytes, chunk 1 has 1 byte"
+    },
+    {
+      "chunkDigestHex": "2c5f5f9a1454b5f5f190a91bd1f24b07f175270560152d9f1cc69a7e286b7d7e",
+      "chunkIndex": 512,
+      "chunkLength": 5,
+      "chunkOffset": 4294967296,
+      "dataGenerator": "offsetFold",
+      "dataHex": "0100030205",
+      "entrySizeBytes": 4294967301,
+      "name": "a file of 2^32 + 5 bytes, chunk 512 starts at offset 2^32 and has 5 bytes"
+    },
+    {
+      "chunkDigestHex": "1cfc71c4435d8c5519f0807f4de385671c1d831c3c788457ebc75f96c7e3ceae",
+      "chunkIndex": 512,
+      "chunkLength": 8388608,
+      "chunkOffset": 4294967296,
+      "dataGenerator": "offsetFold",
+      "entrySizeBytes": 4303355904,
+      "name": "a file of 2^32 + 8,388,608 bytes, chunk 512 is a full chunk above 4 GiB"
+    },
+    {
+      "chunkDigestHex": "51d26a6b9bfaec0d66accd6f887d2dd4933b4f0a8f5a2bbba55ea4d60949be22",
+      "chunkIndex": 513,
+      "chunkLength": 1,
+      "chunkOffset": 4303355904,
+      "dataGenerator": "offsetFold",
+      "dataHex": "81",
+      "entrySizeBytes": 4303355905,
+      "name": "a file of 2^32 + 8,388,609 bytes, chunk 513 has 1 byte"
+    },
+    {
+      "chunkDigestHex": "e0018e3841c4b4194a4a73a98d474d89b073d5c9a99ca48b3027573e670a387a",
+      "chunkIndex": 1073741823,
+      "chunkLength": 3,
+      "chunkOffset": 9007199246352384,
+      "dataGenerator": "offsetFold",
+      "dataHex": "606162",
+      "entrySizeBytes": 9007199246352387,
+      "name": "a file of 2^53 - 2^23 + 3 bytes, chunk 2^30 - 1 has 3 bytes at offset 2^53 - 2^23"
+    }
+  ],
+  "chunkBytes": 8388608,
+  "dataGeneratorDescription": "byte at file offset o is the exclusive or of the eight bytes of o as a 64-bit unsigned integer",
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2b",
+  "vectorSet": "chunkDigests"
+}

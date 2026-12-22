@@ -1,8 +1,7 @@
 import json
 from pathlib import Path
 
-GENERATED_FOLDERS = ("messages", "qr", "paths", "sas", "trace", "discovery", "resume")
-SHARED_FILES = ("noise/connection-intent.json",)
+GENERATED_FOLDERS = ("messages", "qr", "paths", "sas", "trace", "discovery", "resume", "noise", "records", "digests")
 
 
 def canonical_text(document):

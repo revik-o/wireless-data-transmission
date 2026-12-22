@@ -1,0 +1,1060 @@
+{
+  "cases": [
+    {
+      "bodyIsRead": false,
+      "expected": "handshakeMessageLength",
+      "frameLength": 31,
+      "kind": "handshakeFrameLength",
+      "messageNumber": 1,
+      "name": "message 1 with a frame length of 31",
+      "reader": "responder"
+    },
+    {
+      "expected": "valid",
+      "frameLength": 32,
+      "kind": "handshakeFrameLength",
+      "messageNumber": 1,
+      "name": "message 1 with a frame length of 32",
+      "reader": "responder"
+    },
+    {
+      "bodyIsRead": false,
+      "expected": "handshakeMessageLength",
+      "frameLength": 33,
+      "kind": "handshakeFrameLength",
+      "messageNumber": 1,
+      "name": "message 1 with a frame length of 33",
+      "reader": "responder"
+    },
+    {
+      "bodyIsRead": false,
+      "expected": "handshakeMessageLength",
+      "frameLength": 65535,
+      "kind": "handshakeFrameLength",
+      "messageNumber": 1,
+      "name": "message 1 with a frame length of 65535",
+      "reader": "responder"
+    },
+    {
+      "bodyIsRead": false,
+      "expected": "handshakeMessageLength",
+      "frameLength": 95,
+      "kind": "handshakeFrameLength",
+      "messageNumber": 2,
+      "name": "message 2 with a frame length of 95",
+      "reader": "initiator"
+    },
+    {
+      "expected": "valid",
+      "frameLength": 96,
+      "kind": "handshakeFrameLength",
+      "messageNumber": 2,
+      "name": "message 2 with a frame length of 96",
+      "reader": "initiator"
+    },
+    {
+      "bodyIsRead": false,
+      "expected": "handshakeMessageLength",
+      "frameLength": 97,
+      "kind": "handshakeFrameLength",
+      "messageNumber": 2,
+      "name": "message 2 with a frame length of 97",
+      "reader": "initiator"
+    },
+    {
+      "bodyIsRead": false,
+      "expected": "handshakeMessageLength",
+      "frameLength": 65535,
+      "kind": "handshakeFrameLength",
+      "messageNumber": 2,
+      "name": "message 2 with a frame length of 65535",
+      "reader": "initiator"
+    },
+    {
+      "bodyIsRead": false,
+      "expected": "handshakeMessageLength",
+      "frameLength": 64,
+      "kind": "handshakeFrameLength",
+      "messageNumber": 3,
+      "name": "message 3 with a frame length of 64",
+      "reader": "responder"
+    },
+    {
+      "expected": "valid",
+      "frameLength": 65,
+      "kind": "handshakeFrameLength",
+      "messageNumber": 3,
+      "name": "message 3 with a frame length of 65",
+      "reader": "responder"
+    },
+    {
+      "expected": "valid",
+      "frameLength": 320,
+      "kind": "handshakeFrameLength",
+      "messageNumber": 3,
+      "name": "message 3 with a frame length of 320",
+      "reader": "responder"
+    },
+    {
+      "bodyIsRead": false,
+      "expected": "handshakeMessageLength",
+      "frameLength": 321,
+      "kind": "handshakeFrameLength",
+      "messageNumber": 3,
+      "name": "message 3 with a frame length of 321",
+      "reader": "responder"
+    },
+    {
+      "bodyIsRead": false,
+      "expected": "handshakeMessageLength",
+      "frameLength": 65535,
+      "kind": "handshakeFrameLength",
+      "messageNumber": 3,
+      "name": "message 3 with a frame length of 65535",
+      "reader": "responder"
+    },
+    {
+      "expected": "valid",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: ok, version 1",
+      "reader": "initiator",
+      "receivedHex": "5744543201000000"
+    },
+    {
+      "expected": "versionUnsupported",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: status 01, version unsupported",
+      "reader": "initiator",
+      "receivedHex": "5744543200010000"
+    },
+    {
+      "expected": "versionUnsupported",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: status 01 with selected version 1 is still version unsupported",
+      "reader": "initiator",
+      "receivedHex": "5744543201010000"
+    },
+    {
+      "expected": "versionUnsupported",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: status 01 with selected version 255 is still version unsupported",
+      "reader": "initiator",
+      "receivedHex": "57445432ff010000"
+    },
+    {
+      "expected": "busy",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: status 02 with selected version 0, busy",
+      "reader": "initiator",
+      "receivedHex": "5744543200020000"
+    },
+    {
+      "expected": "busy",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: status 02 with selected version 1, busy",
+      "reader": "initiator",
+      "receivedHex": "5744543201020000"
+    },
+    {
+      "expected": "busy",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: status 02 with selected version 2 above the initiator's, busy",
+      "reader": "initiator",
+      "receivedHex": "5744543202020000"
+    },
+    {
+      "expected": "busy",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: status 02 with selected version 255, busy",
+      "reader": "initiator",
+      "receivedHex": "57445432ff020000"
+    },
+    {
+      "expected": "preambleInvalid",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: status 03, reserved",
+      "reader": "initiator",
+      "receivedHex": "5744543201030000"
+    },
+    {
+      "expected": "preambleInvalid",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: status ff, reserved",
+      "reader": "initiator",
+      "receivedHex": "5744543201ff0000"
+    },
+    {
+      "expected": "preambleInvalid",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: a non-zero reserved byte 6",
+      "reader": "initiator",
+      "receivedHex": "5744543201000100"
+    },
+    {
+      "expected": "preambleInvalid",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: a non-zero reserved byte 7",
+      "reader": "initiator",
+      "receivedHex": "5744543201000001"
+    },
+    {
+      "expected": "preambleInvalid",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: a selected version above the initiator's highest",
+      "reader": "initiator",
+      "receivedHex": "5744543202000000"
+    },
+    {
+      "expected": "preambleInvalid",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: a selected version of 255 with status ok",
+      "reader": "initiator",
+      "receivedHex": "57445432ff000000"
+    },
+    {
+      "expected": "preambleInvalid",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: a selected version of 0 with status ok",
+      "reader": "initiator",
+      "receivedHex": "5744543200000000"
+    },
+    {
+      "expected": "preambleInvalid",
+      "initiatorHighestVersion": 1,
+      "kind": "preamble",
+      "name": "initiator reads the responder preamble: wrong magic",
+      "reader": "initiator",
+      "receivedHex": "5744543301000000"
+    },
+    {
+      "answerHex": "5744543201000000",
+      "expected": "valid",
+      "kind": "preamble",
+      "name": "responder reads the initiator preamble: highest version 1",
+      "reader": "responder",
+      "receivedHex": "5744543201000000"
+    },
+    {
+      "answerHex": "5744543201000000",
+      "expected": "valid",
+      "kind": "preamble",
+      "name": "responder reads the initiator preamble: highest version 2, selected 1",
+      "reader": "responder",
+      "receivedHex": "5744543202000000"
+    },
+    {
+      "answerHex": "5744543201000000",
+      "expected": "valid",
+      "kind": "preamble",
+      "name": "responder reads the initiator preamble: highest version 255, selected 1",
+      "reader": "responder",
+      "receivedHex": "57445432ff000000"
+    },
+    {
+      "answerHex": "5744543200010000",
+      "expected": "versionUnsupported",
+      "kind": "preamble",
+      "name": "responder reads the initiator preamble: highest version 0, no common version",
+      "reader": "responder",
+      "receivedHex": "5744543200000000"
+    },
+    {
+      "expected": "preambleInvalid",
+      "kind": "preamble",
+      "name": "responder reads the initiator preamble: wrong magic",
+      "reader": "responder",
+      "receivedHex": "5744543301000000"
+    },
+    {
+      "expected": "preambleInvalid",
+      "kind": "preamble",
+      "name": "responder reads the initiator preamble: a non-zero reserved byte 5",
+      "reader": "responder",
+      "receivedHex": "5744543201010000"
+    },
+    {
+      "expected": "preambleInvalid",
+      "kind": "preamble",
+      "name": "responder reads the initiator preamble: a non-zero reserved byte 7",
+      "reader": "responder",
+      "receivedHex": "5744543201000001"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "valid",
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 0,
+          "item": "preamble"
+        },
+        {
+          "byteCount": 34,
+          "byteIntervalMilliseconds": 100,
+          "firstByteAtMilliseconds": 100,
+          "item": "message 1 frame"
+        },
+        {
+          "byteCount": 97,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 3500,
+          "item": "message 3 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 3600,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "message 1 arrives one byte per 100 ms and completes in time",
+      "reader": "responder"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "handshakeDeadline",
+      "failsAtMilliseconds": 5000,
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 0,
+          "item": "preamble"
+        },
+        {
+          "byteCount": 34,
+          "byteIntervalMilliseconds": 200,
+          "firstByteAtMilliseconds": 100,
+          "item": "message 1 frame"
+        },
+        {
+          "byteCount": 97,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 7000,
+          "item": "message 3 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 7100,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "message 1 arrives one byte per 200 ms and misses the frame deadline",
+      "reader": "responder"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "valid",
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 0,
+          "item": "preamble"
+        },
+        {
+          "byteCount": 34,
+          "byteIntervalMilliseconds": 151,
+          "firstByteAtMilliseconds": 0,
+          "item": "message 1 frame"
+        },
+        {
+          "byteCount": 97,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 5000,
+          "item": "message 3 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 5100,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "message 1 completes at 4,983 ms, 33 intervals of 151 ms",
+      "reader": "responder"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "handshakeDeadline",
+      "failsAtMilliseconds": 5000,
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 0,
+          "item": "preamble"
+        },
+        {
+          "byteCount": 34,
+          "byteIntervalMilliseconds": 152,
+          "firstByteAtMilliseconds": 0,
+          "item": "message 1 frame"
+        },
+        {
+          "byteCount": 97,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 5100,
+          "item": "message 3 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 5200,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "message 1 completes at 5,016 ms, 33 intervals of 152 ms",
+      "reader": "responder"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "handshakeDeadline",
+      "failsAtMilliseconds": 5000,
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 5001,
+          "item": "preamble"
+        }
+      ],
+      "kind": "deadline",
+      "name": "a silent peer never sends the preamble",
+      "reader": "responder"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "handshakeDeadline",
+      "failsAtMilliseconds": 10000,
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 4000,
+          "item": "preamble"
+        },
+        {
+          "byteCount": 34,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 8000,
+          "item": "message 1 frame"
+        },
+        {
+          "byteCount": 97,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 12000,
+          "item": "message 3 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 12100,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "every frame is in time and the phase passes 10 seconds before message 3 is complete",
+      "reader": "responder"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "valid",
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 3300,
+          "item": "preamble"
+        },
+        {
+          "byteCount": 34,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 6600,
+          "item": "message 1 frame"
+        },
+        {
+          "byteCount": 97,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 9000,
+          "item": "message 3 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 9900,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "every frame is in time and the deviceHello completes at 9,900 ms",
+      "reader": "responder"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "valid",
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 3000,
+          "item": "preamble"
+        },
+        {
+          "byteCount": 34,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 6000,
+          "item": "message 1 frame"
+        },
+        {
+          "byteCount": 97,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 9000,
+          "item": "message 3 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 9999,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "every frame is in time and the deviceHello completes at 9,999 ms",
+      "reader": "responder"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "handshakeDeadline",
+      "failsAtMilliseconds": 10000,
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 3000,
+          "item": "preamble"
+        },
+        {
+          "byteCount": 34,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 6000,
+          "item": "message 1 frame"
+        },
+        {
+          "byteCount": 97,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 9000,
+          "item": "message 3 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 10001,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "every handshake frame is in time and the deviceHello completes at 10,001 ms",
+      "reader": "responder"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "valid",
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 1000,
+          "item": "preamble"
+        },
+        {
+          "byteCount": 34,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 2000,
+          "item": "message 1 frame"
+        },
+        {
+          "byteCount": 97,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 3000,
+          "item": "message 3 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 9000,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "every handshake frame is in time and the deviceHello is 6 seconds after message 3, the frame deadline does not apply to it",
+      "reader": "responder"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "handshakeDeadline",
+      "failsAtMilliseconds": 5100,
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 0,
+          "item": "preamble"
+        },
+        {
+          "byteCount": 34,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 100,
+          "item": "message 1 frame"
+        },
+        {
+          "byteCount": 97,
+          "byteIntervalMilliseconds": 100,
+          "firstByteAtMilliseconds": 200,
+          "item": "message 3 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 10000,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "message 3 arrives one byte per 100 ms after message 1 and misses the frame deadline",
+      "reader": "responder"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "valid",
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 0,
+          "item": "preamble"
+        },
+        {
+          "byteCount": 34,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 100,
+          "item": "message 1 frame"
+        },
+        {
+          "byteCount": 97,
+          "byteIntervalMilliseconds": 40,
+          "firstByteAtMilliseconds": 200,
+          "item": "message 3 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 4100,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "message 3 arrives one byte per 40 ms and completes at 4,040 ms",
+      "reader": "responder"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "valid",
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 1000,
+          "item": "preamble answer"
+        },
+        {
+          "byteCount": 98,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 2000,
+          "item": "message 2 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 9900,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "initiator: the preamble answer and message 2 are in time and the responder's deviceHello completes at 9,900 ms",
+      "reader": "initiator"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "handshakeDeadline",
+      "failsAtMilliseconds": 5000,
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 5001,
+          "item": "preamble answer"
+        }
+      ],
+      "kind": "deadline",
+      "name": "initiator: a silent responder never sends the preamble answer",
+      "reader": "initiator"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "handshakeDeadline",
+      "failsAtMilliseconds": 5000,
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 800,
+          "firstByteAtMilliseconds": 0,
+          "item": "preamble answer"
+        }
+      ],
+      "kind": "deadline",
+      "name": "initiator: the preamble answer arrives one byte per 800 ms and completes at 5,600 ms",
+      "reader": "initiator"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "handshakeDeadline",
+      "failsAtMilliseconds": 5000,
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 0,
+          "item": "preamble answer"
+        },
+        {
+          "byteCount": 98,
+          "byteIntervalMilliseconds": 100,
+          "firstByteAtMilliseconds": 100,
+          "item": "message 2 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 10000,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "initiator: message 2 arrives one byte per 100 ms after the preamble answer and misses the frame deadline",
+      "reader": "initiator"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "valid",
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 0,
+          "item": "preamble answer"
+        },
+        {
+          "byteCount": 98,
+          "byteIntervalMilliseconds": 50,
+          "firstByteAtMilliseconds": 0,
+          "item": "message 2 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 5000,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "initiator: message 2 arrives one byte per 50 ms and completes at 4,850 ms",
+      "reader": "initiator"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "handshakeDeadline",
+      "failsAtMilliseconds": 10000,
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 3000,
+          "item": "preamble answer"
+        },
+        {
+          "byteCount": 98,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 6000,
+          "item": "message 2 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 10001,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "initiator: every frame is in time and the responder's deviceHello completes at 10,001 ms",
+      "reader": "initiator"
+    },
+    {
+      "clock": "test clock, 0 ms when the connection is accepted or established",
+      "expected": "valid",
+      "items": [
+        {
+          "byteCount": 8,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 500,
+          "item": "preamble answer"
+        },
+        {
+          "byteCount": 98,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 1000,
+          "item": "message 2 frame"
+        },
+        {
+          "byteCount": 60,
+          "byteIntervalMilliseconds": 0,
+          "firstByteAtMilliseconds": 9000,
+          "item": "deviceHello frame"
+        }
+      ],
+      "kind": "deadline",
+      "name": "initiator: the responder's deviceHello is 8 seconds after message 2, the frame deadline does not apply to it",
+      "reader": "initiator"
+    },
+    {
+      "deviceHelloJson": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"protocolVersion\":1,\"capabilities\":[\"transfer\",\"clipboard\",\"presence\",\"callEvents\"],\"maximumParallelStreams\":4}",
+      "expected": "valid",
+      "kind": "deviceHelloVersion",
+      "name": "deviceHello with protocolVersion 1 after a preamble that selected version 1",
+      "selectedVersion": 1
+    },
+    {
+      "deviceHelloJson": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"protocolVersion\":2,\"capabilities\":[\"transfer\",\"clipboard\",\"presence\",\"callEvents\"],\"maximumParallelStreams\":4}",
+      "expected": "protocolViolation",
+      "kind": "deviceHelloVersion",
+      "name": "deviceHello with protocolVersion 2 after a preamble that selected version 1",
+      "selectedVersion": 1
+    },
+    {
+      "deviceHelloJson": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"protocolVersion\":255,\"capabilities\":[\"transfer\",\"clipboard\",\"presence\",\"callEvents\"],\"maximumParallelStreams\":4}",
+      "expected": "protocolViolation",
+      "kind": "deviceHelloVersion",
+      "name": "deviceHello with protocolVersion 255 after a preamble that selected version 1",
+      "selectedVersion": 1
+    },
+    {
+      "expected": "handshakeDecryptionFailed",
+      "initiatorEphemeralPrivateKeyHex": "d24bfc98b7d902382629f7bd1e6b71afecb9ec8e6b22a40ccf23d8bc0191485b",
+      "initiatorStaticPrivateKeyHex": "a4ab5f8d8ce11e1fa2cd57904d298d427e713b57c3eddf5e490049a7d349d73c",
+      "kind": "tamperedMessage",
+      "name": "message 2 with its last byte flipped",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "initiator",
+      "receivedMessageHex": "48f97874703c23096e474871de445ff332e6db0aa971cc24aea2fbfcbbaad92224be9bce75177fc97e81a5879ffb95b4d36be63dc12664f35d8ab88e09936c3fd04e39d82ef849aed53534cb586e2debf2980de3fd8c9aacd4559fe17c30cb84",
+      "receivedMessageNumber": 2
+    },
+    {
+      "expected": "handshakeDecryptionFailed",
+      "initiatorEphemeralPrivateKeyHex": "d24bfc98b7d902382629f7bd1e6b71afecb9ec8e6b22a40ccf23d8bc0191485b",
+      "initiatorStaticPrivateKeyHex": "a4ab5f8d8ce11e1fa2cd57904d298d427e713b57c3eddf5e490049a7d349d73c",
+      "kind": "tamperedMessage",
+      "name": "message 2 with a flipped byte of the encrypted static key",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "initiator",
+      "receivedMessageHex": "48f97874703c23096e474871de445ff332e6db0aa971cc24aea2fbfcbbaad92224be9bce75177fc97f81a5879ffb95b4d36be63dc12664f35d8ab88e09936c3fd04e39d82ef849aed53534cb586e2debf2980de3fd8c9aacd4559fe17c30cb85",
+      "receivedMessageNumber": 2
+    },
+    {
+      "expected": "handshakeMessageLength",
+      "initiatorEphemeralPrivateKeyHex": "d24bfc98b7d902382629f7bd1e6b71afecb9ec8e6b22a40ccf23d8bc0191485b",
+      "initiatorStaticPrivateKeyHex": "a4ab5f8d8ce11e1fa2cd57904d298d427e713b57c3eddf5e490049a7d349d73c",
+      "kind": "tamperedMessage",
+      "name": "message 2 truncated to 95 bytes",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "initiator",
+      "receivedMessageHex": "48f97874703c23096e474871de445ff332e6db0aa971cc24aea2fbfcbbaad92224be9bce75177fc97e81a5879ffb95b4d36be63dc12664f35d8ab88e09936c3fd04e39d82ef849aed53534cb586e2debf2980de3fd8c9aacd4559fe17c30cb",
+      "receivedMessageNumber": 2
+    },
+    {
+      "expected": "handshakeMessageLength",
+      "initiatorEphemeralPrivateKeyHex": "d24bfc98b7d902382629f7bd1e6b71afecb9ec8e6b22a40ccf23d8bc0191485b",
+      "initiatorStaticPrivateKeyHex": "a4ab5f8d8ce11e1fa2cd57904d298d427e713b57c3eddf5e490049a7d349d73c",
+      "kind": "tamperedMessage",
+      "name": "message 2 extended to 97 bytes",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "initiator",
+      "receivedMessageHex": "48f97874703c23096e474871de445ff332e6db0aa971cc24aea2fbfcbbaad92224be9bce75177fc97e81a5879ffb95b4d36be63dc12664f35d8ab88e09936c3fd04e39d82ef849aed53534cb586e2debf2980de3fd8c9aacd4559fe17c30cb8500",
+      "receivedMessageNumber": 2
+    },
+    {
+      "expected": "handshakeMessageLength",
+      "initiatorEphemeralPrivateKeyHex": "d24bfc98b7d902382629f7bd1e6b71afecb9ec8e6b22a40ccf23d8bc0191485b",
+      "initiatorStaticPrivateKeyHex": "a4ab5f8d8ce11e1fa2cd57904d298d427e713b57c3eddf5e490049a7d349d73c",
+      "kind": "tamperedMessage",
+      "name": "message 1 delivered as message 2",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "initiator",
+      "receivedMessageHex": "e35252895a4f137f2e04ad37593eb4c8d75059f74cccd96af2a39712d1ea0f3d",
+      "receivedMessageNumber": 2
+    },
+    {
+      "expected": "handshakeDecryptionFailed",
+      "initiatorEphemeralPrivateKeyHex": "76ecbcbb1d5bb804077a7a6d34c3f6a9910ee66fb5c9ed2865716fb53220ccf3",
+      "initiatorStaticPrivateKeyHex": "8ffc676cb2e8b16baccc8b99ad2a302de7a9e57b46981de4620c6918f36e2686",
+      "kind": "tamperedMessage",
+      "name": "message 3 of 96 bytes delivered as message 2, reordered",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "initiator",
+      "receivedMessageHex": "8be91ce4d27e84ba6d47c391d3221a96bb0f0a8a268b4c4b524704365655ee001add8e902a408018644230a77730382c7731a11f4ac8e3d57a791caba9380a20bc2899e43620c0203d72142f9d0e4e752c8744605b1e0946dd78f48256a038fd",
+      "receivedMessageNumber": 2
+    },
+    {
+      "expected": "handshakeDecryptionFailed",
+      "initiatorEphemeralPrivateKeyHex": "d24bfc98b7d902382629f7bd1e6b71afecb9ec8e6b22a40ccf23d8bc0191485b",
+      "initiatorStaticPrivateKeyHex": "a4ab5f8d8ce11e1fa2cd57904d298d427e713b57c3eddf5e490049a7d349d73c",
+      "kind": "tamperedMessage",
+      "name": "message 2 written under a prologue that starts with WDT/1",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "initiator",
+      "receivedMessageHex": "48f97874703c23096e474871de445ff332e6db0aa971cc24aea2fbfcbbaad92224be9bce75177fc97e81a5879ffb95b4d36be63dc12664f35d8ab88e09936c3f3a13ae71c65e9bf535bc8aa8a3d1c21f57f2c353c6b174831342ebe8f5060142",
+      "receivedMessageNumber": 2
+    },
+    {
+      "expected": "handshakeDecryptionFailed",
+      "initiatorEphemeralPrivateKeyHex": "d24bfc98b7d902382629f7bd1e6b71afecb9ec8e6b22a40ccf23d8bc0191485b",
+      "initiatorStaticPrivateKeyHex": "a4ab5f8d8ce11e1fa2cd57904d298d427e713b57c3eddf5e490049a7d349d73c",
+      "kind": "tamperedMessage",
+      "name": "message 2 written under a responder preamble that selects version 2",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "initiator",
+      "receivedMessageHex": "48f97874703c23096e474871de445ff332e6db0aa971cc24aea2fbfcbbaad92224be9bce75177fc97e81a5879ffb95b4d36be63dc12664f35d8ab88e09936c3f9ad38f54b08205739632e0d74ce61594590046cfc60ba59244fb64027914f170",
+      "receivedMessageNumber": 2
+    },
+    {
+      "expected": "handshakeDecryptionFailed",
+      "kind": "tamperedMessage",
+      "name": "message 3 written under a prologue that starts with WDT/1",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "responder",
+      "receivedMessageHex": "da782fe5c86bbd2e219dd21df988cf120ede005fcc68ec375257ce8b463bbd81747ad80daaf6692f5a7d32bd0dccff4a78e74f8b47d07739ea78880d6565accec110429aeedc96e9b8d23c2724355e99d2e9411814b18b1fc915009c216ea0",
+      "receivedMessageNumber": 3,
+      "receivedMessageOneHex": "e35252895a4f137f2e04ad37593eb4c8d75059f74cccd96af2a39712d1ea0f3d",
+      "responderEphemeralPrivateKeyHex": "aaeb195cb2eb2ed0d3c79a9293954d21cba720668d55179293c04d53c7030df1",
+      "responderStaticPrivateKeyHex": "3a29803c927cea5a602986bd86804f320da4944c9fa1909ca770e8899461079b"
+    },
+    {
+      "expected": "handshakeDecryptionFailed",
+      "kind": "tamperedMessage",
+      "name": "message 3 written under a responder preamble that selects version 2",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "responder",
+      "receivedMessageHex": "da782fe5c86bbd2e219dd21df988cf120ede005fcc68ec375257ce8b463bbd81a5b179ea9750fc378f62ffdb90c2e73b78e74f8b47d07739ea78880d6565accec110429aeedc96e9b8d23c2724355edb7f58b1bca7d0af84c077fd35301247",
+      "receivedMessageNumber": 3,
+      "receivedMessageOneHex": "e35252895a4f137f2e04ad37593eb4c8d75059f74cccd96af2a39712d1ea0f3d",
+      "responderEphemeralPrivateKeyHex": "aaeb195cb2eb2ed0d3c79a9293954d21cba720668d55179293c04d53c7030df1",
+      "responderStaticPrivateKeyHex": "3a29803c927cea5a602986bd86804f320da4944c9fa1909ca770e8899461079b"
+    },
+    {
+      "expected": "handshakeDecryptionFailed",
+      "kind": "tamperedMessage",
+      "name": "message 3 with its last byte flipped",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "responder",
+      "receivedMessageHex": "da782fe5c86bbd2e219dd21df988cf120ede005fcc68ec375257ce8b463bbd81fca3e37fd1f4675ca3342f2f677e064578e74f8b47d07739ea78880d6565accec110429aeedc96e9b8d23c2724355eaf2132a7ba3678f7df66e90d06a9eec9",
+      "receivedMessageNumber": 3,
+      "receivedMessageOneHex": "e35252895a4f137f2e04ad37593eb4c8d75059f74cccd96af2a39712d1ea0f3d",
+      "responderEphemeralPrivateKeyHex": "aaeb195cb2eb2ed0d3c79a9293954d21cba720668d55179293c04d53c7030df1",
+      "responderStaticPrivateKeyHex": "3a29803c927cea5a602986bd86804f320da4944c9fa1909ca770e8899461079b"
+    },
+    {
+      "expected": "handshakeDecryptionFailed",
+      "kind": "tamperedMessage",
+      "name": "message 3 with a flipped byte of the encrypted static key",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "responder",
+      "receivedMessageHex": "da782fe5c86bbd2e219dd31df988cf120ede005fcc68ec375257ce8b463bbd81fca3e37fd1f4675ca3342f2f677e064578e74f8b47d07739ea78880d6565accec110429aeedc96e9b8d23c2724355eaf2132a7ba3678f7df66e90d06a9eec8",
+      "receivedMessageNumber": 3,
+      "receivedMessageOneHex": "e35252895a4f137f2e04ad37593eb4c8d75059f74cccd96af2a39712d1ea0f3d",
+      "responderEphemeralPrivateKeyHex": "aaeb195cb2eb2ed0d3c79a9293954d21cba720668d55179293c04d53c7030df1",
+      "responderStaticPrivateKeyHex": "3a29803c927cea5a602986bd86804f320da4944c9fa1909ca770e8899461079b"
+    },
+    {
+      "expected": "handshakeDecryptionFailed",
+      "kind": "tamperedMessage",
+      "name": "message 3 truncated by one byte, still within 65 to 320",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "responder",
+      "receivedMessageHex": "da782fe5c86bbd2e219dd21df988cf120ede005fcc68ec375257ce8b463bbd81fca3e37fd1f4675ca3342f2f677e064578e74f8b47d07739ea78880d6565accec110429aeedc96e9b8d23c2724355eaf2132a7ba3678f7df66e90d06a9ee",
+      "receivedMessageNumber": 3,
+      "receivedMessageOneHex": "e35252895a4f137f2e04ad37593eb4c8d75059f74cccd96af2a39712d1ea0f3d",
+      "responderEphemeralPrivateKeyHex": "aaeb195cb2eb2ed0d3c79a9293954d21cba720668d55179293c04d53c7030df1",
+      "responderStaticPrivateKeyHex": "3a29803c927cea5a602986bd86804f320da4944c9fa1909ca770e8899461079b"
+    },
+    {
+      "expected": "handshakeMessageLength",
+      "kind": "tamperedMessage",
+      "name": "message 3 truncated to 64 bytes",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "responder",
+      "receivedMessageHex": "da782fe5c86bbd2e219dd21df988cf120ede005fcc68ec375257ce8b463bbd81fca3e37fd1f4675ca3342f2f677e064578e74f8b47d07739ea78880d6565acce",
+      "receivedMessageNumber": 3,
+      "receivedMessageOneHex": "e35252895a4f137f2e04ad37593eb4c8d75059f74cccd96af2a39712d1ea0f3d",
+      "responderEphemeralPrivateKeyHex": "aaeb195cb2eb2ed0d3c79a9293954d21cba720668d55179293c04d53c7030df1",
+      "responderStaticPrivateKeyHex": "3a29803c927cea5a602986bd86804f320da4944c9fa1909ca770e8899461079b"
+    },
+    {
+      "expected": "handshakeDecryptionFailed",
+      "kind": "tamperedMessage",
+      "name": "message 3 extended by one byte",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "responder",
+      "receivedMessageHex": "da782fe5c86bbd2e219dd21df988cf120ede005fcc68ec375257ce8b463bbd81fca3e37fd1f4675ca3342f2f677e064578e74f8b47d07739ea78880d6565accec110429aeedc96e9b8d23c2724355eaf2132a7ba3678f7df66e90d06a9eec800",
+      "receivedMessageNumber": 3,
+      "receivedMessageOneHex": "e35252895a4f137f2e04ad37593eb4c8d75059f74cccd96af2a39712d1ea0f3d",
+      "responderEphemeralPrivateKeyHex": "aaeb195cb2eb2ed0d3c79a9293954d21cba720668d55179293c04d53c7030df1",
+      "responderStaticPrivateKeyHex": "3a29803c927cea5a602986bd86804f320da4944c9fa1909ca770e8899461079b"
+    },
+    {
+      "expected": "handshakeDecryptionFailed",
+      "kind": "tamperedMessage",
+      "name": "message 2 of 96 bytes delivered as message 3, reordered",
+      "prologueHex": "5744542f322070726f6c6f67756557445432010000005744543201000000",
+      "reader": "responder",
+      "receivedMessageHex": "48f97874703c23096e474871de445ff332e6db0aa971cc24aea2fbfcbbaad92224be9bce75177fc97e81a5879ffb95b4d36be63dc12664f35d8ab88e09936c3fd04e39d82ef849aed53534cb586e2debf2980de3fd8c9aacd4559fe17c30cb85",
+      "receivedMessageNumber": 3,
+      "receivedMessageOneHex": "e35252895a4f137f2e04ad37593eb4c8d75059f74cccd96af2a39712d1ea0f3d",
+      "responderEphemeralPrivateKeyHex": "aaeb195cb2eb2ed0d3c79a9293954d21cba720668d55179293c04d53c7030df1",
+      "responderStaticPrivateKeyHex": "3a29803c927cea5a602986bd86804f320da4944c9fa1909ca770e8899461079b"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2b",
+  "specification": "PROTOCOL.md 4.1, 4.2, 5 and section 11 item 15",
+  "vectorSet": "handshakeLimits"
+}

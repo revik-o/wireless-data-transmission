@@ -1,0 +1,112 @@
+{
+  "cases": [
+    {
+      "chunkCount": 1,
+      "entrySizeBytes": 0,
+      "lastChunkIndex": 0,
+      "lastChunkLength": 0,
+      "lastChunkOffset": 0,
+      "name": "zero bytes"
+    },
+    {
+      "chunkCount": 1,
+      "entrySizeBytes": 1,
+      "lastChunkIndex": 0,
+      "lastChunkLength": 1,
+      "lastChunkOffset": 0,
+      "name": "1 byte"
+    },
+    {
+      "chunkCount": 1,
+      "entrySizeBytes": 8388607,
+      "lastChunkIndex": 0,
+      "lastChunkLength": 8388607,
+      "lastChunkOffset": 0,
+      "name": "8,388,607 bytes"
+    },
+    {
+      "chunkCount": 1,
+      "entrySizeBytes": 8388608,
+      "lastChunkIndex": 0,
+      "lastChunkLength": 8388608,
+      "lastChunkOffset": 0,
+      "name": "8,388,608 bytes"
+    },
+    {
+      "chunkCount": 2,
+      "entrySizeBytes": 8388609,
+      "lastChunkIndex": 1,
+      "lastChunkLength": 1,
+      "lastChunkOffset": 8388608,
+      "name": "8,388,609 bytes"
+    },
+    {
+      "chunkCount": 2,
+      "entrySizeBytes": 16777216,
+      "lastChunkIndex": 1,
+      "lastChunkLength": 8388608,
+      "lastChunkOffset": 8388608,
+      "name": "2 chunks exactly"
+    },
+    {
+      "chunkCount": 512,
+      "entrySizeBytes": 4294967295,
+      "lastChunkIndex": 511,
+      "lastChunkLength": 8388607,
+      "lastChunkOffset": 4286578688,
+      "name": "2^32 - 1 bytes"
+    },
+    {
+      "chunkCount": 512,
+      "entrySizeBytes": 4294967296,
+      "lastChunkIndex": 511,
+      "lastChunkLength": 8388608,
+      "lastChunkOffset": 4286578688,
+      "name": "2^32 bytes, 512 chunks"
+    },
+    {
+      "chunkCount": 513,
+      "entrySizeBytes": 4294967297,
+      "lastChunkIndex": 512,
+      "lastChunkLength": 1,
+      "lastChunkOffset": 4294967296,
+      "name": "2^32 + 1 bytes, 513 chunks"
+    },
+    {
+      "chunkCount": 131072,
+      "entrySizeBytes": 1099511627776,
+      "lastChunkIndex": 131071,
+      "lastChunkLength": 8388608,
+      "lastChunkOffset": 1099503239168,
+      "name": "2^40 bytes"
+    },
+    {
+      "chunkCount": 1073741823,
+      "entrySizeBytes": 9007199246352384,
+      "lastChunkIndex": 1073741822,
+      "lastChunkLength": 8388608,
+      "lastChunkOffset": 9007199237963776,
+      "name": "2^53 - 2^23 bytes"
+    },
+    {
+      "chunkCount": 1073741824,
+      "entrySizeBytes": 9007199246352385,
+      "lastChunkIndex": 1073741823,
+      "lastChunkLength": 1,
+      "lastChunkOffset": 9007199246352384,
+      "name": "2^53 - 2^23 + 1 bytes"
+    },
+    {
+      "chunkCount": 1073741824,
+      "entrySizeBytes": 9007199254740991,
+      "lastChunkIndex": 1073741823,
+      "lastChunkLength": 8388607,
+      "lastChunkOffset": 9007199246352384,
+      "name": "2^53 - 1 bytes, the largest size"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2b",
+  "rule": "chunkCount = max(1, ceil(entrySizeBytes / 8388608)); a chunk index at or above chunkCount is outside the entry; chunkLength = min(8388608, entrySizeBytes - chunkIndex * 8388608), and 0 for a zero-byte file",
+  "vectorSet": "chunkGeometry"
+}

@@ -8,11 +8,15 @@ MAXIMUM_COMPONENT_BYTES = 255
 MAXIMUM_COMPONENTS = 128
 
 
+def exceeds_component_limit(component):
+    return len(component.encode("utf-8")) > MAXIMUM_COMPONENT_BYTES
+
+
 def check_relative_path(path):
     components = path.split("/")
     path_is_bad = path == "" or path.startswith("/") or "\x00" in path
     path_is_bad = path_is_bad or len(path.encode("utf-8")) > MAXIMUM_PATH_BYTES or len(components) > MAXIMUM_COMPONENTS
-    component_is_bad = any(part in ("", ".", "..") or not 1 <= len(part.encode("utf-8")) <= MAXIMUM_COMPONENT_BYTES for part in components)
+    component_is_bad = any(part in ("", ".", "..") or exceeds_component_limit(part) for part in components)
     return REJECTED if path_is_bad or component_is_bad else ACCEPTED
 
 
@@ -185,24 +189,40 @@ def collision_cases():
         ("posix: the suffix goes before the last extension", POSIX, [], [(0, "a.tar.gz", "file"), (1, "a.tar.gz", "file")], ["a.tar.gz", "a.tar (1).gz"]),
         ("posix: a leading dot is not an extension", POSIX, [], [(0, ".bashrc", "file"), (1, ".bashrc", "file")], [".bashrc", ".bashrc (1)"]),
         ("posix: a trailing dot is not an extension", POSIX, [], [(0, "name.", "file"), (1, "name.", "file")], ["name.", "name. (1)"]),
+        ("posix: an extension of 17 code points, the dot included, is no extension", POSIX, [], [(0, "notes.abcdefghijklmnop", "file"), (1, "notes.abcdefghijklmnop", "file")], ["notes.abcdefghijklmnop", "notes.abcdefghijklmnop (1)"]),
+        ("posix: an extension of 16 code points, the dot included, is an extension", POSIX, [], [(0, "notes.abcdefghijklmno", "file"), (1, "notes.abcdefghijklmno", "file")], ["notes.abcdefghijklmno", "notes (1).abcdefghijklmno"]),
+        ("posix: a received component of 256 bytes is rejected before the mapping, one of 255 bytes is not", POSIX, [], [(0, "a" * 255, "file"), (1, "b" * 256, "file")], ["a" * 255, None]),
+        ("windowsCompatible: a component of 128 two-byte characters, 256 bytes, is rejected although it has 128 UTF-16 code units", WINDOWS_COMPATIBLE, [], [(0, "\u00e9" * 128, "file"), (1, "\u00e9" * 127, "file")], [None, "\u00e9" * 127]),
+        ("posix: a directory of 256 bytes is rejected and so is the entry below it", POSIX, [], [(0, "d" * 256, "directory"), (1, "d" * 256 + "/f.txt", "file")], [None, None]),
         ("windowsCompatible: a directory has no extension", WINDOWS_COMPATIBLE, [], [(0, "v1.2", "directory"), (1, "V1.2", "directory")], ["v1.2", "V1.2 (1)"]),
         ("windowsCompatible: directories that collide after mapping", WINDOWS_COMPATIBLE, [], [(0, "a?", "directory"), (1, "a_", "directory")], ["a_", "a_ (1)"]),
     ]
+
+
+def saved_after_path_rules(profile, existing_names, entries, existing_links):
+    accepted = [entry for entry in entries if check_relative_path(entry[1]) == ACCEPTED]
+    saved = iter(saved_paths(profile, existing_names, accepted, existing_links))
+    return [next(saved) if check_relative_path(entry[1]) == ACCEPTED else None for entry in entries]
+
+
+def collision_record(name, profile, existing_names, entries, existing_links, expected, destination_limit=None):
+    manifest = [{"entryIndex": index, "relativePath": path, "entryKind": kind} for index, path, kind in entries]
+    return {
+        "name": name,
+        "profile": profile,
+        **({"destinationLimit": destination_limit} if destination_limit else {}),
+        "existingNames": existing_names,
+        "existingLinks": existing_links,
+        "entries": manifest,
+        "expectedSavedRelativePaths": expected,
+        "expectedErrorCodes": [REJECTED if path is None else None for path in expected],
+    }
 
 
 def collision_document():
     cases = []
     for name, profile, existing_names, entries, expected, *links in collision_cases():
         existing_links = links[0] if links else []
-        require_same(f"collisions: {name}", expected, saved_paths(profile, existing_names, entries, existing_links))
-        manifest = [{"entryIndex": index, "relativePath": path, "entryKind": kind} for index, path, kind in entries]
-        cases.append({
-            "name": name,
-            "profile": profile,
-            "existingNames": existing_names,
-            "existingLinks": existing_links,
-            "entries": manifest,
-            "expectedSavedRelativePaths": expected,
-            "expectedErrorCodes": [REJECTED if path is None else None for path in expected],
-        })
+        require_same(f"collisions: {name}", expected, saved_after_path_rules(profile, existing_names, entries, existing_links))
+        cases.append(collision_record(name, profile, existing_names, entries, existing_links, expected))
     return {"vectorSet": "nameCollisions", "cases": cases}
