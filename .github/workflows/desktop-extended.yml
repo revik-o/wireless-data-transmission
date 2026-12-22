@@ -8,6 +8,8 @@ on:
       - .github/workflows/desktop-extended.yml
       - tools/package-check/**
       - desktop/src-tauri/tauri.conf.json
+      - desktop/src-tauri/Cargo.toml
+      - desktop/src-tauri/capabilities/**
       - desktop/frontend/src/index.html
   pull_request:
     branches:
@@ -85,7 +87,7 @@ jobs:
         working-directory: desktop/frontend
         run: npm ci --ignore-scripts
 
-      - name: Test the package and policy checks
+      - name: Test the package, policy, capability and library checks
         working-directory: .
         run: python -B -m unittest discover -s tools/package-check/tests
 
@@ -115,6 +117,14 @@ jobs:
         working-directory: .
         run: python -B tools/package-check/package_check.py desktop/target/release/bundle/deb/*.deb desktop/target/release/bundle/rpm/*.rpm
 
+      - name: Check the libraries that the binary links
+        working-directory: .
+        run: python -B tools/package-check/linked_library_check.py desktop/target/release/wdt-desktop
+
+      - name: Check the capabilities of the release build
+        working-directory: .
+        run: python -B tools/package-check/capability_check.py --capabilities-directory desktop/src-tauri/capabilities --generated-capabilities desktop/src-tauri/gen/schemas/capabilities.json --configuration desktop/src-tauri/tauri.conf.json
+
       - name: Start the release build and verify its startup trace
         working-directory: .
         env:
@@ -125,7 +135,7 @@ jobs:
       - name: Keep the packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: linux-packages
+          name: linux-packages-unsigned
           path: |
             desktop/target/release/bundle/deb/*.deb
             desktop/target/release/bundle/rpm/*.rpm
@@ -183,9 +193,9 @@ jobs:
         working-directory: desktop/frontend
         run: npm ci --ignore-scripts
 
-      - name: Test the policy check
-        working-directory: .
-        run: python -B -m unittest discover -s tools/package-check/tests -p "test_derived_policy_check.py"
+      - name: Test the policy and capability checks
+        working-directory: tools/package-check
+        run: python -B -m unittest tests.test_derived_policy_check tests.test_capability_check
 
       - name: Build the frontend
         working-directory: desktop/frontend
@@ -209,6 +219,10 @@ jobs:
       - name: Build the NSIS installer and the MSI
         run: cargo tauri build --bundles nsis,msi
 
+      - name: Check the capabilities of the release build
+        working-directory: .
+        run: python -B tools/package-check/capability_check.py --capabilities-directory desktop/src-tauri/capabilities --generated-capabilities desktop/src-tauri/gen/schemas/capabilities.json --configuration desktop/src-tauri/tauri.conf.json
+
       - name: Start the release build and verify its startup trace
         working-directory: .
         run: python -B .github/scripts/verify_startup_trace.py --trace-path "$RUNNER_TEMP/startup-trace.jsonl" --timeout-seconds 120 -- desktop/target/release/wdt-desktop.exe
@@ -216,7 +230,7 @@ jobs:
       - name: Keep the installers
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: windows-installers
+          name: windows-installers-unsigned
           path: |
             desktop/target/release/bundle/nsis/*.exe
             desktop/target/release/bundle/msi/*.msi

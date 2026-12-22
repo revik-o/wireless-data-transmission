@@ -1,0 +1,42 @@
+name: Android SDK setup
+description: Installs the pinned Android command line tools, opts the Android CLI out of usage metrics, installs the SDK packages and exports ANDROID_HOME, ANDROID_SDK_ROOT and ANDROID_COMMAND_LINE_TOOLS_HOME.
+
+inputs:
+  additional-packages:
+    description: SDK package names, separated by spaces, that are installed in addition to the platform, build tools and platform tools that every WDT build needs.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install the command line tools and the SDK packages without usage metrics
+      shell: bash
+      env:
+        COMMAND_LINE_TOOLS_ARCHIVE: commandlinetools-linux-17093898_latest.zip
+        COMMAND_LINE_TOOLS_SHA1: 004febf4fc1c08a429c3a8bb9811ce5b48c69652
+        COMMAND_LINE_TOOLS_REVISION: "24.0"
+        ADDITIONAL_PACKAGES: ${{ inputs.additional-packages }}
+      run: |
+        set -euo pipefail
+        package_pattern='^[A-Za-z0-9;._-]+( [A-Za-z0-9;._-]+)*$'
+        if [ -n "$ADDITIONAL_PACKAGES" ] && ! [[ "$ADDITIONAL_PACKAGES" =~ $package_pattern ]]; then
+          echo "The input additional-packages must hold SDK package names separated by single spaces." >&2
+          exit 1
+        fi
+        sdk_root="$RUNNER_TEMP/android-sdk"
+        archive_path="$RUNNER_TEMP/command-line-tools.zip"
+        tools_home="$sdk_root/cmdline-tools/$COMMAND_LINE_TOOLS_REVISION"
+        read -r -a additional_packages <<< "$ADDITIONAL_PACKAGES"
+        printf -- '--no-metrics\n' > "$HOME/.androidrc"
+        curl --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --silent --show-error --location --output "$archive_path" "https://dl.google.com/android/repository/$COMMAND_LINE_TOOLS_ARCHIVE"
+        printf '%s  %s\n' "$COMMAND_LINE_TOOLS_SHA1" "$archive_path" | sha1sum --check -
+        mkdir -p "$sdk_root/cmdline-tools"
+        unzip -q "$archive_path" -d "$sdk_root/cmdline-tools"
+        mv "$sdk_root/cmdline-tools/cmdline-tools" "$tools_home"
+        "$tools_home/bin/android" --no-metrics --sdk="$sdk_root" sdk install "platforms;android-37.1" "build-tools;36.0.0" "platform-tools" "${additional_packages[@]}"
+        printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\nANDROID_COMMAND_LINE_TOOLS_HOME=%s\n' "$sdk_root" "$sdk_root" "$tools_home" >> "$GITHUB_ENV"
+
+    - name: Require that the Android CLI stays opted out of usage metrics
+      shell: bash
+      run: grep --quiet --fixed-strings '"hasOptedIn":false' "$HOME/.android/analytics.settings"

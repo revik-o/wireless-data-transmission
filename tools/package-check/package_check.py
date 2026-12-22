@@ -1,14 +1,16 @@
 import argparse
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-FORBIDDEN_PACKAGE_NAME_FRAGMENTS = ("appindicator", "dbusmenu")
+FORBIDDEN_PACKAGE_NAME_FRAGMENTS = ("appindicator", "dbusmenu", "ayatana")
 DEBIAN_DEPENDENCY_FIELDS = ("Depends", "Pre-Depends", "Recommends")
 RPM_DEPENDENCY_QUERIES = {"Requires": "--requires", "Recommends": "--recommends"}
 DEBIAN_SUFFIX = ".deb"
 RPM_SUFFIX = ".rpm"
+READER_LOCALE = "C"
 ENTRY_SEPARATOR = re.compile(r"[,\n|]")
 EXIT_CODE_SUCCESS = 0
 EXIT_CODE_FAILURE = 1
@@ -29,7 +31,7 @@ def find_forbidden_dependencies(dependency_text: str) -> list[str]:
 
 def run_reader(command: list[str]) -> str:
     try:
-        completed = subprocess.run(command, check=True, capture_output=True, text=True)
+        completed = subprocess.run(command, check=True, capture_output=True, text=True, env={**os.environ, "LC_ALL": READER_LOCALE})
     except (OSError, subprocess.CalledProcessError) as failure:
         raise PackageCheckError(f"{' '.join(command)} failed: {failure}") from failure
     return completed.stdout

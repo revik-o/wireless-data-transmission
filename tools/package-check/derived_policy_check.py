@@ -4,12 +4,13 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
+from release_policy import read_release_policy_section
+
 STYLE_NONCE_TOKEN = "__TAURI_STYLE_NONCE__"
-STYLE_DIRECTIVE = "style-src"
-UNSAFE_INLINE_FORBIDDEN_DIRECTIVES = ("style-src", "style-src-elem", "style-src-attr")
-UNSAFE_INLINE_SOURCE = "'unsafe-inline'"
 DERIVED_NONCE_SOURCE = "'nonce-<generated at every request>'"
 ASSET_MODIFICATION_SWITCH = "dangerousDisableAssetCspModification"
+CONTENT_SECURITY_POLICY_META_VALUE = "content-security-policy"
+EVENT_HANDLER_ATTRIBUTE_PREFIX = "on"
 EXIT_CODE_SUCCESS = 0
 EXIT_CODE_FAILURE = 1
 
@@ -24,9 +25,16 @@ class StyleElementCollector(HTMLParser):
         self.styled_tags_without_nonce: list[str] = []
         self.tags_with_style_attribute: list[str] = []
         self.nonce_attribute_count = 0
+        self.event_handler_attributes: list[str] = []
+        self.policy_meta_count = 0
 
     def handle_starttag(self, tag: str, attributes: list[tuple[str, str | None]]) -> None:
         attribute_map = dict(attributes)
+        for attribute_name in attribute_map:
+            if attribute_name.startswith(EVENT_HANDLER_ATTRIBUTE_PREFIX):
+                self.event_handler_attributes.append(f"{tag} {attribute_name}")
+        if tag == "meta" and (attribute_map.get("http-equiv") or "").strip().lower() == CONTENT_SECURITY_POLICY_META_VALUE:
+            self.policy_meta_count += 1
         if "style" in attribute_map:
             self.tags_with_style_attribute.append(tag)
         if tag == "style" or (tag == "link" and "stylesheet" in (attribute_map.get("rel") or "").lower().split()):
@@ -53,31 +61,70 @@ def read_directives(policy: str) -> dict[str, list[str]]:
     return directives
 
 
-def derived_style_sources(policy: str, index_text: str) -> list[str]:
-    style_sources = list(read_directives(policy).get(STYLE_DIRECTIVE, []))
+def read_release_policy() -> dict:
+    return read_release_policy_section("contentSecurityPolicy")
+
+
+def derived_style_sources(policy: str, index_text: str, release_policy: dict) -> list[str]:
+    style_sources = list(read_directives(policy).get(release_policy["requiredStyleDirective"], []))
     if STYLE_NONCE_TOKEN in index_text:
         style_sources.append(DERIVED_NONCE_SOURCE)
     return style_sources
 
 
-def judge_policy(policy: str, index_text: str, security: dict | None = None) -> list[str]:
+def allowed_sources_by_directive(release_policy: dict) -> dict[str, list[str]]:
+    allowed = {}
+    for directives_key, sources_key in (("strictDirectives", "strictSources"), ("imageDirectives", "imageSources"), ("styleDirectives", "styleSources")):
+        for directive in release_policy[directives_key]:
+            allowed[directive] = release_policy[sources_key]
+    for directive, sources in release_policy["requiredDirectives"].items():
+        allowed[directive] = sources
+    return allowed
+
+
+def judge_directives(directives: dict[str, list[str]], release_policy: dict) -> list[str]:
     failures = []
-    directives = read_directives(policy)
-    if STYLE_DIRECTIVE not in directives:
-        failures.append(f"the policy has no {STYLE_DIRECTIVE} directive")
-    for directive in UNSAFE_INLINE_FORBIDDEN_DIRECTIVES:
-        if UNSAFE_INLINE_SOURCE in directives.get(directive, []):
-            failures.append(f"{directive} contains {UNSAFE_INLINE_SOURCE}")
-    if (security or {}).get(ASSET_MODIFICATION_SWITCH) not in (None, False, []):
-        failures.append(f"{ASSET_MODIFICATION_SWITCH} is set, so Tauri would not add the nonce")
-    if DERIVED_NONCE_SOURCE not in derived_style_sources(policy, index_text):
-        failures.append(f"{STYLE_DIRECTIVE} has no nonce: index.html does not contain {STYLE_NONCE_TOKEN}")
+    allowed = allowed_sources_by_directive(release_policy)
+    for directive, sources in directives.items():
+        if directive not in allowed:
+            failures.append(f"the policy has the directive {directive}, which the release policy does not allow")
+            continue
+        for source in dict.fromkeys(sources):
+            if source not in allowed[directive]:
+                failures.append(f"{directive} contains the source {source}, which the release policy does not allow")
+    for directive, sources in release_policy["requiredDirectives"].items():
+        if directives.get(directive) != sources:
+            failures.append(f"the policy does not set {directive} {' '.join(sources)}")
+    for required in (release_policy["fallbackDirective"], release_policy["requiredStyleDirective"]):
+        if required not in directives:
+            failures.append(f"the policy has no {required} directive")
+    return failures
+
+
+def judge_index(index_text: str) -> list[str]:
+    failures = []
     collector = StyleElementCollector()
     collector.feed(index_text)
     for element in collector.styled_tags_without_nonce:
         failures.append(f"the style element {element} in index.html has no nonce of {STYLE_NONCE_TOKEN}")
     for tag in collector.tags_with_style_attribute:
-        failures.append(f"a {tag} element in index.html has a style attribute, which {STYLE_DIRECTIVE} blocks")
+        failures.append(f"a {tag} element in index.html has a style attribute, which style-src blocks")
+    for attribute in collector.event_handler_attributes:
+        failures.append(f"index.html has the event handler attribute {attribute}, which script-src blocks")
+    if collector.policy_meta_count:
+        failures.append("index.html has a content security policy meta element, which the release build must not carry")
+    return failures
+
+
+def judge_policy(policy: str, index_text: str, security: dict | None = None, release_policy: dict | None = None) -> list[str]:
+    release_policy = release_policy or read_release_policy()
+    directives = read_directives(policy)
+    failures = judge_directives(directives, release_policy)
+    if (security or {}).get(ASSET_MODIFICATION_SWITCH) not in (None, False, []):
+        failures.append(f"{ASSET_MODIFICATION_SWITCH} is set, so Tauri would not add the nonce")
+    if DERIVED_NONCE_SOURCE not in derived_style_sources(policy, index_text, release_policy):
+        failures.append(f"{release_policy['requiredStyleDirective']} has no nonce: index.html does not contain {STYLE_NONCE_TOKEN}")
+    failures.extend(judge_index(index_text))
     return failures
 
 
@@ -99,7 +146,7 @@ def main(arguments: list[str]) -> int:
     policy = security["csp"]
     failures = judge_policy(policy, index_text, security)
     if not failures:
-        print(f"derived policy check passed: {STYLE_DIRECTIVE} {' '.join(derived_style_sources(policy, index_text))}")
+        print(f"derived policy check passed: style-src {' '.join(derived_style_sources(policy, index_text, read_release_policy()))}")
         return EXIT_CODE_SUCCESS
     for failure in failures:
         print(f"derived policy check failed: {failure}", file=sys.stderr)

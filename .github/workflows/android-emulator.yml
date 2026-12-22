@@ -8,6 +8,7 @@ on:
       - v2.0.0-AI-agents
     paths:
       - .github/workflows/android-emulator.yml
+      - .github/actions/android-sdk-setup/**
   pull_request:
     branches:
       - main
@@ -15,6 +16,7 @@ on:
       - android/**
       - docs/protocol/vectors/**
       - .github/workflows/android-emulator.yml
+      - .github/actions/android-sdk-setup/**
   workflow_dispatch:
 
 permissions:
@@ -25,9 +27,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  COMMAND_LINE_TOOLS_ARCHIVE: commandlinetools-linux-17093898_latest.zip
-  COMMAND_LINE_TOOLS_SHA1: 004febf4fc1c08a429c3a8bb9811ce5b48c69652
-  COMMAND_LINE_TOOLS_REVISION: "24.0"
   EMULATOR_SERIAL: emulator-5554
   AVD_NAME: wdt-ci
 
@@ -63,23 +62,12 @@ jobs:
             21
 
       - name: Install the Android SDK, the emulator and the system image without usage metrics
-        env:
-          SYSTEM_IMAGE: ${{ matrix.systemImage }}
-        run: |
-          set -euo pipefail
-          sdk_root="$RUNNER_TEMP/android-sdk"
-          archive_path="$RUNNER_TEMP/command-line-tools.zip"
-          printf -- '--no-metrics\n' > "$HOME/.androidrc"
-          curl --fail --silent --show-error --location --output "$archive_path" "https://dl.google.com/android/repository/$COMMAND_LINE_TOOLS_ARCHIVE"
-          printf '%s  %s\n' "$COMMAND_LINE_TOOLS_SHA1" "$archive_path" | sha1sum --check -
-          mkdir -p "$sdk_root/cmdline-tools"
-          unzip -q "$archive_path" -d "$sdk_root/cmdline-tools"
-          mv "$sdk_root/cmdline-tools/cmdline-tools" "$sdk_root/cmdline-tools/$COMMAND_LINE_TOOLS_REVISION"
-          "$sdk_root/cmdline-tools/$COMMAND_LINE_TOOLS_REVISION/bin/android" --no-metrics --sdk="$sdk_root" sdk install "platforms;android-37.1" "build-tools;36.0.0" "platform-tools" "emulator" "$SYSTEM_IMAGE"
-          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\nANDROID_AVD_HOME=%s\n' "$sdk_root" "$sdk_root" "$RUNNER_TEMP/android-avd" >> "$GITHUB_ENV"
+        uses: ./.github/actions/android-sdk-setup
+        with:
+          additional-packages: emulator ${{ matrix.systemImage }}
 
-      - name: Require that the Android CLI stays opted out of usage metrics
-        run: grep --quiet --fixed-strings '"hasOptedIn":false' "$HOME/.android/analytics.settings"
+      - name: Keep the virtual devices in the runner temporary directory
+        run: printf 'ANDROID_AVD_HOME=%s\n' "$RUNNER_TEMP/android-avd" >> "$GITHUB_ENV"
 
       - name: Forbid Gradle from downloading JDKs
         run: |
@@ -118,7 +106,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/android-avd
-          key: virtual-device-${{ matrix.apiLevel }}-${{ hashFiles('.github/workflows/android-emulator.yml') }}
+          key: virtual-device-${{ matrix.apiLevel }}-${{ hashFiles('.github/workflows/android-emulator.yml', '.github/actions/android-sdk-setup/action.yml') }}
 
       - name: Create the virtual device
         if: steps.virtual-device-cache.outputs.cache-hit != 'true'
@@ -127,7 +115,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$ANDROID_AVD_HOME"
-          printf 'no\n' | "$ANDROID_HOME/cmdline-tools/$COMMAND_LINE_TOOLS_REVISION/bin/avdmanager" create avd --name "$AVD_NAME" --package "$SYSTEM_IMAGE" --device pixel --force
+          printf 'no\n' | "$ANDROID_COMMAND_LINE_TOOLS_HOME/bin/avdmanager" create avd --name "$AVD_NAME" --package "$SYSTEM_IMAGE" --device pixel --force
           configuration_path="$ANDROID_AVD_HOME/$AVD_NAME.avd/config.ini"
           sed -i -e 's/^hw\.ramSize=.*/hw.ramSize=2048/' -e 's/^disk\.dataPartition\.size=.*/disk.dataPartition.size=4G/' "$configuration_path"
           grep --fixed-strings --line-regexp 'hw.ramSize=2048' "$configuration_path"
