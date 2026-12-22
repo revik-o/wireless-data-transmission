@@ -1,0 +1,86 @@
+{
+  "cases": [
+    {
+      "code": "934508",
+      "displayWithHyphen": "934-508",
+      "displayWithSpace": "934 508",
+      "handshakeHashHex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "name": "all zero bytes",
+      "sasBytesHex": "3eb33f2cf5324058",
+      "sasNumber": 934508
+    },
+    {
+      "code": "971355",
+      "displayWithHyphen": "971-355",
+      "displayWithSpace": "971 355",
+      "handshakeHashHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "name": "bytes 00 to 1f",
+      "sasBytesHex": "ddaaffdb248511af",
+      "sasNumber": 971355
+    },
+    {
+      "code": "617517",
+      "displayWithHyphen": "617-517",
+      "displayWithSpace": "617 517",
+      "handshakeHashHex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "name": "all ff bytes",
+      "sasBytesHex": "f113f72db62bf47d",
+      "sasNumber": 617517
+    },
+    {
+      "code": "000005",
+      "displayWithHyphen": "000-005",
+      "displayWithSpace": "000 005",
+      "handshakeHashHex": "ff728e915e872932f3e46c33df353581c0ea3012e45ab45a39d2b599b0c9e86c",
+      "name": "a code below 10, five leading zeros",
+      "sasBytesHex": "78b30c450a18484d",
+      "sasNumber": 5
+    },
+    {
+      "code": "000592",
+      "displayWithHyphen": "000-592",
+      "displayWithSpace": "000 592",
+      "handshakeHashHex": "2d383c933dd296345bec2fa814ba0482c3ba5a066a534b250ad6c7ec1979125d",
+      "name": "a code below 1,000, three leading zeros",
+      "sasBytesHex": "efbadbd052945d56",
+      "sasNumber": 592
+    },
+    {
+      "code": "057128",
+      "displayWithHyphen": "057-128",
+      "displayWithSpace": "057 128",
+      "handshakeHashHex": "4a3f46ad5a5eec4b1a3d2fe205f07bc650833802379c8f99b93341bc4de2de8d",
+      "name": "a code below 100,000, one leading zero",
+      "sasBytesHex": "474a622855ca5df9",
+      "sasNumber": 57128
+    },
+    {
+      "code": "894618",
+      "displayWithHyphen": "894-618",
+      "displayWithSpace": "894 618",
+      "handshakeHashHex": "d338d95a0a1250e43099adb494b44f1f46dc9bd8bfb56ada532f4b90c9a3c114",
+      "name": "first four bytes above 2^31, an unsigned reading",
+      "sasBytesHex": "f1fd135a8d40d89e",
+      "sasNumber": 894618
+    },
+    {
+      "code": "999456",
+      "displayWithHyphen": "999-456",
+      "displayWithSpace": "999 456",
+      "handshakeHashHex": "68d7f7f06d6ac4323636b3b471eef3733cdc21d09edaecd46f4d10e74e1fc31d",
+      "name": "a code above 999,000",
+      "sasBytesHex": "ba52f7601ecb0da4",
+      "sasNumber": 999456
+    }
+  ],
+  "derivation": {
+    "hash": "SHA-256",
+    "info": "WDT SAS v1",
+    "length": 8,
+    "reading": "first 4 bytes, unsigned 32-bit big-endian, modulo 1,000,000, six digits with leading zeros",
+    "saltHex": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "vectorSet": "sasCodes"
+}

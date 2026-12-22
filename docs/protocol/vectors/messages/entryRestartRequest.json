@@ -1,0 +1,33 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"entryRestartRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"entryDigestMismatch\",\"restartCount\":0}",
+      "name": "count 0"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"entryRestartRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"entryDigestMismatch\",\"restartCount\":3}",
+      "name": "count 3"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"entryRestartRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"entryDigestMismatch\"}",
+      "name": "missing restartCount"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"entryRestartRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"entryDigestMismatch\",\"restartCount\":4}",
+      "name": "count 4"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"entryRestartRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"userRequested\",\"restartCount\":0}",
+      "name": "reason userRequested"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "entryRestartRequest.schema.json",
+  "vectorSet": "controlMessages"
+}

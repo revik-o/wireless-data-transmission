@@ -1,0 +1,121 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"protocolVersion\":1,\"capabilities\":[\"transfer\",\"clipboard\",\"presence\",\"callEvents\"],\"maximumParallelStreams\":4}",
+      "name": "full"
+    },
+    {
+      "decoded": {
+        "applicationVersion": "2.0.0",
+        "capabilities": [
+          "transfer"
+        ],
+        "deviceKind": "laptop",
+        "deviceName": "Vector Laptop",
+        "maximumParallelStreams": 4,
+        "operatingSystemVersion": "Debian 13",
+        "platform": "linux",
+        "protocolVersion": 1,
+        "type": "deviceHello"
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"protocolVersion\":1,\"capabilities\":[\"transfer\",\"holograms\"],\"maximumParallelStreams\":4}",
+      "name": "unknown capability, dropped"
+    },
+    {
+      "decoded": {
+        "applicationVersion": "2.0.0",
+        "capabilities": [
+          "transfer",
+          "clipboard"
+        ],
+        "deviceKind": "laptop",
+        "deviceName": "Vector Laptop",
+        "maximumParallelStreams": 4,
+        "operatingSystemVersion": "Debian 13",
+        "platform": "linux",
+        "protocolVersion": 1,
+        "type": "deviceHello"
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"protocolVersion\":1,\"capabilities\":[\"transfer\",\"transfer\",\"clipboard\"],\"maximumParallelStreams\":4}",
+      "name": "repeated capability, dropped"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0-rc.1+build.5\",\"protocolVersion\":1,\"capabilities\":[\"transfer\",\"clipboard\",\"presence\",\"callEvents\"],\"maximumParallelStreams\":4}",
+      "name": "applicationVersion 2.0.0-rc.1+build.5"
+    },
+    {
+      "decoded": {
+        "applicationVersion": "2.0.0",
+        "capabilities": [
+          "transfer",
+          "clipboard",
+          "presence",
+          "callEvents"
+        ],
+        "deviceKind": "laptop",
+        "deviceName": "Vector Laptop",
+        "maximumParallelStreams": 4,
+        "operatingSystemVersion": "Debian 13",
+        "platform": "linux",
+        "protocolVersion": 1,
+        "type": "deviceHello"
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"protocolVersion\":1,\"capabilities\":[\"transfer\",\"clipboard\",\"presence\",\"callEvents\"],\"maximumParallelStreams\":4,\"padding\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "name": "4,096 bytes"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"protocolVersion\":1,\"capabilities\":[\"transfer\",\"clipboard\",\"presence\",\"callEvents\"],\"maximumParallelStreams\":0}",
+      "name": "maximumParallelStreams 0"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"protocolVersion\":1,\"capabilities\":[\"transfer\",\"clipboard\",\"presence\",\"callEvents\"],\"maximumParallelStreams\":5}",
+      "name": "maximumParallelStreams 5"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"02.0.0\",\"protocolVersion\":1,\"capabilities\":[\"transfer\",\"clipboard\",\"presence\",\"callEvents\"],\"maximumParallelStreams\":4}",
+      "name": "applicationVersion 02.0.0"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"protocolVersion\":1,\"capabilities\":null,\"maximumParallelStreams\":4}",
+      "name": "null capabilities"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"protocolVersion\":1,\"capabilities\":[\"transfer\",\"clipboard\",\"presence\",\"callEvents\"],\"maximumParallelStreams\":4}",
+      "name": "missing platform"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"protocolVersion\":0,\"capabilities\":[\"transfer\",\"clipboard\",\"presence\",\"callEvents\"],\"maximumParallelStreams\":4}",
+      "name": "protocolVersion 0"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"deviceHello\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"protocolVersion\":1,\"capabilities\":[\"transfer\",\"clipboard\",\"presence\",\"callEvents\"],\"maximumParallelStreams\":4,\"padding\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "name": "4,097 bytes"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"deviceHello\",\"deviceName\":\"A\",\"deviceName\":\"B\"}",
+      "name": "a repeated member name"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"futureMessage\"}",
+      "name": "an unknown type as the first record"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "deviceHello.schema.json",
+  "vectorSet": "controlMessages"
+}

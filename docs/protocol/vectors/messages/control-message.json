@@ -1,0 +1,47 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "a known type"
+    },
+    {
+      "expected": "unsupportedMessageType",
+      "json": "{\"type\":\"futureMessage\",\"extra\":{\"a\":1},\"count\":3}",
+      "name": "an unknown type with extra members"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "type missing"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":5}",
+      "name": "type a number"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "[{\"type\":\"transferContinue\"}]",
+      "name": "the body a JSON array"
+    },
+    {
+      "decoded": {
+        "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+        "type": "transferContinue"
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":1}}}}}}}}",
+      "name": "nesting of 8 levels"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":1}}}}}}}}}",
+      "name": "nesting of 9 levels"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "control-message.schema.json",
+  "vectorSet": "controlMessages"
+}

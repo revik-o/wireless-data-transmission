@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferPause\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+      "name": "reason userRequested"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferPause\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"insufficientStorage\"}",
+      "name": "reason insufficientStorage"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferPause\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"storageUnavailable\"}",
+      "name": "reason storageUnavailable"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferPause\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"bored\"}",
+      "name": "unknown reason"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "transferPause.schema.json",
+  "vectorSet": "controlMessages"
+}

@@ -1,0 +1,91 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-8a0b-1c2d3e4f5a6b\"}",
+      "name": "UUID version 4 with variant digit 8",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "UUID version 4 with variant digit 9",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-aa0b-1c2d3e4f5a6b\"}",
+      "name": "UUID version 4 with variant digit a",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-ba0b-1c2d3e4f5a6b\"}",
+      "name": "UUID version 4 with variant digit b",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6F1C2A9E-5B7D-4E8F-9A0B-1C2D3E4F5A6B\"}",
+      "name": "uppercase UUID",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-1e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "UUID version 1",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-ca0b-1c2d3e4f5a6b\"}",
+      "name": "UUID with variant digit c",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":2,\"failedEntryCount\":0,\"receivedBytes\":0}",
+      "name": "integer 0",
+      "schema": "transferCompleted.schema.json"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":2,\"failedEntryCount\":0,\"receivedBytes\":9007199254740991}",
+      "name": "integer 2^53 - 1",
+      "schema": "transferCompleted.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":2,\"failedEntryCount\":0,\"receivedBytes\":9007199254740992}",
+      "name": "integer 2^53",
+      "schema": "transferCompleted.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":2,\"failedEntryCount\":0,\"receivedBytes\":-1}",
+      "name": "integer -1",
+      "schema": "transferCompleted.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":2,\"failedEntryCount\":0,\"receivedBytes\":1.0}",
+      "name": "integer 1.0",
+      "schema": "transferCompleted.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":2,\"failedEntryCount\":0,\"receivedBytes\":1e3}",
+      "name": "integer 1e3",
+      "schema": "transferCompleted.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"entryEndBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entries\":[{\"entryIndex\":0,\"sizeBytes\":2048,\"chunkCount\":1,\"entryDigest\":\"gfcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef\"}]}",
+      "name": "digest with a g",
+      "schema": "entryEndBatch.schema.json"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "vectorSet": "controlMessages"
+}

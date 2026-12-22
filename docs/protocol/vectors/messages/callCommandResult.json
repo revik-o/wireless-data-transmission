@@ -1,0 +1,38 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"callCommandResult\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"command\":\"answer\",\"outcome\":\"done\"}",
+      "name": "outcome done"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"callCommandResult\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"command\":\"answer\",\"outcome\":\"unsupported\"}",
+      "name": "outcome unsupported"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"callCommandResult\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"command\":\"answer\",\"outcome\":\"failed\"}",
+      "name": "outcome failed"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"callCommandResult\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"command\":\"answer\",\"outcome\":\"failed\",\"detail\":\"no active call\"}",
+      "name": "with detail"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"callCommandResult\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"command\":\"silenceRinger\",\"outcome\":\"done\"}",
+      "name": "command silenceRinger"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"callCommandResult\",\"callIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"command\":\"answer\",\"outcome\":\"maybe\"}",
+      "name": "unknown outcome"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "callCommandResult.schema.json",
+  "vectorSet": "controlMessages"
+}

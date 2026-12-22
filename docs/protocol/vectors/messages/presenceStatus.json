@@ -1,0 +1,43 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"presenceStatus\",\"visibility\":\"everyone\"}",
+      "name": "visibility everyone"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"presenceStatus\",\"visibility\":\"trustedOnly\"}",
+      "name": "visibility trustedOnly"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"presenceStatus\",\"visibility\":\"hidden\"}",
+      "name": "visibility hidden"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"presenceStatus\",\"visibility\":\"everyone\",\"batteryPercent\":0,\"charging\":false}",
+      "name": "battery 0"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"presenceStatus\",\"visibility\":\"everyone\",\"batteryPercent\":100,\"charging\":true}",
+      "name": "battery 100"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"presenceStatus\",\"visibility\":\"everyone\",\"batteryPercent\":101}",
+      "name": "battery 101"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"presenceStatus\",\"visibility\":\"invisible\"}",
+      "name": "unknown visibility"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "presenceStatus.schema.json",
+  "vectorSet": "controlMessages"
+}

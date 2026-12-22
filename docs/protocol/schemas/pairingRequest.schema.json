@@ -12,7 +12,7 @@
     },
     "pairingToken": {
       "type": "string",
-      "pattern": "^[A-Z2-7]{26}$"
+      "pattern": "^[A-Z2-7]{25}[AEIMQUY4]$"
     }
   }
 }

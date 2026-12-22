@@ -1,0 +1,196 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7}",
+      "name": "everyone with name"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"trustedOnly\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7}",
+      "name": "trustedOnly without name"
+    },
+    {
+      "decoded": {
+        "announcementSequence": 7,
+        "applicationVersion": "2.0.0",
+        "capabilities": [
+          "transfer"
+        ],
+        "deviceFingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "deviceKind": "laptop",
+        "deviceName": "Vector Laptop",
+        "networkMedium": "wifi",
+        "operatingSystemVersion": "Debian 13",
+        "platform": "linux",
+        "tcpPort": 47002,
+        "visibility": "everyone"
+      },
+      "expected": "valid",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"holograms\"],\"announcementSequence\":7}",
+      "name": "unknown capability, dropped"
+    },
+    {
+      "decoded": {
+        "announcementSequence": 7,
+        "applicationVersion": "2.0.0",
+        "capabilities": [
+          "clipboard",
+          "transfer"
+        ],
+        "deviceFingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "deviceKind": "laptop",
+        "deviceName": "Vector Laptop",
+        "networkMedium": "wifi",
+        "operatingSystemVersion": "Debian 13",
+        "platform": "linux",
+        "tcpPort": 47002,
+        "visibility": "everyone"
+      },
+      "expected": "valid",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"clipboard\",\"transfer\",\"clipboard\"],\"announcementSequence\":7}",
+      "name": "repeated capability, dropped"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7}",
+      "name": "name of 64 code points"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7,\"wifiBand\":\"5GHz\"}",
+      "name": "wifiBand 5GHz"
+    },
+    {
+      "decoded": {
+        "announcementSequence": 7,
+        "applicationVersion": "2.0.0",
+        "capabilities": [
+          "transfer",
+          "clipboard"
+        ],
+        "deviceFingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "deviceKind": "laptop",
+        "deviceName": "Vector Laptop",
+        "networkMedium": "wifi",
+        "operatingSystemVersion": "Debian 13",
+        "platform": "linux",
+        "tcpPort": 47002,
+        "visibility": "everyone"
+      },
+      "expected": "valid",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7,\"futureField\":[1,2]}",
+      "name": "unknown member, ignored"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":4294967295}",
+      "name": "announcementSequence 4294967295"
+    },
+    {
+      "decoded": {
+        "announcementSequence": 7,
+        "applicationVersion": "2.0.0",
+        "capabilities": [
+          "transfer",
+          "clipboard"
+        ],
+        "deviceFingerprint": "7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b",
+        "deviceKind": "laptop",
+        "deviceName": "Vector Laptop",
+        "networkMedium": "wifi",
+        "operatingSystemVersion": "Debian 13",
+        "platform": "linux",
+        "tcpPort": 47002,
+        "visibility": "everyone"
+      },
+      "expected": "valid",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7,\"padding\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "name": "a payload of exactly 1,200 bytes"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"deviceFingerprint\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7}",
+      "name": "fingerprint of 64 lowercase hex characters"
+    },
+    {
+      "expected": "dropped",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"trustedOnly\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7}",
+      "name": "trustedOnly with name"
+    },
+    {
+      "expected": "dropped",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7}",
+      "name": "everyone without name"
+    },
+    {
+      "expected": "dropped",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7}",
+      "name": "name of 65 code points"
+    },
+    {
+      "expected": "dropped",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":0,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7}",
+      "name": "tcpPort 0"
+    },
+    {
+      "expected": "dropped",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":65536,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7}",
+      "name": "tcpPort 65,536"
+    },
+    {
+      "expected": "dropped",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"capability0\",\"capability1\",\"capability2\",\"capability3\",\"capability4\",\"capability5\",\"capability6\",\"capability7\",\"capability8\",\"capability9\",\"capability10\",\"capability11\",\"capability12\",\"capability13\",\"capability14\",\"capability15\",\"capability16\",\"capability17\",\"capability18\",\"capability19\",\"capability20\",\"capability21\",\"capability22\",\"capability23\",\"capability24\",\"capability25\",\"capability26\",\"capability27\",\"capability28\",\"capability29\",\"capability30\",\"capability31\",\"capability32\"],\"announcementSequence\":7}",
+      "name": "33 capabilities"
+    },
+    {
+      "expected": "dropped",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"Transfer\"],\"announcementSequence\":7}",
+      "name": "capability Transfer"
+    },
+    {
+      "expected": "dropped",
+      "json": "{\"deviceFingerprint\":\"7C1C0C628ED61A161C08D51FD9C758BAA80DCA28B0C0A87811996C8F3301919B\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7}",
+      "name": "uppercase fingerprint"
+    },
+    {
+      "expected": "dropped",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7}",
+      "name": "fingerprint of 63 characters"
+    },
+    {
+      "expected": "dropped",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7,\"wifiBand\":\"3GHz\"}",
+      "name": "wifiBand 3GHz"
+    },
+    {
+      "expected": "dropped",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":4294967296}",
+      "name": "announcementSequence 4294967296"
+    },
+    {
+      "expected": "dropped",
+      "json": "{\"deviceFingerprint\":\"7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b\",\"deviceName\":\"Vector Laptop\",\"deviceKind\":\"laptop\",\"platform\":\"linux\",\"operatingSystemVersion\":\"Debian 13\",\"applicationVersion\":\"2.0.0\",\"tcpPort\":47002,\"visibility\":\"everyone\",\"networkMedium\":\"wifi\",\"capabilities\":[\"transfer\",\"clipboard\"],\"announcementSequence\":7,\"padding\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "name": "a payload of 1,201 bytes"
+    },
+    {
+      "expected": "dropped",
+      "json": "{",
+      "name": "a payload of 1 byte"
+    },
+    {
+      "expected": "dropped",
+      "json": "[]",
+      "name": "a payload that is a JSON array"
+    },
+    {
+      "expected": "dropped",
+      "json": "{\"deviceFingerprint\":\"a\",\"deviceFingerprint\":\"b\"}",
+      "name": "a repeated member name"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "discovery-payload.schema.json",
+  "vectorSet": "discoveryPayloads"
+}

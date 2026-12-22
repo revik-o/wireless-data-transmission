@@ -1,0 +1,42 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"phoneAlertState\",\"callEventsShared\":true,\"messageEventsShared\":true,\"callCommandsAllowed\":[]}",
+      "name": "empty commands"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"phoneAlertState\",\"callEventsShared\":true,\"messageEventsShared\":true,\"callCommandsAllowed\":[\"answer\",\"decline\",\"replyWithMessage\"]}",
+      "name": "all three commands"
+    },
+    {
+      "decoded": {
+        "callCommandsAllowed": [
+          "answer",
+          "decline"
+        ],
+        "callEventsShared": true,
+        "messageEventsShared": true,
+        "type": "phoneAlertState"
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"phoneAlertState\",\"callEventsShared\":true,\"messageEventsShared\":true,\"callCommandsAllowed\":[\"answer\",\"decline\"],\"futureField\":{\"a\":1}}",
+      "name": "unknown extra field, ignored"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"phoneAlertState\",\"callEventsShared\":true,\"messageEventsShared\":true,\"callCommandsAllowed\":[\"answer\",\"answer\"]}",
+      "name": "repeated command"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"phoneAlertState\",\"callEventsShared\":true,\"messageEventsShared\":true,\"callCommandsAllowed\":[\"replyToMessage\"]}",
+      "name": "unknown command replyToMessage"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "phoneAlertState.schema.json",
+  "vectorSet": "controlMessages"
+}

@@ -1,0 +1,259 @@
+{
+  "cases": [
+    {
+      "component": "invoice\u202efdp.exe",
+      "expected": "invoice_fdp.exe",
+      "name": "posix: a bidirectional override",
+      "profile": "posix"
+    },
+    {
+      "component": "x\u200ey\u200fz\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069",
+      "expected": "x_y_z_________",
+      "name": "posix: every bidirectional and invisible format character",
+      "profile": "posix"
+    },
+    {
+      "component": "a\u0001b\tc\u001fd\u007fe",
+      "expected": "a_b_c_d_e",
+      "name": "posix: control characters",
+      "profile": "posix"
+    },
+    {
+      "component": "r\u00e9sum\u00e9 \u2603.pdf",
+      "expected": "r\u00e9sum\u00e9 \u2603.pdf",
+      "name": "posix: an ordinary Unicode name",
+      "profile": "posix"
+    },
+    {
+      "component": "CON",
+      "expected": "CON",
+      "name": "posix: CON is not reserved",
+      "profile": "posix"
+    },
+    {
+      "component": "a<b>c:d\"e\\f|g?h*i",
+      "expected": "a<b>c:d\"e\\f|g?h*i",
+      "name": "posix: forbidden characters stay",
+      "profile": "posix"
+    },
+    {
+      "component": "name.",
+      "expected": "name.",
+      "name": "posix: a trailing dot stays",
+      "profile": "posix"
+    },
+    {
+      "component": "name ",
+      "expected": "name ",
+      "name": "posix: a trailing space stays",
+      "profile": "posix"
+    },
+    {
+      "component": "invoice\u202efdp.exe",
+      "expected": "invoice_fdp.exe",
+      "name": "windowsCompatible: a bidirectional override",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "x\u200ey\u200fz\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069",
+      "expected": "x_y_z_________",
+      "name": "windowsCompatible: every bidirectional and invisible format character",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "a\u0001b\tc\u001fd\u007fe",
+      "expected": "a_b_c_d_e",
+      "name": "windowsCompatible: control characters",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "r\u00e9sum\u00e9 \u2603.pdf",
+      "expected": "r\u00e9sum\u00e9 \u2603.pdf",
+      "name": "windowsCompatible: an ordinary Unicode name",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "a<b>c:d\"e\\f|g?h*i",
+      "expected": "a_b_c_d_e_f_g_h_i",
+      "name": "windowsCompatible: forbidden characters",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "name.",
+      "expected": "name_",
+      "name": "windowsCompatible: a trailing dot",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "name...",
+      "expected": "name___",
+      "name": "windowsCompatible: three trailing dots",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "name ",
+      "expected": "name_",
+      "name": "windowsCompatible: a trailing space",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "name. ",
+      "expected": "name__",
+      "name": "windowsCompatible: a trailing dot and space",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "CON",
+      "expected": "CON_",
+      "name": "windowsCompatible: CON",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "con",
+      "expected": "con_",
+      "name": "windowsCompatible: con in lowercase",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "CON.txt",
+      "expected": "CON_.txt",
+      "name": "windowsCompatible: CON.txt",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "PRN",
+      "expected": "PRN_",
+      "name": "windowsCompatible: PRN",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "aux.tar.gz",
+      "expected": "aux_.tar.gz",
+      "name": "windowsCompatible: AUX with a double extension",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "NUL",
+      "expected": "NUL_",
+      "name": "windowsCompatible: NUL",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "CONIN$",
+      "expected": "CONIN$_",
+      "name": "windowsCompatible: CONIN$",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "conout$.log",
+      "expected": "conout$_.log",
+      "name": "windowsCompatible: conout$.log",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "COM1",
+      "expected": "COM1_",
+      "name": "windowsCompatible: COM1",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "com9.txt",
+      "expected": "com9_.txt",
+      "name": "windowsCompatible: com9.txt",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "LPT1",
+      "expected": "LPT1_",
+      "name": "windowsCompatible: LPT1",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "COM\u00b9",
+      "expected": "COM\u00b9_",
+      "name": "windowsCompatible: COM with superscript one",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "COM\u00b2",
+      "expected": "COM\u00b2_",
+      "name": "windowsCompatible: COM with superscript two",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "lpt\u00b3.txt",
+      "expected": "lpt\u00b3_.txt",
+      "name": "windowsCompatible: lpt with superscript three and an extension",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "CON .txt",
+      "expected": "CON_ .txt",
+      "name": "windowsCompatible: a reserved stem followed by a space",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "nul.",
+      "expected": "nul_",
+      "name": "windowsCompatible: a reserved name with a trailing dot, the trailing rule runs first",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "CON.",
+      "expected": "CON_",
+      "name": "windowsCompatible: a reserved stem with a trailing dot",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "COM10",
+      "expected": "COM10",
+      "name": "windowsCompatible: COM10 is not reserved",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "COM0",
+      "expected": "COM0",
+      "name": "windowsCompatible: COM0 is not reserved",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "CONSOLE",
+      "expected": "CONSOLE",
+      "name": "windowsCompatible: CONSOLE is not reserved",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "ICON.txt",
+      "expected": "ICON.txt",
+      "name": "windowsCompatible: a reserved name inside a longer name",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "CON\u0131N$",
+      "expected": "CON\u0131N$",
+      "name": "windowsCompatible: a reserved name with a dotless i is not reserved",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "CON\u0130N$",
+      "expected": "CON\u0130N$",
+      "name": "windowsCompatible: a reserved name with a dotted capital I is not reserved",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "con\u0131n$",
+      "expected": "con\u0131n$",
+      "name": "windowsCompatible: con\u0131n$ as the specification spells it is not reserved",
+      "profile": "windowsCompatible"
+    },
+    {
+      "component": "cOnIn$",
+      "expected": "cOnIn$_",
+      "name": "windowsCompatible: a reserved name in mixed ASCII case",
+      "profile": "windowsCompatible"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "vectorSet": "nameMapping"
+}

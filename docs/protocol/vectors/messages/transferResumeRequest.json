@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "valid"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferResumeRequest\",\"transferIdentifier\":\"6f1c2a9e-5b7d-1e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "UUID version 1"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "transferResumeRequest.schema.json",
+  "vectorSet": "controlMessages"
+}

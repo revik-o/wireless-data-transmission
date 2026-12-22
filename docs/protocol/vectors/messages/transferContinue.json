@@ -1,0 +1,23 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "valid"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6F1C2A9E-5B7D-4E8F-9A0B-1C2D3E4F5A6B\"}",
+      "name": "uppercase transferIdentifier"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\"}",
+      "name": "missing transferIdentifier"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "transferContinue.schema.json",
+  "vectorSet": "controlMessages"
+}

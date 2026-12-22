@@ -1,0 +1,38 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"entryRestart\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"sourceChanged\",\"restartCount\":1,\"sizeBytes\":4096,\"modifiedAtEpochMilliseconds\":1766400000000}",
+      "name": "sourceChanged count 1"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"entryRestart\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"entryDigestMismatch\",\"restartCount\":3,\"sizeBytes\":4096,\"modifiedAtEpochMilliseconds\":1766400000000}",
+      "name": "entryDigestMismatch count 3"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"entryRestart\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"sourceChanged\",\"restartCount\":0,\"sizeBytes\":4096,\"modifiedAtEpochMilliseconds\":1766400000000}",
+      "name": "count 0"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"entryRestart\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"sourceChanged\",\"restartCount\":4,\"sizeBytes\":4096,\"modifiedAtEpochMilliseconds\":1766400000000}",
+      "name": "count 4"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"entryRestart\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"partialDataLost\",\"restartCount\":1,\"sizeBytes\":4096,\"modifiedAtEpochMilliseconds\":1766400000000}",
+      "name": "reason partialDataLost"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"entryRestart\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"sourceChanged\",\"restartCount\":1,\"modifiedAtEpochMilliseconds\":1766400000000}",
+      "name": "missing sizeBytes"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "entryRestart.schema.json",
+  "vectorSet": "controlMessages"
+}

@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":2,\"failedEntryCount\":0,\"receivedBytes\":6144}",
+      "name": "valid"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":0,\"failedEntryCount\":2,\"receivedBytes\":0}",
+      "name": "zero verified entries"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":2.5,\"failedEntryCount\":0,\"receivedBytes\":6144}",
+      "name": "verifiedEntryCount 2.5"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":2,\"failedEntryCount\":0}",
+      "name": "missing receivedBytes"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "transferCompleted.schema.json",
+  "vectorSet": "controlMessages"
+}

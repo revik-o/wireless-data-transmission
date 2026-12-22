@@ -1,0 +1,86 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"control\"}",
+      "name": "control"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"presence\"}",
+      "name": "presence"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"transferData\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"streamIndex\":1}",
+      "name": "transferData with stream 1"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"transferData\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"streamIndex\":3}",
+      "name": "transferData with stream 3"
+    },
+    {
+      "decoded": {
+        "connectionPurpose": "control"
+      },
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"control\",\"padding\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "name": "a payload of exactly 256 bytes"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"transferData\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "transferData without streamIndex"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"transferData\",\"streamIndex\":1}",
+      "name": "transferData without transferIdentifier"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"transferData\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"streamIndex\":0}",
+      "name": "transferData with streamIndex 0"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"transferData\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"streamIndex\":4}",
+      "name": "transferData with streamIndex 4"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"control\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "control with transferIdentifier"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"presence\",\"streamIndex\":1}",
+      "name": "presence with streamIndex"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"broadcast\"}",
+      "name": "unknown purpose"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"control\",\"connectionPurpose\":\"control\"}",
+      "name": "a repeated member"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "[\"control\"]",
+      "name": "a payload that is a JSON array"
+    },
+    {
+      "expected": "handshakeMessageLength",
+      "json": "{\"connectionPurpose\":\"control\",\"padding\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "name": "a payload of 257 bytes, which makes message 3 321 bytes"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "connection-intent.schema.json",
+  "vectorSet": "connectionIntent"
+}

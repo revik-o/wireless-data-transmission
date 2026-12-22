@@ -1,0 +1,809 @@
+{
+  "cases": [
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "a.txt"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "a.txt"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "a.txt",
+        "a (1).txt"
+      ],
+      "name": "posix: the same file name twice",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "a.txt"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "a.txt"
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "relativePath": "a.txt"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "a.txt",
+        "a (1).txt",
+        "a (2).txt"
+      ],
+      "name": "posix: the same file name three times",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "Report.txt"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "report.txt"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "Report.txt",
+        "report.txt"
+      ],
+      "name": "posix: names that differ by case stay apart",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "Report.txt"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "report.TXT"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "Report.txt",
+        "report (1).TXT"
+      ],
+      "name": "windowsCompatible: names that differ by case collide",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "a:b"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "a_b"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "a_b",
+        "a_b (1)"
+      ],
+      "name": "windowsCompatible: names that collide after mapping",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "\u00df.txt"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "ss.txt"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "\u00df.txt",
+        "ss.txt"
+      ],
+      "name": "windowsCompatible: the sharp s and ss are different names",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "\u03a3.txt"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "\u03c2.txt"
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "relativePath": "\u03c3.txt"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "\u03a3.txt",
+        "\u03c2 (1).txt",
+        "\u03c3 (2).txt"
+      ],
+      "name": "windowsCompatible: a status C fold, capital and final sigma",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "\u0131.txt"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "I.txt"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "\u0131.txt",
+        "I.txt"
+      ],
+      "name": "windowsCompatible: dotless i and capital I do not collide",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "stra\u00dfe"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "STRASSE"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "stra\u00dfe",
+        "STRASSE"
+      ],
+      "name": "windowsCompatible: stra\u00dfe and STRASSE do not collide",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "\u01c5"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "\u01c6"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "\u01c5",
+        "\u01c6 (1)"
+      ],
+      "name": "windowsCompatible: a titlecase digraph and its lowercase collide",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "\u212a"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "k"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "\u212a",
+        "k (1)"
+      ],
+      "name": "windowsCompatible: the Kelvin sign and k collide",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "\u00df"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "\u1e9e"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "\u00df",
+        "\u1e9e (1)"
+      ],
+      "name": "windowsCompatible: a status S fold, capital sharp s and sharp s",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "\u03a3"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "\u03c3"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "\u03a3",
+        "\u03c3"
+      ],
+      "name": "posix: Unicode case variants stay apart",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "report.txt"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [
+        "report.txt"
+      ],
+      "expectedErrorCodes": [
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "report (1).txt"
+      ],
+      "name": "an existing file is never replaced",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "report.txt"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [
+        "report.txt",
+        "report (1).txt"
+      ],
+      "expectedErrorCodes": [
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "report (2).txt"
+      ],
+      "name": "an existing file and its first copy",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "report.txt"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [
+        "REPORT.TXT"
+      ],
+      "expectedErrorCodes": [
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "report (1).txt"
+      ],
+      "name": "windowsCompatible: an existing file that differs by case",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "report.txt"
+        }
+      ],
+      "existingLinks": [
+        "report.txt"
+      ],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        "pathRejected"
+      ],
+      "expectedSavedRelativePaths": [
+        null
+      ],
+      "name": "a link as the mapped name is rejected",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "report.txt"
+        }
+      ],
+      "existingLinks": [
+        "report (1).txt"
+      ],
+      "existingNames": [
+        "report.txt"
+      ],
+      "expectedErrorCodes": [
+        "pathRejected"
+      ],
+      "expectedSavedRelativePaths": [
+        null
+      ],
+      "name": "a link as the first suffixed name is rejected",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "report.txt"
+        }
+      ],
+      "existingLinks": [
+        "report (2).txt"
+      ],
+      "existingNames": [
+        "report.txt",
+        "report (1).txt"
+      ],
+      "expectedErrorCodes": [
+        "pathRejected"
+      ],
+      "expectedSavedRelativePaths": [
+        null
+      ],
+      "name": "a link as the second suffixed name is rejected",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "Report.txt"
+        }
+      ],
+      "existingLinks": [
+        "REPORT.TXT"
+      ],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        "pathRejected"
+      ],
+      "expectedSavedRelativePaths": [
+        null
+      ],
+      "name": "a link that differs by case is rejected on windowsCompatible",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "Report.txt"
+        }
+      ],
+      "existingLinks": [
+        "REPORT.TXT"
+      ],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "Report.txt"
+      ],
+      "name": "a link that differs by case is not the name on posix",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "directory",
+          "relativePath": "Photos"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "Photos/a.txt"
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "directory",
+          "relativePath": "photos"
+        },
+        {
+          "entryIndex": 3,
+          "entryKind": "file",
+          "relativePath": "photos/b.txt"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "Photos",
+        "Photos/a.txt",
+        "photos (1)",
+        "photos (1)/b.txt"
+      ],
+      "name": "windowsCompatible: directories that differ by case are not merged",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "directory",
+          "relativePath": "Photos"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "Photos/a.txt"
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "directory",
+          "relativePath": "photos"
+        },
+        {
+          "entryIndex": 3,
+          "entryKind": "file",
+          "relativePath": "photos/b.txt"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "Photos",
+        "Photos/a.txt",
+        "photos",
+        "photos/b.txt"
+      ],
+      "name": "posix: directories that differ by case stay apart",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "directory",
+          "relativePath": "Photos"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "relativePath": "photos"
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "directory",
+          "relativePath": "PHOTOS"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "Photos",
+        "photos (1)",
+        "PHOTOS (2)"
+      ],
+      "name": "windowsCompatible: three directories that differ by case",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "Photos/a.txt"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "Photos/b.txt"
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "relativePath": "photos/a.txt"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "Photos/a.txt",
+        "Photos/b.txt",
+        "photos (1)/a.txt"
+      ],
+      "name": "windowsCompatible: files that share a directory and a renamed directory",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "a.tar.gz"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "a.tar.gz"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "a.tar.gz",
+        "a.tar (1).gz"
+      ],
+      "name": "posix: the suffix goes before the last extension",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": ".bashrc"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": ".bashrc"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        ".bashrc",
+        ".bashrc (1)"
+      ],
+      "name": "posix: a leading dot is not an extension",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "relativePath": "name."
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "file",
+          "relativePath": "name."
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "name.",
+        "name. (1)"
+      ],
+      "name": "posix: a trailing dot is not an extension",
+      "profile": "posix"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "directory",
+          "relativePath": "v1.2"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "relativePath": "V1.2"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "v1.2",
+        "V1.2 (1)"
+      ],
+      "name": "windowsCompatible: a directory has no extension",
+      "profile": "windowsCompatible"
+    },
+    {
+      "entries": [
+        {
+          "entryIndex": 0,
+          "entryKind": "directory",
+          "relativePath": "a?"
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "relativePath": "a_"
+        }
+      ],
+      "existingLinks": [],
+      "existingNames": [],
+      "expectedErrorCodes": [
+        null,
+        null
+      ],
+      "expectedSavedRelativePaths": [
+        "a_",
+        "a_ (1)"
+      ],
+      "name": "windowsCompatible: directories that collide after mapping",
+      "profile": "windowsCompatible"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "vectorSet": "nameCollisions"
+}

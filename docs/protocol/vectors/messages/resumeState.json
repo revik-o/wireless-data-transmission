@@ -1,0 +1,78 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "single page"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":3000,\"completedEntryIndexRanges\":[[0,9]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":10,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,2]]}],\"resumeStateComplete\":false}",
+      "name": "page 1 of 3"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":3000,\"completedEntryIndexRanges\":[],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":11,\"restartCount\":1,\"verifiedChunkIndexRanges\":[[0,600]]}],\"resumeStateComplete\":false}",
+      "name": "page 2 of 3"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":3000,\"completedEntryIndexRanges\":[],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":12,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[512,513]]}],\"resumeStateComplete\":true}",
+      "name": "page 3 of 3, the only page with resumeStateComplete"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":2,\"verifiedChunkIndexRanges\":[]}],\"resumeStateComplete\":true}",
+      "name": "partial entry with restart count and no ranges"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,7]]}],\"resumeStateComplete\":true}",
+      "name": "unpublished entry with all chunks verified"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}]}",
+      "name": "missing resumeStateComplete"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "missing manifestEntryCount"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,5],[3,8]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "overlapping entry ranges"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1],[2,3]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "touching entry ranges"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,3]],\"failedEntryIndexRanges\":[[3,4]],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "a completed range and a failed range that overlap"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":1,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "a partial entry inside a completed range"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,5],[3,8]]}],\"resumeStateComplete\":true}",
+      "name": "overlapping chunk ranges of a partial entry"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":4,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "restart count 4"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "resumeState.schema.json",
+  "vectorSet": "controlMessages"
+}

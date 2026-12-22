@@ -1,0 +1,261 @@
+{
+  "cases": [
+    {
+      "context": {
+        "receiverDeviceHello": {
+          "applicationVersion": "2.0.0",
+          "capabilities": [
+            "transfer",
+            "clipboard",
+            "presence",
+            "callEvents"
+          ],
+          "deviceKind": "laptop",
+          "deviceName": "Vector Laptop",
+          "maximumParallelStreams": 4,
+          "operatingSystemVersion": "Debian 13",
+          "platform": "linux",
+          "protocolVersion": 1,
+          "type": "deviceHello"
+        }
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"accepted\",\"trustSender\":false,\"maximumParallelStreams\":1}",
+      "name": "accepted with 1 stream"
+    },
+    {
+      "context": {
+        "receiverDeviceHello": {
+          "applicationVersion": "2.0.0",
+          "capabilities": [
+            "transfer",
+            "clipboard",
+            "presence",
+            "callEvents"
+          ],
+          "deviceKind": "laptop",
+          "deviceName": "Vector Laptop",
+          "maximumParallelStreams": 4,
+          "operatingSystemVersion": "Debian 13",
+          "platform": "linux",
+          "protocolVersion": 1,
+          "type": "deviceHello"
+        }
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"accepted\",\"trustSender\":true,\"maximumParallelStreams\":4}",
+      "name": "accepted with trustSender and 4 streams"
+    },
+    {
+      "context": {
+        "receiverDeviceHello": {
+          "applicationVersion": "2.0.0",
+          "capabilities": [
+            "transfer",
+            "clipboard",
+            "presence",
+            "callEvents"
+          ],
+          "deviceKind": "laptop",
+          "deviceName": "Vector Laptop",
+          "maximumParallelStreams": 4,
+          "operatingSystemVersion": "Debian 13",
+          "platform": "linux",
+          "protocolVersion": 1,
+          "type": "deviceHello"
+        }
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"declined\",\"trustSender\":false,\"maximumParallelStreams\":1}",
+      "name": "declined"
+    },
+    {
+      "context": {
+        "receiverDeviceHello": {
+          "applicationVersion": "2.0.0",
+          "capabilities": [
+            "transfer",
+            "clipboard",
+            "presence",
+            "callEvents"
+          ],
+          "deviceKind": "laptop",
+          "deviceName": "Vector Laptop",
+          "maximumParallelStreams": 4,
+          "operatingSystemVersion": "Debian 13",
+          "platform": "linux",
+          "protocolVersion": 1,
+          "type": "deviceHello"
+        }
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"busy\",\"trustSender\":false,\"maximumParallelStreams\":1}",
+      "name": "busy"
+    },
+    {
+      "context": {
+        "receiverDeviceHello": {
+          "applicationVersion": "2.0.0",
+          "capabilities": [
+            "transfer",
+            "clipboard",
+            "presence",
+            "callEvents"
+          ],
+          "deviceKind": "laptop",
+          "deviceName": "Vector Laptop",
+          "maximumParallelStreams": 4,
+          "operatingSystemVersion": "Debian 13",
+          "platform": "linux",
+          "protocolVersion": 1,
+          "type": "deviceHello"
+        }
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"insufficientStorage\",\"trustSender\":false,\"maximumParallelStreams\":1,\"requiredBytes\":1000,\"availableBytes\":10}",
+      "name": "insufficientStorage with both byte fields"
+    },
+    {
+      "context": {
+        "receiverDeviceHello": {
+          "applicationVersion": "2.0.0",
+          "capabilities": [
+            "transfer",
+            "clipboard",
+            "presence",
+            "callEvents"
+          ],
+          "deviceKind": "laptop",
+          "deviceName": "Vector Laptop",
+          "maximumParallelStreams": 4,
+          "operatingSystemVersion": "Debian 13",
+          "platform": "linux",
+          "protocolVersion": 1,
+          "type": "deviceHello"
+        }
+      },
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"insufficientStorage\",\"trustSender\":false,\"maximumParallelStreams\":1,\"requiredBytes\":1000}",
+      "name": "insufficientStorage without availableBytes"
+    },
+    {
+      "context": {
+        "receiverDeviceHello": {
+          "applicationVersion": "2.0.0",
+          "capabilities": [
+            "transfer",
+            "clipboard",
+            "presence",
+            "callEvents"
+          ],
+          "deviceKind": "laptop",
+          "deviceName": "Vector Laptop",
+          "maximumParallelStreams": 4,
+          "operatingSystemVersion": "Debian 13",
+          "platform": "linux",
+          "protocolVersion": 1,
+          "type": "deviceHello"
+        }
+      },
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"accepted\",\"trustSender\":false,\"maximumParallelStreams\":1,\"requiredBytes\":1000}",
+      "name": "accepted with requiredBytes"
+    },
+    {
+      "context": {
+        "receiverDeviceHello": {
+          "applicationVersion": "2.0.0",
+          "capabilities": [
+            "transfer",
+            "clipboard",
+            "presence",
+            "callEvents"
+          ],
+          "deviceKind": "laptop",
+          "deviceName": "Vector Laptop",
+          "maximumParallelStreams": 4,
+          "operatingSystemVersion": "Debian 13",
+          "platform": "linux",
+          "protocolVersion": 1,
+          "type": "deviceHello"
+        }
+      },
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"declined\",\"trustSender\":true,\"maximumParallelStreams\":1}",
+      "name": "declined with trustSender true"
+    },
+    {
+      "context": {
+        "receiverDeviceHello": {
+          "applicationVersion": "2.0.0",
+          "capabilities": [
+            "transfer",
+            "clipboard",
+            "presence",
+            "callEvents"
+          ],
+          "deviceKind": "laptop",
+          "deviceName": "Vector Laptop",
+          "maximumParallelStreams": 4,
+          "operatingSystemVersion": "Debian 13",
+          "platform": "linux",
+          "protocolVersion": 1,
+          "type": "deviceHello"
+        }
+      },
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"accepted\",\"trustSender\":false,\"maximumParallelStreams\":5}",
+      "name": "maximumParallelStreams 5"
+    },
+    {
+      "context": {
+        "receiverDeviceHello": {
+          "applicationVersion": "2.0.0",
+          "capabilities": [
+            "transfer",
+            "clipboard",
+            "presence",
+            "callEvents"
+          ],
+          "deviceKind": "laptop",
+          "deviceName": "Vector Laptop",
+          "maximumParallelStreams": 2,
+          "operatingSystemVersion": "Debian 13",
+          "platform": "linux",
+          "protocolVersion": 1,
+          "type": "deviceHello"
+        }
+      },
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"accepted\",\"trustSender\":false,\"maximumParallelStreams\":3}",
+      "name": "more streams than the receiver's deviceHello"
+    },
+    {
+      "context": {
+        "receiverDeviceHello": {
+          "applicationVersion": "2.0.0",
+          "capabilities": [
+            "transfer",
+            "clipboard",
+            "presence",
+            "callEvents"
+          ],
+          "deviceKind": "laptop",
+          "deviceName": "Vector Laptop",
+          "maximumParallelStreams": 2,
+          "operatingSystemVersion": "Debian 13",
+          "platform": "linux",
+          "protocolVersion": 1,
+          "type": "deviceHello"
+        }
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"accepted\",\"trustSender\":false,\"maximumParallelStreams\":2}",
+      "name": "as many streams as the receiver's deviceHello"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "transferDecision.schema.json",
+  "vectorSet": "controlMessages"
+}

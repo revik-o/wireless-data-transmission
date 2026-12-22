@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"phoneAlertAcknowledgement\",\"alertIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\"}",
+      "name": "valid"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"phoneAlertAcknowledgement\",\"alertIdentifier\":\"abc\"}",
+      "name": "identifier abc"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "phoneAlertAcknowledgement.schema.json",
+  "vectorSet": "controlMessages"
+}

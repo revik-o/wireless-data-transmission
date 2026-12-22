@@ -1,0 +1,253 @@
+{
+  "cases": [
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"\\ud800\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+      "name": "rule 10: unpaired surrogate in a free-text field",
+      "schema": "transferOffer.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "rule 01: repeated top-level member, same value",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"a\":1,\"\\u0061\":2}",
+      "name": "rule 03: unknown members equal after unescaping",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"transferContinue\",\"\\u0074ype\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "rule 04: type and \\u0074ype",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":null}",
+      "name": "rule 05: null for an optional field",
+      "schema": "pairingRequest.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":null}",
+      "name": "rule 05: null for a required field",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"\\ud800\"}",
+      "name": "rule 10: unpaired high surrogate",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"\\udc00\"}",
+      "name": "rule 10: unpaired low surrogate",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"\\ud800\\u0041\"}",
+      "name": "rule 10: high surrogate followed by a plain escape",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"a\tb\"}",
+      "name": "rule 11: raw TAB inside a string",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":{\"a\":1,\"a\":2}}",
+      "name": "rule 12: repeated member name inside an unknown member",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":{\"a\":null}}",
+      "name": "rule 13: null inside an unknown member",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":\"\\ud800\"}",
+      "name": "rule 14: unpaired surrogate inside an unknown member",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":1E3}",
+      "name": "rule 15: 1E3 inside an unknown member",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"transferContinue\",\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "rule 16: repeated type member",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "unsupportedMessageType",
+      "json": "{\"type\":\"futureMessage\",\"a\":1,\"a\":2}",
+      "name": "rule 17: repeated member in a message of an unknown type",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "decoded": {
+        "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+        "type": "transferContinue"
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":[[[[[[[1]]]]]]]}",
+      "name": "rule 18: nesting of exactly 8 levels",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":[[[[[[[[1]]]]]]]]}",
+      "name": "rule 19: nesting of 9 levels",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "rule 02: repeated nested member in partialEntries",
+      "schema": "resumeState.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":1.0,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "rule 06: integer 1.0",
+      "schema": "resumeState.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":1e3,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "rule 06: integer 1e3",
+      "schema": "resumeState.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":1E3,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "rule 06: integer 1E3",
+      "schema": "resumeState.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":-0,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "rule 06: integer -0",
+      "schema": "resumeState.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":-1,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "rule 06: integer -1",
+      "schema": "resumeState.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":9007199254740992,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "rule 06: integer 9007199254740992",
+      "schema": "resumeState.schema.json"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":01,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "rule 07: integer 01",
+      "schema": "resumeState.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":\"1\",\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "rule 08: integer as the string \"1\"",
+      "schema": "resumeState.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":\"true\"}",
+      "name": "rule 09: boolean as the string \"true\"",
+      "schema": "resumeState.schema.json"
+    },
+    {
+      "decoded": {
+        "completedEntryIndexRanges": [
+          [
+            0,
+            1
+          ]
+        ],
+        "failedEntryIndexRanges": [],
+        "manifestEntryCount": 5,
+        "partialEntries": [
+          {
+            "entryIndex": 2,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                1
+              ]
+            ]
+          }
+        ],
+        "resumeStateComplete": true,
+        "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+        "type": "resumeState"
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]],\"extra\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":1}}}}}}],\"resumeStateComplete\":true}",
+      "name": "rule 20: nesting of 8 levels reached inside an unknown member",
+      "schema": "resumeState.schema.json"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]],\"extra\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":1}}}}}}}],\"resumeStateComplete\":true}",
+      "name": "rule 21: nesting of 9 levels reached inside an unknown member",
+      "schema": "resumeState.schema.json"
+    },
+    {
+      "decoded": {
+        "completedEntryIndexRanges": [
+          [
+            0,
+            1
+          ]
+        ],
+        "failedEntryIndexRanges": [],
+        "manifestEntryCount": 5,
+        "partialEntries": [
+          {
+            "entryIndex": 2,
+            "restartCount": 0,
+            "verifiedChunkIndexRanges": [
+              [
+                0,
+                1
+              ]
+            ]
+          }
+        ],
+        "resumeStateComplete": true,
+        "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+        "type": "resumeState"
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]],\"futureNested\":true}],\"resumeStateComplete\":true,\"futureTop\":{\"a\":[1,2]}}",
+      "name": "rule 23: unknown members at the top level and nested",
+      "schema": "resumeState.schema.json"
+    },
+    {
+      "bodyHex": "7b2274797065223a227472616e73666572436f6e74696e7565222c227472616e736665724964656e746966696572223a2261ff62227d",
+      "expected": "protocolViolation",
+      "name": "rule 22: invalid UTF-8 byte in the body",
+      "schema": "transferContinue.schema.json"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "vectorSet": "controlMessages"
+}

@@ -1,0 +1,48 @@
+name: Conformance vectors
+
+on:
+  push:
+    branches:
+      - v2.0.0-AI-agents
+    paths:
+      - tools/vector-generator/**
+      - docs/protocol/**
+      - .github/workflows/vector-generator.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - tools/vector-generator/**
+      - docs/protocol/**
+      - .github/workflows/vector-generator.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vectors:
+    name: Generator tests and stale vector check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Unit tests of the vector generator
+        working-directory: tools/vector-generator
+        run: python -B -m unittest discover -s tests -t .
+
+      - name: Fail when a vector file is stale
+        run: python -B tools/vector-generator/generate_vectors.py --check

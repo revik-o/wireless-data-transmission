@@ -1,0 +1,103 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingRequest\"}",
+      "name": "without token"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+      "name": "with token of 26 characters"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+      "name": "token ending in A"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+      "name": "token ending in E"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEI\"}",
+      "name": "token ending in I"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEM\"}",
+      "name": "token ending in M"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEQ\"}",
+      "name": "token ending in Q"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEU\"}",
+      "name": "token ending in U"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEY\"}",
+      "name": "token ending in Y"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPE4\"}",
+      "name": "token ending in 4"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEB\"}",
+      "name": "token ending in B, a padding bit set"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEH\"}",
+      "name": "token ending in H, a padding bit set"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEZ\"}",
+      "name": "token ending in Z, a padding bit set"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPE7\"}",
+      "name": "token ending in 7, a padding bit set"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"jbswy3dpehpk3pxpjbswy3dpee\"}",
+      "name": "lowercase token"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPE\"}",
+      "name": "token of 25 characters"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEEA\"}",
+      "name": "token of 27 characters"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"1BSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+      "name": "token with 1"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"0BSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+      "name": "token with 0"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "pairingRequest.schema.json",
+  "vectorSet": "controlMessages"
+}

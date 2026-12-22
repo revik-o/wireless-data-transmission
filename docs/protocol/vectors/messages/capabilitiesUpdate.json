@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "decoded": {
+        "capabilities": [
+          "transfer"
+        ],
+        "type": "capabilitiesUpdate"
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"capabilitiesUpdate\",\"capabilities\":[\"transfer\",\"holograms\"]}",
+      "name": "unknown capability, dropped"
+    },
+    {
+      "decoded": {
+        "capabilities": [
+          "clipboard"
+        ],
+        "type": "capabilitiesUpdate"
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"capabilitiesUpdate\",\"capabilities\":[\"clipboard\",\"clipboard\"]}",
+      "name": "repeated capability, dropped"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"capabilitiesUpdate\",\"capabilities\":[]}",
+      "name": "empty list"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"capabilitiesUpdate\",\"capabilities\":[\"capability0\",\"capability1\",\"capability2\",\"capability3\",\"capability4\",\"capability5\",\"capability6\",\"capability7\",\"capability8\",\"capability9\",\"capability10\",\"capability11\",\"capability12\",\"capability13\",\"capability14\",\"capability15\",\"capability16\",\"capability17\",\"capability18\",\"capability19\",\"capability20\",\"capability21\",\"capability22\",\"capability23\",\"capability24\",\"capability25\",\"capability26\",\"capability27\",\"capability28\",\"capability29\",\"capability30\",\"capability31\",\"capability32\"]}",
+      "name": "33 capabilities"
+    },
+    {
+      "decoded": {
+        "capabilities": [],
+        "type": "capabilitiesUpdate"
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"capabilitiesUpdate\",\"capabilities\":[\"capability0\",\"capability1\",\"capability2\",\"capability3\",\"capability4\",\"capability5\",\"capability6\",\"capability7\",\"capability8\",\"capability9\",\"capability10\",\"capability11\",\"capability12\",\"capability13\",\"capability14\",\"capability15\",\"capability16\",\"capability17\",\"capability18\",\"capability19\",\"capability20\",\"capability21\",\"capability22\",\"capability23\",\"capability24\",\"capability25\",\"capability26\",\"capability27\",\"capability28\",\"capability29\",\"capability30\",\"capability31\"]}",
+      "name": "32 capabilities"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"capabilitiesUpdate\",\"capabilities\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}",
+      "name": "capability of 65 characters"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "capabilitiesUpdate.schema.json",
+  "vectorSet": "controlMessages"
+}

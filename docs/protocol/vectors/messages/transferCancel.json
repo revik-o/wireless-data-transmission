@@ -1,0 +1,43 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+      "name": "reason userRequested"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"superseded\"}",
+      "name": "reason superseded"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"limitExceeded\"}",
+      "name": "reason limitExceeded"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"clipboardItemUnavailable\"}",
+      "name": "reason clipboardItemUnavailable"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"clipboardSyncDisabled\"}",
+      "name": "reason clipboardSyncDisabled"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"I changed my mind\"}",
+      "name": "free-text reason"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "missing reason"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "transferCancel.schema.json",
+  "vectorSet": "controlMessages"
+}

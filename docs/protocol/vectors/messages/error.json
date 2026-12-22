@@ -1,0 +1,43 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"error\",\"code\":\"untrustedPeer\"}",
+      "name": "session error"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"error\",\"code\":\"cancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "transfer error with transferIdentifier"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"error\",\"code\":\"unexpectedMessage\",\"detail\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\"}",
+      "name": "detail of 1,024 bytes"
+    },
+    {
+      "expected": "handledAsInternalError",
+      "json": "{\"type\":\"error\",\"code\":\"noSuchCode\"}",
+      "name": "unknown code"
+    },
+    {
+      "expected": "handledAsInternalError",
+      "json": "{\"type\":\"error\",\"code\":\"unexpectedMessage\",\"detail\":\"ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\"}",
+      "name": "detail of 1,025 bytes"
+    },
+    {
+      "expected": "handledAsInternalError",
+      "json": "{\"type\":\"error\",\"code\":\"unexpectedMessage\",\"detail\":\"\"}",
+      "name": "empty detail"
+    },
+    {
+      "expected": "handledAsInternalError",
+      "json": "{\"type\":\"error\"}",
+      "name": "missing code"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "error.schema.json",
+  "vectorSet": "controlMessages"
+}

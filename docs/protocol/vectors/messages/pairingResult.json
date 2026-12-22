@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+      "name": "trusted true"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"busy\"}",
+      "name": "trusted false with busy"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingRejected\"}",
+      "name": "trusted false with pairingRejected"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"sasMismatch\"}",
+      "name": "trusted false with sasMismatch"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
+      "name": "trusted false with cancelled"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingTimedOut\"}",
+      "name": "trusted false with pairingTimedOut"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"pairingResult\",\"trusted\":false}",
+      "name": "false without failureReason"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"pairingResult\",\"trusted\":true,\"failureReason\":\"busy\"}",
+      "name": "true with failureReason"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"other\"}",
+      "name": "unknown failureReason"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "pairingResult.schema.json",
+  "vectorSet": "controlMessages"
+}

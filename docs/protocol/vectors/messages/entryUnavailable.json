@@ -1,0 +1,33 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"entryUnavailable\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"sourceDeleted\"}",
+      "name": "reason sourceDeleted"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"entryUnavailable\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"sourceUnreadable\"}",
+      "name": "reason sourceUnreadable"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"entryUnavailable\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"sourceChanged\"}",
+      "name": "reason sourceChanged"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"entryUnavailable\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"sourceOnFire\"}",
+      "name": "unknown reason"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"entryUnavailable\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"sourceDeleted\"}",
+      "name": "missing entryIndex"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "entryUnavailable.schema.json",
+  "vectorSet": "controlMessages"
+}

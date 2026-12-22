@@ -1,0 +1,83 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"text\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"text\":\"copied text\"}",
+      "name": "text"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"link\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"text\":\"https://example.org/page\"}",
+      "name": "link"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"files\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"fileItemCount\":1,\"fileItems\":[{\"displayName\":\"report.pdf\",\"itemKind\":\"file\",\"sizeBytes\":1000}]}",
+      "name": "files with 1 item"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"files\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"fileItemCount\":20,\"fileItems\":[{\"displayName\":\"item0\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item1\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item2\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item3\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item4\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item5\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item6\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item7\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item8\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item9\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item10\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item11\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item12\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item13\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item14\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item15\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item16\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item17\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item18\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item19\",\"itemKind\":\"file\",\"sizeBytes\":1}]}",
+      "name": "files with 20 items"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"files\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"fileItemCount\":1,\"fileItems\":[{\"displayName\":\"Pictures\",\"itemKind\":\"folder\"}]}",
+      "name": "files with a folder without size"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"text\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"text\":\"copied text\",\"fileItemCount\":1}",
+      "name": "text with fileItemCount"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"files\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"fileItemCount\":1}",
+      "name": "files without fileItems"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"files\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"fileItemCount\":21,\"fileItems\":[{\"displayName\":\"item0\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item1\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item2\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item3\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item4\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item5\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item6\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item7\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item8\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item9\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item10\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item11\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item12\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item13\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item14\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item15\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item16\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item17\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item18\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item19\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item20\",\"itemKind\":\"file\",\"sizeBytes\":1}]}",
+      "name": "files with 21 items"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"files\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"fileItemCount\":0,\"fileItems\":[{\"displayName\":\"report.pdf\",\"itemKind\":\"file\",\"sizeBytes\":1000}]}",
+      "name": "fileItemCount 0"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"files\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"fileItemCount\":10000,\"fileItems\":[{\"displayName\":\"report.pdf\",\"itemKind\":\"file\",\"sizeBytes\":1000}]}",
+      "name": "fileItemCount 10,000"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"files\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"fileItemCount\":10001,\"fileItems\":[{\"displayName\":\"report.pdf\",\"itemKind\":\"file\",\"sizeBytes\":1000}]}",
+      "name": "fileItemCount 10,001"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"files\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"fileItemCount\":2,\"fileItems\":[{\"displayName\":\"item0\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item1\",\"itemKind\":\"file\",\"sizeBytes\":1},{\"displayName\":\"item2\",\"itemKind\":\"file\",\"sizeBytes\":1}]}",
+      "name": "more items than fileItemCount"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"files\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"fileItemCount\":1,\"fileItems\":[{\"displayName\":\"Pictures\",\"itemKind\":\"folder\",\"sizeBytes\":5}]}",
+      "name": "folder with sizeBytes"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"files\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"fileItemCount\":1,\"fileItems\":[{\"displayName\":\"a/b\",\"itemKind\":\"file\",\"sizeBytes\":1}]}",
+      "name": "displayName containing a slash"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"clipboardItem\",\"clipboardItemIdentifier\":\"a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e\",\"contentKind\":\"text\",\"createdAtEpochMilliseconds\":1766400000000,\"sourceDeviceName\":\"Vector Phone\",\"text\":\"\"}",
+      "name": "empty text"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "clipboardItem.schema.json",
+  "vectorSet": "controlMessages"
+}

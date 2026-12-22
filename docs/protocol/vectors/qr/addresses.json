@@ -1,0 +1,167 @@
+{
+  "cases": [
+    {
+      "address": "10.0.0.1",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "valid",
+      "name": "10.0.0.1 is local"
+    },
+    {
+      "address": "172.16.0.1",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "valid",
+      "name": "172.16.0.1 is local"
+    },
+    {
+      "address": "172.31.255.254",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "valid",
+      "name": "172.31.255.254 is local"
+    },
+    {
+      "address": "192.168.1.10",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "valid",
+      "name": "192.168.1.10 is local"
+    },
+    {
+      "address": "169.254.3.4",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "valid",
+      "name": "169.254.3.4 is local"
+    },
+    {
+      "address": "10.255.255.254",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "valid",
+      "name": "10.255.255.254 is local"
+    },
+    {
+      "address": "172.32.0.1",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "172.32.0.1 is not local"
+    },
+    {
+      "address": "172.15.255.255",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "172.15.255.255 is not local"
+    },
+    {
+      "address": "8.8.8.8",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "8.8.8.8 is not local"
+    },
+    {
+      "address": "127.0.0.1",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "127.0.0.1 is not local"
+    },
+    {
+      "address": "0.0.0.0",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "0.0.0.0 is not local"
+    },
+    {
+      "address": "224.0.0.251",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "224.0.0.251 is not local"
+    },
+    {
+      "address": "255.255.255.255",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "255.255.255.255 is not local"
+    },
+    {
+      "address": "100.64.0.1",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "100.64.0.1 is not local"
+    },
+    {
+      "address": "169.253.0.1",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "169.253.0.1 is not local"
+    },
+    {
+      "address": "192.169.0.1",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "192.169.0.1 is not local"
+    },
+    {
+      "address": "192.168.1.255",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "addressNotLocal",
+      "name": "the broadcast address of the local subnet"
+    },
+    {
+      "address": "192.168.1.254",
+      "context": {
+        "localSubnet": "192.168.1.0/24"
+      },
+      "expected": "valid",
+      "name": "an ordinary host next to the broadcast address"
+    },
+    {
+      "address": "192.168.1.255",
+      "context": {
+        "localSubnet": "192.168.0.0/16"
+      },
+      "expected": "valid",
+      "name": "a broadcast value of another subnet size is an ordinary host"
+    },
+    {
+      "address": "10.0.255.255",
+      "context": {
+        "localSubnet": "10.0.0.0/16"
+      },
+      "expected": "addressNotLocal",
+      "name": "the broadcast address of a 10.0.0.0/16 subnet"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "vectorSet": "qrAddresses"
+}

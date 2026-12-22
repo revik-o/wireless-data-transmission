@@ -1,0 +1,858 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"sessionOpened\",\"streamIndex\":1}",
+      "name": "sessionOpened line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"handshakeCompleted\",\"streamIndex\":1}",
+      "name": "handshakeCompleted line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"peerClosed\"}",
+      "name": "sessionClosed line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"offerSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "offerSent line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"offerReceived\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "offerReceived line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"decisionSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"accepted\"}",
+      "name": "decisionSent line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"decisionReceived\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"accepted\"}",
+      "name": "decisionReceived line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"manifestBatchSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"batchEntryCount\":5}",
+      "name": "manifestBatchSent line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"manifestBatchReceived\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"batchEntryCount\":5}",
+      "name": "manifestBatchReceived line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1,\"byteCount\":8388608}",
+      "name": "chunkSent line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"chunkVerified\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1,\"byteCount\":8388608}",
+      "name": "chunkVerified line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkRejected\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1,\"reason\":\"digestMismatch\"}",
+      "name": "chunkRejected line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"chunkAcknowledged\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1,\"byteCount\":8388608}",
+      "name": "chunkAcknowledged line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"journalCommitted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"chunkCount\":4}",
+      "name": "journalCommitted line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"entryEnded\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3}",
+      "name": "entryEnded line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3}",
+      "name": "entryCompleted line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"entryFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"errorCode\":\"pathRejected\"}",
+      "name": "entryFailed line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryRestarted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"reason\":\"partialDataLost\",\"restartCount\":1}",
+      "name": "entryRestarted line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"entryUnavailable\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"reason\":\"sourceDeleted\"}",
+      "name": "entryUnavailable line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferPaused\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"pausedBy\":\"receiver\",\"reason\":\"storageUnavailable\"}",
+      "name": "transferPaused line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"transferContinued\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"pausedBy\":\"receiver\"}",
+      "name": "transferContinued line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"reconnectScheduled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"attempt\":2,\"delayMilliseconds\":1500}",
+      "name": "reconnectScheduled line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"reconnectSucceeded\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "reconnectSucceeded line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferResumed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "transferResumed line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"storageChecked\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"availableBytes\":1000000}",
+      "name": "storageChecked line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"networkChanged\"}",
+      "name": "networkChanged line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":2,\"failedEntryCount\":0}",
+      "name": "transferCompleted line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "transferCancelled line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"rust\",\"event\":\"transferFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"errorCode\":\"transferDeclined\"}",
+      "name": "transferFailed line"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"completed\"}",
+      "name": "sessionClosed with reason completed"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"duplicateSession\"}",
+      "name": "sessionClosed with reason duplicateSession"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"superseded\"}",
+      "name": "sessionClosed with reason superseded"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"refused\"}",
+      "name": "sessionClosed with reason refused"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"silenceTimeout\"}",
+      "name": "sessionClosed with reason silenceTimeout"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"writeStall\"}",
+      "name": "sessionClosed with reason writeStall"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"peerClosed\"}",
+      "name": "sessionClosed with reason peerClosed"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"connectionRefused\"}",
+      "name": "sessionClosed with reason connectionRefused"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"unreachable\"}",
+      "name": "sessionClosed with reason unreachable"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"connectionReset\"}",
+      "name": "sessionClosed with reason connectionReset"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"networkLost\"}",
+      "name": "sessionClosed with reason networkLost"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"protocolViolation\"}",
+      "name": "sessionClosed with reason protocolViolation"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"unexpected\"}",
+      "name": "sessionClosed with reason unexpected"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"protocolViolation\",\"failureKind\":\"lowOrderKey\",\"errorCode\":\"malformedMessage\"}",
+      "name": "sessionClosed with failureKind and errorCode"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "transferCancelled without reason"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+      "name": "transferCancelled with reason userRequested"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"superseded\"}",
+      "name": "transferCancelled with reason superseded"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"limitExceeded\"}",
+      "name": "transferCancelled with reason limitExceeded"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"clipboardItemUnavailable\"}",
+      "name": "transferCancelled with reason clipboardItemUnavailable"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"clipboardSyncDisabled\"}",
+      "name": "transferCancelled with reason clipboardSyncDisabled"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferPaused\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"pausedBy\":\"receiver\",\"reason\":\"userRequested\"}",
+      "name": "transferPaused with reason userRequested"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferPaused\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"pausedBy\":\"receiver\",\"reason\":\"insufficientStorage\"}",
+      "name": "transferPaused with reason insufficientStorage"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferPaused\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"pausedBy\":\"receiver\",\"reason\":\"storageUnavailable\"}",
+      "name": "transferPaused with reason storageUnavailable"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryRestarted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"reason\":\"sourceChanged\",\"restartCount\":1}",
+      "name": "entryRestarted with reason sourceChanged"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryRestarted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"reason\":\"entryDigestMismatch\",\"restartCount\":1}",
+      "name": "entryRestarted with reason entryDigestMismatch"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryUnavailable\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"reason\":\"sourceUnreadable\"}",
+      "name": "entryUnavailable with reason sourceUnreadable"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryUnavailable\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"reason\":\"sourceChanged\"}",
+      "name": "entryUnavailable with reason sourceChanged"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkRejected\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1,\"reason\":\"writeFailed\"}",
+      "name": "chunkRejected with reason writeFailed"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"errorCode\":\"fileTooLargeForDestination\"}",
+      "name": "entryFailed with errorCode fileTooLargeForDestination"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"errorCode\":\"pathRejected\"}",
+      "name": "entryFailed with errorCode pathRejected"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"errorCode\":\"digestMismatch\"}",
+      "name": "entryFailed with errorCode digestMismatch"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"errorCode\":\"entryDigestMismatch\"}",
+      "name": "entryFailed with errorCode entryDigestMismatch"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"errorCode\":\"sourceChanged\"}",
+      "name": "entryFailed with errorCode sourceChanged"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"errorCode\":\"sourceDeleted\"}",
+      "name": "entryFailed with errorCode sourceDeleted"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"errorCode\":\"sourceUnreadable\"}",
+      "name": "entryFailed with errorCode sourceUnreadable"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"errorCode\":\"permissionDenied\"}",
+      "name": "entryFailed with errorCode permissionDenied"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"errorCode\":\"internalError\"}",
+      "name": "entryFailed with errorCode internalError"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"decisionSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"declined\"}",
+      "name": "decisionSent with decision declined"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"decisionSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"busy\"}",
+      "name": "decisionSent with decision busy"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"decisionSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"insufficientStorage\"}",
+      "name": "decisionSent with decision insufficientStorage"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionOpened\"}",
+      "name": "sessionOpened without streamIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"handshakeCompleted\"}",
+      "name": "handshakeCompleted without streamIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"reason\":\"peerClosed\"}",
+      "name": "sessionClosed without streamIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1}",
+      "name": "sessionClosed without reason"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"offerSent\"}",
+      "name": "offerSent without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"offerReceived\"}",
+      "name": "offerReceived without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"decisionSent\",\"decision\":\"accepted\"}",
+      "name": "decisionSent without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"decisionSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "decisionSent without decision"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"decisionReceived\",\"decision\":\"accepted\"}",
+      "name": "decisionReceived without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"decisionReceived\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "decisionReceived without decision"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"manifestBatchSent\",\"entryIndex\":3,\"batchEntryCount\":5}",
+      "name": "manifestBatchSent without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"manifestBatchSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"batchEntryCount\":5}",
+      "name": "manifestBatchSent without entryIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"manifestBatchSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3}",
+      "name": "manifestBatchSent without batchEntryCount"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"manifestBatchReceived\",\"entryIndex\":3,\"batchEntryCount\":5}",
+      "name": "manifestBatchReceived without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"manifestBatchReceived\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"batchEntryCount\":5}",
+      "name": "manifestBatchReceived without entryIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"manifestBatchReceived\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3}",
+      "name": "manifestBatchReceived without batchEntryCount"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkSent\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1,\"byteCount\":8388608}",
+      "name": "chunkSent without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"chunkIndex\":2,\"streamIndex\":1,\"byteCount\":8388608}",
+      "name": "chunkSent without entryIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"streamIndex\":1,\"byteCount\":8388608}",
+      "name": "chunkSent without chunkIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"byteCount\":8388608}",
+      "name": "chunkSent without streamIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1}",
+      "name": "chunkSent without byteCount"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkVerified\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1,\"byteCount\":8388608}",
+      "name": "chunkVerified without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkVerified\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"chunkIndex\":2,\"streamIndex\":1,\"byteCount\":8388608}",
+      "name": "chunkVerified without entryIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkVerified\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"streamIndex\":1,\"byteCount\":8388608}",
+      "name": "chunkVerified without chunkIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkVerified\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"byteCount\":8388608}",
+      "name": "chunkVerified without streamIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkVerified\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1}",
+      "name": "chunkVerified without byteCount"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkRejected\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1,\"reason\":\"digestMismatch\"}",
+      "name": "chunkRejected without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkRejected\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"chunkIndex\":2,\"streamIndex\":1,\"reason\":\"digestMismatch\"}",
+      "name": "chunkRejected without entryIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkRejected\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"streamIndex\":1,\"reason\":\"digestMismatch\"}",
+      "name": "chunkRejected without chunkIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkRejected\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"reason\":\"digestMismatch\"}",
+      "name": "chunkRejected without streamIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkRejected\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1}",
+      "name": "chunkRejected without reason"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkAcknowledged\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1,\"byteCount\":8388608}",
+      "name": "chunkAcknowledged without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkAcknowledged\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"chunkIndex\":2,\"streamIndex\":1,\"byteCount\":8388608}",
+      "name": "chunkAcknowledged without entryIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkAcknowledged\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"streamIndex\":1,\"byteCount\":8388608}",
+      "name": "chunkAcknowledged without chunkIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkAcknowledged\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"byteCount\":8388608}",
+      "name": "chunkAcknowledged without streamIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkAcknowledged\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1}",
+      "name": "chunkAcknowledged without byteCount"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"journalCommitted\",\"chunkCount\":4}",
+      "name": "journalCommitted without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"journalCommitted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "journalCommitted without chunkCount"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryEnded\",\"entryIndex\":3}",
+      "name": "entryEnded without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryEnded\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "entryEnded without entryIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryCompleted\",\"entryIndex\":3}",
+      "name": "entryCompleted without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "entryCompleted without entryIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryFailed\",\"entryIndex\":3,\"errorCode\":\"pathRejected\"}",
+      "name": "entryFailed without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"errorCode\":\"pathRejected\"}",
+      "name": "entryFailed without entryIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3}",
+      "name": "entryFailed without errorCode"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryRestarted\",\"entryIndex\":3,\"reason\":\"partialDataLost\",\"restartCount\":1}",
+      "name": "entryRestarted without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryRestarted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"partialDataLost\",\"restartCount\":1}",
+      "name": "entryRestarted without entryIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryRestarted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"restartCount\":1}",
+      "name": "entryRestarted without reason"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryRestarted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"reason\":\"partialDataLost\"}",
+      "name": "entryRestarted without restartCount"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryUnavailable\",\"entryIndex\":3,\"reason\":\"sourceDeleted\"}",
+      "name": "entryUnavailable without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryUnavailable\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"sourceDeleted\"}",
+      "name": "entryUnavailable without entryIndex"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryUnavailable\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3}",
+      "name": "entryUnavailable without reason"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferPaused\",\"pausedBy\":\"receiver\",\"reason\":\"storageUnavailable\"}",
+      "name": "transferPaused without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferPaused\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"storageUnavailable\"}",
+      "name": "transferPaused without pausedBy"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferPaused\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"pausedBy\":\"receiver\"}",
+      "name": "transferPaused without reason"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferContinued\",\"pausedBy\":\"receiver\"}",
+      "name": "transferContinued without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferContinued\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "transferContinued without pausedBy"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"reconnectScheduled\",\"attempt\":2,\"delayMilliseconds\":1500}",
+      "name": "reconnectScheduled without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"reconnectScheduled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"delayMilliseconds\":1500}",
+      "name": "reconnectScheduled without attempt"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"reconnectScheduled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"attempt\":2}",
+      "name": "reconnectScheduled without delayMilliseconds"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"reconnectSucceeded\"}",
+      "name": "reconnectSucceeded without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferResumed\"}",
+      "name": "transferResumed without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"storageChecked\",\"availableBytes\":1000000}",
+      "name": "storageChecked without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"storageChecked\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "storageChecked without availableBytes"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCompleted\",\"verifiedEntryCount\":2,\"failedEntryCount\":0}",
+      "name": "transferCompleted without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"failedEntryCount\":0}",
+      "name": "transferCompleted without verifiedEntryCount"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":2}",
+      "name": "transferCompleted without failedEntryCount"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCancelled\"}",
+      "name": "transferCancelled without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferFailed\",\"errorCode\":\"transferDeclined\"}",
+      "name": "transferFailed without transferIdentifier"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "transferFailed without errorCode"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"networkChanged\"}",
+      "name": "line without monotonicMilliseconds"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"implementation\":\"kotlin\",\"event\":\"networkChanged\"}",
+      "name": "line without epochMilliseconds"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"event\":\"networkChanged\"}",
+      "name": "line without implementation"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\"}",
+      "name": "line without event"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"networkChanged\",\"surprise\":1}",
+      "name": "an unknown field"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryEnded\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"fileName\":\"holiday.jpg\"}",
+      "name": "a file name field"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryEnded\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"relativePath\":\"a/b.jpg\"}",
+      "name": "a path field"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"manifestBatchSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"entryCount\":5}",
+      "name": "manifestBatchSent with entryCount instead of batchEntryCount"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"manifestBatchSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"batchEntryCount\":5,\"entryCount\":5}",
+      "name": "manifestBatchSent with both entryCount and batchEntryCount"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"connectionLost\"}",
+      "name": "sessionClosed with reason connectionLost"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionClosed\",\"streamIndex\":1,\"reason\":\"java.io.IOException: Connection reset\"}",
+      "name": "sessionClosed with exception text as reason"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryEnded\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"reason\":\"completed\"}",
+      "name": "entryEnded with a reason"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1,\"byteCount\":8388608,\"reason\":\"digestMismatch\"}",
+      "name": "chunkSent with a valid reason of another event"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCompleted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"verifiedEntryCount\":2,\"failedEntryCount\":0,\"reason\":\"userRequested\"}",
+      "name": "transferCompleted with a valid reason of another event"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"networkChanged\",\"reason\":\"networkLost\"}",
+      "name": "networkChanged with a reason"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"errorCode\":\"transferDeclined\",\"reason\":\"completed\"}",
+      "name": "transferFailed with a reason"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferPaused\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"pausedBy\":\"receiver\",\"reason\":\"completed\"}",
+      "name": "transferPaused with the reason completed"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryUnavailable\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"reason\":\"userRequested\"}",
+      "name": "entryUnavailable with the reason userRequested"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryRestarted\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"reason\":\"sourceDeleted\",\"restartCount\":1}",
+      "name": "entryRestarted with the reason sourceDeleted"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkRejected\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1,\"reason\":\"completed\"}",
+      "name": "chunkRejected with the reason completed"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"completed\"}",
+      "name": "transferCancelled with the reason completed"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"entryFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"errorCode\":\"untrustedPeer\"}",
+      "name": "entryFailed with errorCode untrustedPeer"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferFailed\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"errorCode\":\"noSuchCode\"}",
+      "name": "transferFailed with an unknown errorCode"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"chunkSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":3,\"chunkIndex\":2,\"streamIndex\":1,\"byteCount\":8388608,\"failureKind\":\"lowOrderKey\"}",
+      "name": "failureKind on chunkSent"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"offerSent\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"errorCode\":\"busy\"}",
+      "name": "errorCode on offerSent"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferCancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"errorCode\":\"cancelled\"}",
+      "name": "errorCode on transferCancelled"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"java\",\"event\":\"networkChanged\"}",
+      "name": "implementation java"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"transferSneezed\"}",
+      "name": "an unknown event"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"sessionOpened\",\"streamIndex\":4}",
+      "name": "streamIndex 4"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"reconnectScheduled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"attempt\":0,\"delayMilliseconds\":1500}",
+      "name": "attempt 0"
+    },
+    {
+      "expected": "invalid",
+      "json": "{\"monotonicMilliseconds\":1234,\"epochMilliseconds\":1766400000000,\"implementation\":\"kotlin\",\"event\":\"offerSent\",\"transferIdentifier\":\"6F1C2A9E-5B7D-4E8F-9A0B-1C2D3E4F5A6B\"}",
+      "name": "uppercase transferIdentifier"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-22, WP-1.2a",
+  "schema": "trace-event.schema.json",
+  "vectorSet": "traceLines"
+}
