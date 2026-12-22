@@ -1,3 +1,6 @@
 allow-unwrap-in-tests = true
 allow-expect-in-tests = true
 allow-panic-in-tests = true
+disallowed-methods = [
+    { path = "snow::Builder::fixed_ephemeral_key_for_testing_only", reason = "fixed ephemeral keys exist only in test code" },
+]

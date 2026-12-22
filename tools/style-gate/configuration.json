@@ -217,7 +217,9 @@
     "ngAfterContentChecked",
     "ngAfterViewInit",
     "ngAfterViewChecked",
-    "ngOnDestroy"
+    "ngOnDestroy",
+    "pub_len",
+    "priv_len"
   ],
   "singleLetterNamesAllowed": false
 }

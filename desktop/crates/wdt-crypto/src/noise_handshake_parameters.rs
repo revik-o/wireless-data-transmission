@@ -2,6 +2,8 @@ use snow::params::NoiseParams;
 
 use crate::CryptoError;
 
+pub(crate) const KEY_LENGTH: usize = 32;
+
 pub struct NoiseHandshakeParameters;
 
 impl NoiseHandshakeParameters {

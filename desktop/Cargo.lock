@@ -4766,8 +4766,13 @@ dependencies = [
 name = "wdt-crypto"
 version = "2.0.0"
 dependencies = [
+ "bon",
+ "hkdf",
+ "serde_json",
+ "sha2",
  "snow",
  "thiserror 2.0.21",
+ "zeroize",
 ]
 
 [[package]]
