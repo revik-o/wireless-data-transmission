@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "npm@11.21.3",
+  "packageManager": "npm@12.2.3",
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
@@ -14,6 +14,6 @@
     "audit:development": "npm audit --audit-level=high"
   },
   "devDependencies": {
-    "style-dictionary": "5.8.1"
+    "style-dictionary": "^5.8.1"
   }
 }

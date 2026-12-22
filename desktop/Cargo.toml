@@ -17,12 +17,12 @@ wdt-storage = { path = "crates/wdt-storage" }
 wdt-clipboard = { path = "crates/wdt-clipboard" }
 wdt-ipc-contract = { path = "crates/wdt-ipc-contract" }
 wdt-platform-clock = { path = "crates/wdt-platform-clock" }
-bon = "3.10.3"
+bon = "3.11.0"
 blake3 = "1.8.9"
 clap = { version = "4.6.10", features = ["derive"] }
 fluent-langneg = "0.14.2"
 futures = "0.3.34"
-rustix = "1.1.6"
+rustix = "1.1.7"
 proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 serde = { version = "1.0.230", features = ["derive"] }
@@ -33,13 +33,13 @@ specta-serde = "=0.0.16"
 specta-typescript = "=0.0.16"
 syn = { version = "3.0.10", features = ["full", "visit"] }
 sys-locale = "0.3.2"
-tauri = "=2.13.1"
-tauri-build = "=2.8.1"
+tauri = "2.13.1"
+tauri-build = "2.8.1"
 tauri-plugin-dialog = "2.9.0"
 tauri-plugin-single-instance = "2.5.5"
 tempfile = "3.27.0"
 thiserror = "2.0.21"
-tokio = "1.54.2"
+tokio = "1.55.0"
 tokio-stream = { version = "0.1.19", features = ["sync"] }
 toml = "1.2.3"
 windows-sys = "0.101.0"

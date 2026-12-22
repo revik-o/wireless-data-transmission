@@ -11,9 +11,9 @@ Rules for reading this file:
 
 ## Refresh checked 2026-12-22 (Phase 0 exit, FU-43)
 
-Every row of this file and every dependency declared in `android/gradle/libs.versions.toml`, `android/gradle/legacyLibs.versions.toml`, `android/build-logic`, `desktop/Cargo.toml` (workspace; the crate manifests only use `workspace = true`), `desktop/Cargo.lock`, `desktop/frontend/package.json` and `tools/design-tokens/package.json` was compared on 2026-12-22 with Maven Central, Google Maven, the Gradle plugin portal, crates.io, npm, the Rust channel manifest, nodejs.org and the GitHub releases API. Rows that changed carry 2026-12-22 in their date or Checked cell. Rows that are not mentioned here were still the newest stable release. No build file was changed.
+Every row of this file and every dependency declared in `android/gradle/libs.versions.toml`, `android/gradle/legacyLibs.versions.toml`, `android/build-logic`, `desktop/Cargo.toml` (workspace; the crate manifests only use `workspace = true`), `desktop/Cargo.lock`, `desktop/frontend/package.json` and `tools/design-tokens/package.json` was compared on 2026-12-22 with Maven Central, Google Maven, the Gradle plugin portal, crates.io, npm, the Rust channel manifest, nodejs.org and the GitHub releases API. Rows that changed carry 2026-12-22 in their date or Checked cell. Rows that are not mentioned here were still the newest stable release. WP-0.8e applied every update below on 2026-12-22 and closed the Gradle pin; see "Applied by WP-0.8e" after the table.
 
-Updates available (build files lag these values):
+Updates found by the scan (the "In build file" column is the value before WP-0.8e):
 
 | Dependency | In build file | Latest stable | Released | Ecosystem | Notes |
 |---|---|---|---|---|---|
@@ -30,7 +30,16 @@ Updates available (build files lag these values):
 | prettier | ^3.10.2 | 3.10.3 | 2026-12-14 | npm | Patch |
 | typescript-eslint | ^8.75.0 | 8.77.0 | 2026-12-21 | npm | Minor |
 | Node.js (CI `setup-node` input) | 26.15.0 | 26.15.1 | 2026-12-17 | nodejs.org | Patch |
-| npm (`packageManager` in both package.json files) | 11.21.3 | 12.2.3 (11.21.3 is the `next-11` tag) | 2026-11-18 | npm | Major; engines `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0` fit the repo. Decide at the refresh; not a pin under D-38 and not in the baseline before this refresh |
+| npm (`packageManager` in both package.json files) | 11.21.3 | 12.2.3 (11.21.3 is the `next-11` tag) | 2026-11-18 | npm | Major; engines `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0` fit the repo. Adopted by WP-0.8e |
+
+Applied by WP-0.8e (2026-12-22):
+
+- Every row of the table above is in the build files. `androidx.fragment` 1.9.2 is transitive and not declared in `libs.versions.toml`, so no edit; the legacy `fragment` pin stays. The rustix requirement in `desktop/Cargo.toml` moved to 1.1.7 with the lock file. `Cargo.lock` also moved `libc` 0.2.191 to 0.2.192 (transitive of rustix and tokio).
+- npm 12.2.3: `packageManager` in both `package.json` files. `npm ci --ignore-scripts`, lint, unit tests, e2e tests and every supply-chain script of the frontend and the token generator pass on npm 12.2.3 with Node 26.15.0. No pin. `npm install` refused the Angular patch update (ERESOLVE: the 22.3.3 lock entries of `@angular/*` hold exact peer versions of each other); the lock entries of the seven `@angular/*` packages declared in `package.json` were removed and `npm install` resolved them again, which npm 11.21.3 also needed. The lock diff holds only the updated versions.
+- Gradle 9.9.4: wrapper URL and `distributionSha256Sum` (b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b, from `gradle-9.9.4-bin.zip.sha256` on services.gradle.org). `assembleLegacyDebug assembleModernDebug test lint detektMain detektTest ktlintCheck animalsnifferMain checkLicenses` passed, the build-logic TestKit tests ran and passed, the configuration cache is stored and reused for `assembleModernDebug`, and `checkLicenses` works. The 137 configuration cache problems of the license report tasks are the same as on 9.8.1 (the plugin cannot serialize `Project`; Gradle discards the entry for that invocation). Kotlin Gradle plugin 2.5.0 documents Gradle only up to 9.8.1, but nothing failed and no warning appeared, so the Compatibility pin is closed. The next Kotlin release is the one to check against the table again.
+- `tauri` and `tauri-build` in `desktop/Cargo.toml` and `style-dictionary` in `tools/design-tokens/package.json` were exact (`=2.13.1`, `=2.8.1`, `5.8.1`) without a pin reason: they were at the latest stable version, so no D-38 deviation, and `Cargo.lock`, `package-lock.json`, `cargo ... --locked` and `npm ci` already fix the resolved version. They are normal requirements now (`2.13.1`, `2.8.1`, `^5.8.1`). `@tauri-apps/api` stays on the same minor as the `tauri` crate and the Tauri CLI of the workflows (`TAURI_CLI_VERSION`); the dependency refresh moves them together.
+
+- `Cargo.lock` edge moves from the update: `windows-sys` 0.61.2 for `anstyle-query`, `anstyle-wincon`, `ctor`, `errno`, `event-listener`, `rustix` and `winapi-util`; `cssparser-macros` on `syn` 2.0.119; `tokio` on `windows-link`.
 
 Not declared in a build file yet, so no build change: zbus 6.8.0 (2026-12-19), ZXing 3.6.0 (2026-12-19; see the caveat in its row), winapp CLI 0.9.0, Renovate 45.47.3.
 
@@ -61,7 +70,6 @@ Every deviation from the latest stable version, under D-38. The kinds are: platf
 | androidx.fragment | 1.7.1 (latest 1.9.2) | Platform, legacy only | Newest with minSdk 19; 1.8.0 needs 21 | Same | D-03 | [S17] |
 | androidx.lifecycle (runtime, viewmodel) | 2.8.7 (latest 2.11.1) | Platform, legacy only | Newest with minSdk 19; 2.9.0 needs 21 | Same | D-03 | [S17] |
 | androidx.multidex | 2.0.1 (latest 2.0.1) | none | Not a pin: it is the latest stable; only the legacy flavor uses it, and only while AGP supports legacy multidex. Exit plan D-55: single dex through R8, then remove `multiDexEnabled`, the keep file and the library | Single dex through R8 for every legacy build (D-55) | D-03, D-55 | [S17] |
-| Gradle | 9.8.1 (latest 9.9.4) | Compatibility | Kotlin Gradle plugin 2.5.0 documents Gradle 8.14 to 9.8.1; AGP 9.5 needs 9.6.0 or newer. WP-0.3 passed on 9.8.1 | Tried at a dependency refresh | D-39 | [S6], [S7] |
 | JDK for the Gradle daemon and `build-logic` | 21 (fixed in `android/gradle/gradle-daemon-jvm.properties`) | Compatibility | The Metro Gradle plugin 1.6.1 is compiled to Java 21 bytecode, so a daemon on JDK 17 cannot load it; Metro moves with Kotlin (D-39, R11). 21 is the lowest JDK that loads every build plugin and lies inside Gradle 9.8.1's range | A build plugin needs a newer JDK, or AGP names a newer default | D-51 | [S8]; Metro class files per the WP-0.3 review |
 | JDK toolchain for all modules, unit tests and `jvm-peer` | 17 (Java source and target 17, Kotlin `jvmTarget` 17) | Compatibility | AGP 9.4 and 9.5 name 17 as minimum and default, the only JDK with a vendor statement; target 17 is proven on the API 19 emulator (WP-0.3) | AGP names a newer default, or a refresh proves the full build on a newer LTS | D-39, D-51 | [S4], [S5] |
 | androidx.tracing:tracing | 1.2.0 `strictly` (latest stable 2.0.5; 1.3.0 is the newest 1.x) | Platform, legacy flavor only | Manifest minSdk is 14 for 1.2.0, 21 for 1.3.0 and 23 for 2.0.0 and later; on API 19 the test runner crashed without the pin (WP-0.3) | Legacy minSdk above 19 | D-03, D-38 | [S17] |
@@ -69,7 +77,7 @@ Every deviation from the latest stable version, under D-38. The kinds are: platf
 | androidx.test:core | 1.6.1 `strictly` (latest 1.7.0) | Platform, legacy flavor only | Newest with minSdk 19; 1.7.0 needs 21 | Same | D-03 | [S17] |
 | androidx.test.ext:junit | 1.2.1 `strictly` (latest 1.3.0) | Platform, legacy flavor only | Newest with minSdk 19; 1.3.0 needs 21 | Same | D-03 | [S17] |
 | Android SDK Build-Tools | 36.0.0 | Compatibility | AGP 9.4 and 9.5 minimum and default. Whether a newer Build-Tools release exists was not checked | AGP release notes that raise the minimum | D-39 | [S4], [S5] |
-| typescript (npm) | 6.0.3, newest 6.0.x patch (npm `latest` is 7.1.2) | Compatibility | `@angular/compiler-cli` 22.3.3 requires `>=6.0 <6.1` | First Angular release that accepts TypeScript 7 (Angular 23, expected June 2027) | D-44 | [S15], [S28] |
+| typescript (npm) | 6.0.3, newest 6.0.x patch (npm `latest` is 7.1.2) | Compatibility | `@angular/compiler-cli` 22.3.4 requires `>=6.0 <6.1` | First Angular release that accepts TypeScript 7 (Angular 23, expected June 2027) | D-44 | [S15], [S28] |
 | detekt (`dev.detekt`) | 2.0.0-alpha.8 exact (newest stable 1.23.8 embeds Kotlin 2.0.21) | Pre-release exception, build tool | The stable line analyses with a Kotlin 2.0 front end, five minor versions behind the Kotlin 2.5 code; alpha.8 is built on Kotlin 2.5.0 | detekt 2.0.0 stable | D-40 | [S12], [S23] |
 | specta | `=2.0.0-rc.29` | Pre-release exception, code that never runs in the app (derives only describe types for the export test) | No stable generator writes TypeScript without comments by an option; the newest stable specta (1.0.5, 2023) does not support this API | specta 2.0.0 stable, all three crates moved together | D-43 | binding-generator.md |
 | specta-serde | `=0.0.16` | Pre-release exception | Same | Same | D-43 | binding-generator.md |
@@ -88,7 +96,7 @@ This was the sourced fallback set before WP-0.3. WP-0.3 passed with the AGP 9.5.
 | Kotlin and Kotlin Gradle plugin | 2.5.0 (2026-12-02) | Latest stable. KGP 2.5.0 is documented for Gradle 8.14 to 9.8.1 and AGP 8.8.2 to 9.4.1. Declaring the plugin (through the serialization or Compose compiler plugin at 2.5.0) makes Gradle align KGP to it, because AGP only requires KGP 2.2.10 or higher | [S1], [S3], [S6] |
 | Metro | 1.6.1 (2026-12-02) | Compatibility table: Kotlin 2.5.0 is supported from Metro 1.6.0 | [S2] |
 | Android Gradle Plugin | 9.4.1 (2026-09-18) | Inside the AGP range documented for KGP 2.5.0 (up to 9.4.1). AGP 9.4 supports API level 37 as its maximum, so compileSdk and targetSdk 37 are allowed | [S5], [S6], [S9] |
-| Gradle | 9.8.1 (2026-10-07) | AGP 9.4 needs Gradle 9.6.0 or newer; KGP 2.5.0 documents Gradle up to 9.8.1. 9.8.1 is the highest version that satisfies both documents | [S5], [S6], [S7] |
+| Gradle | 9.9.4 (2026-12-10) | Latest stable. AGP 9.5 needs Gradle 9.6.0 or newer; KGP 2.5.0 documents Gradle up to 9.8.1, and the full local suite passed on 9.9.4 (WP-0.8e). Adoption is conditional (D-38 kind 2): the API 19 and API 37 emulator suites must pass on 9.9.4. The `Android emulator` workflow runs on the push of WP-0.8e because its push filter now includes `android/gradle/**`; the orchestrator records the run id and result here after the push. If it is red, WP-0.8e reverts to 9.8.1 and the Compatibility pin returns | [S5], [S6], [S7] |
 | JDK to run the build | 17 | AGP 9.4 minimum and default. Gradle 9.8 runs on JDK 17 | [S5], [S8] |
 | SDK Build-Tools | 36.0.0 | AGP 9.4 minimum and default | [S5] |
 
@@ -97,9 +105,9 @@ This was the sourced fallback set before WP-0.3. WP-0.3 passed with the AGP 9.5.
 | Component | Version | Status |
 |---|---|---|
 | Android Gradle Plugin | 9.5.3 (2026-11-25; 9.6.0 exists only as alpha) | Latest stable AGP. Supports API 37, needs Gradle 9.6.0 or newer, JDK 17, Build-Tools 36.0.0 [S4]. Adopted: WP-0.3 passed the full acceptance with it (D-39). It is not listed in the KGP 2.5.0 compatibility table (its AGP maximum is 9.4.1) [S6]; the proof is the WP-0.3 build, not a vendor statement |
-| Gradle | 9.8.2 (2026-10-19) | Needed only if a patch fix is wanted. It is above the documented KGP maximum of 9.8.1 [S6], and no source gives a reason to prefer it over 9.8.1 for this project. The newest Gradle is 9.9.4 (2026-12-10), also outside the documented range [S7] |
+| Gradle | 9.8.2 (2026-10-19) | Superseded: the wrapper uses 9.9.4 (2026-12-10) since WP-0.8e [S7] |
 
-WP-0.3 built the skeleton with AGP 9.5.3 and Gradle 9.8.1 and it passed, so the baseline is AGP 9.5.3 with Gradle 9.8.1. Trying Gradle 9.8.2 or 9.9.4 is a separate step at a dependency refresh. JDK roles (D-51): 21 runs the Gradle daemon and `build-logic`, 17 is the toolchain of every module; AGP names only 17, JDK 25 is inside Gradle's range [S8] but needed by nothing. Open question OQ-1 is closed (D-39), and its answer is amended by D-51.
+WP-0.3 built the skeleton with AGP 9.5.3 and Gradle 9.8.1 and it passed, so the baseline was AGP 9.5.3 with Gradle 9.8.1. WP-0.8e moved the wrapper to Gradle 9.9.4 and the same suite passed. JDK roles (D-51): 21 runs the Gradle daemon and `build-logic`, 17 is the toolchain of every module; AGP names only 17, JDK 25 is inside Gradle's range [S8] but needed by nothing. Open question OQ-1 is closed (D-39), and its answer is amended by D-51.
 
 ## Toolchain
 
@@ -107,7 +115,7 @@ WP-0.3 built the skeleton with AGP 9.5.3 and Gradle 9.8.1 and it passed, so the 
 |---|---|---|---|---|---|
 | Kotlin | 2.5.0 | 2026-12-02 | 2026-12-13 | [S1] | 2.4.21 (2026-10-08) is the last 2.4 patch. Support for 2.5 ends 2028-06-02 |
 | Android Gradle Plugin | 9.5.3 (adopted, D-39; no longer a pin). 9.4.1 was the compatible-set value | 9.4.1: 2026-09-18, 9.5.3: 2026-11-25 (POM Last-Modified) | 2026-12-13 | [S4], [S5], [S10] | 9.5.0 was October 2026. The earlier planning value 9.5.0 is superseded. AGP 9.4 and 9.5 document "maximum API level supported is 37"; compileSdk 37.1 builds with 9.5.3 (D-52) |
-| Gradle | 9.8.1 in the compatible set; 9.8.2 and 9.9.4 (newest) outside the documented Kotlin range | 9.8.1: 2026-10-07, 9.8.2: 2026-10-19, 9.9.4: 2026-12-10 | 2026-12-13 | [S7] | See the compatible set above |
+| Gradle | 9.9.4 (newest; the wrapper since WP-0.8e); 9.8.1 is the highest version inside the documented Kotlin range | 9.8.1: 2026-10-07, 9.8.2: 2026-10-19, 9.9.4: 2026-12-10 | 2026-12-13 | [S7] | See the compatible set above |
 | JDK for builds | Gradle daemon and `build-logic`: 21; toolchain of all modules, tests and `jvm-peer`: 17 (D-51) | n/a | 2026-12-14 | [S4], [S5], [S8] | AGP 9.4 and 9.5 minimum and default is 17; Metro 1.6.1 needs a JDK 21 daemon. CI installs both and turns toolchain auto-download off |
 | compileSdk and targetSdk | compileSdk 37.1 (`release(37) { minorApiLevel = 1 }` in `wdt.android-common`), targetSdk 37 (D-52) | n/a | 2026-12-14 | [S4], [S5] | Compose UI 1.13.1 requires compileSdk 37.1; AGP 9.5.3 with Build-Tools 36.0.0 builds it (WP-0.3). Every build machine, CI and the F-Droid build server need the SDK platform `android-37.1`. The local network permission applies when targeting 37 (PLANNING_RESEARCH.md) |
 | Android SDK Build-Tools | 36.0.0 | n/a | 2026-12-13 | [S4] | |
@@ -122,8 +130,8 @@ WP-0.3 built the skeleton with AGP 9.5.3 and Gradle 9.8.1 and it passed, so the 
 
 | Library | Modern version (minSdk) | Date | Legacy pin (minSdk 19) | Date | minSdk history from the manifest scan | Checked |
 |---|---|---|---|---|---|---|
-| androidx.core (core, core-ktx) | 1.20.0 (24, manifest of the AAR read 2026-12-22); the modern flavor declares it directly; `libs.versions.toml` still says 1.19.1 (23, 2026-09-23) | 2026-12-16 | 1.13.1 (19) | 2024-05-01 | 14 until 1.12; 19 from 1.13.0; 21 from 1.15.0; 23 from 1.18.0 | 2026-12-14 |
-| androidx.activity (activity, activity-ktx) | 1.13.1 (23, manifest read 2026-12-22); `libs.versions.toml` still says 1.13.0 (2026-03-11) | 2026-12-18 | 1.9.3 (19) | 2024-10-16 | 19 from 1.9.0; 21 from 1.10.0; 23 from 1.12.0 | 2026-12-13 |
+| androidx.core (core, core-ktx) | 1.20.0 (24, manifest of the AAR read 2026-12-22); the modern flavor declares it directly; `libs.versions.toml` has 1.20.0 since WP-0.8e (1.19.1 before) | 2026-12-16 | 1.13.1 (19) | 2024-05-01 | 14 until 1.12; 19 from 1.13.0; 21 from 1.15.0; 23 from 1.18.0 | 2026-12-14 |
+| androidx.activity (activity, activity-ktx) | 1.13.1 (23, manifest read 2026-12-22); `libs.versions.toml` has 1.13.1 since WP-0.8e (1.13.0 before) | 2026-12-18 | 1.9.3 (19) | 2024-10-16 | 19 from 1.9.0; 21 from 1.10.0; 23 from 1.12.0 | 2026-12-13 |
 | androidx.appcompat | not used in modern (Compose) | n/a | 1.6.1 (19) | 2023-02-08 | 21 from 1.7.0; 23 from 1.8.0 (latest 1.8.0, 2026-08-12) | 2026-12-13 |
 | com.google.android.material | not used in modern | n/a | 1.12.0 (19) | 2024-05-02 | 21 from 1.13.0; 23 from 1.14.0 (latest 1.14.0, 2026-05-13) | 2026-12-13 |
 | androidx.constraintlayout | not used in modern | n/a | 2.1.4 (14) | 2022-05-19 | 21 from 2.2.0 (latest 2.2.2, 2026-07-29) | 2026-12-13 |
@@ -162,7 +170,7 @@ Checked 2026-12-14. AndroidX rows: manifest minSdk read from the AAR of that exa
 | androidx.test.ext:junit | modern 1.3.0; legacy 1.2.1 `strictly` | 1.3.0: 2025-07-30; 1.2.1: 2024-06-26 | Apache-2.0 | 1.3.0: 21; 1.2.1: 19 | Instrumented tests | Same |
 | androidx.compose.ui:ui-test-junit4 | 1.13.1 | 2026-12-02 | Apache-2.0 | 24 | Modern only | Latest stable; no legacy use |
 | androidx.compose.ui:ui-test-manifest | 1.13.1 | 2026-12-02 | Apache-2.0 | 24 | Modern only, `debugImplementation` in `ui-modern` for Robolectric Compose tests | Same release as the other Compose UI artifacts. Its exported test `ComponentActivity` entry is merged into the modern debug APK only, never into release (WP-0.3 review) |
-| androidx.activity:activity-compose | 1.13.1 (1.13.0 is in `libs.versions.toml`) | 2026-12-18 | Apache-2.0 | 23 | Modern only | Latest stable; the legacy flavor uses `activity` 1.9.3 |
+| androidx.activity:activity-compose | 1.13.1 (`libs.versions.toml` since WP-0.8e) | 2026-12-18 | Apache-2.0 | 23 | Modern only | Latest stable; the legacy flavor uses `activity` 1.9.3 |
 | androidx.lifecycle:lifecycle-runtime-compose | 2.11.1 | 2026-11-19 | Apache-2.0 | 23 | Modern only | Latest stable |
 | junit:junit | 4.13.2 | 2021-02-13 | Eclipse Public License 1.0 (POM) | none (plain JAR) | Unit tests of every module | Latest and final 4.x. EPL-1.0 is weak copyleft, not Apache-2.0 or MIT. It is a test-only dependency that never enters an APK or installer, so D-44's rule for shipped code does not apply, but flag it for the supply chain check of WP-0.5 |
 | org.jetbrains.kotlinx:kotlinx-coroutines-test | 1.11.0 | 2026-05-07 | Apache-2.0 | none (JAR) | Unit tests | Same version as `kotlinx-coroutines-core` (1.11.0); the JVM toolchain runs it |
@@ -178,7 +186,7 @@ Checked 2026-12-14. Rows 1 to 3 are the adopted coordinates; everything in the "
 | Item | Version | Date | License | Role | Source |
 |---|---|---|---|---|---|
 | `ru.vyarus.animalsniffer` (Gradle plugin; Maven artifact `ru.vyarus:gradle-animalsniffer-plugin`) | 2.0.1 (latest stable) | 2025-04-28 (POM `Last-Modified`; change log says 2025-04-29) | MIT (POM) | Runs Animal Sniffer on compiled classes | [S38], [S39] |
-| `org.codehaus.mojo:animal-sniffer` (the engine) | 1.30.0 (latest stable, 2026-12-14, checked 2026-12-22; `libs.versions.toml` still has 1.29.2); the plugin 2.0.1 defaults to 1.24 (2024-07-04) | 1.29.2: 2026-11-22; 1.29: 2026-11-06 | MIT | Bytecode checker; set with `animalsniffer { toolVersion = "1.29.2" }` | [S40] |
+| `org.codehaus.mojo:animal-sniffer` (the engine) | 1.30.0 (latest stable, 2026-12-14, checked 2026-12-22; `libs.versions.toml` has 1.30.0 since WP-0.8e); the plugin 2.0.1 defaults to 1.24 (2024-07-04) | 1.29.2: 2026-11-22; 1.29: 2026-11-06 | MIT | Bytecode checker; set with `animalsniffer { toolVersion = "1.30.0" }` | [S40] |
 | `com.toasttab.android:gummy-bears-api-19` | 0.16.0, plain `@signature` (latest) | 2026-09-30 | Apache-2.0 (POM) | The API 19 signature; recommended | [S41] |
 | `net.sf.androidscents.signature:android-api-level-19` | 4.4.2_r4 (latest, final) | 2014-10-04 | MIT (parent POM `androidscents-parent` 1; the artifact POM has no license element) | The raw platform API 19 signature; not recommended (see below) | [S41] |
 
@@ -192,7 +200,7 @@ Plugin facts, from its README, change log and configuration guide (xvik/gradle-a
 - Deprecations seen in the WDT build (WP-0.3b, Gradle 9.8.1 with `--warning-mode all`): `ReportingExtension.file(String)` (removed in Gradle 10, `AnimalSnifferPlugin.groovy:155`) and `Configuration.setVisible(boolean)` (removed in Gradle 11, line 134). Both come from the plugin. Exit: a plugin release that drops both calls; check it before adopting Gradle 10.
 - Suppression, if ever needed: `animalsniffer { ignore = ['java.nio.file.Paths'] }` or an annotation (`@IgnoreJRERequirement`); no suppression is recommended.
 
-Animal Sniffer engine and Java 17 class files: the default 1.24 and the newest 1.29.2 both read class files of major version 61 (checked with `javap`: `major version: 61`) without error, so no version has to be forced for that reason. Using 1.29.2 follows rule 7 (latest stable). Class files of Java 21 (major 65) were not tried because the toolchain is 17.
+Animal Sniffer engine and Java 17 class files: the default 1.24 and 1.29.2 both read class files of major version 61 (checked with `javap`: `major version: 61`) without error, so no version has to be forced for that reason. Using the latest stable engine, 1.30.0 since WP-0.8e, follows rule 7; `animalsnifferMain` and the build-logic TestKit tests pass with it. Class files of Java 21 (major 65) were not tried because the toolchain is 17.
 
 Signature choice (D-56 allows no core library desugaring variant, D-44):
 
@@ -275,7 +283,7 @@ All crate rows were read from the crates.io API (newest non-yanked, non-prerelea
 | rusqlite | 0.44.0 | 2026-12-10 | MIT | 1.89 | Use the `bundled` feature (D: rusqlite). The bundled SQLite is public domain. sqlx is not chosen by the decisions |
 | tracing | 0.1.45 | 2026-12-14 | MIT | 1.71 | Update from 0.1.44 (2025-12-18); matches `desktop/Cargo.toml` and the lock file. Checked 2026-12-15 |
 | tracing-subscriber | 0.3.24 | 2026-12-14 | MIT | 1.71 | Update from 0.3.23 (2026-03-13); features `env-filter` and `fmt` in `desktop/Cargo.toml`. Checked 2026-12-15 |
-| rustix | 1.1.7 | 2026-12-22 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | 1.65 | D-59: feature `time`, Linux only (`clock_gettime(CLOCK_MONOTONIC)` through the safe `rustix::time::clock_gettime`); used by `wdt-platform-clock`. 1.1.6 is in the lock file (1.1.7 is newer, 2026-12-22). Checked 2026-12-15 Also feature `fs` in `wdt-desktop` (Linux) for opening files without following links (D-62 point 5 note, WP-0.4c); the version is pinned once in `[workspace.dependencies]`. |
+| rustix | 1.1.7 | 2026-12-22 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | 1.65 | D-59: feature `time`, Linux only (`clock_gettime(CLOCK_MONOTONIC)` through the safe `rustix::time::clock_gettime`); used by `wdt-platform-clock`. 1.1.7 is in the lock file and in `[workspace.dependencies]` since WP-0.8e. Checked 2026-12-15 Also feature `fs` in `wdt-desktop` (Linux) for opening files without following links (D-62 point 5 note, WP-0.4c); the version is pinned once in `[workspace.dependencies]`. |
 | windows-sys | 0.101.0 | 2026-11-30 | MIT OR Apache-2.0 | 1.85 | D-59: Windows only, feature `Win32_System_Performance` now (`QueryPerformanceCounter` and `QueryPerformanceFrequency`, read in the 0.101.0 source) and `Win32_System_WindowsProgramming` later (`QueryUnbiasedInterruptTime`). The lock file also holds 0.45.0, 0.52.0 and 0.61.2 through other crates; 0.101.0 is the one WDT code uses. `windows` is not used for plain Win32 calls (D-59 point 2). Checked 2026-12-15 Also feature `Win32_Storage_FileSystem` in `wdt-desktop` (Windows) for `FILE_FLAG_OPEN_REPARSE_POINT` (D-62 point 5 note, WP-0.4c); pinned once in `[workspace.dependencies]`. |
 | toml | 1.2.3+spec-1.1.0 | 2026-11-25 | MIT OR Apache-2.0 | 1.85 | D-59: dev-dependency only, for the guard tests that parse manifests. Already in the lock file through Tauri. The crates.io version list shows 0.9.8 as the highest plain version number, but the crate record (`max_stable_version`) and the lock file say 1.2.3; versions with build metadata `+spec-1.1.0` are easy to miss when filtering by hand. Checked 2026-12-15 |
 | socket2 | 0.6.7 | 2026-12-11 | MIT OR Apache-2.0 | 1.70 | Named in CROSS_LANGUAGE_NETWORKING.md |
@@ -288,8 +296,8 @@ All crate rows were read from the crates.io API (newest non-yanked, non-prerelea
 | wayland-backend | 0.3.17 | 2026-08-14 | MIT | 1.71 | Transitive of `wayland-client`. Added 2026-12-22 |
 | windows | 0.101.0 | 2026-11-30 | MIT OR Apache-2.0 | 1.85 | Win32 and WinRT |
 | keyring | 4.2.0 | 2026-08-29 | MIT OR Apache-2.0 | 1.88 | OS keychain |
-| tauri | 2.13.1 | 2026-12-12 | Apache-2.0 OR MIT | 1.92 | |
-| tauri-build | 2.8.1 | 2026-12-12 | Apache-2.0 OR MIT | 1.92 | |
+| tauri | 2.13.1 | 2026-12-12 | Apache-2.0 OR MIT | 1.92 | Normal requirement since WP-0.8e (was `=2.13.1`); `Cargo.lock` fixes the version |
+| tauri-build | 2.8.1 | 2026-12-12 | Apache-2.0 OR MIT | 1.92 | Normal requirement since WP-0.8e (was `=2.8.1`) |
 | tauri-plugin-single-instance | 2.5.5 | 2026-10-28 | Apache-2.0 OR MIT | 1.90 | No npm package (Rust only). Newest release on 2026-12-15. On Linux it uses `zbus` `^5.9` (5.19.0 in the lock file), so the tree holds `zbus` 5 for this plugin and for `ksni`, beside the `zbus` 6.6.0 row; on Windows it uses `windows-sys` `^0.61` (0.61.2 in the lock file) |
 | tauri-plugin-autostart | 2.7.0 | 2026-10-01 | Apache-2.0 OR MIT | 1.90 | |
 | tauri-plugin-notification | 2.8.1 | 2026-11-10 | Apache-2.0 OR MIT | 1.90 | |
@@ -365,7 +373,7 @@ All rows read from the npm registry. Source [S28]. Checked 2026-12-13.
 | @angular/cli, @angular/build | 22.3.2 | 2026-12-16 | MIT | Node `^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0`; `@angular/build` accepts vitest `^4.0.8 \|\| ^5.0.0` | |
 | typescript | 6.0.3 for Angular 22 (npm `latest` is 7.1.2, 2026-12-17; `@angular/compiler-cli` 22.3.4 still requires `>=6.0 <6.1`, checked 2026-12-22) | 2026-04-16 for 6.0.3 | Apache-2.0 | `@angular/compiler-cli` 22.3.3 requires `>=6.0 <6.1` | Compatibility pin (Pins table, D-44): Angular 22 rejects TypeScript 7 |
 | rxjs | 7.8.2 | 2025-02-22 | Apache-2.0 | none declared | `latest` tag is 7.8.2; 9.0.0-beta.1 is only on `next`. Observer style (rule 5) uses 7.8.2 |
-| npm (`packageManager` field, both `package.json` files) | 11.21.3 declared; latest 12.2.3 (2026-11-18) | 2026-11-18 | Artistic-2.0 | Node `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0` for 12.2.3 | Added 2026-12-22. 11.21.3 is the `next-11` dist tag. Major update, decide at the refresh |
+| npm (`packageManager` field, both `package.json` files) | 12.2.3 declared (latest, 2026-11-18) | 2026-11-18 | Artistic-2.0 | Node `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0` for 12.2.3 | Moved from 11.21.3 (the `next-11` dist tag) by WP-0.8e; a major version is not a pin reason. The Node 26.15.1 that CI installs bundles its own npm; the field records the version the lock files were produced with |
 | @tauri-apps/api | 2.13.0 | 2026-11-28 | Apache-2.0 OR MIT | none declared | The Rust crate is 2.13.1; keep the same minor |
 | @tauri-apps/plugin-autostart | 2.7.0 | 2026-10-01 | MIT OR Apache-2.0 | none declared | Same version as the crate |
 | @tauri-apps/plugin-notification | 2.8.1 | 2026-11-10 | MIT OR Apache-2.0 | none declared | |
@@ -384,7 +392,7 @@ All rows read from the npm registry. Source [S28]. Checked 2026-12-13.
 | prettier | 3.10.3 | 2026-12-14 | MIT | | `htmlWhitespaceSensitivity: strict` keeps i18n messages intact (WP-0.4b) |
 | @types/node | 26.6.12 | 2026-12-10 | MIT | | |
 | caniuse-lite | transitive (lock file) | | CC-BY-4.0 | | Build-time browser data through the Angular build, not bundled; not on the D-44 license list, WP-0.5 allow list must decide |
-| style-dictionary | 5.8.1 | 2026-12-16 | Apache-2.0 | Node 22 or newer | DESIGN_TOKENS.md says "Style Dictionary 4": the latest is 5.x (D-44). Header comment: the file option `showFileHeader: false` removes it. Tested with 5.8.0 on 2026-12-13 (`css/variables`, `json/nested`, `javascript/es6`, `typescript/es6-declarations`, W3C `$type` and `$value` tokens): all four outputs had no `//` or `/*`; without the option `css/variables` starts with `/** Do not edit directly, this file was auto-generated. */`. Source: `lib/common/formatHelpers/fileHeader.js` ("showFileHeader is true by default"). Reading of the real `design/tokens.json` is for WP-0.6 | Updated to 5.8.1 by WP-0.6a (exact pin in `tools/design-tokens/package.json`).
+| style-dictionary | 5.8.1 | 2026-12-16 | Apache-2.0 | Node 22 or newer | DESIGN_TOKENS.md says "Style Dictionary 4": the latest is 5.x (D-44). Header comment: the file option `showFileHeader: false` removes it. Tested with 5.8.0 on 2026-12-13 (`css/variables`, `json/nested`, `javascript/es6`, `typescript/es6-declarations`, W3C `$type` and `$value` tokens): all four outputs had no `//` or `/*`; without the option `css/variables` starts with `/** Do not edit directly, this file was auto-generated. */`. Source: `lib/common/formatHelpers/fileHeader.js` ("showFileHeader is true by default"). Reading of the real `design/tokens.json` is for WP-0.6 | Updated to 5.8.1 by WP-0.6a. Requirement `^5.8.1` since WP-0.8e (was the exact `5.8.1`); `package-lock.json` fixes the version.
 | lucide (core, `lucide` 1.91.0, ISC) and `@lucide/angular` 1.91.0 (peer `@angular/core >=17`) | not used | 2026-12-12 | ISC | | DESIGN_TOKENS.md section 4 says icons come from the owner's Figma set in `design/icons/`, not from lucide. The old `lucide-angular` 1.0.0 only lists Angular 13 to 21 as peers. No row needed unless the owner confirms lucide |
 
 ## Fonts and test infrastructure
@@ -430,7 +438,7 @@ Pinned by full commit SHA in `.github/workflows/`, with the tag next to each `us
 | actions/checkout | v7.0.1 | 3d3c42e5aac5ba805825da76410c181273ba90b1 | 2026-07-20 | `persist-credentials: false` everywhere |
 | actions/setup-java | v6.3.0 | d1374f8ac74474200d16ef8ecee22c7ae7a51880 | 2026-11-14 | Temurin 17 (toolchain) and 21 (daemon) |
 | gradle/actions (setup-gradle) | v6.5.0 | e8fca55a592a1b6a1217db26eec54c8faaf5aceb | 2026-12-11 | `cache-provider: basic`, because the default enhanced cache is proprietary; no build scans |
-| actions/setup-node | v7.2.0 | 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce | 2026-12-02 | Node 26.15.0 |
+| actions/setup-node | v7.2.0 | 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce | 2026-12-02 | Node 26.15.1 |
 | actions/setup-python | v7.1.0 | 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 | 2026-10-22 | Python 3.13 |
 | actions/cache | v6.1.0 | 55cc8345863c7cc4c66a329aec7e433d2d1c52a9 | 2026-06-26 | |
 | Swatinem/rust-cache | v2.9.3 | d1527c8f67ef9af357290475d4af4b0fab8f12e0 | 2026-10-20 | |
