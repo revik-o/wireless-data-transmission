@@ -1,0 +1,19 @@
+{
+  "scenarioIdentifier": "network-moderate-loss-and-reordering",
+  "description": "Packet loss, jitter and reordering on the path to the receiver (netem on both ends of the receiver link) while a 64 MiB generated payload is sent. TCP recovers the loss, so the transfer must complete byte-identical without any reconnect: nothing is re-sent and no protocol error appears. Reports skipped when the kernel has no sch_netem.",
+  "seed": 1,
+  "failureIdentifiers": ["F-N6"],
+  "suites": ["ci", "full"],
+  "peerPairings": ["rust-to-rust"],
+  "repetitions": 1,
+  "requires": ["netem"],
+  "dataset": {"kind": "generatedPayload", "sizeBytes": 67108864},
+  "network": {"latencyMilliseconds": 2, "jitterMilliseconds": 3, "lossPercent": 1, "reorderPercent": 10},
+  "steps": [],
+  "deadlineSeconds": 120,
+  "expectations": {
+    "terminalState": "completed",
+    "maximumResentBytes": 0,
+    "invariants": ["I1", "I2", "I3", "I4", "I5", "I6"]
+  }
+}

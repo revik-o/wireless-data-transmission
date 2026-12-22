@@ -1,0 +1,68 @@
+{
+  "scenarioIdentifier": "storage-insufficient-space-at-start",
+  "description": "The destination is a 32 MiB tmpfs and the sender offers a 128 MiB generated payload whose size is known up front. The receiver must answer with the decision insufficientStorage before any data moves, and both sides must end failed with that code. The S3 prototype has no decision step: it accepts the data, hits a full disk, reconnects forever and never reaches a terminal state, so the run ends at the deadline and the scenario reports expectedFailure. The lab also asserts that the destination really filled and that the receiver reported a storageFailure, so a startup failure cannot pass as this scenario.",
+  "seed": 1,
+  "failureIdentifiers": [
+    "F-S1"
+  ],
+  "suites": [
+    "ci",
+    "full"
+  ],
+  "peerPairings": [
+    "rust-to-rust"
+  ],
+  "repetitions": 1,
+  "requires": [],
+  "dataset": {
+    "kind": "generatedPayload",
+    "sizeBytes": 134217728
+  },
+  "storage": {
+    "kind": "tmpfs",
+    "sizeBytes": 33554432
+  },
+  "network": {
+    "latencyMilliseconds": 2
+  },
+  "steps": [],
+  "deadlineSeconds": 30,
+  "expectations": {
+    "terminalState": "failed",
+    "terminalErrorCode": "insufficientStorage",
+    "invariants": [
+      "I1",
+      "I2",
+      "I3",
+      "I4",
+      "I5",
+      "I6"
+    ]
+  },
+  "faultEvidence": [
+    {
+      "kind": "destinationFull",
+      "maximumFreeBytes": 1048576
+    },
+    {
+      "kind": "traceEvent",
+      "role": "receiver",
+      "event": "sessionClosed",
+      "reason": "storageFailure"
+    }
+  ],
+  "pendingProductionEngine": [
+    {
+      "invariant": "I3",
+      "reason": "the prototype has no transfer decision and never reaches a terminal state on a full destination"
+    },
+    {
+      "invariant": "I4",
+      "reason": "the prototype keeps both peers alive until the lab kills them"
+    },
+    {
+      "invariant": "I6",
+      "reason": "the prototype ends neither side in a terminal state"
+    }
+  ]
+}

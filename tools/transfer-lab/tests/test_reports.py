@@ -50,3 +50,56 @@ class ReportWriterTest(unittest.TestCase):
 
         self.assertEqual(lab_reports.exit_code([skipped]), 0)
         self.assertEqual(lab_reports.exit_code([skipped, self.failing_report()]), 1)
+
+
+class PendingProductionEngineTest(unittest.TestCase):
+    PENDING = [{"invariant": "I3", "reason": "the prototype never pauses"}]
+
+    def invariants(self, **statuses):
+        return {name: {"status": status, "detail": "x"} for name, status in statuses.items()}
+
+    def test_a_failure_of_only_pending_invariants_is_an_expected_failure(self):
+        self.assertEqual(lab_reports.decide_result(self.invariants(I1="passed", I3="failed"), [], ["I3"]), "expectedFailure")
+
+    def test_a_failure_outside_the_pending_list_is_a_failure(self):
+        self.assertEqual(lab_reports.decide_result(self.invariants(I3="failed", I5="failed"), [], ["I3"]), "failed")
+
+    def test_trace_problems_are_never_expected(self):
+        self.assertEqual(lab_reports.decide_result(self.invariants(I3="failed"), ["bad line"], ["I3"]), "failed")
+
+    def test_pending_invariants_that_now_hold_are_an_unexpected_pass(self):
+        self.assertEqual(lab_reports.decide_result(self.invariants(I3="passed"), [], ["I3"]), "unexpectedPass")
+
+    def test_an_unexpected_pass_fails_the_run_and_an_expected_failure_does_not(self):
+        expected = lab_reports.scenario_report(SCENARIO, "rust-to-rust", 1, "expectedFailure", {})
+        unexpected = lab_reports.scenario_report(SCENARIO, "rust-to-rust", 1, "unexpectedPass", {})
+
+        self.assertEqual(lab_reports.exit_code([expected]), 0)
+        self.assertEqual(lab_reports.exit_code([unexpected]), 1)
+
+    def test_a_run_problem_fails_the_run_whatever_is_pending(self):
+        self.assertEqual(lab_reports.decide_result(self.invariants(I3="failed"), [], ["I3"], ["step failed: x"]), "failed")
+
+    def test_lists_the_pending_invariants_that_held(self):
+        invariants = self.invariants(I3="failed", I6="passed", I4="notApplicable")
+
+        self.assertEqual(lab_reports.held_pending_invariants(invariants, ["I3", "I4", "I6"]), ["I4", "I6"])
+
+    def test_the_summary_names_a_stale_pending_marker_and_the_run_problems(self):
+        report = lab_reports.scenario_report(
+            SCENARIO, "rust-to-rust", 1, "expectedFailure", self.invariants(I3="failed"), pendingHeld=["I6"], runProblems=["fault evidence traceEvent: missing"]
+        )
+
+        summary = lab_reports.markdown_summary("run", [report])
+
+        self.assertIn("pending marker for I6 now holds: remove it", summary)
+        self.assertIn("fault evidence traceEvent: missing", summary)
+
+    def test_the_summary_shows_the_pending_reason_and_the_failed_evidence(self):
+        invariants = self.invariants(I3="failed")
+        report = lab_reports.scenario_report(SCENARIO, "rust-to-rust", 1, "expectedFailure", invariants, pendingProductionEngine=self.PENDING, tracePaths=["a.jsonl"])
+
+        summary = lab_reports.markdown_summary("run", [report])
+
+        self.assertIn("I3 pending: the prototype never pauses", summary)
+        self.assertIn("- traces: a.jsonl", summary)

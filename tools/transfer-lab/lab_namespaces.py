@@ -1,16 +1,14 @@
 import subprocess
 import sys
 
+from lab_commands import run_checked
+
 HOLDER_SOURCE = "import os, sys; os.unshare(os.CLONE_NEWNET); print('ready', flush=True); sys.stdin.read()"
 ROLES = {
     "sender": {"root_link": "lab-s0", "peer_link": "lab-s1", "root_address": "10.77.1.1", "peer_address": "10.77.1.2"},
     "receiver": {"root_link": "lab-r0", "peer_link": "lab-r1", "root_address": "10.77.2.1", "peer_address": "10.77.2.2"},
 }
 PREFIX_LENGTH = 24
-
-
-def run_checked(command):
-    subprocess.run(command, check=True, capture_output=True, text=True)
 
 
 def peer_address(role):

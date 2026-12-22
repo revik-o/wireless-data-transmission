@@ -444,7 +444,7 @@ Pinned by full commit SHA in `.github/workflows/`, with the tag next to each `us
 | Swatinem/rust-cache | v2.9.3 | d1527c8f67ef9af357290475d4af4b0fab8f12e0 | 2026-10-20 | |
 | actions/upload-artifact | v7.0.2 | cf430e030ddbb5b0abf93d22962f4752f3646cd9 | 2026-10-07 | failed-run artifacts kept 7 days |
 | Android cmdline-tools | 24.0 | `commandlinetools-linux-17093898_latest.zip`, sha1 004febf4fc1c08a429c3a8bb9811ce5b48c69652 | | `sdkmanager` hands off to the Android CLI; `~/.androidrc` and `--no-metrics`, opt-out checked in CI (Q-42). The CLI it downloads at run time has no checksum check yet (WP-0.5b) |
-| actionlint (local check only) | 1.7.12 | release checksum verified | | not used in CI yet |
+| actionlint (local check only) | 1.7.12 | `actionlint_1.7.12_linux_amd64.tar.gz`, sha256 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 | | not used in CI yet |
 | Runners | `ubuntu-24.04`, `windows-latest` | | | Ubuntu pinned so apt package names stay stable |
 
 ## Sources

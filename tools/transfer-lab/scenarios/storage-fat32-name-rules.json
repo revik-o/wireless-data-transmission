@@ -1,0 +1,19 @@
+{
+  "scenarioIdentifier": "storage-fat32-name-rules",
+  "description": "A folder whose names are not valid on Windows or FAT32 (reserved names such as CON, characters such as colon and question mark, trailing dots and spaces, case collisions) is received on a loop-mounted FAT32 image. Every name must be mapped deterministically, nothing may be overwritten, and the transfer details must show original and saved names. The S3 prototype sends one generated file and has no names, so the runner reports skipped with the reason until the production engine and the dataset exist.",
+  "seed": 1,
+  "failureIdentifiers": ["F-S3", "F-S7", "F-S8"],
+  "suites": ["ci", "full"],
+  "peerPairings": ["rust-to-rust"],
+  "repetitions": 1,
+  "requires": ["fat32Image"],
+  "dataset": {"kind": "namesInvalidOnWindows", "sizeBytes": 1048576},
+  "storage": {"kind": "fat32Image", "sizeBytes": 268435456},
+  "network": {},
+  "steps": [],
+  "deadlineSeconds": 60,
+  "expectations": {
+    "terminalState": "completed",
+    "invariants": ["I1", "I2", "I3", "I4", "I5", "I6"]
+  }
+}

@@ -98,6 +98,13 @@ def step_problems(evidence):
     return problems
 
 
+def error_code_problems(sender_events, expected_code):
+    if expected_code is None:
+        return []
+    codes = [event.get("errorCode") for event in terminal_events(sender_events)]
+    return [] if expected_code in codes else [f"expected the sender to end with error code {expected_code}, got {codes}"]
+
+
 def check_i3(evidence):
     expectations = evidence.expectations
     problems = step_problems(evidence)
@@ -107,6 +114,7 @@ def check_i3(evidence):
     if actual != expectations["terminalState"]:
         failure = [event.get("errorCode") for event in terminal_events(evidence.sender_events) if event.get("errorCode")]
         problems.append(f"expected terminal state {expectations['terminalState']}, sender ended {actual} {failure}")
+    problems.extend(error_code_problems(evidence.sender_events, expectations.get("terminalErrorCode")))
     sent = sum(event["byteCount"] for event in evidence.sender_events if event["event"] == "chunkSent")
     resent = sent - evidence.total_bytes
     if actual == "completed" and resent < 0:
@@ -141,8 +149,19 @@ def check_i5(evidence):
     return verdict(problems, "canaries unchanged; the destination holds only the output and the canaries, without links")
 
 
-def check_i6(evidence):
+def required_event_problems(evidence, required_events):
     problems = []
+    for required in required_events:
+        events = evidence.sender_events if required["role"] == "sender" else evidence.receiver_events
+        found = any(event["event"] == required["event"] and event.get("reason") == required.get("reason", event.get("reason")) for event in events)
+        if not found:
+            reason = f" with reason {required['reason']}" if "reason" in required else ""
+            problems.append(f"the {required['role']} trace has no {required['event']} event{reason}")
+    return problems
+
+
+def check_i6(evidence):
+    problems = required_event_problems(evidence, evidence.expectations.get("requiredEvents", []))
     states = {}
     for role, events in (("sender", evidence.sender_events), ("receiver", evidence.receiver_events)):
         terminals = terminal_events(events)

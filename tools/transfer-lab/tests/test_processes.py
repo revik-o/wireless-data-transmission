@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from condition_waiting import wait_until
+from lab_parent_death import command_killed_with_parent
 from lab_processes import ProcessRegistry, TraceReader
 
 LAB_DIRECTORY = Path(__file__).resolve().parent.parent
@@ -98,3 +100,44 @@ class TerminationTest(unittest.TestCase):
 
     def test_sighup_stops_the_processes_the_lab_started(self):
         self.assert_child_stopped_by(signal.SIGHUP)
+
+
+def is_running(process_identifier):
+    try:
+        status = Path(f"/proc/{process_identifier}/stat").read_text()
+    except FileNotFoundError:
+        return False
+    return status.rsplit(")", 1)[1].split()[0] != "Z"
+
+
+class ParentDeathTest(unittest.TestCase):
+    def start_lab(self):
+        lab = subprocess.Popen([sys.executable, "-c", TERMINATION_SCRIPT, str(LAB_DIRECTORY), str(PYTHON_SUPPORT_DIRECTORY)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.addCleanup(lab.stdout.close)
+        self.addCleanup(lab.stdin.close)
+        return lab, int(lab.stdout.readline())
+
+    def test_a_killed_lab_does_not_leave_its_child_running(self):
+        lab, child_pid = self.start_lab()
+        self.assertTrue(is_running(child_pid))
+
+        lab.kill()
+        lab.wait(timeout=30)
+
+        self.assertTrue(wait_until(lambda: not is_running(child_pid), 10))
+
+    def test_the_child_keeps_the_pid_of_the_process_the_registry_started(self):
+        registry = ProcessRegistry()
+        process = registry.start(["sleep", "60"])
+        self.addCleanup(registry.stop_all)
+
+        def runs_the_command():
+            return Path(f"/proc/{process.pid}/cmdline").read_bytes().split(b"\0")[0] == b"sleep"
+
+        self.assertTrue(wait_until(runs_the_command, 10))
+
+    def test_the_launcher_refuses_to_run_when_the_parent_is_not_the_expected_one(self):
+        command = command_killed_with_parent(["true"])
+        command[command.index(str(os.getpid()))] = "1"
+
+        self.assertEqual(subprocess.run(command).returncode, 126)

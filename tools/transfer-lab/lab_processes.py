@@ -4,6 +4,7 @@ import signal
 import subprocess
 import threading
 
+from lab_parent_death import command_killed_with_parent
 from process_stopping import stop_process
 
 STOP_GRACE_SECONDS = 5
@@ -14,7 +15,7 @@ class ProcessRegistry:
         self.started = []
 
     def start(self, command, **options):
-        process = subprocess.Popen(command, **options)
+        process = subprocess.Popen(command_killed_with_parent(command), **options)
         self.started.append(process)
         return process
 

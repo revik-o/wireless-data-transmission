@@ -1,0 +1,83 @@
+{
+  "scenarioIdentifier": "storage-disk-full-then-space-released",
+  "description": "At 30 percent of a 256 MiB generated payload the destination tmpfs loses all free space, and 10 seconds later the space comes back. The receiver must pause with the reason insufficientStorage, keep the verified data, continue by itself when there is room, and the transfer must finish byte-identical. The S3 prototype does finish byte-identical, but only because its stream threads reconnect in a loop while the disk is full: seed 1 showed 86 reconnects and 1,632 MiB sent for 256 MiB of payload (the re-send bound of I3 broken), and it never writes a transferPaused event naming the cause (I6). Both are marked pending. The lab also asserts that the receiver reported a storageFailure, which proves the space limit took effect.",
+  "seed": 1,
+  "failureIdentifiers": [
+    "F-S2"
+  ],
+  "suites": [
+    "ci",
+    "full"
+  ],
+  "peerPairings": [
+    "rust-to-rust"
+  ],
+  "repetitions": 1,
+  "requires": [],
+  "dataset": {
+    "kind": "generatedPayload",
+    "sizeBytes": 268435456
+  },
+  "network": {
+    "latencyMilliseconds": 2,
+    "bandwidthMegabitsPerSecond": 400
+  },
+  "steps": [
+    {
+      "trigger": {
+        "atProgressPercent": 30
+      },
+      "action": {
+        "kind": "limitFreeSpace",
+        "freeBytes": 0
+      }
+    },
+    {
+      "trigger": {
+        "afterSeconds": 10
+      },
+      "action": {
+        "kind": "releaseFreeSpace"
+      }
+    }
+  ],
+  "deadlineSeconds": 120,
+  "expectations": {
+    "terminalState": "completed",
+    "maximumResentBytes": 301989888,
+    "maximumSecondsToContinueAfterRecovery": 10,
+    "requiredEvents": [
+      {
+        "role": "receiver",
+        "event": "transferPaused",
+        "reason": "insufficientStorage"
+      }
+    ],
+    "invariants": [
+      "I1",
+      "I2",
+      "I3",
+      "I4",
+      "I5",
+      "I6"
+    ]
+  },
+  "faultEvidence": [
+    {
+      "kind": "traceEvent",
+      "role": "receiver",
+      "event": "sessionClosed",
+      "reason": "storageFailure"
+    }
+  ],
+  "pendingProductionEngine": [
+    {
+      "invariant": "I3",
+      "reason": "the prototype reconnects in a loop while the disk is full and re-sends its window every time instead of pausing"
+    },
+    {
+      "invariant": "I6",
+      "reason": "the prototype writes no transferPaused event with a reason while the destination is full"
+    }
+  ]
+}

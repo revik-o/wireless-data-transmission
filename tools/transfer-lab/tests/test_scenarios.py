@@ -27,8 +27,53 @@ class ScenarioValidatorTest(unittest.TestCase):
         for path in SCENARIOS.glob("*.json"):
             self.assertEqual(load_scenario(path)["scenarioIdentifier"], path.stem)
 
-    def test_the_ci_suite_holds_the_smoke_scenario(self):
-        self.assertEqual([scenario["scenarioIdentifier"] for scenario in load_suite(SCENARIOS, "ci")], ["network-link-flap-smoke"])
+    def test_the_ci_suite_holds_the_smoke_storage_and_netem_scenarios(self):
+        identifiers = [scenario["scenarioIdentifier"] for scenario in load_suite(SCENARIOS, "ci")]
+
+        self.assertEqual(
+            identifiers,
+            [
+                "network-link-flap-smoke",
+                "network-moderate-loss-and-reordering",
+                "storage-disk-full-then-space-released",
+                "storage-fat32-file-over-4-gib",
+                "storage-fat32-name-rules",
+                "storage-insufficient-space-at-start",
+            ],
+        )
+
+    def test_every_pending_invariant_is_one_the_scenario_checks(self):
+        for scenario in load_suite(SCENARIOS, "ci"):
+            checked = set(scenario["expectations"]["invariants"])
+            for pending in scenario.get("pendingProductionEngine", []):
+                self.assertIn(pending["invariant"], checked, scenario["scenarioIdentifier"])
+
+    def test_every_netem_field_in_a_scenario_comes_with_the_netem_requirement(self):
+        for scenario in load_suite(SCENARIOS, "ci"):
+            if any(name in scenario["network"] for name in ("lossPercent", "reorderPercent", "jitterMilliseconds")):
+                self.assertIn("netem", scenario["requires"], scenario["scenarioIdentifier"])
+
+    def test_every_fat32_scenario_declares_the_image_requirement(self):
+        for scenario in load_suite(SCENARIOS, "ci"):
+            if scenario.get("storage", {}).get("kind") == "fat32Image":
+                self.assertIn("fat32Image", scenario["requires"], scenario["scenarioIdentifier"])
+
+    def test_every_scenario_with_a_pending_marker_asserts_fault_evidence(self):
+        for scenario in load_suite(SCENARIOS, "ci"):
+            if "pendingProductionEngine" in scenario:
+                self.assertTrue(scenario.get("faultEvidence"), scenario["scenarioIdentifier"])
+
+    def test_rejects_fault_evidence_of_an_unknown_kind(self):
+        self.assert_rejected({"faultEvidence": [{"kind": "vibes"}]}, "vibes")
+
+    def test_rejects_a_storage_block_without_a_size(self):
+        self.assert_rejected({"storage": {"kind": "tmpfs"}}, "missing sizeBytes")
+
+    def test_rejects_an_unknown_storage_kind(self):
+        self.assert_rejected({"storage": {"kind": "floppy", "sizeBytes": 1}}, "floppy")
+
+    def test_rejects_a_pending_marker_without_a_reason(self):
+        self.assert_rejected({"pendingProductionEngine": [{"invariant": "I3"}]}, "missing reason")
 
     def test_rejects_a_missing_seed(self):
         with tempfile.TemporaryDirectory() as directory:

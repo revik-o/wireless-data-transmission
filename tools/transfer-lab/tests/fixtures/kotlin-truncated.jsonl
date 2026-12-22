@@ -1,0 +1,8 @@
+{"monotonicMilliseconds":9000,"epochMilliseconds":1765650009000,"implementation":"kotlin","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"sessionOpened","streamIndex":0}
+{"monotonicMilliseconds":9003,"epochMilliseconds":1765650009003,"implementation":"kotlin","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"sessionOpened","streamIndex":1}
+{"monotonicMilliseconds":9006,"epochMilliseconds":1765650009006,"implementation":"kotlin","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"handshakeCompleted","streamIndex":0}
+{"monotonicMilliseconds":9009,"epochMilliseconds":1765650009009,"implementation":"kotlin","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"handshakeCompleted","streamIndex":1}
+{"monotonicMilliseconds":9012,"epochMilliseconds":1765650009012,"implementation":"kotlin","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"chunkSent","entryIndex":0,"streamIndex":0,"chunkIndex":0,"byteCount":1048576}
+{"monotonicMilliseconds":9015,"epochMilliseconds":1765650009015,"implementation":"kotlin","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"chunkSent","entryIndex":0,"streamIndex":1,"chunkIndex":1,"byteCount":1048576}
+{"monotonicMilliseconds":9018,"epochMilliseconds":1765650009018,"implementation":"kotlin","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"chunkAcknowledged","entryIndex":0,"streamIndex":0,"chunkIndex":0,"byteCount":1048576}
+{"monotonicMilliseconds":9021,"epochMilliseconds":1765650009021,"implementation":"kotlin","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"chunkAcknowledged","entryIndex":0,"streamIndex":1,"chunkIndex":1,"byteCount":1048576}

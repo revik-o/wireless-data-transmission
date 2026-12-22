@@ -31,7 +31,7 @@ def with_resume():
     return completed_events()[:3] + [event("reconnectSucceeded", 1100), event("transferResumed", 1100)] + completed_events()[3:]
 
 
-class InvariantTest(unittest.TestCase):
+class EvidenceCase(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
@@ -52,6 +52,8 @@ class InvariantTest(unittest.TestCase):
         content[1500] ^= 0xFF
         (self.destination / "received.bin").write_bytes(bytes(content))
 
+
+class InvariantTest(EvidenceCase):
     def test_i1_passes_when_the_output_equals_the_generated_payload(self):
         self.assertEqual(check_i1(self.evidence())["status"], "passed")
 
@@ -182,3 +184,45 @@ class InvariantTest(unittest.TestCase):
         evidence = self.evidence(expectations={**EXPECTATIONS, "invariants": ["I5"]})
 
         self.assertEqual(list(check_invariants(evidence)), ["I5"])
+
+
+class StorageExpectationTest(EvidenceCase):
+    def failed_events(self, error_code):
+        return [sent(0), event("transferFailed", errorCode=error_code)]
+
+    def test_i3_passes_when_the_sender_ends_with_the_expected_error_code(self):
+        expectations = {**EXPECTATIONS, "terminalState": "failed", "terminalErrorCode": "fileTooLargeForDestination", "maximumResentBytes": None}
+
+        outcome = check_i3(self.evidence(expectations=expectations, sender_events=self.failed_events("fileTooLargeForDestination")))
+
+        self.assertEqual(outcome["status"], "passed")
+
+    def test_i3_fails_when_the_sender_ends_with_another_error_code(self):
+        expectations = {**EXPECTATIONS, "terminalState": "failed", "terminalErrorCode": "fileTooLargeForDestination", "maximumResentBytes": None}
+
+        outcome = check_i3(self.evidence(expectations=expectations, sender_events=self.failed_events("storageFailure")))
+
+        self.assertEqual(outcome["status"], "failed")
+        self.assertIn("fileTooLargeForDestination", outcome["detail"])
+        self.assertIn("storageFailure", outcome["detail"])
+
+    def test_i6_fails_when_a_required_pause_event_is_missing(self):
+        expectations = {**EXPECTATIONS, "requiredEvents": [{"role": "receiver", "event": "transferPaused", "reason": "insufficientStorage"}]}
+
+        outcome = check_i6(self.evidence(expectations=expectations))
+
+        self.assertEqual(outcome["status"], "failed")
+        self.assertIn("transferPaused event with reason insufficientStorage", outcome["detail"])
+
+    def test_i6_passes_when_the_required_pause_event_names_its_cause(self):
+        expectations = {**EXPECTATIONS, "requiredEvents": [{"role": "receiver", "event": "transferPaused", "reason": "insufficientStorage"}]}
+        receiver_events = [event("transferPaused", reason="insufficientStorage"), event("transferCompleted")]
+
+        self.assertEqual(check_i6(self.evidence(expectations=expectations, receiver_events=receiver_events))["status"], "passed")
+
+    def test_i6_fails_when_the_pause_names_another_cause(self):
+        expectations = {**EXPECTATIONS, "requiredEvents": [{"role": "receiver", "event": "transferPaused", "reason": "insufficientStorage"}]}
+        receiver_events = [event("transferPaused", reason="userRequested"), event("transferCompleted")]
+
+        self.assertEqual(check_i6(self.evidence(expectations=expectations, receiver_events=receiver_events))["status"], "failed")
+

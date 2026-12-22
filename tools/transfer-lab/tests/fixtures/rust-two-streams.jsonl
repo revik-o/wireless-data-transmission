@@ -1,0 +1,11 @@
+{"monotonicMilliseconds":100,"epochMilliseconds":1765650000100,"implementation":"rust","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"sessionOpened","streamIndex":0}
+{"monotonicMilliseconds":103,"epochMilliseconds":1765650000103,"implementation":"rust","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"sessionOpened","streamIndex":1}
+{"monotonicMilliseconds":106,"epochMilliseconds":1765650000106,"implementation":"rust","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"handshakeCompleted","streamIndex":0}
+{"monotonicMilliseconds":109,"epochMilliseconds":1765650000109,"implementation":"rust","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"handshakeCompleted","streamIndex":1}
+{"monotonicMilliseconds":112,"epochMilliseconds":1765650000112,"implementation":"rust","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"chunkSent","entryIndex":0,"streamIndex":0,"chunkIndex":0,"byteCount":1048576}
+{"monotonicMilliseconds":115,"epochMilliseconds":1765650000115,"implementation":"rust","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"chunkSent","entryIndex":0,"streamIndex":1,"chunkIndex":1,"byteCount":1048576}
+{"monotonicMilliseconds":118,"epochMilliseconds":1765650000118,"implementation":"rust","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"chunkAcknowledged","entryIndex":0,"streamIndex":0,"chunkIndex":0,"byteCount":1048576}
+{"monotonicMilliseconds":121,"epochMilliseconds":1765650000121,"implementation":"rust","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"chunkAcknowledged","entryIndex":0,"streamIndex":1,"chunkIndex":1,"byteCount":1048576}
+{"monotonicMilliseconds":124,"epochMilliseconds":1765650000124,"implementation":"rust","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"sessionClosed","streamIndex":0,"reason":"completed"}
+{"monotonicMilliseconds":127,"epochMilliseconds":1765650000127,"implementation":"rust","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"sessionClosed","streamIndex":1,"reason":"completed"}
+{"monotonicMilliseconds":130,"epochMilliseconds":1765650000130,"implementation":"rust","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","event":"transferCompleted"}

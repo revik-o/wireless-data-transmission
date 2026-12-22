@@ -1,0 +1,69 @@
+{
+  "scenarioIdentifier": "storage-fat32-file-over-4-gib",
+  "description": "The destination is a loop-mounted FAT32 image and the sender offers one 4,097 MiB generated payload, above the FAT32 limit of 4 GiB minus 1 byte. That entry must fail with fileTooLargeForDestination. The S3 prototype does not pre-allocate or map the error: the write fails at the limit, it reconnects forever, and the run ends at the deadline, so the scenario reports expectedFailure. Needs real root for the loop device; reports skipped in the rootless local lab. The lab also asserts that the output reached the FAT32 limit (at least 4 GiB minus 1 MiB, at most 4 GiB minus 1 byte) and that the receiver reported a storageFailure, so a failed mount or startup cannot pass as this scenario.",
+  "seed": 1,
+  "failureIdentifiers": [
+    "F-S3"
+  ],
+  "suites": [
+    "ci",
+    "full"
+  ],
+  "peerPairings": [
+    "rust-to-rust"
+  ],
+  "repetitions": 1,
+  "requires": [
+    "fat32Image"
+  ],
+  "dataset": {
+    "kind": "generatedPayload",
+    "sizeBytes": 4296015872
+  },
+  "storage": {
+    "kind": "fat32Image",
+    "sizeBytes": 5368709120
+  },
+  "network": {},
+  "steps": [],
+  "deadlineSeconds": 120,
+  "expectations": {
+    "terminalState": "failed",
+    "terminalErrorCode": "fileTooLargeForDestination",
+    "invariants": [
+      "I1",
+      "I2",
+      "I3",
+      "I4",
+      "I5",
+      "I6"
+    ]
+  },
+  "faultEvidence": [
+    {
+      "kind": "outputSizeBetween",
+      "minimumBytes": 4293918720,
+      "maximumBytes": 4294967295
+    },
+    {
+      "kind": "traceEvent",
+      "role": "receiver",
+      "event": "sessionClosed",
+      "reason": "storageFailure"
+    }
+  ],
+  "pendingProductionEngine": [
+    {
+      "invariant": "I3",
+      "reason": "the prototype does not report fileTooLargeForDestination and never reaches a terminal state"
+    },
+    {
+      "invariant": "I4",
+      "reason": "the prototype keeps both peers alive until the lab kills them"
+    },
+    {
+      "invariant": "I6",
+      "reason": "the prototype ends neither side in a terminal state"
+    }
+  ]
+}

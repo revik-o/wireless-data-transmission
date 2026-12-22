@@ -22,19 +22,42 @@
       "sizeBytes": {"type": "integer", "minimum": 1}}},
     "network": {"type": "object", "additionalProperties": false, "properties": {
       "latencyMilliseconds": {"type": "integer", "minimum": 0},
-      "bandwidthMegabitsPerSecond": {"type": "integer", "minimum": 1}}},
+      "bandwidthMegabitsPerSecond": {"type": "integer", "minimum": 1},
+      "jitterMilliseconds": {"type": "integer", "minimum": 0},
+      "lossPercent": {"type": "number", "minimum": 0},
+      "reorderPercent": {"type": "number", "minimum": 0}}},
+    "storage": {"type": "object", "required": ["kind", "sizeBytes"], "additionalProperties": false, "properties": {
+      "kind": {"enum": ["tmpfs", "fat32Image"]},
+      "sizeBytes": {"type": "integer", "minimum": 1}}},
     "steps": {"type": "array", "items": {"type": "object", "required": ["trigger", "action"], "additionalProperties": false, "properties": {
       "trigger": {"type": "object", "additionalProperties": false, "properties": {
         "atProgressPercent": {"type": "integer", "minimum": 0},
         "afterSeconds": {"type": "number", "minimum": 0},
         "onTraceEvent": {"type": "object", "required": ["role", "event"], "properties": {"role": {"enum": ["sender", "receiver"]}, "event": {"type": "string"}}}}},
       "action": {"type": "object", "required": ["kind"], "properties": {
+        "freeBytes": {"type": "integer", "minimum": 0},
         "kind": {"enum": ["linkDown", "linkUp", "changeAddress", "blackholeStart", "blackholeStop", "resetConnections", "setLatency", "setBandwidth", "setLoss", "setReordering", "blockMulticast", "isolateClients", "killSender", "killReceiver", "restartSender", "restartReceiver", "freezeSender", "thawSender", "freezeReceiver", "thawReceiver", "limitFreeSpace", "releaseFreeSpace", "unmountDestination", "remountDestination", "removeDestinationFolder", "revokeDestinationAccess", "restoreDestinationAccess", "appendToSourceFile", "deleteSourceFile", "lockSourceFile", "applyFaultPlan"]}}}}}},
     "deadlineSeconds": {"type": "integer", "minimum": 1},
     "expectations": {"type": "object", "required": ["terminalState", "invariants"], "additionalProperties": false, "properties": {
       "terminalState": {"enum": ["completed", "failed", "cancelled"]},
       "maximumResentBytes": {"type": "integer", "minimum": 0},
       "maximumSecondsToContinueAfterRecovery": {"type": "number", "minimum": 0},
-      "invariants": {"type": "array", "items": {"enum": ["I1", "I2", "I3", "I4", "I5", "I6"]}}}}
+      "terminalErrorCode": {"type": "string"},
+      "requiredEvents": {"type": "array", "items": {"type": "object", "required": ["role", "event"], "additionalProperties": false, "properties": {
+        "role": {"enum": ["sender", "receiver"]},
+        "event": {"type": "string"},
+        "reason": {"type": "string"}}}},
+      "invariants": {"type": "array", "items": {"enum": ["I1", "I2", "I3", "I4", "I5", "I6"]}}}},
+    "faultEvidence": {"type": "array", "items": {"type": "object", "required": ["kind"], "additionalProperties": false, "properties": {
+      "kind": {"enum": ["traceEvent", "destinationFull", "outputSizeBetween"]},
+      "role": {"enum": ["sender", "receiver"]},
+      "event": {"type": "string"},
+      "reason": {"type": "string"},
+      "maximumFreeBytes": {"type": "integer", "minimum": 0},
+      "minimumBytes": {"type": "integer", "minimum": 0},
+      "maximumBytes": {"type": "integer", "minimum": 0}}}},
+    "pendingProductionEngine": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["invariant", "reason"], "additionalProperties": false, "properties": {
+      "invariant": {"enum": ["I1", "I2", "I3", "I4", "I5", "I6"]},
+      "reason": {"type": "string"}}}}
   }
 }

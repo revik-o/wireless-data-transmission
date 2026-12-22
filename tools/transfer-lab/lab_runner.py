@@ -9,38 +9,50 @@ from contextlib import ExitStack
 from pathlib import Path
 
 import lab_reports
+from lab_actions import SUPPORTED_ACTIONS, ActionError, ActionPerformer
+from lab_capabilities import required_capabilities
+from lab_commands import CommandFailed
+from lab_executables import ExecutableMissing
 from lab_faults import FaultError, Toxiproxy
-from lab_invariants import RunEvidence, check_invariants
 from lab_namespaces import LabNetwork, peer_address, root_address
+from lab_netem import NetemSettingsError, impair_receiver_path
 from lab_observations import Observations
 import lab_toolchain
-from lab_processes import ProcessRegistry, TraceReader, drain
-from lab_scenarios import ScenarioError, load_schema
-from lab_schema import validate
-from lab_steps import SUPPORTED_ACTIONS, run_steps
-from lab_storage import mount_tmpfs, unmount, write_canaries
+from lab_evidence import RunFindings, build_evidence, start_trace_readers
+from lab_processes import ProcessRegistry, drain
+from lab_scenarios import ScenarioError
+from lab_steps import run_steps
+from lab_storage import MEBIBYTE, mount_destination, mount_tmpfs, unmount, write_canaries
 
 PROXY_NAME = "peers"
 PROXY_PORT = 7001
 RECEIVER_PORT = 4803
-MEBIBYTE = 1024 * 1024
 OUTPUT_NAME = "received.bin"
 LISTEN_TIMEOUT_SECONDS = 30
 TOOLING_BYTES = 64 * MEBIBYTE
 DEFAULT_OPTIONS = {"disableResume": False, "chunkMebibytes": 1, "streams": 2, "batchChunks": 8, "flush": "batch"}
-HANDLED_ERRORS = (OSError, subprocess.CalledProcessError, FaultError, ScenarioError)
+HANDLED_ERRORS = (OSError, subprocess.CalledProcessError, FaultError, ScenarioError, CommandFailed, ExecutableMissing, NetemSettingsError, ActionError)
 
 
 class LabError(Exception):
     pass
 
 
-def skip_reason(scenario, pairing):
+def missing_capability_reason(scenario, capabilities):
+    for name in required_capabilities(scenario):
+        reason = capabilities.unavailable_reason(name) if capabilities else f"capability {name} was not probed"
+        if reason:
+            return f"requires {name}: {reason}"
+    return None
+
+
+def skip_reason(scenario, pairing, capabilities=None):
     unsupported = {step["action"]["kind"] for step in scenario["steps"]} - SUPPORTED_ACTIONS
     if pairing != "rust-to-rust":
         return f"peer pairing {pairing} is not available yet"
-    if scenario["requires"]:
-        return f"requires {', '.join(scenario['requires'])}"
+    missing = missing_capability_reason(scenario, capabilities)
+    if missing:
+        return missing
     if scenario["dataset"]["kind"] != "generatedPayload":
         return f"dataset {scenario['dataset']['kind']} is not supported by the prototype"
     return f"actions not implemented: {sorted(unsupported)}" if unsupported else None
@@ -93,8 +105,8 @@ def install_toxiproxy(source, directory, cleanup):
 def run_steps_reporting(errors, *arguments):
     try:
         run_steps(*arguments)
-    except (*HANDLED_ERRORS, LabError) as error:
-        errors.append(f"{type(error).__name__}: {error}")
+    except Exception as error:
+        errors.append(describe_error(error))
 
 
 def wait_for_peers(sender, receiver, deadline_seconds, registry):
@@ -111,79 +123,87 @@ def wait_for_peers(sender, receiver, deadline_seconds, registry):
     return killed
 
 
-def trace_problems(observations, readers):
-    schema = load_schema("trace.schema.json")
-    problems = [f"{role} line is not JSON: {line.strip()}" for role, reader in readers.items() for line in reader.malformed_lines]
-    for role, events in observations.events.items():
-        problems += [f"{role} event {index}: {problem}" for index, event in enumerate(events) for problem in validate(event, schema)]
-    return problems
+def pending_invariants(scenario):
+    return [pending["invariant"] for pending in scenario.get("pendingProductionEngine", [])]
+
+
+def describe_error(error):
+    return f"{type(error).__name__}: {error}"
+
+
+def start_peers(cleanup, registry, network, directory, receiver_command, sender_command):
+    def log(name):
+        return cleanup.enter_context(open(directory / name, "w"))
+
+    receiver = registry.start(network.command_in("receiver", receiver_command), stdout=log("receiver.stdout"), stderr=subprocess.PIPE, text=True)
+    drain(receiver.stderr, wait_for_listening(receiver), directory / "receiver.stderr")
+    sender = registry.start(network.command_in("sender", sender_command), stdout=log("sender.stdout"), stderr=log("sender.stderr"), text=True)
+    return sender, receiver
+
+
+def start_steps(scenario, observations, performer, step_log, step_errors):
+    steps = threading.Thread(
+        target=run_steps_reporting, args=(step_errors, scenario["steps"], observations, performer, step_log, scenario["deadlineSeconds"]), daemon=True
+    )
+    steps.start()
+    return steps
+
+
+def final_report(scenario, pairing, seed, directory, started, step_log, findings):
+    pending = pending_invariants(scenario)
+    return lab_reports.scenario_report(
+        scenario, pairing, seed, lab_reports.decide_result(findings.invariants, findings.trace_problems, pending, findings.run_problems), findings.invariants,
+        traceProblems=findings.trace_problems, runProblems=findings.run_problems, faultEvidence=findings.fault_evidence, stepLog=step_log,
+        pendingProductionEngine=scenario.get("pendingProductionEngine", []), pendingHeld=lab_reports.held_pending_invariants(findings.invariants, pending),
+        timings={"totalSeconds": round(time.monotonic() - started, 1)}, runDirectory=str(directory),
+        tracePaths=[str(directory / "sender.trace.jsonl"), str(directory / "receiver.trace.jsonl")],
+    )
 
 
 def execute(scenario, pairing, seed, directory, tools, registry):
     total_bytes = scenario["dataset"]["sizeBytes"]
     receiver_command, sender_command, options = peer_commands(scenario, seed, directory, tools["peer"])
     observations = Observations(total_bytes)
-    step_log = []
+    step_log, step_errors = [], []
     receive_directory = directory / "receive"
     with ExitStack() as cleanup, LabNetwork(registry) as network:
-        mount_tmpfs(receive_directory, total_bytes + 64 * MEBIBYTE)
-        cleanup.callback(unmount, receive_directory)
-        cleanup.callback(registry.stop_all)
+        destination = mount_destination(scenario.get("storage", {}), total_bytes, receive_directory, directory / "destination.img")
+        cleanup.callback(destination.unmount)
         canaries = write_canaries(receive_directory, seed)
-        toxiproxy = Toxiproxy(registry, install_toxiproxy(tools["toxiproxy"], directory, cleanup))
+        toxiproxy_binary = install_toxiproxy(tools["toxiproxy"], directory, cleanup)
+        cleanup.callback(registry.stop_all)
+        toxiproxy = Toxiproxy(registry, toxiproxy_binary)
         configure_proxy(toxiproxy, scenario["network"])
-        readers = {
-            role: TraceReader(directory / f"{role}.fifo", directory / f"{role}.trace.jsonl", lambda event, role=role: observations.record(role, event))
-            for role in ("sender", "receiver")
-        }
-        def log(name):
-            return cleanup.enter_context(open(directory / name, "w"))
-
-        receiver = registry.start(network.command_in("receiver", receiver_command), stdout=log("receiver.stdout"), stderr=subprocess.PIPE, text=True)
-        drain(receiver.stderr, wait_for_listening(receiver), directory / "receiver.stderr")
+        impair_receiver_path(network, scenario["network"], seed)
+        readers = start_trace_readers(directory, observations)
         started = time.monotonic()
-        sender = registry.start(network.command_in("sender", sender_command), stdout=log("sender.stdout"), stderr=log("sender.stderr"), text=True)
-        deadline = scenario["deadlineSeconds"]
-        step_errors = []
-        steps = threading.Thread(
-            target=run_steps_reporting, args=(step_errors, scenario["steps"], observations, toxiproxy, PROXY_NAME, step_log, deadline), daemon=True
-        )
-        steps.start()
-        killed = wait_for_peers(sender, receiver, deadline, registry)
+        sender, receiver = start_peers(cleanup, registry, network, directory, receiver_command, sender_command)
+        steps = start_steps(scenario, observations, ActionPerformer(toxiproxy, PROXY_NAME, destination), step_log, step_errors)
+        killed = wait_for_peers(sender, receiver, scenario["deadlineSeconds"], registry)
         observations.finish()
         steps.join()
         for reader in readers.values():
             reader.finish()
-        evidence = RunEvidence(
-            expectations=scenario["expectations"], total_bytes=total_bytes, chunk_bytes=options["chunkMebibytes"] * MEBIBYTE,
-            destination=receive_directory, output_name=OUTPUT_NAME, canaries=canaries, sender_events=observations.events["sender"],
-            receiver_events=observations.events["receiver"], step_log=step_log, planned_actions=[step["action"]["kind"] for step in scenario["steps"]],
-            step_errors=step_errors, deadline_exceeded=killed, peers_killed=killed,
-        )
-        invariants = check_invariants(evidence)
-        problems = trace_problems(observations, readers)
-    return lab_reports.scenario_report(
-        scenario, pairing, seed, lab_reports.decide_result(invariants, problems), invariants, traceProblems=problems, stepLog=step_log,
-        timings={"totalSeconds": round(time.monotonic() - started, 1)}, runDirectory=str(directory),
-        tracePaths=[str(directory / "sender.trace.jsonl"), str(directory / "receiver.trace.jsonl")],
-    )
+        evidence = build_evidence(scenario, options, observations, receive_directory, OUTPUT_NAME, canaries, step_log, step_errors, killed)
+        findings = RunFindings(scenario, evidence, observations, readers)
+    return final_report(scenario, pairing, seed, directory, started, step_log, findings)
 
 
-def run_scenario(scenario, pairing, seed, directory, tools):
-    reason = skip_reason(scenario, pairing)
-    if reason:
-        return lab_reports.skipped_report(scenario, pairing, seed, reason)
-    directory.mkdir(parents=True)
+def run_scenario(scenario, pairing, seed, directory, tools, capabilities=None):
     registry = ProcessRegistry()
     try:
+        reason = skip_reason(scenario, pairing, capabilities)
+        if reason:
+            return lab_reports.skipped_report(scenario, pairing, seed, reason)
+        directory.mkdir(parents=True)
         return execute(scenario, pairing, seed, directory, tools, registry)
     except (*HANDLED_ERRORS, LabError) as error:
-        return lab_reports.scenario_report(scenario, pairing, seed, lab_reports.ERROR, reason=f"{type(error).__name__}: {error}", runDirectory=str(directory))
+        return lab_reports.scenario_report(scenario, pairing, seed, lab_reports.ERROR, reason=describe_error(error), runDirectory=str(directory))
     finally:
         registry.stop_all()
 
 
-def run_scenarios(scenarios, run_directory, tools, seed_override=None, pairing_filter=None):
+def run_scenarios(scenarios, run_directory, tools, seed_override=None, pairing_filter=None, capabilities=None):
     reports = []
     for scenario in scenarios:
         for pairing in scenario["peerPairings"]:
@@ -192,5 +212,5 @@ def run_scenarios(scenarios, run_directory, tools, seed_override=None, pairing_f
             for repetition in range(scenario["repetitions"]):
                 seed = (scenario["seed"] if seed_override is None else seed_override) + repetition
                 directory = Path(run_directory) / f"{scenario['scenarioIdentifier']}-{pairing}-{repetition}"
-                reports.append(run_scenario(scenario, pairing, seed, directory, tools))
+                reports.append(run_scenario(scenario, pairing, seed, directory, tools, capabilities))
     return reports

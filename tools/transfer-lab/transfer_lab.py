@@ -14,6 +14,7 @@ SELFTEST_VIOLATION = "I3"
 sys.path.insert(0, str(REPOSITORY / "tools" / "python-support"))
 sys.path.insert(0, str(LAB_DIRECTORY))
 
+import lab_capabilities
 import lab_processes
 import lab_reports
 import lab_runner
@@ -50,7 +51,7 @@ def run_suite(suite, arguments):
     run_identifier = f"{time.strftime('%Y%m%dT%H%M%S', time.gmtime())}-{os.getpid()}"
     run_directory = Path(arguments.output_directory) / run_identifier
     tools = {"peer": Path(arguments.peer_binary), "toxiproxy": lab_toolchain.fetch_toxiproxy()}
-    reports = lab_runner.run_scenarios(scenarios, run_directory, tools, arguments.seed, arguments.pairing)
+    reports = lab_runner.run_scenarios(scenarios, run_directory, tools, arguments.seed, arguments.pairing, lab_capabilities.HostCapabilities())
     lab_reports.write_run(run_directory, run_identifier, reports)
     print((run_directory / "summary.md").read_text())
     print(f"reports: {run_directory}")
