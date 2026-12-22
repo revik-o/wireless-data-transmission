@@ -342,6 +342,29 @@ class LongNameReferenceTest(unittest.TestCase):
         self.assertTrue(all(len(name) == 255 for name in saved))
 
 
+class RecordVectorAgreementTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = build_documents(SchemaLibrary(SCHEMAS), [])["records/records.json"]["cases"]
+
+    def record_of(self, case):
+        if "recordHex" in case:
+            return bytes.fromhex(case["recordHex"])
+        generator = case["payloadGenerator"]
+        return bytes.fromhex(case["recordHeaderHex"]) + generated_bytes(generator["startOffset"], generator["length"])
+
+    def test_the_reference_agrees_with_the_expectation_and_the_decoded_form_of_every_case(self):
+        for case in self.cases:
+            with self.subTest(case=case["name"]):
+                expected, decoded = classify_record(self.record_of(case), case.get("context"))
+                self.assertEqual((expected, decoded), (case["expected"], case.get("decoded")))
+
+    def test_the_largest_payload_is_valid_only_where_the_chunk_holds_it(self):
+        outcomes = {case["context"]["manifest"][0]["sizeBytes"]: case["expected"] for case in self.cases if "largest payload" in case["name"]}
+
+        self.assertEqual({65506: "valid", 100: "protocolViolation"}, outcomes)
+
+
 class GeneratedSetsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -362,7 +385,7 @@ class GeneratedSetsTest(unittest.TestCase):
                 "paths/long-collisions.json": 21,
                 "paths/long-components.json": 42,
                 "records/frames.json": 7,
-                "records/records.json": 66,
+                "records/records.json": 67,
                 "records/stream-order.json": 31,
             },
             counts,

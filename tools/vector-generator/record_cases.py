@@ -27,6 +27,7 @@ MANIFEST = [
     {"entryIndex": 6, "entryKind": "file", "sizeBytes": (2**30 - 1) * CHUNK_BYTES + 3},
 ]
 CONTEXT_WITH_MANIFEST = {"manifest": MANIFEST}
+CONTEXT_WITH_LARGE_FIRST_ENTRY = {"manifest": [{"entryIndex": 0, "entryKind": "file", "sizeBytes": MAXIMUM_SEGMENT_PAYLOAD_BYTES}]}
 CONTEXT_WITH_COMPLETE_MANIFEST = {"manifest": MANIFEST, "manifestComplete": True}
 ZERO_DIGEST = bytes(32)
 ERROR_MESSAGE = compact_text({"type": "transferContinue", "transferIdentifier": TRANSFER_IDENTIFIER})
@@ -113,18 +114,22 @@ def record_specifications():
     ]
 
 
-def maximum_payload_case():
+def maximum_payload_cases():
     payload = cached_generated_bytes(0, MAXIMUM_SEGMENT_PAYLOAD_BYTES)
     header = data_segment_record(0, 0, 0, b"")
     require_same("maximum segment record length", 65519, len(header) + len(payload))
-    return {
-        "name": "a DataSegment with the largest payload, 65,506 bytes, a record of 65,519 bytes",
-        "recordHeaderHex": header.hex(),
-        "payloadGenerator": {"generator": "offsetFold", "startOffset": 0, "length": MAXIMUM_SEGMENT_PAYLOAD_BYTES},
-        "context": CONTEXT_WITH_MANIFEST,
-        "expected": "valid",
-        "decoded": {"recordType": "dataSegment", "entryIndex": 0, "chunkIndex": 0, "segmentOffset": 0, "fileOffset": "0", "payloadLength": MAXIMUM_SEGMENT_PAYLOAD_BYTES},
-    }
+    cases = []
+    for suffix, context in (("in a manifest whose entry 0 has 65,506 bytes", CONTEXT_WITH_LARGE_FIRST_ENTRY), ("in a manifest whose entry 0 has 100 bytes, past the chunk", CONTEXT_WITH_MANIFEST)):
+        expected, decoded = classify_record(header + payload, context)
+        cases.append({
+            "name": f"a DataSegment with the largest payload, 65,506 bytes, a record of 65,519 bytes, {suffix}",
+            "recordHeaderHex": header.hex(),
+            "payloadGenerator": {"generator": "offsetFold", "startOffset": 0, "length": MAXIMUM_SEGMENT_PAYLOAD_BYTES},
+            "context": context,
+            "expected": expected,
+            **({"decoded": decoded} if decoded else {}),
+        })
+    return cases
 
 
 def record_document():
@@ -133,7 +138,7 @@ def record_document():
         expected, decoded = classify_record(record, context)
         case = {"name": name, "recordHex": record.hex(), **({"context": context} if context else {}), "expected": expected, **({"decoded": decoded} if decoded else {})}
         cases.append(case)
-    cases.append(maximum_payload_case())
+    cases.extend(maximum_payload_cases())
     return {
         "vectorSet": "records",
         "specification": "PROTOCOL.md section 5 and section 11 items 3 and 11",

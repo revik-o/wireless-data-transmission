@@ -187,6 +187,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-22: WP-1.2g committed: largest-payload record vector fixed (found by WP-1.3a), record cases checked against the reference.
 - 2026-12-22: WP-1.2f committed with the FU-78 PROTOCOL revision.
 - 2026-12-22: WP-1.2e CI green (all 5 workflows). WP-1.2f paused by the usage limit (resets 20:30 Helsinki): uncommitted = architect FU-78 text (PROTOCOL.md revision "2026-12-22, FU-78", D-78 note w) plus partial engineer vector work; commit them together after WP-1.2f review. Do not push PROTOCOL.md alone: `--check` goes stale.
 - 2026-12-22: WP-1.2e committed: FU-77 and growth rows encoded, ledger computes guards, about 135 reliability sequences (every row), pairing, trust, phone alert, driver-answer scenarios, BLAKE3 journal states; PROTOCOL WP-1.2e revision (write counts clear at commit, chunkStarted wait, reset deletes trust, valid token skips the rate limit, half-open periods). Q-66 filed (default: no re-hash of resumed shared-storage entries).
