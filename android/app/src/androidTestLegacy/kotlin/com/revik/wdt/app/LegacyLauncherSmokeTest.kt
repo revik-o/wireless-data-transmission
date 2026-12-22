@@ -9,8 +9,10 @@ import com.revik.wdt.protocol.ProtocolVersion
 import com.revik.wdt.session.SessionStatus
 import com.revik.wdt.session.SessionStatusDescriber
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.system.measureTimeMillis
 
 @RunWith(AndroidJUnit4::class)
 class LegacyLauncherSmokeTest {
@@ -71,5 +73,21 @@ class LegacyLauncherSmokeTest {
         val description = SessionStatusDescriber().describeAll(sessionStatuses)
 
         assertEquals("Session idle; Connecting to Phone; Connected to Laptop with protocol 1", description)
+    }
+
+    @Test
+    fun closingTheLauncherScenarioDestroysTheActivityWithinFiveSeconds() {
+        val scenario = ActivityScenario.launch(LauncherActivity::class.java)
+
+        val closeDurationMilliseconds = measureTimeMillis { scenario.close() }
+
+        assertTrue(
+            "closing the scenario took $closeDurationMilliseconds ms",
+            closeDurationMilliseconds < MAXIMUM_CLOSE_DURATION_MILLISECONDS,
+        )
+    }
+
+    private companion object {
+        const val MAXIMUM_CLOSE_DURATION_MILLISECONDS = 5_000L
     }
 }

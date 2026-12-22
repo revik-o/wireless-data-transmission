@@ -1,1 +1,2 @@
 -keep class androidx.tracing.Trace
+-keep class androidx.test.core.app.InstrumentationActivityInvoker$*Activity
