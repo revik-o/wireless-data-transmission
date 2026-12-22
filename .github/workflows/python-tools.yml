@@ -7,6 +7,14 @@ on:
     paths:
       - tools/performance-lab/**
       - tools/python-support/**
+      - desktop/deny.toml
+      - desktop/frontend/license-policy.json
+      - android/config/licenses/**
+      - desktop/src-tauri/capabilities/**
+      - desktop/src-tauri/build.rs
+      - desktop/crates/wdt-ipc-contract/src/ipc_command_names.rs
+      - tools/package-check/release-policy.json
+      - .github/scripts/**
       - .github/workflows/python-tools.yml
   pull_request:
     branches:
@@ -14,6 +22,14 @@ on:
     paths:
       - tools/performance-lab/**
       - tools/python-support/**
+      - desktop/deny.toml
+      - desktop/frontend/license-policy.json
+      - android/config/licenses/**
+      - desktop/src-tauri/capabilities/**
+      - desktop/src-tauri/build.rs
+      - desktop/crates/wdt-ipc-contract/src/ipc_command_names.rs
+      - tools/package-check/release-policy.json
+      - .github/scripts/**
       - .github/workflows/python-tools.yml
   workflow_dispatch:
 
@@ -26,7 +42,7 @@ concurrency:
 
 jobs:
   python-tools:
-    name: Unit tests of the shared Python modules and the performance lab
+    name: Unit tests of the shared Python modules and the performance lab, and the policy list consistency
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -47,3 +63,6 @@ jobs:
       - name: Performance lab
         working-directory: tools/performance-lab
         run: python -B -m unittest discover -s tests -t .
+
+      - name: Consistency of the license and permission lists
+        run: python -B -m unittest discover -s .github/scripts/tests -p test_policy_list_consistency.py

@@ -1,0 +1,41 @@
+name: Rust toolchain setup
+description: Installs the Rust toolchain that rust-toolchain.toml names and sets up the Cargo cache.
+
+inputs:
+  working-directory:
+    description: Directory that holds rust-toolchain.toml, relative to the repository root.
+    required: false
+    default: desktop
+  workspaces:
+    description: Cargo workspaces whose build output the cache covers, in the format of Swatinem/rust-cache.
+    required: false
+    default: desktop
+  cache-bin:
+    description: Whether the cache holds the binaries in the Cargo bin directory, "true" or "false".
+    required: false
+    default: "true"
+  cache-targets:
+    description: Whether the cache holds the target directory, "true" or "false".
+    required: false
+    default: "true"
+  save-if:
+    description: Whether the cache is saved after the job, "true" or "false".
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install the Rust toolchain from rust-toolchain.toml
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        rustup toolchain install
+        rustup show active-toolchain
+
+    - name: Cache Cargo
+      uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      with:
+        workspaces: ${{ inputs.workspaces }}
+        cache-bin: ${{ inputs.cache-bin }}
+        cache-targets: ${{ inputs.cache-targets }}
+        save-if: ${{ inputs.save-if }}

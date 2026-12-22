@@ -1,0 +1,46 @@
+{
+  "licenseExceptions": [
+    {
+      "name": "gradle-jmh-any-license",
+      "list": "gradle-build-and-test",
+      "moduleName": "org\\.openjdk\\.jmh:.*",
+      "moduleLicense": ".*",
+      "reason": "JMH under any license for the benchmark configurations (D-44 point 2). The jk1 license report plugin cannot limit an entry to one configuration, and the shipped check fails when JMH reaches a release classpath. No SPDX list of cargo-deny or npm has a counterpart."
+    },
+    {
+      "name": "gradle-oro",
+      "list": "gradle-build-and-test",
+      "moduleName": "oro:oro",
+      "moduleLicense": "Apache-1.1",
+      "reason": "Pulled in by detekt and ktlint on the build tool classpaths. Apache-1.1 is not on any shipped list. Exit: the tools drop it."
+    },
+    {
+      "name": "gradle-kxml2",
+      "list": "gradle-build-and-test",
+      "moduleName": "net.sf.kxml:kxml2",
+      "moduleLicense": "BSD style",
+      "reason": "Android lint's own classpath through androidLintTool. Its metadata holds a free text license, not an SPDX identifier. Exit: lint drops it or its metadata gets an SPDX identifier."
+    },
+    {
+      "name": "gradle-javax-annotation-api",
+      "list": "gradle-build-and-test",
+      "moduleName": "javax.annotation:javax.annotation-api",
+      "moduleLicense": "CDDL-1.0",
+      "reason": "Test dependency on the unit test classpaths. Its POM offers CDDL-1.0 or GPL-2.0 with the Classpath exception, which Maven reads as a choice, and CDDL-1.0 is the chosen one. Exit: the test dependency drops it."
+    },
+    {
+      "name": "gradle-juniversalchardet",
+      "list": "gradle-build-and-test",
+      "moduleName": "com.googlecode.juniversalchardet:juniversalchardet",
+      "moduleLicense": "MPL-1.1",
+      "reason": "Root build script classpath through the Android Gradle Plugin and Gradle plugins. MPL-1.1 is not on any shipped list. Exit: the plugins drop it."
+    },
+    {
+      "name": "gradle-jdom2",
+      "list": "gradle-build-and-test",
+      "moduleName": "org.jdom:jdom2",
+      "moduleLicense": "Similar to Apache License but with the acknowledgment clause removed",
+      "reason": "Root build script classpath through the Android Gradle Plugin and Gradle plugins. Its metadata holds a free text license, not an SPDX identifier. Exit: the plugins drop it."
+    }
+  ]
+}

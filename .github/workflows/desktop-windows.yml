@@ -12,6 +12,8 @@ on:
       - tools/python-support/**
       - .gitattributes
       - .github/scripts/**
+      - .github/actions/rust-toolchain-setup/**
+      - .github/actions/tauri-cli-setup/**
       - .github/workflows/desktop-windows.yml
   pull_request:
     branches:
@@ -24,6 +26,8 @@ on:
       - tools/python-support/**
       - .gitattributes
       - .github/scripts/**
+      - .github/actions/rust-toolchain-setup/**
+      - .github/actions/tauri-cli-setup/**
       - .github/workflows/desktop-windows.yml
   workflow_dispatch:
 
@@ -37,7 +41,6 @@ concurrency:
 env:
   CARGO_INCREMENTAL: "0"
   CARGO_TERM_COLOR: always
-  TAURI_CLI_VERSION: 2.13.1
 
 jobs:
   windows:
@@ -54,16 +57,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install the Rust toolchain from rust-toolchain.toml
-        run: |
-          rustup toolchain install
-          rustup show active-toolchain
-
-      - name: Cache Cargo
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Install the Rust toolchain from rust-toolchain.toml and set up the Cargo cache
+        uses: ./.github/actions/rust-toolchain-setup
         with:
-          workspaces: desktop
-          cache-bin: false
+          cache-bin: "false"
           save-if: ${{ github.ref == 'refs/heads/v2.0.0-AI-agents' }}
 
       - name: Tests
@@ -105,16 +102,8 @@ jobs:
         working-directory: desktop/frontend
         run: npm ci --ignore-scripts
 
-      - name: Restore the Tauri command line tool
-        id: tauri-cli
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cargo/bin/cargo-tauri.exe
-          key: cargo-tauri-${{ runner.os }}-${{ env.TAURI_CLI_VERSION }}
-
-      - name: Install the Tauri command line tool
-        if: steps.tauri-cli.outputs.cache-hit != 'true'
-        run: cargo install tauri-cli --version "$TAURI_CLI_VERSION" --locked
+      - name: Restore or install the Tauri command line tool
+        uses: ./.github/actions/tauri-cli-setup
 
       - name: Build the application without bundles
         run: cargo tauri build --no-bundle

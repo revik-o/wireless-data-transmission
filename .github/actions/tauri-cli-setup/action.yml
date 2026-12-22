@@ -1,0 +1,30 @@
+name: Tauri command line tool setup
+description: Restores the Tauri command line tool from the cache, or builds and installs it with its lock file on a cache miss.
+
+inputs:
+  version:
+    description: Version of tauri-cli.
+    required: false
+    default: 2.13.1
+  working-directory:
+    description: Directory in which cargo runs, relative to the repository root, so that rust-toolchain.toml applies.
+    required: false
+    default: desktop
+
+runs:
+  using: composite
+  steps:
+    - name: Restore the Tauri command line tool
+      id: tauri-cli
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.os == 'Windows' && '~/.cargo/bin/cargo-tauri.exe' || '~/.cargo/bin/cargo-tauri' }}
+        key: cargo-tauri-${{ runner.os }}-${{ inputs.version }}
+
+    - name: Install the Tauri command line tool
+      if: steps.tauri-cli.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        TAURI_CLI_VERSION: ${{ inputs.version }}
+      run: cargo install tauri-cli --version "$TAURI_CLI_VERSION" --locked
