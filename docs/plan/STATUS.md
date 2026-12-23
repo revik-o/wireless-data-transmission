@@ -35,7 +35,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
-- WP-1.4a2, `review round 1`: report and architect questions A1 to A4 in `reviews/WP-1.4a2.md`; over the size cap, accepted. Uncommitted: `android/core/protocol/`, `android/core/conformance/`. Next: wdt-code-reviewer, wdt-security-reviewer (opus), wdt-architect on A1 to A4 together with FU-93, one engineer fix pass, commit.
+- WP-1.4a2, `review round 1`: report and architect questions A1 to A4 in `reviews/WP-1.4a2.md`; over the size cap, accepted. Uncommitted: `android/core/protocol/`, `android/core/conformance/`. Code review REQUEST_CHANGES (L1 to L8, tests only). Next: wdt-security-reviewer (opus), wdt-architect on A1 to A4 together with FU-93, one engineer fix pass, commit.
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
 - WP-0.5d and WP-0.5d-fix done; emulator CI green (run 50883889010). Watch item: a warm run's emulator log should show "Successfully loaded snapshot". Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5`.
