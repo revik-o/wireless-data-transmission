@@ -128,9 +128,11 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3a | `wdt-protocol`: records, control messages, strict JSON, limits, error codes | rust | 1.2f | done | see log | code review 2 rounds, security 2 rounds (opus) |
 | 1.3b | `wdt-crypto`: Noise XX with own resolver and key checks, SAS, HKDF, nonce rule, zeroize | rust | 1.3a | done | see log | code review 2 rounds, security approve (opus) |
 | 1.3c | `wdt-session`: handshake driver, trust checks, listener, limits, keepalive; FU-81 | rust | 1.3b | done | see log | code 2 rounds, security 2 rounds (opus) |
+| 1.3d | Rust fuzz targets, `wdt-eventstream` check, ProcessHardening call at start | rust | 1.3g | ready | | lane B |
 | 1.3e | CI fix: Windows clippy `unnecessary_wraps` in wdt-session (run 51202487396); FU-82 flaky startup_marks test | rust | 1.3c | done | see log | code approve (opus); also node_startup ready-mark race |
 | 1.3f | `wdt-session` admission completion: pairingToken, scanner export, token slot, identity generation, registry and 8-session limit, direction check, per-interface listener, tracker and trace events (FU-83) | rust | 1.2i, 1.3e | done | see log | code 3 rounds, security approve (opus) |
-| 1.4 | Kotlin protocol, crypto, session | android | 1.2 | todo | | |
+| 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
+| 1.4a | Kotlin `core/protocol`: records, control messages, strict JSON, limits, error codes | android | 1.2d | ready | | lane A |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
 | 1.7 | Kotlin transfer engine | android | 1.4 | todo | | |
