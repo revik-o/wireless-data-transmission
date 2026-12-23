@@ -7,7 +7,7 @@
 - Depends on: WP-1.4a (30f011e), WP-1.2k
 - Size: cap 1,500 changed lines of logic and tests. If the cap comes close, stop after a complete message type with everything green and report the rest.
 
-Part 3 (WP-1.4a3) adds the 17 transfer and clipboard messages on the same framework: `transfer*`, `resumeState`, `manifestBatch`, `chunk*`, `entry*`, `clipboard*`.
+Part 3 (WP-1.4a3) adds the 18 transfer and clipboard messages on the same framework: `transfer*`, `resumeState`, `manifestBatch`, `chunk*`, `entry*`, `clipboard*`.
 
 ## Scope (PROTOCOL.md 1.3, 2, 6, 6.1, 6.2, 8, 9, 11; D-76, D-78, D-81; `docs/protocol/schemas/`)
 
