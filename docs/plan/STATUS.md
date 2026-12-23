@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B none, E WP-1.2j, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -122,6 +122,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2f | Vectors for the FU-78 behaviours (answer close, clipboard request cancel, presenceStatus rules, pairing on reset) | test | 1.2e | done | see log | code review approve |
 | 1.3 | Rust protocol, crypto, session | rust | 1.2 | split | | into 1.3a protocol, 1.3b crypto, 1.3c session, 1.3d fuzz and eventstream |
 | 1.2i | Vectors for PROTOCOL revision WP-1.3c: `pairingToken` in connectionIntent, token slot, limitExceeded, identity generation, hidden listener (FU-83 part 1) | test | 1.3c | done | see log | code 3 rounds (opus) |
+| 1.2j | Vectors for PROTOCOL revision FU-85 (decision deadline, bounded unknown sessions) | test | 1.3f | in-progress | | lane E |
 | 1.3a | `wdt-protocol`: records, control messages, strict JSON, limits, error codes | rust | 1.2f | done | see log | code review 2 rounds, security 2 rounds (opus) |
 | 1.3b | `wdt-crypto`: Noise XX with own resolver and key checks, SAS, HKDF, nonce rule, zeroize | rust | 1.3a | done | see log | code review 2 rounds, security approve (opus) |
 | 1.3c | `wdt-session`: handshake driver, trust checks, listener, limits, keepalive; FU-81 | rust | 1.3b | done | see log | code 2 rounds, security 2 rounds (opus) |
@@ -192,6 +193,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-24: WP-1.3f CI green.
+- 2026-12-24: architect PROTOCOL revision "2026-12-24, FU-85" uncommitted (every waiting state has a deadline: 120 s offer decision deadline answered `busy`; QR slot squatting accepted). Plan: WP-1.2j vectors (lane E), then WP-1.3g Rust FU-85, commit together.
 - 2026-12-23: WP-1.2i and WP-1.3f committed together: vectors for the token slot, binding, listener addresses; wdt-session admission completion. FU-83 Rust part done except ProcessHardening call, CI feature check and the WER research (still open). FU-84 done.
 - 2026-12-23: WP-1.2i approved, held uncommitted (Rust connection-intent count test fails until WP-1.3f). PROTOCOL WP-1.3c entry extended (token only with control, defaults, test-only loopback), uncommitted.
 - 2026-12-23: WP-1.3e CI green (Windows fixed). WP-1.2i delegated (lane E).
