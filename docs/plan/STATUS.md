@@ -34,7 +34,7 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
-- WP-1.4a, `review round 1`: engineer stopped at the size cap with a compiling part (report and architect questions A1 to A4 in `reviews/WP-1.4a.md`). Uncommitted: `android/core/protocol/`, `android/core/conformance/`. Code review REQUEST_CHANGES (K1 to K12). Next: wdt-security-reviewer round 1, then wdt-architect on A1 to A7, then one engineer fix pass, commit. Rest split into WP-1.4a2 and WP-1.4a3, briefs needed.
+- WP-1.4a, `review round 1`: engineer stopped at the size cap with a compiling part (report and architect questions A1 to A4 in `reviews/WP-1.4a.md`). Uncommitted: `android/core/protocol/`, `android/core/conformance/`. Code review REQUEST_CHANGES (K1 to K12). Security APPROVE with N1 to N7, T1, T2. Next: wdt-architect on A1 to A7, T1, T2 (docs commit), then one engineer fix pass for K and N findings, commit. Rest split into WP-1.4a2 and WP-1.4a3, briefs needed.
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
 - WP-0.5d and WP-0.5d-fix done; emulator CI green (run 50883889010). Watch item: a warm run's emulator log should show "Successfully loaded snapshot". Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5`.
@@ -438,6 +438,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-91 (from WP-1.3d, D-79 point 6, researcher, before H2): what Windows Error Reporting and WebView2 store or send when WDT crashes, and which exclusion covers it.
 - FU-90 (from WP-1.3d, D-80, small rust WP, before H2): build the main window with the dark theme set; check on a private session bus with a stub portal that never answers.
 - FU-89 (from WP-1.3d, rust): fuzz targets for the preamble, `FrameReader` and Noise handshake messages (all before authentication), then stream order, path rules and name mapping (TEST_STRATEGY 1.1).
+- FU-92 (from WP-1.4a security review N7, with FU-54, lane E): OSV advisory check for the Gradle dependencies; Bouncy Castle now ships in the app.
 - FU-88 (from WP-1.3d, lane E): CI job that builds, lints, tests and license-checks `desktop/fuzz`; dependency updates for it. With it, or in a docs batch: TEST_STRATEGY.md line 18 (light and dark screenshots) and MANUAL_TEST_CHECKLIST.md step 2.7 (theme choice) contradict D-34.
 - FU-87 (from WP-1.3g reviews): the 120 s offer decision deadline (PROTOCOL FU-85) lives in the wdt-transfer receiver driver; run the 3 trust.json decision-deadline cases there. Architecture note: the real LocalTrustView replaces the key pair before or with the generation raise, and `valid_pairing_token` returns only an unexpired token. wdt-cli interop on loopback only through a dev-only feature, never a runtime flag. listening_socket gives a clear compile error on targets other than Linux and Windows.
 - FU-86 (from WP-1.2j, lane E): take the `cancel_transfer` answer in scenario_admission_script.py from the 7.14 receiver tables instead of writing it by hand.

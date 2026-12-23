@@ -37,3 +37,20 @@ Non-blocking:
 - K12 PT/record/RecordCodecTest.kt:9: add encoder cases for `entryIndex` 10,000,000, a segment ending past 8 MiB, a digest that is not 32 bytes.
 
 Design answers: all 325 cases run, none skipped, counts pinned per file; keep both JSON readers (D-77); the hand-written decoder is a sound base once K1 is fixed (strict UTF-8, depth checked before recursion, `TreeMap`, no quadratic path, 60 to 69 KB bodies in 1 to 15 ms on the JVM); animalsniffer passes, no emulator run or APK build.
+
+## wdt-security-reviewer (opus), round 1: APPROVE
+Ran on JVM 17, not API 19: 300,000 cases each for JSON plus connectionIntent, records, QR and address policy, 75,000 stream sequences: only `ProtocolException` thrown. The same cases through Rust differ only in A2 and K1. Bouncy Castle BLAKE3 equals the Rust crate on 24 bodies.
+
+Non-blocking:
+- N1 PM/identity/PairingToken.kt:4, PM/intent/ConnectionIntent.kt:7: `==` on the token is String equality; a later comparison would break D-06 rule 7 unnoticed. Normal class with a full-length `equals`, or require the `core/crypto` comparison in the 1.4b and 1.4c briefs.
+- N2 PM/identity/PairingToken.kt:7: redaction works but has no test. Add one.
+- N3 PM/network/LocalSubnet.kt:8: a prefix of -1 or 33 throws IllegalArgumentException. The interface adapter must skip such an entry.
+- N4 PM/network/LocalAddressPolicy.kt:3: takes bare subnets, so only ListenerAddressSelector filters on `isUp`. Take `InterfaceAddress`. The check must also run right before connect with current interfaces.
+- N5 PM/json/JsonNumberScanner.kt:29: a 64 KiB body of one-digit numbers allocates about 4 MiB. Slice the text.
+- N6 PM/json/StrictJsonParser.kt:101: public `parse` has no size limit. Take the maximum as a parameter.
+- N7 Gradle has no advisory check in CI; Bouncy Castle now ships. Add an OSV check to FU-54.
+- K8 is a guard only: JSON integers are capped at 2^53 - 1, so the wire cannot reach it.
+
+On the architect questions: no exploitable difference. A1 (Rust run): both refuse; Rust also takes a lone `"ty\ud800pe"` as `type` and answers malformedMessage instead of ending the session. A2: recommends immediate refusal above 8 MiB, Kotlin changes. A7 is a low-severity Rust defect: an `error` with a lone surrogate or `1e999` fails the serde_json re-read, so Rust answers an `error` with an `error` (against 6.2 item 4) and loses the transferIdentifier; take both members from the lexical pass.
+- T1 (inferred) section 5: on stream 0 a segment for an unlisted entry can never resolve, because the manifest batch would arrive on the same stopped stream; only the 60 s silence timeout ends it. Consider an immediate protocolViolation in both languages.
+- T2 State that after WAITS_FOR_ENTRY the caller keeps exactly that one record, reads nothing more and submits it again.
