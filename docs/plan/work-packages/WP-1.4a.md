@@ -20,3 +20,11 @@ WP-1.4 is split: 1.4a protocol (this), 1.4b crypto, 1.4c session, 1.4d eventstre
 ## Acceptance
 
 `cd android && ./gradlew :core:protocol:test :core:conformance:test detektMain detektTest ktlintCheck animalsnifferMain`; style gate clean on `android/core`. No emulator run in this WP (WP-1.4d runs the suites on API 19 through CI). New dependencies at latest stable, matching VERSION_BASELINE. Report under 15 lines: CHANGED PATHS, vector counts, commands, NEW DEPENDENCIES, spec questions.
+
+## Amendment 1 (2026-12-23, after review round 1; D-81)
+
+- This WP keeps records, stream order, the JSON pass, `connectionIntent` decoding, QR, addresses, limits and error codes. Control messages, discovery decoding and `connectionIntent` encoding moved to WP-1.4a2 and WP-1.4a3. The changed-line cap does not apply to this fix round.
+- Runs after WP-1.2k: read the new vectors, with the members `streamIndex` and `readableTransferIdentifier` where this part covers them. Every case of the covered files passes as written.
+- D-81: the JSON pass reports repeated top-level names and never matches a name with an unpaired surrogate; `chunkLength` above 8,388,608 is refused in decode and encode; the check order is limits, session, stream order, listing, entry, with state changed only after all checks; no waiting on stream 0; a waiting data stream keeps exactly one record.
+- Fix K1 to K6 and K8 to K12 and N1, N2, N4, N5, N6 of `docs/plan/reviews/WP-1.4a.md`. For N1 choose the full-length `equals`. K7 is the first task of WP-1.4a2. N3 goes to the interface adapter's brief (WP-1.5).
+- The seeded defects marked "Survived" in K2, K3, K4 and K9 must each make a test fail. Prove it in a scratch copy and report the count.
