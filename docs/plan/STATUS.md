@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A WP-1.4a waits for Android CI rerun, B WP-1.3d, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -128,7 +128,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3a | `wdt-protocol`: records, control messages, strict JSON, limits, error codes | rust | 1.2f | done | see log | code review 2 rounds, security 2 rounds (opus) |
 | 1.3b | `wdt-crypto`: Noise XX with own resolver and key checks, SAS, HKDF, nonce rule, zeroize | rust | 1.3a | done | see log | code review 2 rounds, security approve (opus) |
 | 1.3c | `wdt-session`: handshake driver, trust checks, listener, limits, keepalive; FU-81 | rust | 1.3b | done | see log | code 2 rounds, security 2 rounds (opus) |
-| 1.3d | Rust fuzz targets, `wdt-eventstream` check, ProcessHardening call at start | rust | 1.3g | ready | | lane B |
+| 1.3d | Rust fuzz targets, `wdt-eventstream` check, ProcessHardening call at start | rust | 1.3g | in-progress | | lane B |
 | 1.3e | CI fix: Windows clippy `unnecessary_wraps` in wdt-session (run 51202487396); FU-82 flaky startup_marks test | rust | 1.3c | done | see log | code approve (opus); also node_startup ready-mark race |
 | 1.3f | `wdt-session` admission completion: pairingToken, scanner export, token slot, identity generation, registry and 8-session limit, direction check, per-interface listener, tracker and trace events (FU-83) | rust | 1.2i, 1.3e | done | see log | code 3 rounds, security approve (opus) |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
@@ -197,6 +197,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-24: WP-1.2d CI: Android job failed on Maven Central HTTP 429 (infrastructure), rerun started; all other workflows green incl. Android emulator.
 - 2026-12-24: WP-1.2d committed: core/conformance module, strict JSON reader, loaders for 12 sets, boundary rule, release APK and mapping check. Owner: delete ~/.cache/wdt-wp12d-emulator (4.5 GB) and two wdt-wp12d logs.
 - 2026-12-24: WP-1.3g CI green. WP-1.2d delegated (lane E, devops, opus).
 - 2026-12-24: WP-1.2j and WP-1.3g committed with PROTOCOL revision "2026-12-24, FU-85": decision-deadline vectors; wdt-session hardening (FU-85 done; decision deadline moved to wdt-transfer, FU-87).
