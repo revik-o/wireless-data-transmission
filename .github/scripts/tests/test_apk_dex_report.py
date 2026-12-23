@@ -21,6 +21,31 @@ def dex_bytes(method_reference_count: int) -> bytes:
     return bytes(header) + b"payload"
 
 
+def dex_with_types(type_descriptors: list[str]) -> bytes:
+    descriptor_count = len(type_descriptors)
+    string_identifiers_offset = DEX_HEADER_LENGTH
+    type_identifiers_offset = string_identifiers_offset + 4 * descriptor_count
+    string_data = bytearray()
+    string_data_offsets = []
+    string_data_start = type_identifiers_offset + 4 * descriptor_count
+    for descriptor in type_descriptors:
+        encoded = descriptor.encode("utf-8")
+        string_data_offsets.append(string_data_start + len(string_data))
+        string_data += bytes([len(encoded) | 0x80, 0x01]) + encoded + b"\x00"
+    header = bytearray(dex_bytes(descriptor_count)[:DEX_HEADER_LENGTH])
+    struct.pack_into("<I", header, report_module.STRING_IDENTIFIERS_SIZE_OFFSET, descriptor_count)
+    struct.pack_into("<I", header, report_module.STRING_IDENTIFIERS_OFFSET_OFFSET, string_identifiers_offset)
+    struct.pack_into("<I", header, report_module.TYPE_IDENTIFIERS_SIZE_OFFSET, descriptor_count)
+    struct.pack_into("<I", header, report_module.TYPE_IDENTIFIERS_OFFSET_OFFSET, type_identifiers_offset)
+    string_identifiers = b"".join(struct.pack("<I", offset) for offset in string_data_offsets)
+    type_identifiers = b"".join(struct.pack("<I", index) for index in range(descriptor_count))
+    return bytes(header) + string_identifiers + type_identifiers + bytes(string_data)
+
+
+FORBIDDEN_PACKAGE = "com.revik.wdt.conformance"
+SHIPPED_TYPES = ["Lcom/revik/wdt/app/WdtApplication;", "Lcom/revik/wdt/conformancetools/Other;", "Lkotlin/Unit;"]
+
+
 class ApkDexReportTest(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -142,6 +167,116 @@ class ApkDexReportTest(unittest.TestCase):
         exit_code, _, _ = self.run_command(["--unsigned-apk", str(apk_path)])
 
         self.assertEqual(0, exit_code)
+
+    def test_reads_the_type_descriptors_of_a_dex_file(self):
+        dex = dex_with_types(SHIPPED_TYPES)
+
+        self.assertEqual(SHIPPED_TYPES, report_module.read_type_descriptors("classes.dex", dex))
+
+    def test_release_apk_without_the_forbidden_package_passes(self):
+        apk_path = self.build_apk("clean.apk", {"classes.dex": dex_with_types(SHIPPED_TYPES), "kotlin/kotlin.kotlin_builtins": b"x"})
+
+        exit_code, _, errors = self.run_command(["--forbidden-package", FORBIDDEN_PACKAGE, "--forbidden-package-apk", str(apk_path)])
+
+        self.assertEqual(0, exit_code)
+        self.assertEqual("", errors)
+
+    def test_a_class_of_the_forbidden_package_in_any_dex_file_fails(self):
+        apk_path = self.build_apk(
+            "leaky.apk",
+            {
+                "classes.dex": dex_with_types(SHIPPED_TYPES),
+                "classes2.dex": dex_with_types(["Lcom/revik/wdt/conformance/vectors/VectorSet;"]),
+            },
+        )
+
+        exit_code, _, errors = self.run_command(["--forbidden-package", FORBIDDEN_PACKAGE, "--forbidden-package-apk", str(apk_path)])
+
+        self.assertEqual(1, exit_code)
+        self.assertIn(
+            "FAILED: leaky.apk classes2.dex contains the class Lcom/revik/wdt/conformance/vectors/VectorSet; "
+            "of the package com.revik.wdt.conformance",
+            errors,
+        )
+
+    def test_a_resource_of_the_forbidden_package_fails(self):
+        apk_path = self.build_apk(
+            "resources.apk",
+            {"classes.dex": dex_with_types(SHIPPED_TYPES), "com/revik/wdt/conformance/vector-index.tsv": b"x"},
+        )
+
+        exit_code, _, errors = self.run_command(["--forbidden-package", FORBIDDEN_PACKAGE, "--forbidden-package-apk", str(apk_path)])
+
+        self.assertEqual(1, exit_code)
+        self.assertIn("resources.apk contains com/revik/wdt/conformance/vector-index.tsv", errors)
+
+    def test_a_kept_class_of_the_forbidden_package_in_the_mapping_fails(self):
+        mapping_path = Path(self.directory.name) / "mapping.txt"
+        mapping_path.write_text(
+            "# compiler: R8\n"
+            "com.revik.wdt.app.WdtApplication -> com.revik.wdt.app.WdtApplication:\n"
+            "com.revik.wdt.conformance.vectors.VectorSet -> a1:\n"
+            "    int folderName -> a\n",
+            encoding="utf-8",
+        )
+
+        exit_code, _, errors = self.run_command(
+            ["--forbidden-package", FORBIDDEN_PACKAGE, "--forbidden-package-mapping", str(mapping_path)]
+        )
+
+        self.assertEqual(1, exit_code)
+        self.assertIn(
+            "mapping.txt:3 names the package com.revik.wdt.conformance: "
+            "com.revik.wdt.conformance.vectors.VectorSet -> a1:",
+            errors,
+        )
+
+    def test_an_inlined_or_merged_member_of_the_forbidden_package_in_the_mapping_fails(self):
+        mapping_path = Path(self.directory.name) / "mapping.txt"
+        mapping_path.write_text(
+            "com.revik.wdt.app.WdtApplication -> com.revik.wdt.app.WdtApplication:\n"
+            "    # {\"id\":\"sourceFile\",\"fileName\":\"com.revik.wdt.conformance.Comment.kt\"}\n"
+            "    1:4:void com.revik.wdt.conformance.vectors.VectorSet.check():12:15 -> onCreate\n",
+            encoding="utf-8",
+        )
+
+        exit_code, _, errors = self.run_command(
+            ["--forbidden-package", FORBIDDEN_PACKAGE, "--forbidden-package-mapping", str(mapping_path)]
+        )
+
+        self.assertEqual(1, exit_code)
+        self.assertEqual(1, len(errors.strip().splitlines()))
+        self.assertIn("mapping.txt:3 names the package com.revik.wdt.conformance: 1:4:void", errors)
+
+    def test_removed_classes_and_other_packages_in_the_mapping_pass(self):
+        mapping_path = Path(self.directory.name) / "mapping.txt"
+        mapping_path.write_text(
+            "com.revik.wdt.conformance.vectors.VectorSet -> R8$$REMOVED$$CLASS$$7:\n"
+            "com.revik.wdt.conformancetools.Other -> b2:\n",
+            encoding="utf-8",
+        )
+
+        exit_code, _, errors = self.run_command(
+            ["--forbidden-package", FORBIDDEN_PACKAGE, "--forbidden-package-mapping", str(mapping_path)]
+        )
+
+        self.assertEqual(0, exit_code)
+        self.assertEqual("", errors)
+
+    def test_a_missing_mapping_fails_with_one_clear_line(self):
+        missing_path = Path(self.directory.name) / "missing-mapping.txt"
+
+        exit_code, _, errors = self.run_command(
+            ["--forbidden-package", FORBIDDEN_PACKAGE, "--forbidden-package-mapping", str(missing_path)]
+        )
+
+        self.assertEqual(1, exit_code)
+        self.assertEqual(1, len(errors.strip().splitlines()))
+        self.assertIn("missing-mapping.txt", errors)
+
+    def test_a_forbidden_package_check_without_a_package_is_a_usage_error(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            report_module.parse_arguments(["--forbidden-package-apk", "release.apk"])
 
 
 if __name__ == "__main__":

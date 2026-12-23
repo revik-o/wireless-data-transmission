@@ -38,6 +38,7 @@ include(
     ":core:clipboard",
     ":core:telephony",
     ":core:interop-tests",
+    ":core:conformance",
     ":localization",
     ":design-resources",
     ":data:persistence",

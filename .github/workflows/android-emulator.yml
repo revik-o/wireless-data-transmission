@@ -8,6 +8,10 @@ on:
       - v2.0.0-AI-agents
     paths:
       - android/gradle/**
+      - android/core/conformance/**
+      - android/app/src/androidTest/**
+      - docs/protocol/vectors/**
+      - docs/protocol/PROTOCOL.md
       - .github/workflows/android-emulator.yml
       - .github/actions/android-sdk-setup/**
       - .github/actions/jdk-gradle-setup/**
@@ -17,6 +21,7 @@ on:
     paths:
       - android/**
       - docs/protocol/vectors/**
+      - docs/protocol/PROTOCOL.md
       - .github/workflows/android-emulator.yml
       - .github/actions/android-sdk-setup/**
       - .github/actions/jdk-gradle-setup/**

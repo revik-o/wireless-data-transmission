@@ -13,7 +13,7 @@ class ThrowawayBuild(
         moduleIdentifier: String,
         buildScript: String,
     ): ThrowawayBuild {
-        val moduleDirectory = File(rootDirectory, moduleIdentifier)
+        val moduleDirectory = File(rootDirectory, moduleDirectoryPath(moduleIdentifier))
         moduleDirectory.mkdirs()
         File(moduleDirectory, "build.gradle.kts").writeText(buildScript)
         moduleIdentifiers.add(moduleIdentifier)
@@ -56,7 +56,7 @@ class ThrowawayBuild(
     }
 
     fun report(moduleIdentifier: String): File =
-        File(rootDirectory, "$moduleIdentifier/build/reports/animalsniffer/main.text")
+        File(rootDirectory, "${moduleDirectoryPath(moduleIdentifier)}/build/reports/animalsniffer/main.text")
 
     fun run(vararg arguments: String): BuildResult = runner(arguments).build()
 
@@ -78,7 +78,8 @@ class ThrowawayBuild(
         sourceFileName: String,
         sourceText: String,
     ): ThrowawayBuild {
-        val sourceFile = File(rootDirectory, "$moduleIdentifier/src/$sourceSetName/kotlin/$sourceFileName")
+        val sourceFile =
+            File(rootDirectory, "${moduleDirectoryPath(moduleIdentifier)}/src/$sourceSetName/kotlin/$sourceFileName")
         sourceFile.parentFile.mkdirs()
         sourceFile.writeText(sourceText)
         return this
@@ -106,6 +107,8 @@ class ThrowawayBuild(
             """.trimIndent(),
         )
     }
+
+    private fun moduleDirectoryPath(moduleIdentifier: String): String = moduleIdentifier.replace(':', '/')
 
     private fun requiredProperty(propertyName: String): String =
         checkNotNull(System.getProperty(propertyName)) { "Missing system property $propertyName" }
