@@ -116,7 +116,7 @@ Each row names the cases that WP-1.2 writes. Every schema has at least one valid
 
 ## JSON rule cases (section 11 item 18)
 
-In `messages/json-rules.json`, applied to `transferContinue` and `resumeState`, and to `pairingRequest` where the case needs an optional field, which the other two do not have. The lexical pass of PROTOCOL.md 1.3 checks unknown members like known ones, so the cases inside an unknown member fail although both libraries skip such a member unchecked; the quoted integer and boolean cases fail although kotlinx.serialization converts them by default:
+In `messages/json-rules.json`, applied to `transferContinue` and `resumeState`, and to `pairingRequest` where the case needs an optional field, which the other two do not have. The lexical pass of PROTOCOL.md 1.3 checks unknown members like known ones, so the cases inside an unknown member fail although JSON libraries skip such a member unchecked; the quoted integer and boolean cases fail although some libraries convert them:
 
 | Case | Expected |
 |---|---|

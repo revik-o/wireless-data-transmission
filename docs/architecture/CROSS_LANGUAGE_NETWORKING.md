@@ -1,6 +1,6 @@
 # Kotlin and Rust networking: how the two implementations meet
 
-Owner: `wdt-architect`. Decision D-26. Read together with `docs/protocol/PROTOCOL.md`. Revised on 2026-12-14 (FU-16, D-06 rules 2 and 3): the silence timeout counts complete frames, frame lengths are checked before the body is read, and handshake failures are final. Revised on 2026-12-15 (FU-37, D-64): spike S3 confirms the socket design; transfer streams add a stream worker beside the reader and writer (section 4, pitfall 15, section 10). Revised on 2026-12-22 (WP-1.1, D-76, D-64 status note): the JSON structure checks of PROTOCOL.md 1.3 (section 3), and Kotlin queues of 16 records to fit the legacy memory budget (section 4). After the WP-1.1 security review (D-76 points 20 and 22): the lexical pass is mandatory in both languages (section 3), and the local address check runs before every connect and on every accepted connection (section 4). Revised on 2026-12-22 (WP-1.1b, D-76 status note): decoder settings and the scope of the lexical pass (section 3).
+Owner: `wdt-architect`. Decision D-26. Read together with `docs/protocol/PROTOCOL.md`. Revised on 2026-12-14 (FU-16, D-06 rules 2 and 3): the silence timeout counts complete frames, frame lengths are checked before the body is read, and handshake failures are final. Revised on 2026-12-15 (FU-37, D-64): spike S3 confirms the socket design; transfer streams add a stream worker beside the reader and writer (section 4, pitfall 15, section 10). Revised on 2026-12-22 (WP-1.1, D-76, D-64 status note): the JSON structure checks of PROTOCOL.md 1.3 (section 3), and Kotlin queues of 16 records to fit the legacy memory budget (section 4). After the WP-1.1 security review (D-76 points 20 and 22): the lexical pass is mandatory in both languages (section 3), and the local address check runs before every connect and on every accepted connection (section 4). Revised on 2026-12-22 (WP-1.1b, D-76 status note): decoder settings and the scope of the lexical pass (section 3). Revised on 2026-12-23 (WP-1.4a, D-81): Kotlin decodes and encodes control messages with its own strict JSON code instead of kotlinx.serialization (sections 2, 3 and 9).
 
 ## 1. The short answer
 
@@ -20,7 +20,7 @@ Everything else in this document makes sure both sides produce and parse those b
 ```
 Kotlin (Android and JVM)                          Rust (desktop)
 TransferEngine, sans-IO state machine             TransferEngine, sans-IO state machine
-ControlMessageCodec (kotlinx.serialization)       ControlMessageCodec (serde_json)
+ControlMessageCodec (own strict parser)           ControlMessageCodec (own scan, then serde_json)
 RecordCodec (record types 0x01 to 0x05)           RecordCodec (record types 0x01 to 0x05)
 NoiseTransport (BouncyCastle primitives)          NoiseTransport (snow)
 FrameCodec (2-byte length + payload)              FrameCodec (2-byte length + payload)
@@ -40,17 +40,19 @@ Each layer has one responsibility and its own conformance vectors, so a mismatch
 | Offsets | 64-bit arithmetic | `Long`: `chunkIndex * CHUNK_SIZE_BYTES + segmentOffset` | `u64` |
 | Frames | 2-byte length, then the payload; read until complete | `readFully` | `read_exact` |
 | Writes | Header and payload in one buffer, one write, then flush | one `write` of the assembled array | one `write_all` of the assembled buffer |
-| JSON field names | camelCase, unabbreviated | `@SerialName` only where the Kotlin name differs | `#[serde(rename_all = "camelCase")]`; an enum with struct variants also needs `rename_all_fields = "camelCase"`, because `rename_all` on an enum renames only the variants (D-43) |
-| Message type | `type` discriminator | `classDiscriminator = "type"` with `@SerialName` per message | `#[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]` |
-| Unknown fields | Ignored | `ignoreUnknownKeys = true` | never use `deny_unknown_fields` on wire types |
-| Optional fields | Omitted, never `null`; a received `null` is malformed (PROTOCOL.md 1.1) | `explicitNulls = false` | `skip_serializing_if = "Option::is_none"` |
-| Fields with defaults | Always written | `encodeDefaults = true` | written by default |
+| JSON field names | camelCase, unabbreviated | The wire name as a literal in the reader and the writer of each message | `#[serde(rename_all = "camelCase")]`; an enum with struct variants also needs `rename_all_fields = "camelCase"`, because `rename_all` on an enum renames only the variants (D-43) |
+| Message type | `type` discriminator | `type` selects the reader of the message; the writer writes it first | `#[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]` |
+| Unknown fields | Ignored, after the lexical pass has checked them | A reader asks only for the members it knows | never use `deny_unknown_fields` on wire types |
+| Optional fields | Omitted, never `null`; a received `null` is malformed (PROTOCOL.md 1.1) | The writer leaves the member out; the parser refuses `null` | `skip_serializing_if = "Option::is_none"` |
+| Fields with defaults | Always written | The writer writes every field that has a value and knows no defaults | written by default |
 | Numbers | Integers only, at most 2^53 - 1 | `Long` with a range check | `u64` with a range check |
 | Text | UTF-8, NFC-normalized; byte limits measured after encoding | `Normalizer.normalize(text, Normalizer.Form.NFC)`, `encodeToByteArray().size` | `unicode-normalization` `nfc()`, `str::len` |
-| Structure and lexical rules | One object, at most 8 levels deep, exactly one string `type`; a failure is `protocolViolation` (PROTOCOL.md 1.3 step 1). Repeated member names, `null`, numbers that are not plain integers up to 2^53 - 1 and unpaired surrogates make a known type malformed (1.3 step 3) | A lexical pass over the body before kotlinx.serialization decodes it, always, whatever the library rejects by itself (D-76 point 22). It tokenizes unknown members too, compares names after unescaping and owns the depth limit. Settings `ignoreUnknownKeys = true`, `coerceInputValues = false`, `isLenient = false`; a quoted integer or boolean (`"1"`, `"true"`), which the library converts by default, is rejected by the pass or the field decode (PROTOCOL.md 1.3) | The same pass before `serde_json` decodes. No `arbitrary_precision` or `unbounded_depth` feature anywhere in the dependency graph |
+| Structure and lexical rules | One object, at most 8 levels deep, exactly one string `type`; a failure is `protocolViolation` (PROTOCOL.md 1.3 step 1). Repeated member names, `null`, numbers that are not plain integers up to 2^53 - 1 and unpaired surrogates make a known type malformed (1.3 step 3) | One strict parser is both the lexical pass and the decoder (D-81, D-76 point 22). It tokenizes unknown members too, compares names after unescaping and owns the depth limit, and the typed readers take their fields from the values it built. A reader never converts, so a quoted integer or boolean (`"1"`, `"true"`) is rejected (PROTOCOL.md 1.3). The body becomes text through a `CharsetDecoder` with `CodingErrorAction.REPORT` | The same pass in `wdt-protocol` before `serde_json` decodes. No `arbitrary_precision` or `unbounded_depth` feature anywhere in the dependency graph |
+| Unpaired surrogate in a member name | The name equals no name of the protocol (PROTOCOL.md 1.3) | A `String` keeps the surrogate, so a plain comparison is right | A `String` cannot hold one: the scan marks the name as matching nothing, and never drops the surrogate and compares the rest |
+| Answer to a malformed message | `type` and a readable `transferIdentifier` come from the pass (PROTOCOL.md 6.2 rule 5) | The parser reports which top-level names are repeated | The scan returns both members; the body is not parsed again with `serde_json` |
 | Unknown `type` | `error` with `unsupportedMessageType`, not `malformedMessage` | Decode in two steps: read `type` from the JSON object, then decode the known message | Same two steps |
 
-Two decode steps matter because both libraries report an unknown subtype and a broken message as the same kind of error. Reading `type` first keeps the error codes identical across languages.
+Two decode steps matter because a JSON library reports an unknown subtype and a broken message as the same kind of error. Reading `type` first keeps the error codes identical across languages.
 
 The desktop IPC JSON between Rust and the Angular frontend (`wdt-ipc-contract`) follows the same rules for names, optional fields and numbers. Its generated TypeScript types show an optional field as `field?: T | null`: Rust never sends `null`, the frontend never writes it and reads optional fields with `??` or `?.` (D-49).
 
@@ -257,7 +259,7 @@ Each step must be green before the next one is trusted.
 2. Signed arithmetic in Kotlin: bytes, shorts and ints read from the wire are unsigned values.
 3. `Int` overflow in offset or size calculations.
 4. Header and payload written in two calls without `tcpNoDelay`, which causes 40 ms stalls.
-5. kotlinx.serialization dropping fields equal to their defaults, or writing `null` for absent optionals.
+5. A writer that drops a field because it equals a default, or writes `null` for an absent optional field.
 6. `deny_unknown_fields` on Rust wire types, which breaks forward compatibility.
 7. UTF-16 lengths in Kotlin used where the protocol counts UTF-8 bytes.
 8. Wall-clock time used for timeouts. Use `TimeSource.Monotonic` or `System.nanoTime()` in Kotlin and `Instant` in Rust. Retention time is the exception: it must stop during sleep, so it uses the `UptimeClock` of D-35, never `Instant`.
