@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The receiver was killed, force-stopped, updated or rebooted with 5 minutes of retention time consumed: it expires 10 more minutes of retention time after the start",
-  "protocolRevision": "2026-12-23, WP-1.4a",
+  "protocolRevision": "2026-12-23, FU-93",
   "role": "receiver",
   "steps": [
     {

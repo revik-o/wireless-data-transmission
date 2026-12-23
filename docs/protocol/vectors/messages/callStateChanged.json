@@ -42,7 +42,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-23, WP-1.4a",
+  "protocolRevision": "2026-12-23, FU-93",
   "schema": "callStateChanged.schema.json",
   "vectorSet": "controlMessages"
 }

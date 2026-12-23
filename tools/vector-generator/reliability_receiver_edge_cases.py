@@ -1,8 +1,9 @@
 from reliability_builder import CONTROL, DATA_SESSIONS, close_session, ended, plain, record, send, start_timer, cancel_timer, trace
-from reliability_messages import FIRST_ENTRY, SECOND_ENTRY, decision, error_message, simple
+from reliability_messages import FIRST_ENTRY, SECOND_ENTRY, decision, error_message, manifest_batch, simple
 from reliability_receiver_cases import OFFER_WITHOUT_TOTAL, committed, receiver_builder, retention_started
 from reliability_receiver_flow_cases import ready_with_two_entries, settle
 from reliability_receiver_lifecycle_cases import ACCEPTED, stored_records
+from reliability_receiver_own_close_cases import CONSUMED_BEFORE_THE_SESSION
 
 DATA_ONE = DATA_SESSIONS[1]
 SECOND_CONTROL = "control-2"
@@ -40,21 +41,46 @@ def sessions_and_streams():
     committed(builder, 2, "receiving", [send(sent, SECOND_CONTROL), trace("decisionSent", decision="accepted")])
     builder.step("sessionOpened", "receiving", [send(error_message("limitExceeded", False), DATA_ONE), close_session(DATA_ONE, "graceful", "refused")], sessionIdentifier=DATA_ONE, streamIndex=1, via="at or above")
     builder.message(simple("transferResumeRequest"), "receiving", [send(error_message("unexpectedMessage", False), SECOND_CONTROL)], session=SECOND_CONTROL)
-    early = receiver_builder("receiver-chunk-before-the-decision-closes-its-session", "A chunk that starts on the control session before the decision closes that session with protocolViolation; the accepted decision then sends no message and starts the retention time", senderTrust="unknown", automaticAccept=False)
-    early.step("started", "deciding", [early.commit(record("offerReceived", offer=OFFER_WITHOUT_TOTAL)), trace("offerReceived"), plain("requestDecision")], records=[], offer=OFFER_WITHOUT_TOTAL, sessionIdentifier=CONTROL, via="otherwise")
-    early.step("chunkStarted", "deciding", [close_session(CONTROL, "abort", "protocolViolation")], sessionIdentifier=CONTROL, entryIndex=0, chunkIndex=0, via="in deciding")
-    early.step("sessionClosed", "deciding", [], sessionIdentifier=CONTROL, reason="protocolViolation")
+    return [builder]
+
+
+def undecided_receiver(identifier, title):
+    builder = receiver_builder(identifier, title, senderTrust="unknown", automaticAccept=False)
+    builder.step("started", "deciding", [builder.commit(record("offerReceived", offer=OFFER_WITHOUT_TOTAL)), trace("offerReceived"), plain("requestDecision")], records=[], offer=OFFER_WITHOUT_TOTAL, sessionIdentifier=CONTROL, via="otherwise")
+    return builder
+
+
+def refused_record_then_accepted(builder):
+    builder.step("sessionClosed", "deciding", [trace("sessionClosed", streamIndex=0, reason="protocolViolation")], sessionIdentifier=CONTROL, reason="protocolViolation", via="in deciding")
     accepted = decision("accepted", 1)
-    early.step("decisionMade", "deciding", [early.commit(record("decisionSent", decision=accepted))], decision="accepted", trustSender=False)
-    committed(early, 1, "deciding")
-    committed(early, 2, "waitingForSender", [trace("decisionSent", decision="accepted"), *retention_started()])
-    return [builder, early]
+    builder.step("decisionMade", "deciding", [builder.commit(record("decisionSent", decision=accepted))], decision="accepted", trustSender=False)
+    committed(builder, 1, "deciding")
+    committed(builder, 2, "waitingForSender", [trace("decisionSent", decision="accepted"), *retention_started()])
+    return builder
+
+
+def refused_record_before_any_batch():
+    builder = undecided_receiver("receiver-chunk-before-the-decision-closes-its-session", "A chunk on the control session before the decision is refused by the driver, which ends the session: the machine gets sessionClosed and no chunkStarted, and the accepted decision then sends no message and starts the retention time")
+    return refused_record_then_accepted(builder)
+
+
+def refused_record_after_a_refused_batch():
+    builder = undecided_receiver("receiver-chunk-after-a-refused-batch-before-the-decision-closes-its-session", "A manifest batch before the decision is answered with unexpectedMessage and lists nothing, so the driver refuses the chunk behind it and ends the session; after the accepted decision and the repeated offer the same batch lists its entries for the first time")
+    builder.message(manifest_batch([FIRST_ENTRY, SECOND_ENTRY]), "deciding", [send(error_message("unexpectedMessage", False))])
+    refused_record_then_accepted(builder)
+    consumed = builder.commit(record("retentionConsumed", retentionMilliseconds=CONSUMED_BEFORE_THE_SESSION))
+    builder.step("sessionOpened", "waitingForSender", [cancel_timer("retention"), cancel_timer("retentionPersist"), consumed], sessionIdentifier=SECOND_CONTROL, streamIndex=0, uptimeMilliseconds=builder.time + builder.uptime_offset + CONSUMED_BEFORE_THE_SESSION)
+    builder.message(OFFER_WITHOUT_TOTAL, "receiving", [send(decision("accepted", 1), SECOND_CONTROL)], session=SECOND_CONTROL, via="again")
+    listing = builder.commit(record("manifestEntriesReceived", entries=[FIRST_ENTRY, SECOND_ENTRY], manifestComplete=True))
+    outputs = [listing, trace("manifestBatchReceived", entryIndex=0, batchEntryCount=2), plain("createEntry", entryIndex=0), plain("createEntry", entryIndex=1)]
+    builder.message(manifest_batch([FIRST_ENTRY, SECOND_ENTRY]), "receiving", outputs, session=SECOND_CONTROL, via="otherwise")
+    return builder
 
 
 def newest_session_wins():
     builder = ready_with_two_entries("receiver-new-control-session-supersedes-the-old-one", "A new control session closes the older one and waits for the sender's repeated offer, which gets the stored decision")
     builder.step("sessionOpened", "waitingForSender", [close_session(CONTROL)], sessionIdentifier=SECOND_CONTROL, streamIndex=0, via=None)
-    builder.message(OFFER_WITHOUT_TOTAL, "receiving", [send(ACCEPTED)], session=SECOND_CONTROL, via="again")
+    builder.message(OFFER_WITHOUT_TOTAL, "receiving", [send(ACCEPTED, SECOND_CONTROL)], session=SECOND_CONTROL, via="again")
     builder.step("sessionOpened", "receiving", [], sessionIdentifier=DATA_ONE, streamIndex=1)
     builder.step("sessionClosed", "receiving", [trace("sessionClosed", streamIndex=1, reason="peerClosed")], sessionIdentifier=DATA_ONE, reason="peerClosed")
     builder.step("networkChanged", "receiving", [trace("networkChanged")])
@@ -80,4 +106,4 @@ def ending_retries():
 
 
 def receiver_edge_builders():
-    return [*failing_messages(), *sessions_and_streams(), *newest_session_wins(), *ending_retries()]
+    return [*failing_messages(), *sessions_and_streams(), refused_record_before_any_batch(), refused_record_after_a_refused_batch(), *newest_session_wins(), *ending_retries()]

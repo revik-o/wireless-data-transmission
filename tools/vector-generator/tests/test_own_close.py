@@ -2,7 +2,7 @@ import copy
 import unittest
 from pathlib import Path
 
-from reliability_builder import CONTROL, DATA_SESSIONS, close_session, plain
+from reliability_builder import CONTROL, DATA_SESSIONS, close_session
 from reliability_catalog import all_builders
 from reliability_control_sessions import ControlSessions
 from reliability_documents import walk_sequence
@@ -13,8 +13,7 @@ from transition_walker import WalkViolation
 SCHEMAS = Path(__file__).resolve().parents[3] / "docs" / "protocol" / "schemas"
 BEFORE_THE_RESUME_REQUEST = "receiver-chunk-before-the-resume-request-starts-the-retention-time"
 BEFORE_THE_LAST_PAGE = "receiver-chunk-before-the-last-resume-page-starts-the-retention-time"
-BEFORE_THE_DECISION = "receiver-chunk-before-the-decision-closes-its-session"
-WITHOUT_A_WAITED_ENTRY = "receiver-manifest-completes-without-a-waited-entry"
+RECORD_REFUSED_WHILE_RESUMING = "receiver-refused-record-while-resuming-starts-the-retention-time"
 RETENTION_TIMERS = ("retention", "retentionPersist")
 
 
@@ -86,7 +85,7 @@ class OwnCloseRowTest(unittest.TestCase):
     def without_loss_of_the_control_session(self):
         tables = copy.deepcopy(self.tables)
         row = receiver_row(tables, 23)
-        del row["branches"]
+        row["actions"].remove("loseControl")
         row["next"] = "same"
         return tables
 
@@ -94,7 +93,6 @@ class OwnCloseRowTest(unittest.TestCase):
         builder = builder_of(identifier)
         early = step_of(builder, "chunkStarted")
         early["expectedOutputs"] = [close_session(CONTROL, "abort", "protocolViolation")]
-        early["via"] = None
         if early["state"] != "waitingForSender":
             self.fail(f"{identifier} no longer ends the early chunk in waitingForSender")
         builder.steps = builder.steps[:builder.steps.index(early) + 1]
@@ -110,65 +108,18 @@ class OwnCloseRowTest(unittest.TestCase):
                 with self.assertRaisesRegex(WalkViolation, "rule 3"):
                     self.walk(builder, self.without_loss_of_the_control_session())
 
-    def test_the_cases_before_the_resume_need_the_new_branch(self):
+    def test_the_cases_before_the_resume_need_the_loss_of_the_control_session(self):
         for identifier in (BEFORE_THE_RESUME_REQUEST, BEFORE_THE_LAST_PAGE):
             with self.subTest(case=identifier):
                 with self.assertRaises(WalkViolation):
                     self.walk(builder_of(identifier), self.without_loss_of_the_control_session())
 
-    def test_a_chunk_before_the_decision_cannot_take_the_branch_after_the_decision(self):
-        builder = builder_of(BEFORE_THE_DECISION)
-        early = step_of(builder, "chunkStarted")
-        early["expectedOutputs"] = [close_session(CONTROL, "abort", "protocolViolation"), *step_of(builder_of(BEFORE_THE_RESUME_REQUEST), "chunkStarted")["expectedOutputs"][1:]]
-        early["state"], early["via"] = "waitingForSender", None
-        builder.steps = builder.steps[:2]
-
-        with self.assertRaisesRegex(WalkViolation, "0 table branches"):
-            self.walk(builder)
-
-    def test_the_machine_never_sees_an_unlisted_chunk_on_the_control_session(self):
-        builder = builder_of("receiver-chunk-waits-for-an-unlisted-entry")
-        early = step_of(builder, "chunkStarted")
-        early["input"]["sessionIdentifier"] = CONTROL
-        early["expectedOutputs"][0]["sessionIdentifier"] = CONTROL
-        builder.steps = builder.steps[:builder.steps.index(early) + 1]
-
-        with self.assertRaisesRegex(WalkViolation, "unlisted entry"):
-            self.walk(builder)
-
-    def completing_step_with(self, change):
-        builder = builder_of(WITHOUT_A_WAITED_ENTRY)
-        completing = step_of(builder, "controlMessageReceived", 1)
-        completing["expectedOutputs"] = change(list(completing["expectedOutputs"]))
-        builder.steps = builder.steps[:builder.steps.index(completing) + 1]
-        return builder
-
-    def test_a_completed_manifest_that_keeps_the_batch_of_the_ended_stream_open_is_refused(self):
-        builder = self.completing_step_with(lambda outputs: [output for output in outputs if output["kind"] not in ("cancelTimer", "flushFiles")])
-
-        with self.assertRaisesRegex(WalkViolation, "0 table branches"):
-            self.walk(builder)
-
-    def test_a_completed_manifest_that_closes_the_batch_of_another_stream_is_refused(self):
-        other = [{"kind": "cancelTimer", "timerName": "acknowledgementBatch2"}, plain("flushFiles", flushIdentifier=2, entryIndexes=[1])]
-        builder = self.completing_step_with(lambda outputs: outputs + other)
-
-        with self.assertRaisesRegex(WalkViolation, "0 table branches"):
-            self.walk(builder)
-
-    def test_the_batch_of_an_ended_stream_is_committed_so_its_chunk_is_compared_when_it_is_sent_again(self):
-        builder = builder_of(WITHOUT_A_WAITED_ENTRY)
-        builder.step("sessionOpened", "receiving", [], sessionIdentifier=DATA_SESSIONS[3], streamIndex=1)
-        builder.step("chunkStarted", "receiving", [plain("setChunkDisposition", sessionIdentifier=DATA_SESSIONS[3], entryIndex=0, chunkIndex=0, disposition="compare")], sessionIdentifier=DATA_SESSIONS[3], entryIndex=0, chunkIndex=0)
-
-        self.walk(builder)
-
-    def test_the_new_cases_end_with_transfer_expired(self):
-        for identifier in (BEFORE_THE_RESUME_REQUEST, BEFORE_THE_LAST_PAGE):
+    def test_the_cases_that_end_the_control_session_before_the_resume_end_with_transfer_expired(self):
+        for identifier, row in ((BEFORE_THE_RESUME_REQUEST, "receiver:23"), (BEFORE_THE_LAST_PAGE, "receiver:23"), (RECORD_REFUSED_WHILE_RESUMING, "receiver:11")):
             with self.subTest(case=identifier):
                 steps, rows = self.walk(builder_of(identifier))
 
-                self.assertIn("receiver:23", rows)
+                self.assertIn(row, rows)
                 self.assertEqual("transferExpired", steps[-1]["expectedOutputs"][-1]["errorCode"])
 
 

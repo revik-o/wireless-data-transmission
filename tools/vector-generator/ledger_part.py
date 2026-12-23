@@ -6,6 +6,9 @@ class LedgerPart:
     def required(self, step_input, state):
         return {}
 
+    def check_input(self, step_input):
+        return None
+
     def observe_input(self, step_input, state_before, sessions):
         return None
 
@@ -16,4 +19,7 @@ class LedgerPart:
         return None
 
     def end_step(self, step_input, outputs, state_after, running):
+        return None
+
+    def finish(self):
         return None

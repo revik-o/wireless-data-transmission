@@ -30,7 +30,7 @@
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "hash": "SHA-256",
-  "protocolRevision": "2026-12-23, WP-1.4a",
+  "protocolRevision": "2026-12-23, FU-93",
   "source": "RFC 5869 appendix A.1 to A.3",
   "vectorSet": "hkdfSha256Rfc5869"
 }

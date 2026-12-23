@@ -2,6 +2,7 @@ import ipaddress
 import json
 import re
 import unittest
+from pathlib import Path
 
 from listener_cases import listener_document
 from listener_reference import bound_addresses
@@ -22,9 +23,12 @@ from responder_admission_reference import (
 from scenario_admission_script import AdmissionScript
 from scenario_catalog import build_scenarios
 from scenario_pairing_cases import WRONG_TOKEN
+from schema_validator import SchemaLibrary
 from session_binding_reference import ACCEPTED, UNEXPECTED_MESSAGE, initiator_answer
 
 TOKEN_PATTERN = re.compile(r"[A-Z2-7]{25}[AEIMQUY4]")
+
+SCHEMAS = Path(__file__).resolve().parents[3] / "docs" / "protocol" / "schemas"
 
 
 def filled(reference, count=4):
@@ -165,7 +169,7 @@ class ListenerAddressTest(unittest.TestCase):
 class AdmissionScenarioTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.documents = build_scenarios()
+        cls.documents = build_scenarios(SchemaLibrary(SCHEMAS))
 
     def cases(self):
         return [case for document in self.documents.values() for case in document["cases"]]

@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload; Q-67 (default applies)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E WP-1.2l; A WP-1.4a2 waits uncommitted (no agent running), B none, docs none
+- In progress by lane: A WP-1.4a2, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -37,8 +37,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
 - PROTOCOL revision "2026-12-23, FU-93" (D-82), one agent at a time, pushed together because CI stays red until the vectors match:
   1. wdt-architect: done, committed locally, not pushed.
-  2. WP-1.2l (lane E), `fixing round 1`: V1 to V6 in `reviews/WP-1.2l.md`. wdt-architect settled A1 to A3 (committed locally); wdt-test-engineer fixes in one pass, agent running. Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`. Then code review.
-  3. WP-1.4a2 (lane A, wdt-android-engineer), `fixing round 1`: brief Amendment 1, findings L1 to L8 and S1 to S9 in `reviews/WP-1.4a2.md`. Uncommitted: `android/core/protocol/`, `android/core/conformance/`.
+  2. WP-1.2l: approved, committed locally, not pushed.
+  3. WP-1.4a2 (lane A, wdt-android-engineer), `fixing round 1`, agent running: brief Amendment 1, findings L1 to L8 and S1 to S9 in `reviews/WP-1.4a2.md`. Uncommitted: `android/core/protocol/`, `android/core/conformance/`.
   4. WP-1.3i (lane B, wdt-rust-engineer): brief written.
   Then narrow reviews, commit, push all, watch every workflow.
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
@@ -141,7 +141,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3f | `wdt-session` admission completion: pairingToken, scanner export, token slot, identity generation, registry and 8-session limit, direction check, per-interface listener, tracker and trace events (FU-83) | rust | 1.2i, 1.3e | done | see log | code 3 rounds, security approve (opus) |
 | 1.2k | Vectors for the PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) | test | D-81 | done | | lane E |
 | 1.3h | Rust follows the PROTOCOL revision (D-81): surrogate names, readable identifier, check order, stream 0 | rust | 1.2k | done | see log | code and security approve (opus); 0 differences to Kotlin on 320,000 generated inputs; FU-93, FU-94 |
-| 1.2l | Vectors for the PROTOCOL revision "2026-12-23, FU-93" (D-82) | test | D-82 | in-progress | | lane E |
+| 1.2l | Vectors for the PROTOCOL revision "2026-12-23, FU-93" (D-82) | test | D-82 | done | | lane E |
 | 1.3i | Rust follows D-82: backpressure without session loss, first record, encoder checks, redacting `Debug` | rust | 1.2l | ready | | lane B |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
 | 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | done | see log | lane A; split at the size cap; code review 3 rounds, security approve (opus); D-81 |

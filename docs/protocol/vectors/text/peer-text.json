@@ -1,0 +1,693 @@
+{
+  "cases": [
+    {
+      "cleaned": "a\ufffdb\ufffdc d",
+      "input": "a\u0000b\u001fc d",
+      "kind": "singleLine",
+      "name": "one line: U+0000 and U+001F are replaced, U+0020 beside them is kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "~\ufffd\ufffd\u00a0",
+      "input": "~\u007f\u009f\u00a0",
+      "kind": "singleLine",
+      "name": "one line: U+007F and U+009F are replaced, U+007E and U+00A0 beside them are kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u2027\ufffd\ufffd\u202f",
+      "input": "\u2027\u2028\u202e\u202f",
+      "kind": "singleLine",
+      "name": "one line: U+2028 and U+202E are replaced, U+2027 and U+202F beside them are kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "a\ufffdb",
+      "input": "a\u2029b",
+      "kind": "singleLine",
+      "name": "one line: U+2029 is replaced in one line",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "a\ufffd\ufffd",
+      "input": "a\u2065\u2066\u2069\u206a",
+      "kind": "singleLine",
+      "name": "one line: U+2066 and U+2069 are replaced, U+2065 and U+206A beside them are removed",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u061b\u061d",
+      "input": "\u061b\u061c\u061d",
+      "kind": "singleLine",
+      "name": "one line: U+061C is removed, U+061B and U+061D are kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "a\u200a\u200c",
+      "input": "a\u200a\u200b\u200c",
+      "kind": "singleLine",
+      "name": "one line: U+200B is removed, U+200A and U+200C are kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "a\u200d\u2010",
+      "input": "a\u200d\u200e\u200f\u2010",
+      "kind": "singleLine",
+      "name": "one line: U+200E and U+200F are removed, U+200D and U+2010 are kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "a\u205f",
+      "input": "a\u205f\u2060\u2065",
+      "kind": "singleLine",
+      "name": "one line: U+2060 and U+2065 are removed, U+205F is kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u2070",
+      "input": "\u206a\u206f\u2070",
+      "kind": "singleLine",
+      "name": "one line: U+206A and U+206F are removed, U+2070 is kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ufefe\uff00",
+      "input": "\ufefe\ufeff\uff00",
+      "kind": "singleLine",
+      "name": "one line: U+FEFF is removed, U+FEFE and U+FF00 are kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u17b3\u17b6",
+      "input": "\u17b3\u17b4\u17b5\u17b6",
+      "kind": "singleLine",
+      "name": "one line: U+17B4 and U+17B5 are removed, U+17B3 and U+17B6 are kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\uffef\ufffc",
+      "input": "\uffef\ufff0\ufffb\ufffc",
+      "kind": "singleLine",
+      "name": "one line: U+FFF0 and U+FFFB are removed, U+FFEF and U+FFFC are kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "a\ufffd\ufffdb\ufffdc\ufffdd\ufffde",
+      "input": "a\r\nb\rc\nd\te",
+      "kind": "singleLine",
+      "name": "one line: CR LF, CR, LF and TAB are each replaced, one for each character",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "invoice\ufffdfdp.exe",
+      "input": "invoice\u202efdp.exe",
+      "kind": "singleLine",
+      "name": "one line: a right-to-left override in a file name",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud83c\udff3\ufe0f\u200d\ud83c\udf08",
+      "input": "\ud83c\udff3\ufe0f\u200d\ud83c\udf08",
+      "kind": "singleLine",
+      "name": "one line: an emoji sequence with U+200D and a variation selector is kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f",
+      "input": "\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f",
+      "kind": "singleLine",
+      "name": "one line: a flag with tag characters is kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u0645\u06cc\u200c\u062e",
+      "input": "\u0645\u06cc\u200c\u062e",
+      "kind": "singleLine",
+      "name": "one line: U+200C between letters is kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "  name  ",
+      "input": "  name  ",
+      "kind": "singleLine",
+      "name": "one line: spaces around a name are kept",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "",
+      "input": "",
+      "kind": "singleLine",
+      "name": "one line: an empty text",
+      "nothingToSee": true
+    },
+    {
+      "cleaned": "   ",
+      "input": "   ",
+      "kind": "singleLine",
+      "name": "one line: spaces only",
+      "nothingToSee": true
+    },
+    {
+      "cleaned": "\u3164",
+      "input": "\u3164",
+      "kind": "singleLine",
+      "name": "one line: U+3164 only",
+      "nothingToSee": true
+    },
+    {
+      "cleaned": "",
+      "input": "\u200b",
+      "kind": "singleLine",
+      "name": "one line: U+200B only",
+      "nothingToSee": true
+    },
+    {
+      "cleaned": "\u180e",
+      "input": "\u180e",
+      "kind": "singleLine",
+      "name": "one line: U+180E only",
+      "nothingToSee": true
+    },
+    {
+      "cleaned": "\udb40\uddf0",
+      "input": "\udb40\uddf0",
+      "kind": "singleLine",
+      "name": "one line: U+E01F0 only",
+      "nothingToSee": true
+    },
+    {
+      "cleaned": "",
+      "input": "\u061c\u200e\ufeff",
+      "kind": "singleLine",
+      "name": "one line: removed characters only",
+      "nothingToSee": true
+    },
+    {
+      "cleaned": "\ufffd",
+      "input": "\u0001",
+      "kind": "singleLine",
+      "name": "one line: a control character only is replaced and therefore visible",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": " \u00a0\u00ad\u034f\u115f\u1160\u1680\u180b\u180f\u2000\u200a\u200c\u200d\u202f\u205f\u2800\u3000\u3164\ufe00\ufe0f\uffa0\ud80d\udc30\ud80d\udc3f\ud80d\udc41\ud80d\udc42\ud81b\udfe4\ud82f\udca0\ud82f\udca3\ud834\udd59\ud834\udd73\ud834\udd7a\udb40\udc00\udb43\udfff",
+      "input": " \u00a0\u00ad\u034f\u115f\u1160\u1680\u180b\u180f\u2000\u200a\u200c\u200d\u202f\u205f\u2800\u3000\u3164\ufe00\ufe0f\uffa0\ud80d\udc30\ud80d\udc3f\ud80d\udc41\ud80d\udc42\ud81b\udfe4\ud82f\udca0\ud82f\udca3\ud834\udd59\ud834\udd73\ud834\udd7a\udb40\udc00\udb43\udfff",
+      "kind": "singleLine",
+      "name": "one line: both ends of every range of characters that show nothing",
+      "nothingToSee": true
+    },
+    {
+      "cleaned": "!",
+      "input": "!",
+      "kind": "singleLine",
+      "name": "one line: U+0021 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u00a1",
+      "input": "\u00a1",
+      "kind": "singleLine",
+      "name": "one line: U+00A1 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u00ac",
+      "input": "\u00ac",
+      "kind": "singleLine",
+      "name": "one line: U+00AC alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u00ae",
+      "input": "\u00ae",
+      "kind": "singleLine",
+      "name": "one line: U+00AE alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u034e",
+      "input": "\u034e",
+      "kind": "singleLine",
+      "name": "one line: U+034E alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u0350",
+      "input": "\u0350",
+      "kind": "singleLine",
+      "name": "one line: U+0350 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u115e",
+      "input": "\u115e",
+      "kind": "singleLine",
+      "name": "one line: U+115E alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u1161",
+      "input": "\u1161",
+      "kind": "singleLine",
+      "name": "one line: U+1161 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u167f",
+      "input": "\u167f",
+      "kind": "singleLine",
+      "name": "one line: U+167F alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u1681",
+      "input": "\u1681",
+      "kind": "singleLine",
+      "name": "one line: U+1681 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u180a",
+      "input": "\u180a",
+      "kind": "singleLine",
+      "name": "one line: U+180A alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u1810",
+      "input": "\u1810",
+      "kind": "singleLine",
+      "name": "one line: U+1810 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u1fff",
+      "input": "\u1fff",
+      "kind": "singleLine",
+      "name": "one line: U+1FFF alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u2010",
+      "input": "\u2010",
+      "kind": "singleLine",
+      "name": "one line: U+2010 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u2030",
+      "input": "\u2030",
+      "kind": "singleLine",
+      "name": "one line: U+2030 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u205e",
+      "input": "\u205e",
+      "kind": "singleLine",
+      "name": "one line: U+205E alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u27ff",
+      "input": "\u27ff",
+      "kind": "singleLine",
+      "name": "one line: U+27FF alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u2801",
+      "input": "\u2801",
+      "kind": "singleLine",
+      "name": "one line: U+2801 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u2fff",
+      "input": "\u2fff",
+      "kind": "singleLine",
+      "name": "one line: U+2FFF alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u3001",
+      "input": "\u3001",
+      "kind": "singleLine",
+      "name": "one line: U+3001 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u3163",
+      "input": "\u3163",
+      "kind": "singleLine",
+      "name": "one line: U+3163 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u3165",
+      "input": "\u3165",
+      "kind": "singleLine",
+      "name": "one line: U+3165 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ufdff",
+      "input": "\ufdff",
+      "kind": "singleLine",
+      "name": "one line: U+FDFF alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ufe10",
+      "input": "\ufe10",
+      "kind": "singleLine",
+      "name": "one line: U+FE10 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\uff9f",
+      "input": "\uff9f",
+      "kind": "singleLine",
+      "name": "one line: U+FF9F alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\uffa1",
+      "input": "\uffa1",
+      "kind": "singleLine",
+      "name": "one line: U+FFA1 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud80d\udc2f",
+      "input": "\ud80d\udc2f",
+      "kind": "singleLine",
+      "name": "one line: U+1342F alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud80d\udc40",
+      "input": "\ud80d\udc40",
+      "kind": "singleLine",
+      "name": "one line: U+13440 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud80d\udc43",
+      "input": "\ud80d\udc43",
+      "kind": "singleLine",
+      "name": "one line: U+13443 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud81b\udfe3",
+      "input": "\ud81b\udfe3",
+      "kind": "singleLine",
+      "name": "one line: U+16FE3 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud81b\udfe5",
+      "input": "\ud81b\udfe5",
+      "kind": "singleLine",
+      "name": "one line: U+16FE5 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud82f\udc9f",
+      "input": "\ud82f\udc9f",
+      "kind": "singleLine",
+      "name": "one line: U+1BC9F alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud82f\udca4",
+      "input": "\ud82f\udca4",
+      "kind": "singleLine",
+      "name": "one line: U+1BCA4 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud834\udd58",
+      "input": "\ud834\udd58",
+      "kind": "singleLine",
+      "name": "one line: U+1D158 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud834\udd5a",
+      "input": "\ud834\udd5a",
+      "kind": "singleLine",
+      "name": "one line: U+1D15A alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud834\udd72",
+      "input": "\ud834\udd72",
+      "kind": "singleLine",
+      "name": "one line: U+1D172 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud834\udd7b",
+      "input": "\ud834\udd7b",
+      "kind": "singleLine",
+      "name": "one line: U+1D17B alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\udb3f\udfff",
+      "input": "\udb3f\udfff",
+      "kind": "singleLine",
+      "name": "one line: U+DFFFF alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\udb44\udc00",
+      "input": "\udb44\udc00",
+      "kind": "singleLine",
+      "name": "one line: U+E1000 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u0600",
+      "input": "\u0600",
+      "kind": "singleLine",
+      "name": "one line: the visible format character U+0600 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u0601",
+      "input": "\u0601",
+      "kind": "singleLine",
+      "name": "one line: the visible format character U+0601 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u0602",
+      "input": "\u0602",
+      "kind": "singleLine",
+      "name": "one line: the visible format character U+0602 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u0603",
+      "input": "\u0603",
+      "kind": "singleLine",
+      "name": "one line: the visible format character U+0603 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u0604",
+      "input": "\u0604",
+      "kind": "singleLine",
+      "name": "one line: the visible format character U+0604 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u0605",
+      "input": "\u0605",
+      "kind": "singleLine",
+      "name": "one line: the visible format character U+0605 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u06dd",
+      "input": "\u06dd",
+      "kind": "singleLine",
+      "name": "one line: the visible format character U+06DD alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u070f",
+      "input": "\u070f",
+      "kind": "singleLine",
+      "name": "one line: the visible format character U+070F alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u0890",
+      "input": "\u0890",
+      "kind": "singleLine",
+      "name": "one line: the visible format character U+0890 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u0891",
+      "input": "\u0891",
+      "kind": "singleLine",
+      "name": "one line: the visible format character U+0891 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\u08e2",
+      "input": "\u08e2",
+      "kind": "singleLine",
+      "name": "one line: the visible format character U+08E2 alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud804\udcbd",
+      "input": "\ud804\udcbd",
+      "kind": "singleLine",
+      "name": "one line: the visible format character U+110BD alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "\ud804\udccd",
+      "input": "\ud804\udccd",
+      "kind": "singleLine",
+      "name": "one line: the visible format character U+110CD alone is something to see",
+      "nothingToSee": false
+    },
+    {
+      "cleaned": "a\nb\nc\nd\ne\nf",
+      "input": "a\r\nb\rc\nd\u2028e\u2029f",
+      "kind": "severalLines",
+      "name": "several lines: CR LF, CR, LF, U+2028 and U+2029 each become one line break"
+    },
+    {
+      "cleaned": "a\n\nb",
+      "input": "a\n\rb",
+      "kind": "severalLines",
+      "name": "several lines: LF CR is two line breaks"
+    },
+    {
+      "cleaned": "a\n\nb",
+      "input": "a\r\r\nb",
+      "kind": "severalLines",
+      "name": "several lines: CR CR LF is two line breaks"
+    },
+    {
+      "cleaned": "a\tb",
+      "input": "a\tb",
+      "kind": "severalLines",
+      "name": "several lines: TAB is kept"
+    },
+    {
+      "cleaned": "a\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffdb",
+      "input": "a\u0000\b\u000b\f\u000e\u001f\u007f\u0085\u009fb",
+      "kind": "severalLines",
+      "name": "several lines: the other control characters are replaced"
+    },
+    {
+      "cleaned": "a\ufffd\ufffd\ufffd\ufffdb",
+      "input": "a\u202a\u202e\u2066\u2069\u061c\u200e\u200f\ufeffb",
+      "kind": "severalLines",
+      "name": "several lines: direction controls are replaced and direction marks removed"
+    },
+    {
+      "cleaned": "a\n\nb",
+      "input": "a\r\u200b\nb",
+      "kind": "severalLines",
+      "name": "several lines: removed characters do not join CR and LF into one line break"
+    },
+    {
+      "cleaned": "\ud83c\udff3\ufe0f\u200d\ud83c\udf08\n\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f",
+      "input": "\ud83c\udff3\ufe0f\u200d\ud83c\udf08\n\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f",
+      "kind": "severalLines",
+      "name": "several lines: emoji sequences on two lines are kept"
+    },
+    {
+      "cleaned": "\ufffd\ufffd ",
+      "input": "\u0000\u001f ",
+      "kind": "severalLines",
+      "name": "several lines: U+0000 and U+001F are replaced, U+0020 beside them is kept"
+    },
+    {
+      "cleaned": "~\ufffd\ufffd\u00a0",
+      "input": "~\u007f\u009f\u00a0",
+      "kind": "severalLines",
+      "name": "several lines: U+007F and U+009F are replaced, U+007E and U+00A0 beside them are kept"
+    },
+    {
+      "cleaned": "\u2027\n\n\ufffd\ufffd\u202f",
+      "input": "\u2027\u2028\u2029\u202a\u202e\u202f",
+      "kind": "severalLines",
+      "name": "several lines: U+2028 and U+2029 become line breaks, U+202A and U+202E are replaced, U+2027 and U+202F beside them are kept"
+    },
+    {
+      "cleaned": "a\ufffd\ufffd",
+      "input": "a\u2065\u2066\u2069\u206a",
+      "kind": "severalLines",
+      "name": "several lines: U+2066 and U+2069 are replaced, U+2065 and U+206A beside them are removed"
+    },
+    {
+      "cleaned": "\u061b\u061d",
+      "input": "\u061b\u061c\u061d",
+      "kind": "severalLines",
+      "name": "several lines: U+061C is removed, U+061B and U+061D are kept"
+    },
+    {
+      "cleaned": "\u17b3\u17b6",
+      "input": "\u17b3\u17b4\u17b5\u17b6",
+      "kind": "severalLines",
+      "name": "several lines: U+17B4 and U+17B5 are removed, U+17B3 and U+17B6 are kept"
+    },
+    {
+      "cleaned": "\u200a\u200c",
+      "input": "\u200a\u200b\u200c",
+      "kind": "severalLines",
+      "name": "several lines: U+200B is removed, U+200A and U+200C are kept"
+    },
+    {
+      "cleaned": "\u200d\u2010",
+      "input": "\u200d\u200e\u200f\u2010",
+      "kind": "severalLines",
+      "name": "several lines: U+200E and U+200F are removed, U+200D and U+2010 are kept"
+    },
+    {
+      "cleaned": "\u205f",
+      "input": "\u205f\u2060\u2065",
+      "kind": "severalLines",
+      "name": "several lines: U+2060 and U+2065 are removed, U+205F is kept"
+    },
+    {
+      "cleaned": "\u2070",
+      "input": "\u206a\u206f\u2070",
+      "kind": "severalLines",
+      "name": "several lines: U+206A and U+206F are removed, U+2070 is kept"
+    },
+    {
+      "cleaned": "\ufefe\uff00",
+      "input": "\ufefe\ufeff\uff00",
+      "kind": "severalLines",
+      "name": "several lines: U+FEFF is removed, U+FEFE and U+FF00 are kept"
+    },
+    {
+      "cleaned": "\uffef\ufffc",
+      "input": "\uffef\ufff0\ufffb\ufffc",
+      "kind": "severalLines",
+      "name": "several lines: U+FFF0 and U+FFFB are removed, U+FFEF and U+FFFC are kept"
+    },
+    {
+      "cleaned": "",
+      "input": "",
+      "kind": "severalLines",
+      "name": "several lines: an empty text"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-23, FU-93",
+  "vectorSet": "peerText"
+}

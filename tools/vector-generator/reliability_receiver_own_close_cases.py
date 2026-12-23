@@ -18,8 +18,12 @@ def resumed_control_session(identifier, title):
 
 def early_chunk_then_expiry(builder):
     outputs = [close_session(CONTROL, "abort", "protocolViolation"), *retention_started(REMAINING_MILLISECONDS)]
-    builder.step("chunkStarted", "waitingForSender", outputs, sessionIdentifier=CONTROL, entryIndex=0, chunkIndex=0, via="in waitingForSender or resuming")
+    builder.step("chunkStarted", "waitingForSender", outputs, sessionIdentifier=CONTROL, entryIndex=0, chunkIndex=0)
     builder.step("sessionClosed", "waitingForSender", [], sessionIdentifier=CONTROL, reason="protocolViolation")
+    return expiry(builder)
+
+
+def expiry(builder):
     persist_retention(builder, PERSISTS_BEFORE_EXPIRY, CONSUMED_BEFORE_THE_SESSION)
     final = builder.commit(record("transferEnded", outcome="failed", errorCode="transferExpired", decision="accepted"))
     builder.step("timerFired", "ending", [plain("deletePartFiles", allWithoutOutcome=True), final], timerName="retention")
@@ -38,5 +42,13 @@ def before_the_last_resume_page():
     return early_chunk_then_expiry(builder)
 
 
+def refused_record_while_resuming():
+    builder = resumed_control_session("receiver-refused-record-while-resuming-starts-the-retention-time", "The driver ends the control session at a refused record while resuming: the machine gets sessionClosed, the retention time starts, and the transfer expires when the sender stays away")
+    builder.message(simple("transferResumeRequest"), "resuming", [plain("checkPartialEntries", entryIndexes=[])])
+    outputs = [trace("sessionClosed", streamIndex=0, reason="protocolViolation"), *retention_started(REMAINING_MILLISECONDS)]
+    builder.step("sessionClosed", "waitingForSender", outputs, sessionIdentifier=CONTROL, reason="protocolViolation", via="in resuming, receiving or paused")
+    return expiry(builder)
+
+
 def receiver_own_close_builders():
-    return [before_the_resume_request(), before_the_last_resume_page()]
+    return [before_the_resume_request(), before_the_last_resume_page(), refused_record_while_resuming()]

@@ -56,10 +56,10 @@ def source_change_after_the_last_chunk():
     old = restart_after_the_last_chunk(two_chunk_sender("sender-old-entry-chunks-and-acknowledgements-on-a-superseded-session-are-ignored", "Chunks and acknowledgements of the entry that arrive on a session that a restart closed are ignored, while the restart is pending, after the new control session opens and after the new data session opens"))
     old.step("chunkSent", "connecting", [], sessionIdentifier=CONTROL, **chunk(0, 1), chunkLength=CHUNK_BYTES)
     old.message(acknowledgement((0, [(1, 1)])), "connecting", [], session=DATA_ONE)
-    old.step("sessionOpened", "resuming", [cancel_timer("timedWindow"), start_timer("sessionStable", 60000), trace("reconnectSucceeded"), send(restart_message(0, 1)), send(simple("transferResumeRequest"))], sessionIdentifier=SECOND_CONTROL, streamIndex=0)
+    old.step("sessionOpened", "resuming", [cancel_timer("timedWindow"), start_timer("sessionStable", 60000), trace("reconnectSucceeded"), send(restart_message(0, 1), SECOND_CONTROL), send(simple("transferResumeRequest"), SECOND_CONTROL)], sessionIdentifier=SECOND_CONTROL, streamIndex=0)
     old.message(acknowledgement((0, [(1, 1)])), "resuming", [], session=CONTROL)
     old.message(resume_page(True, partial=[{"entryIndex": 0, "restartCount": 1, "verifiedChunkIndexRanges": []}], count=1), "sending", [trace("transferResumed"), old.commit(record("entryRestartConfirmed", entryIndex=0, restartCount=1)), plain("listManifestEntries", fromEntryIndex=0), plain("openSession", streamIndex=1), plain("startChunk", sessionIdentifier=SECOND_CONTROL, entryIndex=0, chunkIndex=0)], session=SECOND_CONTROL, via="no pause")
-    old.step("sessionOpened", "sending", [start_timer("streamProgress1", 30000), plain("startChunk", sessionIdentifier=SECOND_DATA, entryIndex=0, chunkIndex=1)], sessionIdentifier=SECOND_DATA, streamIndex=1)
+    old.step("sessionOpened", "sending", [start_timer("streamProgress1", 30000)], sessionIdentifier=SECOND_DATA, streamIndex=1)
     old.message(acknowledgement((0, [(1, 1)])), "sending", [], session=DATA_ONE)
     old.step("chunkSent", "sending", [], sessionIdentifier=CONTROL, **chunk(0, 0), chunkLength=CHUNK_BYTES)
     return [builder, old]

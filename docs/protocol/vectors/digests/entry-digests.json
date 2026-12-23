@@ -102,7 +102,7 @@
   ],
   "dataGeneratorDescription": "byte at file offset o is the exclusive or of the eight bytes of o as a 64-bit unsigned integer",
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-23, WP-1.4a",
+  "protocolRevision": "2026-12-23, FU-93",
   "rule": "entryDigest is BLAKE3 of the concatenation of the 32-byte chunk digests in chunk index order (PROTOCOL.md 7.2 item 1)",
   "vectorSet": "entryDigests"
 }

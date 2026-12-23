@@ -8,6 +8,10 @@ DISCOVERY_MAGIC = b"WDTD"
 DATAGRAM_KINDS = {"announce": 1, "query": 2, "reply": 3, "goodbye": 4}
 
 
+def datagram_bytes(kind, body):
+    return DISCOVERY_MAGIC + bytes([1, DATAGRAM_KINDS[kind]]) + body
+
+
 def peer_identity(label):
     private = key_from_label(f"scenario {label}")
     public = public_key(private)
@@ -50,7 +54,7 @@ class Scenario:
 
     def datagram(self, label, kind, payload, source_address):
         body = compact_text(payload).encode("utf-8")
-        return self.peer(label, "sendDatagram", datagramHex=(DISCOVERY_MAGIC + bytes([1, DATAGRAM_KINDS[kind]]) + body).hex(), sourceAddress=source_address)
+        return self.peer(label, "sendDatagram", datagramHex=datagram_bytes(kind, body).hex(), sourceAddress=source_address)
 
     def local(self, action, **fields):
         self.steps.append({"local": {"action": action, **fields}})

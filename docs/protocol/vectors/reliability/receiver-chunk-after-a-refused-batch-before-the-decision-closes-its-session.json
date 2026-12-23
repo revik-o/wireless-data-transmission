@@ -1,0 +1,390 @@
+{
+  "configuration": {
+    "automaticAccept": false,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "unknown",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "A manifest batch before the decision is answered with unexpectedMessage and lists nothing, so the driver refuses the chunk behind it and ends the session; after the accepted decision and the repeated offer the same batch lists its entries for the first time",
+  "protocolRevision": "2026-12-23, FU-93",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "offerReceived",
+              "offer": {
+                "clipboardContentKind": "none",
+                "itemCount": 2,
+                "items": [
+                  {
+                    "displayName": "a.jpg",
+                    "itemIndex": 0,
+                    "itemKind": "file",
+                    "sizeBytes": 2048
+                  },
+                  {
+                    "displayName": "b.jpg",
+                    "itemIndex": 1,
+                    "itemKind": "file",
+                    "sizeBytes": 4096
+                  }
+                ],
+                "manifestStreaming": false,
+                "sentAtEpochMilliseconds": 1766400000000,
+                "title": "Holiday photos",
+                "totalEntryCountEstimate": 2,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "type": "transferOffer"
+              }
+            }
+          ]
+        },
+        {
+          "event": "offerReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "requestDecision"
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "offer": {
+          "clipboardContentKind": "none",
+          "itemCount": 2,
+          "items": [
+            {
+              "displayName": "a.jpg",
+              "itemIndex": 0,
+              "itemKind": "file",
+              "sizeBytes": 2048
+            },
+            {
+              "displayName": "b.jpg",
+              "itemIndex": 1,
+              "itemKind": "file",
+              "sizeBytes": 4096
+            }
+          ],
+          "manifestStreaming": false,
+          "sentAtEpochMilliseconds": 1766400000000,
+          "title": "Holiday photos",
+          "totalEntryCountEstimate": 2,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferOffer"
+        },
+        "records": [],
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "code": "unexpectedMessage",
+            "type": "error"
+          },
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entries": [
+            {
+              "entryIndex": 0,
+              "entryKind": "file",
+              "itemIndex": 0,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "a.jpg",
+              "sizeBytes": 2048
+            },
+            {
+              "entryIndex": 1,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "b.jpg",
+              "sizeBytes": 4096
+            }
+          ],
+          "manifestComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "manifestBatch"
+        },
+        "monotonicMilliseconds": 1002,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501002
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "event": "sessionClosed",
+          "kind": "emitTrace",
+          "reason": "protocolViolation",
+          "streamIndex": 0
+        }
+      ],
+      "input": {
+        "kind": "sessionClosed",
+        "monotonicMilliseconds": 1003,
+        "reason": "protocolViolation",
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501003
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 2,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": {
+                "decision": "accepted",
+                "maximumParallelStreams": 1,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "trustSender": false,
+                "type": "transferDecision"
+              },
+              "kind": "decisionSent"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "decision": "accepted",
+        "kind": "decisionMade",
+        "monotonicMilliseconds": 1004,
+        "trustSender": false,
+        "uptimeMilliseconds": 501004
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1005,
+        "result": "committed",
+        "uptimeMilliseconds": 501005
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "decision": "accepted",
+          "event": "decisionSent",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 900000,
+          "kind": "startTimer",
+          "timerName": "retention"
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 2,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1006,
+        "result": "committed",
+        "uptimeMilliseconds": 501006
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "cancelTimer",
+          "timerName": "retention"
+        },
+        {
+          "kind": "cancelTimer",
+          "timerName": "retentionPersist"
+        },
+        {
+          "commitIdentifier": 3,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 1000
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1007,
+        "sessionIdentifier": "control-2",
+        "streamIndex": 0,
+        "uptimeMilliseconds": 502006
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "decision": "accepted",
+            "maximumParallelStreams": 1,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "trustSender": false,
+            "type": "transferDecision"
+          },
+          "sessionIdentifier": "control-2"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "clipboardContentKind": "none",
+          "itemCount": 2,
+          "items": [
+            {
+              "displayName": "a.jpg",
+              "itemIndex": 0,
+              "itemKind": "file",
+              "sizeBytes": 2048
+            },
+            {
+              "displayName": "b.jpg",
+              "itemIndex": 1,
+              "itemKind": "file",
+              "sizeBytes": 4096
+            }
+          ],
+          "manifestStreaming": false,
+          "sentAtEpochMilliseconds": 1766400000000,
+          "title": "Holiday photos",
+          "totalEntryCountEstimate": 2,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferOffer"
+        },
+        "monotonicMilliseconds": 1008,
+        "sessionIdentifier": "control-2",
+        "uptimeMilliseconds": 502007
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 4,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entries": [
+                {
+                  "entryIndex": 0,
+                  "entryKind": "file",
+                  "itemIndex": 0,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "a.jpg",
+                  "sizeBytes": 2048
+                },
+                {
+                  "entryIndex": 1,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "b.jpg",
+                  "sizeBytes": 4096
+                }
+              ],
+              "kind": "manifestEntriesReceived",
+              "manifestComplete": true
+            }
+          ]
+        },
+        {
+          "batchEntryCount": 2,
+          "entryIndex": 0,
+          "event": "manifestBatchReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "entryIndex": 0,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 1,
+          "kind": "createEntry"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entries": [
+            {
+              "entryIndex": 0,
+              "entryKind": "file",
+              "itemIndex": 0,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "a.jpg",
+              "sizeBytes": 2048
+            },
+            {
+              "entryIndex": 1,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "b.jpg",
+              "sizeBytes": 4096
+            }
+          ],
+          "manifestComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "manifestBatch"
+        },
+        "monotonicMilliseconds": 1009,
+        "sessionIdentifier": "control-2",
+        "uptimeMilliseconds": 502008
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:-1",
+    "receiver:1",
+    "receiver:4",
+    "receiver:11",
+    "receiver:12",
+    "receiver:14",
+    "receiver:24",
+    "receiver:29"
+  ],
+  "vectorSet": "reliability"
+}

@@ -1,19 +1,20 @@
+from chunk_geometry import chunk_count
 from ledger_part import LedgerPart, LedgerViolation
 
 MAXIMUM_SIZE_SUM = 2**53 - 1
 RESTARTS_BEFORE_UNAVAILABLE = 3
 SENDER_RESTART_STATES = ("sending", "paused")
-CHUNK_RECEIVING_STATES = ("receiving", "paused")
-CONTROL_STREAM_INDEX = 0
 LISTED_RECORDS = {"sender": "manifestEntriesListed", "receiver": "manifestEntriesReceived"}
 COMPLETE_FIELDS = {"sender": "listingComplete", "receiver": "manifestComplete"}
 RESTART_RECORDS = {"sender": "entryRestarted", "receiver": "entryRestartApplied"}
+CHUNK_OUTPUT_KINDS = ("startChunk", "hashChunk")
 
 
 class ManifestSizes(LedgerPart):
     def __init__(self, role_name):
         self.role_name = role_name
         self.sizes = {}
+        self.kinds = {}
         self.restarts = {}
         self.next_expected = 0
         self.complete = False
@@ -21,6 +22,7 @@ class ManifestSizes(LedgerPart):
     def add_entries(self, entries, complete):
         for entry in entries:
             self.sizes[entry["entryIndex"]] = entry.get("sizeBytes", 0)
+            self.kinds[entry["entryIndex"]] = entry.get("entryKind")
         self.next_expected = max([self.next_expected, *[entry["entryIndex"] + 1 for entry in entries]])
         self.complete = self.complete or complete
 
@@ -64,23 +66,14 @@ class ManifestSizes(LedgerPart):
             return {"restart": "unavailable"}
         return {"restart": "limit" if self.sum_with(step_input["entryIndex"], step_input["sizeBytes"]) > MAXIMUM_SIZE_SUM else "restarts"}
 
-    def check_listed_on_the_control_session(self, step_input, state_before, sessions):
-        if self.role_name != "receiver" or step_input["kind"] != "chunkStarted" or state_before not in CHUNK_RECEIVING_STATES:
-            return
-        if step_input["entryIndex"] not in self.sizes and sessions[step_input["sessionIdentifier"]] == CONTROL_STREAM_INDEX:
-            raise LedgerViolation(f"the driver ends the control session at a chunk of the unlisted entry {step_input['entryIndex']}, so the machine never sees it (PROTOCOL.md section 5)")
-
     def observe_input(self, step_input, state_before, sessions):
-        self.check_listed_on_the_control_session(step_input, state_before, sessions)
         if step_input["kind"] == "started":
             self.reset(step_input["records"])
         if step_input["kind"] == "manifestEntriesListed":
             self.add_entries(step_input["entries"], step_input["listingComplete"])
-        if step_input["kind"] == "controlMessageReceived" and step_input["message"]["type"] == "manifestBatch":
-            self.add_entries(step_input["message"]["entries"], step_input["message"]["manifestComplete"])
 
     def reset(self, records):
-        self.sizes, self.restarts, self.next_expected, self.complete = {}, {}, 0, False
+        self.sizes, self.kinds, self.restarts, self.next_expected, self.complete = {}, {}, {}, 0, False
         for entry in records:
             if entry["kind"] == LISTED_RECORDS[self.role_name]:
                 self.add_entries(entry["entries"], entry[COMPLETE_FIELDS[self.role_name]])
@@ -91,8 +84,19 @@ class ManifestSizes(LedgerPart):
         records = [entry for output in outputs if output["kind"] == "commitJournal" for entry in output["records"]]
         self.check_restart(outputs, records, required.get("restart"))
         for entry in records:
+            if self.role_name == "receiver" and entry["kind"] == LISTED_RECORDS["receiver"]:
+                self.add_entries(entry["entries"], entry[COMPLETE_FIELDS["receiver"]])
             if entry["kind"] == RESTART_RECORDS[self.role_name]:
                 self.apply_restart(entry)
+        self.check_chunk_outputs(outputs)
+
+    def check_chunk_outputs(self, outputs):
+        for output in outputs:
+            if output["kind"] not in CHUNK_OUTPUT_KINDS:
+                continue
+            entry_index, chunk_index = output["entryIndex"], output["chunkIndex"]
+            if self.kinds.get(entry_index) != "file" or not 0 <= chunk_index < chunk_count(self.sizes[entry_index]):
+                raise LedgerViolation(f"{output['kind']} names chunk {chunk_index} of entry {entry_index}, which is no chunk of a listed file (size {self.sizes.get(entry_index)} after restarts)")
 
     def check_restart(self, outputs, records, outcome):
         if outcome is None:

@@ -16,6 +16,7 @@ from message_vector_files import message_documents
 from noise_handshake_cases import handshake_documents
 from official_noise_cases import official_noise_document
 from path_cases import collision_document, name_mapping_document, path_rules_document
+from peer_text_cases import peer_text_document
 from qr_cases import address_document, code_documents
 from record_cases import frame_document, record_document
 from reliability_catalog import build_reliability
@@ -71,6 +72,7 @@ def build_documents(library, statistics):
     documents["paths/rules.json"] = path_rules_document()
     documents["paths/name-mapping.json"] = name_mapping_document()
     documents["paths/collisions.json"] = collision_document()
+    documents["text/peer-text.json"] = peer_text_document()
     documents["sas/hkdf-rfc5869.json"] = hkdf_document()
     documents["sas/codes.json"] = sas_document()
     documents["noise/official-noise-vectors.json"] = official_noise_document()
@@ -87,5 +89,5 @@ def build_documents(library, statistics):
     documents["resume/journal-digests.json"] = journal_digest_document(library)
     reliability, _ = build_reliability(library, load_tables())
     documents.update(reliability)
-    documents.update(build_scenarios())
+    documents.update(build_scenarios(library))
     return documents

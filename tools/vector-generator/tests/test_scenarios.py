@@ -1,14 +1,18 @@
 import json
 import unittest
+from pathlib import Path
 
+from schema_validator import SchemaLibrary
 from scenario_catalog import SCENARIO_SETS, build_scenarios
 from scenario_discovery_cases import FINGERPRINTS_PER_ADDRESS, LIST_LIMIT, REPLIES_PER_SECOND
+
+SCHEMAS = Path(__file__).resolve().parents[3] / "docs" / "protocol" / "schemas"
 
 
 class ScenarioVectorTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.documents = build_scenarios()
+        cls.documents = build_scenarios(SchemaLibrary(SCHEMAS))
 
     def test_one_file_per_set(self):
         self.assertEqual({f"scenarios/{name}.json" for name, _ in SCENARIO_SETS}, set(self.documents))

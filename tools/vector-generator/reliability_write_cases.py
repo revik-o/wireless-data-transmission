@@ -1,5 +1,5 @@
 from reliability_builder import CONTROL, plain, record, send, start_timer, trace
-from reliability_messages import acknowledgement, pause, simple
+from reliability_messages import SECOND_ENTRY, acknowledgement, pause, simple
 from message_bases import DIGEST
 from reliability_receiver_cases import verified_chunk
 from reliability_receiver_flow_cases import chunk_record, ready_with_two_entries
@@ -32,7 +32,7 @@ def storage_that_fails_every_flush():
         verified_chunk(builder, 0)
         failed_flush(builder, [0], rejection())
     verified_chunk(builder, 0)
-    verified_chunk(builder, 1, first_in_batch=False)
+    verified_chunk(builder, 1, length=SECOND_ENTRY["sizeBytes"], first_in_batch=False)
     failed_flush(builder, [0, 1], pause_outputs(builder), "paused")
     return [builder]
 

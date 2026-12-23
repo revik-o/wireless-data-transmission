@@ -2,8 +2,11 @@ import unittest
 from pathlib import Path
 
 from control_message_classifier import classify_control_message, classify_discovery_datagram, readable_transfer_identifier
+from message_case_spec import spec
+from message_vector_files import build_message_case
 from name_mapping_reference import POSIX, WINDOWS_COMPATIBLE, map_component, saved_paths
 from schema_validator import SchemaLibrary
+from vector_mismatch import VectorMismatch
 
 SCHEMAS = Path(__file__).resolve().parents[3] / "docs" / "protocol" / "schemas"
 IDENTIFIER = "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
@@ -27,8 +30,31 @@ class ClassificationTest(unittest.TestCase):
         self.assertEqual("handledAsInternalError", self.classify('{"type":"error","code":"nope"}'))
 
     def test_a_malformed_first_device_hello_is_a_protocol_violation(self):
-        self.assertEqual("protocolViolation", self.classify('{"type":"deviceHello"}', first_record=True))
-        self.assertEqual("protocolViolation", self.classify('{"type":"later"}', first_record=True))
+        for sender in ("initiator", "responder"):
+            with self.subTest(sender=sender):
+                self.assertEqual("protocolViolation", self.classify('{"type":"deviceHello"}', first_record_sender=sender))
+                self.assertEqual("protocolViolation", self.classify('{"type":"later"}', first_record_sender=sender))
+
+    def test_a_later_device_hello_is_an_ordinary_message(self):
+        self.assertEqual("malformedMessage", self.classify('{"type":"deviceHello"}'))
+
+    def test_only_the_responder_may_send_an_error_as_its_first_record(self):
+        valid, malformed = '{"type":"error","code":"untrustedPeer"}', '{"type":"error","code":"nope"}'
+
+        self.assertEqual("valid", self.classify(valid, first_record_sender="responder"))
+        self.assertEqual("handledAsInternalError", self.classify(malformed, first_record_sender="responder"))
+        self.assertEqual("protocolViolation", self.classify(valid, first_record_sender="initiator"))
+        self.assertEqual("protocolViolation", self.classify(malformed, first_record_sender="initiator"))
+
+    def test_the_size_limit_of_the_first_record_applies_before_it_is_parsed(self):
+        head = '{"type":"error","code":"nope","padding":"'
+        for total, expected in ((4096, "handledAsInternalError"), (4097, "protocolViolation")):
+            with self.subTest(total=total):
+                text = head + "x" * (total - len(head) - 2) + '"}'
+
+                self.assertEqual(total, len(text))
+                self.assertEqual(expected, self.classify(text, first_record_sender="responder"))
+                self.assertEqual("handledAsInternalError", self.classify(text))
 
     def test_a_string_where_a_boolean_belongs_is_malformed(self):
         self.assertEqual("malformedMessage", self.classify('{"type":"pairingConfirmation","sasConfirmed":"true"}'))
@@ -209,3 +235,11 @@ class TokenTest(unittest.TestCase):
             self.assertTrue(TOKEN.fullmatch("J" * 25 + ending))
         for ending in "BHZ7":
             self.assertFalse(TOKEN.fullmatch("J" * 25 + ending))
+
+
+class DeclaredIdentifierTest(unittest.TestCase):
+    def test_a_malformed_case_without_a_declared_identifier_is_refused(self):
+        library = SchemaLibrary(SCHEMAS)
+        for file_name in ("error", "json-rules"):
+            with self.subTest(file=file_name), self.assertRaisesRegex(VectorMismatch, "declares its identifier"):
+                build_message_case(library, "error", spec("undeclared", {"code": "noSuchCode"}, None), file_name)

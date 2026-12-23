@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A receiver that starts with the manifest complete and every outcome committed but no transferEnded ends completed at once, and a later resume gets no output from the machine",
-  "protocolRevision": "2026-12-23, WP-1.4a",
+  "protocolRevision": "2026-12-23, FU-93",
   "role": "receiver",
   "steps": [
     {

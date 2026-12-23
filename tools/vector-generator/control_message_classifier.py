@@ -4,9 +4,9 @@ from cross_field_rules import clipboard_offer_is_declined, cross_field_problems
 from protocol_constants import (
     CONNECTION_INTENT_MAXIMUM_BYTES,
     CONTROL_JSON_MAXIMUM_BYTES,
-    DEVICE_HELLO_MAXIMUM_BYTES,
     DISCOVERY_PAYLOAD_MAXIMUM_BYTES,
     DISCOVERY_PAYLOAD_MINIMUM_BYTES,
+    FIRST_RECORD_MAXIMUM_BYTES,
     NON_MESSAGE_SCHEMAS,
 )
 from strict_json import SyntaxViolation, parse_document
@@ -24,7 +24,10 @@ HANDSHAKE_MESSAGE_LENGTH = "handshakeMessageLength"
 TRANSFER_IDENTIFIER_MEMBER = "transferIdentifier"
 IDENTIFIER_PATTERN = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
 
-FAILURE_BY_TYPE = {"deviceHello": PROTOCOL_VIOLATION, "error": HANDLED_AS_INTERNAL_ERROR}
+FAILURE_BY_TYPE = {"error": HANDLED_AS_INTERNAL_ERROR}
+INITIATOR = "initiator"
+RESPONDER = "responder"
+FIRST_RECORD_TYPES_BY_SENDER = {INITIATOR: ("deviceHello",), RESPONDER: ("deviceHello", "error")}
 
 
 def message_type_names(library):
@@ -39,8 +42,11 @@ def parse_body(body):
         return None
 
 
-def classify_control_message(library, body, context=None, first_record=False):
+def classify_control_message(library, body, context=None, first_record_sender=None):
     context = context or {}
+    first_record = first_record_sender is not None
+    if first_record and len(body) > FIRST_RECORD_MAXIMUM_BYTES:
+        return PROTOCOL_VIOLATION
     parsed = parse_body(body)
     if parsed is None or not isinstance(parsed.value, dict) or len(body) > CONTROL_JSON_MAXIMUM_BYTES:
         return PROTOCOL_VIOLATION
@@ -48,17 +54,23 @@ def classify_control_message(library, body, context=None, first_record=False):
     if not isinstance(type_name, str) or parsed.repeated_top_level_type:
         return PROTOCOL_VIOLATION
     known = type_name in message_type_names(library)
-    if first_record and (type_name != "deviceHello" or len(body) > DEVICE_HELLO_MAXIMUM_BYTES):
+    if first_record and type_name not in FIRST_RECORD_TYPES_BY_SENDER[first_record_sender]:
         return PROTOCOL_VIOLATION
     if not known:
         return UNSUPPORTED_MESSAGE_TYPE
     problems = parsed.lexical_failures or library.problems(f"{type_name}.schema.json", parsed.value)
     problems = problems or cross_field_problems(type_name, parsed.value, context)
     if problems:
-        return FAILURE_BY_TYPE.get(type_name, MALFORMED_MESSAGE)
+        return failure_of_a_malformed_message(type_name, first_record)
     if type_name == "transferOffer" and clipboard_offer_is_declined(parsed.value):
         return DECLINED
     return VALID
+
+
+def failure_of_a_malformed_message(type_name, first_record):
+    if first_record and type_name == "deviceHello":
+        return PROTOCOL_VIOLATION
+    return FAILURE_BY_TYPE.get(type_name, MALFORMED_MESSAGE)
 
 
 def readable_transfer_identifier(body):

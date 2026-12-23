@@ -138,25 +138,61 @@ def clipboard_cases():
     return [limit, disabled, expired]
 
 
-def manifest_completes_without_a_waited_entry():
-    builder = receiver_builder("receiver-manifest-completes-without-a-waited-entry", "A manifest that completes without the entry that a data stream waits for ends that stream with protocolViolation and closes its open batch, which is committed and never acknowledged, while the batch of another stream stays open")
+def two_open_streams_of_an_incomplete_manifest(identifier, title):
+    builder = receiver_builder(identifier, title)
     accept_automatically(builder)
     receive_manifest(builder, complete=False)
     builder.step("sessionOpened", "receiving", [], sessionIdentifier=DATA_ONE, streamIndex=1)
     builder.step("sessionOpened", "receiving", [], sessionIdentifier=SECOND_DATA, streamIndex=2)
     verified_chunk(builder, 0, session=DATA_ONE, stream_index=1)
     verified_chunk(builder, 1, session=SECOND_DATA, stream_index=2, length=4096)
-    builder.step("chunkStarted", "receiving", [plain("setChunkDisposition", sessionIdentifier=DATA_ONE, entryIndex=5, chunkIndex=0, disposition="wait")], sessionIdentifier=DATA_ONE, entryIndex=5, chunkIndex=0)
+    return builder
+
+
+def waiting_chunk(builder, session, entry_index):
+    builder.step("chunkStarted", "receiving", [plain("setChunkDisposition", sessionIdentifier=session, entryIndex=entry_index, chunkIndex=0, disposition="wait")], sessionIdentifier=session, entryIndex=entry_index, chunkIndex=0)
+
+
+def completing_batch(builder):
     third = manifest_entry(2, 1, "c.jpg", "file", 1024)
     completing = builder.commit(record("manifestEntriesReceived", entries=[third], manifestComplete=True))
-    outputs = [completing, trace("manifestBatchReceived", entryIndex=2, batchEntryCount=1), plain("createEntry", entryIndex=2), close_session(DATA_ONE, "abort", "protocolViolation"), cancel_timer("acknowledgementBatch1"), builder.flush(0)]
-    builder.message(manifest_batch([third], True), "receiving", outputs, via="otherwise")
-    builder.step("sessionClosed", "receiving", [], sessionIdentifier=DATA_ONE, reason="protocolViolation")
-    settle(builder, completing, "receiving")
-    closed_batch = builder.commit(record("chunksVerified", chunks=[chunk_record(0)]))
-    builder.step("filesFlushed", "receiving", [closed_batch], flushIdentifier=builder.flushes, result="flushed")
+    builder.message(manifest_batch([third], True), "receiving", [completing, trace("manifestBatchReceived", entryIndex=2, batchEntryCount=1), plain("createEntry", entryIndex=2)], via="otherwise")
+    return completing
+
+
+def refused_stream(builder, session, stream_index, entry_index):
+    outputs = [trace("sessionClosed", streamIndex=stream_index, reason="protocolViolation"), cancel_timer(f"acknowledgementBatch{stream_index}"), builder.flush(entry_index)]
+    builder.step("sessionClosed", "receiving", outputs, sessionIdentifier=session, reason="protocolViolation")
+    return builder.flushes
+
+
+def committed_without_acknowledgement(builder, flush_identifier, entry_index):
+    closed_batch = builder.commit(record("chunksVerified", chunks=[chunk_record(entry_index)]))
+    builder.step("filesFlushed", "receiving", [closed_batch], flushIdentifier=flush_identifier, result="flushed")
     builder.step("journalCommitted", "receiving", [trace("journalCommitted", chunkCount=1)], commitIdentifier=closed_batch["commitIdentifier"], result="committed")
+
+
+def manifest_completes_without_a_waited_entry():
+    builder = two_open_streams_of_an_incomplete_manifest("receiver-manifest-completes-without-a-waited-entry", "A manifest that completes without the entry that a data stream waits for: the step of the batch closes nothing, the driver ends that stream, and its sessionClosed closes its open batch, which is committed and never acknowledged, while the batch of another stream stays open")
+    waiting_chunk(builder, DATA_ONE, 5)
+    completing = completing_batch(builder)
+    flushed = refused_stream(builder, DATA_ONE, 1, 0)
+    settle(builder, completing, "receiving")
+    committed_without_acknowledgement(builder, flushed, 0)
     acknowledge_chunks(builder, {1: 4096}, stream_index=2, session=SECOND_DATA)
+    return builder
+
+
+def manifest_completes_with_two_waiting_streams():
+    builder = two_open_streams_of_an_incomplete_manifest("receiver-manifest-completes-with-two-waiting-streams", "A manifest that completes without the entries that streams 1 and 2 wait for: the step of the batch closes nothing, then the driver ends stream 1 and after it stream 2, although stream 2 began to wait first, and each sessionClosed closes the batch of its stream")
+    waiting_chunk(builder, SECOND_DATA, 6)
+    waiting_chunk(builder, DATA_ONE, 5)
+    completing = completing_batch(builder)
+    first_flush = refused_stream(builder, DATA_ONE, 1, 0)
+    second_flush = refused_stream(builder, SECOND_DATA, 2, 1)
+    settle(builder, completing, "receiving")
+    committed_without_acknowledgement(builder, first_flush, 0)
+    committed_without_acknowledgement(builder, second_flush, 1)
     return builder
 
 
@@ -180,8 +216,7 @@ def manifest_races():
     receive_batch = [waits.commit(record("manifestEntriesReceived", entries=[FIRST_ENTRY, SECOND_ENTRY], manifestComplete=False)), trace("manifestBatchReceived", entryIndex=0, batchEntryCount=2), plain("createEntry", entryIndex=0), plain("createEntry", entryIndex=1)]
     waits.message(manifest_batch([FIRST_ENTRY, SECOND_ENTRY], False), "receiving", receive_batch, via="otherwise")
     waits.step("entryCreated", "receiving", [plain("setChunkDisposition", sessionIdentifier=DATA_ONE, entryIndex=1, chunkIndex=0, disposition="write")], entryIndex=1, result="created", via="a file")
-    missing = manifest_completes_without_a_waited_entry()
-    return [sum_limit, skipped, waits, missing]
+    return [sum_limit, skipped, waits, manifest_completes_without_a_waited_entry(), manifest_completes_with_two_waiting_streams()]
 
 
 def storage_returns_with_lost_progress():

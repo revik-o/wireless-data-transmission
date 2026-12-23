@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A storage that fails every flush: the first chunk is rejected after its first and second failed flush and sent again each time, its third failed flush pauses with storageUnavailable, and the other chunk of that batch is not rejected either",
-  "protocolRevision": "2026-12-23, WP-1.4a",
+  "protocolRevision": "2026-12-23, FU-93",
   "role": "receiver",
   "steps": [
     {
@@ -527,7 +527,7 @@
     {
       "expectedOutputs": [
         {
-          "byteCount": 2048,
+          "byteCount": 4096,
           "chunkIndex": 0,
           "entryIndex": 1,
           "event": "chunkVerified",
@@ -539,7 +539,7 @@
       "input": {
         "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
         "chunkIndex": 0,
-        "chunkLength": 2048,
+        "chunkLength": 4096,
         "entryIndex": 1,
         "kind": "chunkVerified",
         "monotonicMilliseconds": 1517,

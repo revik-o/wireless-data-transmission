@@ -33,3 +33,12 @@ Not recomputed: growth windows, pause reason sets, `transferEnded` details, entr
 - A2 a malformed first `error` always ends the attempt with `internalError`. The vector is right.
 - A3 final character lists in PROTOCOL.md 10.1, checked against Unicode 17.0.
 - `peer-text.json`: U+E01F0 alone becomes "nothing to see", its visible neighbour is U+E1000; add U+180E alone, the ends and outside neighbours of every new range, each visible sign alone.
+
+## Engineer fix round 1 (2026-12-24)
+- V1 to V6 fixed; the new chunk check refused the wrong case before the fix. 675 of 675 earlier field mutations are now rejected; over all 138 sequences 472 of 22,341 are accepted. No further wrong value found.
+- Still uncompared: `closeSession` mode, reason and session; chunk and stream scheduling and growth windows; some entry indexes; repeated `transferEnded` outcome; restart record reason.
+- 209 files, 1,835 cases, 279 generator tests. Expected failures: Rust 12 mismatches in `first-record.json`, Kotlin `VectorCopySelfCheckTest`.
+- `setup.identity` is a new member of the scenario format; the WP-1.10 harness must install it.
+
+## wdt-code-reviewer (opus), round 2: APPROVE
+V1 and V3 right, the new check refuses the original error. 101 peer text cases recomputed from the text of 10.1, 0 differences; no invisible Unicode 17.0 character is uncovered. All 65 `closeSession` outputs right. Not fully recomputed: growth windows and the choice of stream for `startChunk`.

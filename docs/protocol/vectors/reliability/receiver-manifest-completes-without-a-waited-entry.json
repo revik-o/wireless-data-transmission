@@ -8,8 +8,8 @@
     "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "name": "A manifest that completes without the entry that a data stream waits for ends that stream with protocolViolation and closes its open batch, which is committed and never acknowledged, while the batch of another stream stays open",
-  "protocolRevision": "2026-12-23, WP-1.4a",
+  "name": "A manifest that completes without the entry that a data stream waits for: the step of the batch closes nothing, the driver ends that stream, and its sessionClosed closes its open batch, which is committed and never acknowledged, while the batch of another stream stays open",
+  "protocolRevision": "2026-12-23, FU-93",
   "role": "receiver",
   "steps": [
     {
@@ -432,23 +432,6 @@
         {
           "entryIndex": 2,
           "kind": "createEntry"
-        },
-        {
-          "kind": "closeSession",
-          "mode": "abort",
-          "reason": "protocolViolation",
-          "sessionIdentifier": "data-1"
-        },
-        {
-          "kind": "cancelTimer",
-          "timerName": "acknowledgementBatch1"
-        },
-        {
-          "entryIndexes": [
-            0
-          ],
-          "flushIdentifier": 1,
-          "kind": "flushFiles"
         }
       ],
       "input": {
@@ -474,7 +457,25 @@
       }
     },
     {
-      "expectedOutputs": [],
+      "expectedOutputs": [
+        {
+          "event": "sessionClosed",
+          "kind": "emitTrace",
+          "reason": "protocolViolation",
+          "streamIndex": 1
+        },
+        {
+          "kind": "cancelTimer",
+          "timerName": "acknowledgementBatch1"
+        },
+        {
+          "entryIndexes": [
+            0
+          ],
+          "flushIdentifier": 1,
+          "kind": "flushFiles"
+        }
+      ],
       "input": {
         "kind": "sessionClosed",
         "monotonicMilliseconds": 1016,
@@ -642,7 +643,8 @@
     "receiver:26",
     "receiver:27",
     "receiver:29",
-    "receiver:30"
+    "receiver:30",
+    "receiver:48"
   ],
   "vectorSet": "reliability"
 }

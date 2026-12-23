@@ -8,8 +8,8 @@
     "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "name": "A chunk that starts on the control session before the decision closes that session with protocolViolation; the accepted decision then sends no message and starts the retention time",
-  "protocolRevision": "2026-12-23, WP-1.4a",
+  "name": "A chunk on the control session before the decision is refused by the driver, which ends the session: the machine gets sessionClosed and no chunkStarted, and the accepted decision then sends no message and starts the retention time",
+  "protocolRevision": "2026-12-23, FU-93",
   "role": "receiver",
   "steps": [
     {
@@ -91,29 +91,18 @@
     {
       "expectedOutputs": [
         {
-          "kind": "closeSession",
-          "mode": "abort",
+          "event": "sessionClosed",
+          "kind": "emitTrace",
           "reason": "protocolViolation",
-          "sessionIdentifier": "control-1"
+          "streamIndex": 0
         }
       ],
       "input": {
-        "chunkIndex": 0,
-        "entryIndex": 0,
-        "kind": "chunkStarted",
-        "monotonicMilliseconds": 1002,
-        "sessionIdentifier": "control-1",
-        "uptimeMilliseconds": 501002
-      }
-    },
-    {
-      "expectedOutputs": [],
-      "input": {
         "kind": "sessionClosed",
-        "monotonicMilliseconds": 1003,
+        "monotonicMilliseconds": 1002,
         "reason": "protocolViolation",
         "sessionIdentifier": "control-1",
-        "uptimeMilliseconds": 501003
+        "uptimeMilliseconds": 501002
       }
     },
     {
@@ -138,9 +127,9 @@
       "input": {
         "decision": "accepted",
         "kind": "decisionMade",
-        "monotonicMilliseconds": 1004,
+        "monotonicMilliseconds": 1003,
         "trustSender": false,
-        "uptimeMilliseconds": 501004
+        "uptimeMilliseconds": 501003
       }
     },
     {
@@ -155,9 +144,9 @@
       "input": {
         "commitIdentifier": 1,
         "kind": "journalCommitted",
-        "monotonicMilliseconds": 1005,
+        "monotonicMilliseconds": 1004,
         "result": "committed",
-        "uptimeMilliseconds": 501005
+        "uptimeMilliseconds": 501004
       }
     },
     {
@@ -190,16 +179,16 @@
       "input": {
         "commitIdentifier": 2,
         "kind": "journalCommitted",
-        "monotonicMilliseconds": 1006,
+        "monotonicMilliseconds": 1005,
         "result": "committed",
-        "uptimeMilliseconds": 501006
+        "uptimeMilliseconds": 501005
       }
     }
   ],
   "tableRows": [
     "receiver:1",
     "receiver:4",
-    "receiver:23",
+    "receiver:11",
     "receiver:29"
   ],
   "vectorSet": "reliability"

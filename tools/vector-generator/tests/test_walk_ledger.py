@@ -304,8 +304,12 @@ class ChangedVectorTest(unittest.TestCase):
 class ManifestSizeTest(unittest.TestCase):
     def receiver_with_entries(self):
         ledger = WalkLedger("receiver", {"maximumParallelStreams": 4})
-        ledger.observe_input({"kind": "controlMessageReceived", "message": {"type": "manifestBatch", "entries": [{"entryIndex": 0, "sizeBytes": 10}, {"entryIndex": 1, "sizeBytes": 20}], "manifestComplete": False}, "monotonicMilliseconds": 1}, "receiving", SESSIONS)
+        self.list_entries(ledger, [{"entryIndex": 0, "sizeBytes": 10}, {"entryIndex": 1, "sizeBytes": 20}], False)
         return ledger
+
+    def list_entries(self, ledger, entries, complete):
+        outputs = [{"kind": "commitJournal", "commitIdentifier": 1, "records": [{"kind": "manifestEntriesReceived", "entries": entries, "manifestComplete": complete}]}]
+        ledger.observe_outputs({"kind": "controlMessageReceived", "monotonicMilliseconds": 1}, outputs, {})
 
     def batch(self, indexes, complete):
         return {"kind": "controlMessageReceived", "message": {"type": "manifestBatch", "entries": [{"entryIndex": index, "sizeBytes": 1} for index in indexes], "manifestComplete": complete}, "monotonicMilliseconds": 2}
@@ -320,7 +324,7 @@ class ManifestSizeTest(unittest.TestCase):
 
     def test_a_completion_that_is_known_already_is_a_repeat(self):
         ledger = self.receiver_with_entries()
-        ledger.observe_input(self.batch([], True), "receiving", SESSIONS)
+        self.list_entries(ledger, [], True)
 
         self.assertEqual({"manifestBatch": "repeat"}, ledger.required(self.batch([], True), "receiving"))
 

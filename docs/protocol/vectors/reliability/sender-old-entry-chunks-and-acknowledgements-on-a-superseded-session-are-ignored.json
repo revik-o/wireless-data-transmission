@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Chunks and acknowledgements of the entry that arrive on a session that a restart closed are ignored, while the restart is pending, after the new control session opens and after the new data session opens",
-  "protocolRevision": "2026-12-23, WP-1.4a",
+  "protocolRevision": "2026-12-23, FU-93",
   "role": "sender",
   "steps": [
     {
@@ -482,7 +482,7 @@
             "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
             "type": "entryRestart"
           },
-          "sessionIdentifier": "control-1"
+          "sessionIdentifier": "control-2"
         },
         {
           "kind": "sendControlMessage",
@@ -490,7 +490,7 @@
             "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
             "type": "transferResumeRequest"
           },
-          "sessionIdentifier": "control-1"
+          "sessionIdentifier": "control-2"
         }
       ],
       "input": {
@@ -584,12 +584,6 @@
           "delayMilliseconds": 30000,
           "kind": "startTimer",
           "timerName": "streamProgress1"
-        },
-        {
-          "chunkIndex": 1,
-          "entryIndex": 0,
-          "kind": "startChunk",
-          "sessionIdentifier": "data-2"
         }
       ],
       "input": {

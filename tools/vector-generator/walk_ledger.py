@@ -1,8 +1,8 @@
 from ledger_chunk_batches import ChunkBatches
-from ledger_early_chunks import EarlyChunks
 from ledger_manifest import ManifestSizes
 from ledger_part import LedgerViolation
 from ledger_pause_rate import PauseRate
+from ledger_record_checks import RecordChecks
 from ledger_sessions import ClosedSessions
 from ledger_stream_growth import StreamGrowth
 from ledger_write_failures import WriteFailures
@@ -18,8 +18,8 @@ class WalkLedger:
         self.writes = WriteFailures(role_name, self.batches)
         self.manifest = ManifestSizes(role_name)
         self.streams = StreamGrowth(configuration)
-        self.early_chunks = EarlyChunks()
-        self.parts = (self.sessions, self.pauses, self.batches, self.writes, self.manifest, self.streams, self.early_chunks)
+        self.records = RecordChecks(role_name, self.manifest)
+        self.parts = (self.sessions, self.pauses, self.batches, self.writes, self.manifest, self.streams, self.records)
 
     def is_stale(self, step_input):
         return self.sessions.is_stale(step_input)
@@ -28,6 +28,10 @@ class WalkLedger:
         if self.is_stale(step_input):
             return {}
         return {key: value for part in self.parts for key, value in part.required(step_input, state).items()}
+
+    def check_input(self, step_input):
+        for part in self.parts:
+            part.check_input(step_input)
 
     def observe_input(self, step_input, state_before, sessions):
         for part in self.parts:
@@ -44,3 +48,7 @@ class WalkLedger:
     def end_step(self, step_input, outputs, state_after, running):
         for part in self.parts:
             part.end_step(step_input, outputs, state_after, running)
+
+    def finish(self):
+        for part in self.parts:
+            part.finish()

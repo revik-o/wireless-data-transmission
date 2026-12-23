@@ -1999,10 +1999,10 @@
    "| `resuming` | `partialEntriesChecked` | `forgetLostEntries`; when `storageUnavailable` is in force and the latest `storageStateChanged` said available, `commitJournal` [`pauseChanged`] without it; the pending completion batch is dropped and `cancelTimer` `entryBatch`, because the pages report those outcomes; `sendControlMessage` `transferPause` with the newest own reason when an own pause is in force; the `resumeState` pages (7.3 step 9); `emitTrace` `transferResumed`; `sendControlMessage` `entryRestartRequest` for each pending request; `finishIfComplete`. → `paused` when a pause of either side is in force, otherwise `receiving` |",
    "| `receiving`, `paused` | `sessionOpened` for stream n of 1 to 3 | n at or above the agreed maximum: `sendControlMessage` `error` `limitExceeded` without `transferIdentifier`, `closeSession` (`graceful`, `refused`) (7.3 step 11). Otherwise an older session of stream n gets `closeSession` (`abort`, `superseded`) and `closeBatch` n |",
    "| `deciding`, `waitingForSender`, `resuming` | `sessionOpened` for stream 1 to 3 | `closeSession` (`abort`, `superseded`) |",
-   "| `deciding`, `waitingForSender`, `resuming` | `chunkStarted` | `closeSession` (`abort`, `protocolViolation`) for its session: no chunk comes before the decision or the last `resumeState` page. It is the control session, because in these states a data session is closed as soon as it opens. In `waitingForSender` and `resuming` then `loseControl` → `waitingForSender`; `deciding` keeps its state, and `decide` starts the retention time when no control session is open |",
-   "| `receiving`, `paused` | `manifestBatch` | First index above the next expected: `endTransfer(failed, malformedMessage, transfer error malformedMessage)`. Entries below the next expected are repeats and are dropped; the checks and outputs below concern the new entries only. A batch with no new entry and no new completion (`manifestComplete` false, or the manifest complete already): no output. File sizes past 2^53 - 1: `endTransfer(failed, limitExceeded, transfer error limitExceeded)`. A clipboard transfer past its offered totals or the limits of section 8: `endTransfer(cancelled, limitExceeded, transferCancel limitExceeded)` (7.11 step 6). Otherwise `commitJournal` [`manifestEntriesReceived`] with the new entries, `emitTrace` `manifestBatchReceived` (`entryIndex` of the first new entry, or the next expected index when no entry is new; `batchEntryCount` the number of new entries), `createEntry` for each new entry; with `manifestComplete`, each chunk that waits for an entry that is not listed gets `closeSession` (`abort`, `protocolViolation`) for its session, which is a data session (section 5), and `closeBatch` for its stream; then `finishIfComplete` |",
+   "| `waitingForSender`, `resuming` | `chunkStarted` | `closeSession` (`abort`, `protocolViolation`) for its session: no chunk comes before the last `resumeState` page. It is the control session, because in these states a data session is closed as soon as it opens. Then `loseControl` → `waitingForSender`. The entry is listed in the journal; for any other entry, and always in `deciding`, the driver has refused the record already, and the machine gets `sessionClosed` instead (section 5) |",
+   "| `receiving`, `paused` | `manifestBatch` | First index above the next expected: `endTransfer(failed, malformedMessage, transfer error malformedMessage)`. Entries below the next expected are repeats and are dropped; the checks and outputs below concern the new entries only. A batch with no new entry and no new completion (`manifestComplete` false, or the manifest complete already): no output. File sizes past 2^53 - 1: `endTransfer(failed, limitExceeded, transfer error limitExceeded)`. A clipboard transfer past its offered totals or the limits of section 8: `endTransfer(cancelled, limitExceeded, transferCancel limitExceeded)` (7.11 step 6). Otherwise `commitJournal` [`manifestEntriesReceived`] with the new entries, `emitTrace` `manifestBatchReceived` (`entryIndex` of the first new entry, or the next expected index when no entry is new; `batchEntryCount` the number of new entries), `createEntry` for each new entry; then `finishIfComplete`. A chunk that waits for an entry that the complete manifest does not list is refused by the driver after this step: `sessionClosed` of its data stream follows (section 5) |",
    "| `waitingForSender`, `resuming`, `receiving`, `paused` | `entryCreated` | `created`, directory: `commitJournal` [`entryOutcomeRecorded` verified with its `savedRelativePath`], `emitTrace` `entryCompleted`, and after the commit `addCompletion`. `created`, file: each chunk waiting for it gets `setChunkDisposition` as for `chunkStarted`. `pathRejected` or `fileTooLargeForDestination`: `failEntry` with it; waiting chunks get `discard`. `insufficientStorage` or `storageUnavailable`: `addPause` with it; waiting chunks get `discard` |",
-   "| `receiving`, `paused` | `chunkStarted` | `setChunkDisposition`, the first that applies: `discard`, unacknowledged, while a storage pause is in force or the entry has a pending restart request; `discard`, acknowledged later, when the entry has an outcome; `wait` when the entry is not listed (on a data session only: on stream 0 the driver has ended the session already, section 5), or not created yet by this machine instance, in which case `createEntry` follows unless one is outstanding (`DestinationFileStore` opens a `.wdtpart` file that exists, so `createEntry` after a restart is safe); `wait` when the chunk has passed `chunkVerified` in a batch whose flush and commit have not finished, until that batch's result (`closeBatch`), so a second copy never writes over bytes that a flush is making durable under the first copy's digest; `compare` when the chunk's verification is committed; `write` |",
+   "| `receiving`, `paused` | `chunkStarted` | `setChunkDisposition`, the first that applies: `discard`, unacknowledged, while a storage pause is in force or the entry has a pending restart request; `discard`, acknowledged later, when the entry has an outcome; `wait` when the entry is not listed (only on a data session while the manifest is incomplete: every other such record is refused by the driver and never gets here, section 5), or not created yet by this machine instance, in which case `createEntry` follows unless one is outstanding (`DestinationFileStore` opens a `.wdtpart` file that exists, so `createEntry` after a restart is safe); `wait` when the chunk has passed `chunkVerified` in a batch whose flush and commit have not finished, until that batch's result (`closeBatch`), so a second copy never writes over bytes that a flush is making durable under the first copy's digest; `compare` when the chunk's verification is committed; `write` |",
    "| `receiving`, `paused` | `chunkVerified` | A `write` chunk: `emitTrace` `chunkVerified`; its digest failure count is cleared (its write failure count when its batch commits, 7 item 6); it joins stream n's open batch. A `compare` chunk, or a chunk of an entry with an outcome: it joins the batch. A chunk discarded unacknowledged: nothing. When the batch was empty: `startTimer` `acknowledgementBatch` n (250). When it now holds 16 MiB or more of chunk data, or 32 chunks: `closeBatch` n |",
    "| `receiving`, `paused` | `chunkFailed` | `digestMismatch`: count + 1; at 1 and 2, `sendControlMessage` `chunkRejection` `digestMismatch` on its session and `emitTrace` `chunkRejected`; at 3, `failEntry(entry, digestMismatch)`, then the chunk joins its stream's open batch as a chunk of an entry with an outcome, with its length derived from the manifest (section 5), and the batch rules of `chunkVerified` follow: `startTimer` `acknowledgementBatch` n (250) when the batch was empty, `closeBatch` n when it now holds 16 MiB or more of chunk data, or 32 chunks. `writeFailed`: count + 1; at 1 and 2, as before with `writeFailed`; at 3, `addPause(storageUnavailable)` (7.6 step 5). `insufficientStorage`, `storageUnavailable`: `addPause` with it. `differsFromVerified`: `commitJournal` [`entryRestartRequested` `sourceChanged`], `sendControlMessage` `entryRestartRequest` (7.5 step 2) |",
    "| `deciding`, `waitingForSender`, `resuming`, `receiving`, `paused`, `ending` | `filesFlushed`, `journalCommitted` | `flushed` or `committed`: the continuation of the procedure that issued it (`decide`, `closeBatch`, `failEntry`, publishing, `stopRetention`, `endTransfer`). Other results: in `ending`, `insufficientStorage` or `storageUnavailable` gives `startTimer` `freeSpaceCheck` (10,000) while fewer than 90 retries of this commit have failed (section 8), and the receiver announces nothing until a retry commits; after the 90th failed retry, and for `failed`, `endTransfer` completes as after `committed`, which announces an unrecorded outcome (7.5 step 9); for a batch, as `closeBatch` says; for any other commit in `waitingForSender`, `resuming`, `receiving` or `paused`, `insufficientStorage` or `storageUnavailable` gives `addPause` with it, the commit's records are committed again with a new `commitJournal` when that pause lifts, and its continuation waits for that commit; every other case, `deciding` included, gives `endTransfer(failed, internalError, transfer error internalError)` |",
@@ -2548,7 +2548,6 @@
    {
     "sourceRow": 23,
     "states": [
-     "deciding",
      "waitingForSender",
      "resuming"
     ],
@@ -2556,28 +2555,10 @@
      "chunkStarted"
     ],
     "actions": [
-     "closeSession:abort/protocolViolation"
+     "closeSession:abort/protocolViolation",
+     "loseControl"
     ],
-    "branches": [
-     {
-      "guard": "in waitingForSender or resuming",
-      "actions": [
-       "loseControl"
-      ],
-      "next": "waitingForSender",
-      "checks": {
-       "earlyChunk": "afterTheDecision"
-      }
-     },
-     {
-      "guard": "in deciding",
-      "actions": [],
-      "next": "same",
-      "checks": {
-       "earlyChunk": "beforeTheDecision"
-      }
-     }
-    ]
+    "next": "waitingForSender"
    },
    {
     "sourceRow": 24,
@@ -2633,8 +2614,6 @@
        "commitJournal:manifestEntriesReceived",
        "emitTrace:manifestBatchReceived",
        "createEntry*",
-       "closeSession:abort/protocolViolation*",
-       "closeBatch:ofClosedStreams*",
        "finishIfComplete"
       ],
       "next": [
@@ -3484,6 +3463,7 @@
      "timerFired.retention",
      "timerFired.retentionPersist",
      "sessionClosed.data",
+     "chunkStarted",
      "chunkVerified",
      "chunkFailed",
      "entryCreated",

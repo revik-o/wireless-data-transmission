@@ -50,6 +50,7 @@ def walk_sequence(library, tables, builder):
         try:
             timers.apply_input(step["input"])
             control_sessions.apply_input(step["input"])
+            ledger.check_input(step["input"])
             required, stale = ledger.required(step["input"], state), ledger.is_stale(step["input"])
             state_before = state
             state = walk_step(builder.role_name, role, state, step["input"], step["expectedOutputs"], step["state"], step["via"], sessions, rows, timers.running, required, stale)
@@ -65,6 +66,10 @@ def walk_sequence(library, tables, builder):
         except (WalkViolation, LedgerViolation) as violation:
             raise WalkViolation(f"{label}: {violation}") from violation
         steps.append({"input": step["input"], "expectedOutputs": step["expectedOutputs"]})
+    try:
+        ledger.finish()
+    except LedgerViolation as violation:
+        raise WalkViolation(f"{builder.identifier}: {violation}") from violation
     return steps, {f"{builder.role_name}:{number}" for number in rows}
 
 

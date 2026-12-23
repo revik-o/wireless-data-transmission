@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-GENERATED_FOLDERS = ("messages", "qr", "paths", "sas", "trace", "discovery", "resume", "noise", "records", "digests", "reliability", "scenarios")
+GENERATED_FOLDERS = ("messages", "qr", "paths", "sas", "trace", "discovery", "resume", "noise", "records", "digests", "reliability", "scenarios", "text")
 
 
 def canonical_text(document):

@@ -807,7 +807,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-23, WP-1.4a",
+  "protocolRevision": "2026-12-23, FU-93",
   "specification": "PROTOCOL.md 7.9, the length rule and the collision rule",
   "vectorSet": "longNameCollisions"
 }

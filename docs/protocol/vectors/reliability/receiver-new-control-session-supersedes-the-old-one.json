@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A new control session closes the older one and waits for the sender's repeated offer, which gets the stored decision",
-  "protocolRevision": "2026-12-23, WP-1.4a",
+  "protocolRevision": "2026-12-23, FU-93",
   "role": "receiver",
   "steps": [
     {
@@ -293,7 +293,7 @@
             "trustSender": false,
             "type": "transferDecision"
           },
-          "sessionIdentifier": "control-1"
+          "sessionIdentifier": "control-2"
         }
       ],
       "input": {
