@@ -4,10 +4,13 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use serde_json::Value;
 use tokio::sync::{broadcast, watch};
+use tokio::time::Instant;
 use wdt_crypto::{DeviceFingerprint, HandshakePrologue, NoiseHandshake, NoiseRole, StaticKeyPair, TransportCipher};
-use wdt_protocol::{ControlMessage, DeviceHello, PairingToken, PresenceVisibility, UuidIdentifier};
+use wdt_protocol::{ControlMessage, DeviceHello, PairingToken, PresenceVisibility, ProtocolTimeouts, UuidIdentifier};
 
-use crate::{LocalTrustView, PeerStanding, TrustRevocation};
+use crate::{
+    InterfaceSource, ListenerAddressSelection, LocalTrustView, NetworkInterface, PeerStanding, TrustRevocation,
+};
 
 pub const DEVICE_HELLO_JSON: &str = r#"{"type":"deviceHello","deviceName":"Vector Laptop","deviceKind":"laptop","platform":"linux","operatingSystemVersion":"Debian 13","applicationVersion":"2.0.0","protocolVersion":1,"capabilities":["transfer","clipboard","presence","callEvents"],"maximumParallelStreams":4}"#;
 
@@ -60,7 +63,8 @@ struct TrustState {
     accepted_transfers: HashMap<DeviceFingerprint, Vec<UuidIdentifier>>,
     visibility: PresenceVisibility,
     is_pairing_screen_open: bool,
-    valid_token: Option<PairingToken>,
+    valid_token: Option<(PairingToken, Instant)>,
+    identity_generation: u64,
 }
 
 pub struct FakeTrustView {
@@ -78,6 +82,7 @@ impl Default for FakeTrustView {
                 visibility: PresenceVisibility::TrustedOnly,
                 is_pairing_screen_open: false,
                 valid_token: None,
+                identity_generation: 0,
             }),
             revocations: broadcast::channel(8).0,
             listening_allowed: watch::channel(true).0,
@@ -116,6 +121,16 @@ impl FakeTrustView {
         let _ = self.revocations.send(TrustRevocation::Device(fingerprint));
     }
 
+    pub fn reset_identity(&self) {
+        let mut state = self.state();
+        state.standings.clear();
+        state.accepted_transfers.clear();
+        state.valid_token = None;
+        state.identity_generation += 1;
+        drop(state);
+        let _ = self.revocations.send(TrustRevocation::IdentityReset);
+    }
+
     pub fn accept_transfer_with_identifier(&self, fingerprint: DeviceFingerprint, identifier: UuidIdentifier) {
         self.state()
             .accepted_transfers
@@ -141,13 +156,21 @@ impl FakeTrustView {
 
     fn publish_listening_allowed(&self) {
         let state = self.state();
-        let is_allowed = state.visibility != PresenceVisibility::Hidden || state.is_pairing_screen_open;
+        let is_allowed = ListenerAddressSelection::is_open(state.visibility, state.is_pairing_screen_open);
         drop(state);
         self.listening_allowed.send_replace(is_allowed);
     }
 
     pub fn set_valid_token(&self, token: PairingToken) {
-        self.state().valid_token = Some(token);
+        self.state().valid_token = Some((token, Instant::now() + ProtocolTimeouts::PAIRING_TOKEN));
+    }
+
+    pub fn consume_token(&self) {
+        self.state().valid_token = None;
+    }
+
+    pub fn is_token_still_valid(&self) -> bool {
+        self.state().valid_token.is_some()
     }
 }
 
@@ -177,7 +200,14 @@ impl LocalTrustView for FakeTrustView {
     }
 
     fn is_pairing_token_valid(&self, token: &PairingToken) -> bool {
-        self.state().valid_token.as_ref() == Some(token)
+        self.state()
+            .valid_token
+            .as_ref()
+            .is_some_and(|(shown, expiry)| shown == token && Instant::now() < *expiry)
+    }
+
+    fn identity_generation(&self) -> u64 {
+        self.state().identity_generation
     }
 
     fn subscribe_revocations(&self) -> broadcast::Receiver<TrustRevocation> {
@@ -186,6 +216,37 @@ impl LocalTrustView for FakeTrustView {
 
     fn subscribe_listening_allowed(&self) -> watch::Receiver<bool> {
         self.listening_allowed.subscribe()
+    }
+}
+
+pub struct FakeInterfaceSource {
+    interfaces: watch::Sender<Vec<NetworkInterface>>,
+}
+
+impl FakeInterfaceSource {
+    pub fn loopback_only() -> Arc<Self> {
+        Arc::new(Self {
+            interfaces: watch::channel(vec![Self::loopback(true)]).0,
+        })
+    }
+
+    pub fn loopback(is_up: bool) -> NetworkInterface {
+        NetworkInterface::builder()
+            .name("lo".to_owned())
+            .address(std::net::Ipv4Addr::LOCALHOST)
+            .prefix_length(8)
+            .is_up(is_up)
+            .build()
+    }
+
+    pub fn replace(&self, interfaces: Vec<NetworkInterface>) {
+        self.interfaces.send_replace(interfaces);
+    }
+}
+
+impl InterfaceSource for FakeInterfaceSource {
+    fn subscribe(&self) -> watch::Receiver<Vec<NetworkInterface>> {
+        self.interfaces.subscribe()
     }
 }
 

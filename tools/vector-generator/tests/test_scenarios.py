@@ -58,7 +58,7 @@ class ScenarioVectorTest(unittest.TestCase):
                         action = step.get("peer", {})
                         if action.get("action") in ("connect", "listen"):
                             connected.add((action["name"], action.get("session")))
-                        elif action.get("action") in ("send", "ping", "close"):
+                        elif action.get("action") in ("send", "ping", "close", "finishHandshake"):
                             self.assertIn((action["name"], action.get("session")), connected)
 
     def test_pairing_covers_each_failure_reason_and_both_roles(self):
@@ -83,11 +83,17 @@ class ScenarioVectorTest(unittest.TestCase):
         self.assertEqual(33, len(names))
 
     def test_the_period_boundaries_advance_by_exactly_the_period(self):
-        cases = {case["name"]: case for case in self.documents["scenarios/pairing.json"]["cases"]}
-        expired = cases["A token read exactly 120,000 ms after it was shown has expired: pairingRejected"]
-        advances = [step["local"]["milliseconds"] for step in expired["steps"] if step.get("local", {}).get("action") == "advanceTestClock"]
-
-        self.assertEqual([120000], advances)
+        cases = self.documents["scenarios/pairing.json"]["cases"]
+        for prefix, period in (("A token read exactly 120,000 ms after it was shown has expired", 120000), ("A token that is 1 ms short of 120 seconds old is still valid", 119999)):
+            matching = [case for case in cases if case["name"].startswith(prefix)]
+            with self.subTest(prefix=prefix):
+                self.assertEqual(1, len(matching))
+                steps = matching[0]["steps"]
+                advances = [step["local"]["milliseconds"] for step in steps if step.get("local", {}).get("action") == "advanceTestClock"]
+                first_connect = next(index for index, step in enumerate(steps) if step.get("peer", {}).get("action") == "connect")
+                first_advance = next(index for index, step in enumerate(steps) if step.get("local", {}).get("action") == "advanceTestClock")
+                self.assertEqual([period], advances)
+                self.assertLess(first_advance, first_connect)
 
     def test_every_revoked_session_ends_with_untrusted_peer_then_the_close(self):
         case = next(entry for entry in self.documents["scenarios/trust.json"]["cases"] if entry["name"].startswith("Removing a trusted device ends"))
@@ -190,7 +196,7 @@ class ScenarioVectorTest(unittest.TestCase):
                     key = (step["peer"]["name"], step["peer"].get("session"))
                     following = next(other["expect"] for other in steps[position + 1:] if "expect" in other and (other["expect"].get("peer"), other["expect"].get("session")) == key)
                     with self.subTest(case=case["name"]):
-                        self.assertTrue(following.get("message", {}).get("type") == "presenceStatus" or following.get("error", {}).get("code") == "untrustedPeer")
+                        self.assertTrue(following.get("message", {}).get("type") == "presenceStatus" or following.get("error", {}).get("code") == "untrustedPeer" or following.get("connectionRefused") is True)
 
     def test_presence_status_is_sent_again_exactly_when_the_battery_differs_by_5_points(self):
         case = next(entry for entry in self.documents["scenarios/phoneAlerts.json"]["cases"] if entry["name"].startswith("presence-status-battery") or "battery change of 4" in entry["name"] or entry["name"].startswith("presenceStatus is sent again only when the battery"))

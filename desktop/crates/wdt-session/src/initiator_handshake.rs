@@ -67,6 +67,8 @@ impl InitiatorHandshake<'_> {
         if may_only_pair {
             return Err(SessionError::UnverifiedPeerMayOnlyPair);
         }
+        let revocations = self.trust_view.subscribe_revocations();
+        let identity_generation = self.trust_view.identity_generation();
         let mut channel = HandshakeChannel::starting_now(reader, writer);
         let initiator_preamble = Preamble::initiator_bytes();
         channel.write_preamble(&initiator_preamble).await?;
@@ -83,6 +85,7 @@ impl InitiatorHandshake<'_> {
             .remote_static_public_key()
             .ok_or(CryptoError::HandshakeOutOfOrder)?;
         let remote_fingerprint = DeviceFingerprint::of_public_key(&remote_public_key);
+        let admitted_standing = self.trust_view.standing_of(&remote_fingerprint);
         if let ExpectedPeer::Fingerprint(expected) = self.expected_peer
             && expected != remote_fingerprint
         {
@@ -103,6 +106,7 @@ impl InitiatorHandshake<'_> {
             .await?;
         Ok(EstablishedHandshake::builder()
             .role(NoiseRole::Initiator)
+            .local_fingerprint(self.static_key_pair.fingerprint())
             .remote_fingerprint(remote_fingerprint)
             .remote_device_hello(remote_device_hello)
             .connection_intent(self.connection_intent)
@@ -110,7 +114,9 @@ impl InitiatorHandshake<'_> {
             .send_cipher(send_cipher)
             .receive_cipher(receive_cipher)
             .scope(SessionScope::FullTrust)
-            .admitted_standing(self.trust_view.standing_of(&remote_fingerprint))
+            .admitted_standing(admitted_standing)
+            .identity_generation(identity_generation)
+            .revocations(revocations)
             .build())
     }
 }

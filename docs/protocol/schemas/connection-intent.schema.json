@@ -21,6 +21,10 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 3
+    },
+    "pairingToken": {
+      "type": "string",
+      "pattern": "^[A-Z2-7]{25}[AEIMQUY4]$"
     }
   },
   "allOf": [
@@ -55,6 +59,23 @@
               ]
             }
           ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "pairingToken"
+        ]
+      },
+      "then": {
+        "required": [
+          "connectionPurpose"
+        ],
+        "properties": {
+          "connectionPurpose": {
+            "const": "control"
+          }
         }
       }
     }

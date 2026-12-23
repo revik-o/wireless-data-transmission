@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use tokio::time::Instant;
 use wdt_crypto::DeviceFingerprint;
+use wdt_protocol::PairingToken;
 
 const CONNECTION_WINDOW: Duration = Duration::from_secs(10);
 const RECENT_ADDRESSES_CAPACITY: usize = 1024;
@@ -24,6 +25,7 @@ struct LimitState {
     recent_connections: HashMap<Ipv4Addr, VecDeque<Instant>>,
     pending_handshakes: HashMap<Ipv4Addr, usize>,
     unknown_sessions: HashSet<DeviceFingerprint>,
+    token_sessions: HashSet<PairingToken>,
     unknown_requests: VecDeque<(Instant, DeviceFingerprint)>,
 }
 
@@ -37,9 +39,15 @@ pub(crate) struct PendingHandshakePermit {
     address: Ipv4Addr,
 }
 
-pub(crate) struct UnknownSessionPermit {
-    limits: Arc<ConnectionLimits>,
-    fingerprint: DeviceFingerprint,
+pub(crate) enum AdmissionPermit {
+    UnknownSession {
+        limits: Arc<ConnectionLimits>,
+        fingerprint: DeviceFingerprint,
+    },
+    TokenSession {
+        limits: Arc<ConnectionLimits>,
+        token: PairingToken,
+    },
 }
 
 impl ConnectionLimits {
@@ -85,15 +93,36 @@ impl ConnectionLimits {
     pub(crate) fn acquire_unknown_session(
         self: &Arc<Self>,
         fingerprint: DeviceFingerprint,
-    ) -> Result<UnknownSessionPermit, LimitExceeded> {
+    ) -> Result<AdmissionPermit, LimitExceeded> {
         let mut state = self.lock();
         if state.unknown_sessions.len() >= UNKNOWN_SESSIONS_IN_TOTAL || !state.unknown_sessions.insert(fingerprint) {
             return Err(LimitExceeded);
         }
-        Ok(UnknownSessionPermit {
+        Ok(AdmissionPermit::UnknownSession {
             limits: Arc::clone(self),
             fingerprint,
         })
+    }
+
+    pub(crate) fn acquire_token_session(
+        self: &Arc<Self>,
+        token: PairingToken,
+    ) -> Result<AdmissionPermit, LimitExceeded> {
+        if !self.lock().token_sessions.insert(token.clone()) {
+            return Err(LimitExceeded);
+        }
+        Ok(AdmissionPermit::TokenSession {
+            limits: Arc::clone(self),
+            token,
+        })
+    }
+
+    pub fn token_session_count(&self) -> usize {
+        self.lock().token_sessions.len()
+    }
+
+    pub fn unknown_session_count(&self) -> usize {
+        self.lock().unknown_sessions.len()
     }
 
     pub(crate) fn admit_unknown_request(
@@ -140,9 +169,16 @@ impl Drop for PendingHandshakePermit {
     }
 }
 
-impl Drop for UnknownSessionPermit {
+impl Drop for AdmissionPermit {
     fn drop(&mut self) {
-        self.limits.lock().unknown_sessions.remove(&self.fingerprint);
+        match self {
+            Self::UnknownSession { limits, fingerprint } => {
+                limits.lock().unknown_sessions.remove(fingerprint);
+            }
+            Self::TokenSession { limits, token } => {
+                limits.lock().token_sessions.remove(token);
+            }
+        }
     }
 }
 
@@ -247,6 +283,18 @@ mod tests {
 
         drop(first);
         assert!(limits.acquire_unknown_session(fingerprint(1)).is_ok());
+    }
+
+    #[test]
+    fn holds_one_token_session_per_token_and_frees_the_slot_when_the_session_ends() {
+        let limits = Arc::new(ConnectionLimits::default());
+        let token = wdt_protocol::PairingToken::new("JBSWY3DPEHPK3PXPJBSWY3DPEE".to_owned()).unwrap();
+        let first = limits.acquire_token_session(token.clone()).unwrap();
+
+        assert!(limits.acquire_token_session(token.clone()).is_err());
+        assert_eq!(limits.token_session_count(), 1);
+        drop(first);
+        assert!(limits.acquire_token_session(token).is_ok());
     }
 
     #[tokio::test(start_paused = true)]

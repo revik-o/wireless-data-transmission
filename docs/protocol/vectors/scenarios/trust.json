@@ -4118,6 +4118,1128 @@
           }
         }
       ]
+    },
+    {
+      "name": "Four unknown control sessions are admitted; the 5th gets error limitExceeded as its only record after the responder check, then the close; the first four stay open, and after one closes the 5th device is admitted",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "4fcee1f582239cd09b86741e341bafe92fd5167632489feb1148b4692af63136",
+            "name": "unknown 1",
+            "staticPrivateKeyHex": "a7ff3e6e1333afdb39472d8d5b15736148e0feff9c76fb7f4bad7b2f77fd7376",
+            "staticPublicKeyHex": "d309a2274668cecb45528ef4ac47b5fea6b52c021de642431db509abd0110b3d"
+          },
+          {
+            "deviceFingerprint": "2f6a098c39c57c38b78c8dea9908a34f14d24b58e9d23ebc01b8586153ad4e14",
+            "name": "unknown 2",
+            "staticPrivateKeyHex": "6bdfa0e88d5d5fdd949723030d3dfc3612667b5f28317fe8d0df3d8c497c91ec",
+            "staticPublicKeyHex": "ab27b1b5dc278ad2f5d4d1527a5d3ceb812ab359071be10cfc94d2ff6e267374"
+          },
+          {
+            "deviceFingerprint": "8d0c75686c780c5f6c1d2931e5921e030bbb9fbc83a49993a9a8725a384b510b",
+            "name": "unknown 3",
+            "staticPrivateKeyHex": "a71512ac6a6d050b2030a74f6c591140a9f49329c8c17b87441d296c8d28709d",
+            "staticPublicKeyHex": "b0d901fe6ff9e4d83ede5be993574c309c1842b2a7d0f9ae22bf9da26def2875"
+          },
+          {
+            "deviceFingerprint": "7d02654fd7c241ab4244152ade2c0287af637b4080be45d39f050cd97f4360dd",
+            "name": "unknown 4",
+            "staticPrivateKeyHex": "f981ef7ffe95326dc57368a954dc77fff95cccea67d3d2be1fd6a1450212a181",
+            "staticPublicKeyHex": "cf3f4118d9de1b2750b60bd09eae63038465548adc56996efaa796b73612243f"
+          },
+          {
+            "deviceFingerprint": "6cdd67ba4a50de8c7b586cb556eb80465884e459c6ece47250566a6506697026",
+            "name": "unknown 5",
+            "staticPrivateKeyHex": "110a2113142125be7241f1ec3fd9269375ae93cd32895545a9e45323b6a69c7a",
+            "staticPublicKeyHex": "a46f5efd19abd60d99c67e9f4c9b15f3a819c5edb53d9b2d4a3d22a0f3b13149"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 2"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 2",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 3"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 3"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 3",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 4"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 4"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 4",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 5"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "limitExceeded"
+            },
+            "peer": "unknown 5",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 5",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "unknownSessions": {
+                "count": 3,
+                "tokenAdmitted": 0
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 5",
+            "session": "again"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 5",
+            "session": "again"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 5",
+            "pong": true,
+            "session": "again",
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A second control session from an unknown device that already holds one gets error limitExceeded as its only record, then the close, and the first session stays open; after the first closes, the device's next session is admitted",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "4fcee1f582239cd09b86741e341bafe92fd5167632489feb1148b4692af63136",
+            "name": "unknown 1",
+            "staticPrivateKeyHex": "a7ff3e6e1333afdb39472d8d5b15736148e0feff9c76fb7f4bad7b2f77fd7376",
+            "staticPublicKeyHex": "d309a2274668cecb45528ef4ac47b5fea6b52c021de642431db509abd0110b3d"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 1",
+            "session": "first"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1",
+            "session": "first"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "session": "first",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 1",
+            "session": "second"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "limitExceeded"
+            },
+            "peer": "unknown 1",
+            "session": "second",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "session": "second",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1",
+            "session": "first"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "session": "first",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "unknown 1",
+            "session": "first"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "unknownSessions": {
+                "count": 0,
+                "tokenAdmitted": 0
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 1",
+            "session": "third"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1",
+            "session": "third"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "session": "third",
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "With all 4 unknown-session slots taken, a trusted device still opens a presence session",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "4fcee1f582239cd09b86741e341bafe92fd5167632489feb1148b4692af63136",
+            "name": "unknown 1",
+            "staticPrivateKeyHex": "a7ff3e6e1333afdb39472d8d5b15736148e0feff9c76fb7f4bad7b2f77fd7376",
+            "staticPublicKeyHex": "d309a2274668cecb45528ef4ac47b5fea6b52c021de642431db509abd0110b3d"
+          },
+          {
+            "deviceFingerprint": "2f6a098c39c57c38b78c8dea9908a34f14d24b58e9d23ebc01b8586153ad4e14",
+            "name": "unknown 2",
+            "staticPrivateKeyHex": "6bdfa0e88d5d5fdd949723030d3dfc3612667b5f28317fe8d0df3d8c497c91ec",
+            "staticPublicKeyHex": "ab27b1b5dc278ad2f5d4d1527a5d3ceb812ab359071be10cfc94d2ff6e267374"
+          },
+          {
+            "deviceFingerprint": "8d0c75686c780c5f6c1d2931e5921e030bbb9fbc83a49993a9a8725a384b510b",
+            "name": "unknown 3",
+            "staticPrivateKeyHex": "a71512ac6a6d050b2030a74f6c591140a9f49329c8c17b87441d296c8d28709d",
+            "staticPublicKeyHex": "b0d901fe6ff9e4d83ede5be993574c309c1842b2a7d0f9ae22bf9da26def2875"
+          },
+          {
+            "deviceFingerprint": "7d02654fd7c241ab4244152ade2c0287af637b4080be45d39f050cd97f4360dd",
+            "name": "unknown 4",
+            "staticPrivateKeyHex": "f981ef7ffe95326dc57368a954dc77fff95cccea67d3d2be1fd6a1450212a181",
+            "staticPublicKeyHex": "cf3f4118d9de1b2750b60bd09eae63038465548adc56996efaa796b73612243f"
+          },
+          {
+            "deviceFingerprint": "790921011a82a871f633ba356b481e28e4292737ce4e9e5df82b7f91ed197f45",
+            "name": "trusted device",
+            "staticPrivateKeyHex": "3e39ef864db7740f1a1984a55ec64a04e1f2cffb9e2cff206fc252893da66f80",
+            "staticPublicKeyHex": "81258f1e270d3cd9f82e241a2c414ed3d5868803fdd13936e2bc581183a45e5f"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "trusted device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 2"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 2"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 2",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 3"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 3"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 3",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 4"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 4"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 4",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "trusted device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "trusted device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "trusted device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "trusted device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "Reset identity closes every open session at once with error untrustedPeer and the close, a trusted device's presence session and an unknown device's pairing session included; a handshake that started before the reset and sends message 3 after it is closed at the responder check with error untrustedPeer, although an unknown control session is otherwise allowed; a new handshake of that device after the reset is admitted",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "790921011a82a871f633ba356b481e28e4292737ce4e9e5df82b7f91ed197f45",
+            "name": "trusted device",
+            "staticPrivateKeyHex": "3e39ef864db7740f1a1984a55ec64a04e1f2cffb9e2cff206fc252893da66f80",
+            "staticPublicKeyHex": "81258f1e270d3cd9f82e241a2c414ed3d5868803fdd13936e2bc581183a45e5f"
+          },
+          {
+            "deviceFingerprint": "4fcee1f582239cd09b86741e341bafe92fd5167632489feb1148b4692af63136",
+            "name": "unknown 1",
+            "staticPrivateKeyHex": "a7ff3e6e1333afdb39472d8d5b15736148e0feff9c76fb7f4bad7b2f77fd7376",
+            "staticPublicKeyHex": "d309a2274668cecb45528ef4ac47b5fea6b52c021de642431db509abd0110b3d"
+          },
+          {
+            "deviceFingerprint": "b04da0d3fe0b2e0f4d06197f53a06feade4821413960eadfcdd711f298d9b4da",
+            "name": "racing device",
+            "staticPrivateKeyHex": "e4011a3582fce8d5e2a6ac4bf7d8df2e410a9c7fd36046133b40659c5fd2fcb3",
+            "staticPublicKeyHex": "6e9dc8d5168f7e7aa33a69a005c2df0079edc2b14a554732d3f95558a9f92966"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "trusted device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "trusted device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "everyone"
+            },
+            "peer": "trusted device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "trusted device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "trusted device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "unknown 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pairingAttempt": "waitingForUser"
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "racing device",
+            "pauseBeforeMessageThree": true
+          }
+        },
+        {
+          "local": {
+            "action": "resetIdentity"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "trusted device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "trusted device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "unknown 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "unknownSessions": {
+                "count": 0,
+                "tokenAdmitted": 0
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "finishHandshake",
+            "name": "racing device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "racing device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "racing device",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "racing device",
+            "session": "after the reset"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "racing device",
+            "session": "after the reset"
+          }
+        },
+        {
+          "expect": {
+            "peer": "racing device",
+            "pong": true,
+            "session": "after the reset",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "trusted device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "unknown 1",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A handshake that waits before message 3 and finishes without a reset in between is admitted",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "b04da0d3fe0b2e0f4d06197f53a06feade4821413960eadfcdd711f298d9b4da",
+            "name": "racing device",
+            "staticPrivateKeyHex": "e4011a3582fce8d5e2a6ac4bf7d8df2e410a9c7fd36046133b40659c5fd2fcb3",
+            "staticPublicKeyHex": "6e9dc8d5168f7e7aa33a69a005c2df0079edc2b14a554732d3f95558a9f92966"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "racing device",
+            "pauseBeforeMessageThree": true
+          }
+        },
+        {
+          "peer": {
+            "action": "finishHandshake",
+            "name": "racing device"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "racing device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "racing device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A hidden device with the pairing screen closed has no listening socket: a trusted device's connection is refused; opening the pairing screen opens the listener for a stranger's control session; closing the screen closes the listener but not that session; with visibility trustedOnly the listener is open again, and turning hidden closes it while the open presence session stays",
+      "setup": {
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "790921011a82a871f633ba356b481e28e4292737ce4e9e5df82b7f91ed197f45",
+            "name": "trusted device",
+            "staticPrivateKeyHex": "3e39ef864db7740f1a1984a55ec64a04e1f2cffb9e2cff206fc252893da66f80",
+            "staticPublicKeyHex": "81258f1e270d3cd9f82e241a2c414ed3d5868803fdd13936e2bc581183a45e5f"
+          },
+          {
+            "deviceFingerprint": "8e5d756c1fc23e68a748f127166afa01fb9abd7c9b4c11b6f7bd9f6003084ab3",
+            "name": "first stranger",
+            "staticPrivateKeyHex": "2d608b140b6469209f66f73ae99f1f226111093b410518e7e85576168a7fb39c",
+            "staticPublicKeyHex": "37285674d05ee9a1bd8e269c3730e4adf15aac00c88d93356f450bfba96c526b"
+          },
+          {
+            "deviceFingerprint": "34cb7e75c30362dac7a9ea79bbe108990ed92a43d36a93dae4669c2c33fd8fe5",
+            "name": "second stranger",
+            "staticPrivateKeyHex": "d61da005f96cf88246a04c47dd3e996044544e2897b3df3e43632c142324f284",
+            "staticPublicKeyHex": "84b09bc3f3b7a9f8f0c8454860f68d23f6fd92ddfcdae7fd2a7b114aaa312c23"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "trusted device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "hidden"
+      },
+      "steps": [
+        {
+          "expect": {
+            "localState": {
+              "listener": {
+                "open": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "trusted device",
+            "session": "refused"
+          }
+        },
+        {
+          "expect": {
+            "connectionRefused": true,
+            "peer": "trusted device",
+            "session": "refused",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "openPairingScreen"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "listener": {
+                "open": true
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first stranger"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "first stranger"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first stranger",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "closePairingScreen"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "listener": {
+                "open": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "first stranger"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first stranger",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "second stranger"
+          }
+        },
+        {
+          "expect": {
+            "connectionRefused": true,
+            "peer": "second stranger",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setVisibility",
+            "visibility": "trustedOnly"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "listener": {
+                "open": true
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "trusted device",
+            "session": "presence"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "trustedOnly"
+            },
+            "peer": "trusted device",
+            "session": "presence",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "trusted device",
+            "session": "presence"
+          }
+        },
+        {
+          "expect": {
+            "peer": "trusted device",
+            "pong": true,
+            "session": "presence",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "setVisibility",
+            "visibility": "hidden"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "presenceStatus",
+              "visibility": "hidden"
+            },
+            "peer": "trusted device",
+            "session": "presence",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "listener": {
+                "open": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "trusted device",
+            "session": "presence"
+          }
+        },
+        {
+          "expect": {
+            "peer": "trusted device",
+            "pong": true,
+            "session": "presence",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "second stranger",
+            "session": "again"
+          }
+        },
+        {
+          "expect": {
+            "connectionRefused": true,
+            "peer": "second stranger",
+            "session": "again",
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "The device under test opens a control session to a trusted device and sends nothing on it yet; a transferOffer, a pairingRequest and a pairingResult that the responder sends on that unbound session are unexpectedMessage, because an initiator binds its session only with the first binding message it sends and every message it receives before that is unexpected, and the session stays open",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "790921011a82a871f633ba356b481e28e4292737ce4e9e5df82b7f91ed197f45",
+            "name": "trusted device",
+            "staticPrivateKeyHex": "3e39ef864db7740f1a1984a55ec64a04e1f2cffb9e2cff206fc252893da66f80",
+            "staticPublicKeyHex": "81258f1e270d3cd9f82e241a2c414ed3d5868803fdd13936e2bc581183a45e5f"
+          }
+        ],
+        "trustStore": [
+          {
+            "peer": "trusted device",
+            "source": "pairing"
+          }
+        ],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237393039323130313161383261383731663633336261333536623438316532386534323932373337636534653965356466383262376639316564313937663435222c226465766963654e616d65223a2254727573746564222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373130302c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "trusted device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "local": {
+            "action": "connectToPeer",
+            "connectionPurpose": "control",
+            "deviceFingerprint": "790921011a82a871f633ba356b481e28e4292737ce4e9e5df82b7f91ed197f45"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "trusted device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "trusted device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "trusted device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "trusted device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "trusted device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "trusted device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "trusted device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "trusted device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "trusted device",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",

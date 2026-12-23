@@ -1,5 +1,5 @@
 use serde::{Deserialize, Deserializer, Serialize};
-use wdt_protocol::{BoundedInteger, UuidIdentifier};
+use wdt_protocol::{BoundedInteger, LexicalScanner, PairingToken, UuidIdentifier};
 
 use crate::{HandshakeFailureKind, SessionError};
 
@@ -23,6 +23,8 @@ pub struct ConnectionIntent {
     pub transfer_identifier: Option<UuidIdentifier>,
     #[serde(default, deserialize_with = "present_value", skip_serializing_if = "Option::is_none")]
     pub stream_index: Option<StreamIndex>,
+    #[serde(default, deserialize_with = "present_value", skip_serializing_if = "Option::is_none")]
+    pub pairing_token: Option<PairingToken>,
 }
 
 fn present_value<'de, Source, Value>(source: Source) -> Result<Option<Value>, Source::Error>
@@ -47,16 +49,16 @@ impl ConnectionIntent {
         if !(1..=MAXIMUM_PAYLOAD_BYTES).contains(&payload.len()) {
             return Err(SessionError::Handshake(HandshakeFailureKind::HandshakeMessageLength));
         }
-        let is_object = payload.iter().find(|byte| !byte.is_ascii_whitespace()) == Some(&b'{');
-        if !is_object {
+        if !LexicalScanner::follows_json_rules(payload) {
             return Err(invalid());
         }
         let intent: Self = serde_json::from_slice(payload).map_err(|_| invalid())?;
         let carries_transfer = intent.transfer_identifier.is_some() && intent.stream_index.is_some();
         let carries_nothing = intent.transfer_identifier.is_none() && intent.stream_index.is_none();
         let is_consistent = match intent.connection_purpose {
-            ConnectionPurpose::TransferData => carries_transfer,
-            ConnectionPurpose::Control | ConnectionPurpose::Presence => carries_nothing,
+            ConnectionPurpose::TransferData => carries_transfer && intent.pairing_token.is_none(),
+            ConnectionPurpose::Control => carries_nothing,
+            ConnectionPurpose::Presence => carries_nothing && intent.pairing_token.is_none(),
         };
         if is_consistent { Ok(intent) } else { Err(invalid()) }
     }
@@ -92,5 +94,36 @@ mod tests {
     #[test]
     fn ignores_an_unknown_member() {
         assert!(ConnectionIntent::decode(br#"{"connectionPurpose":"presence","future":[1]}"#).is_ok());
+    }
+
+    #[test]
+    fn a_repeated_name_or_a_null_inside_an_unknown_member_makes_the_payload_invalid() {
+        let nested = |levels: usize| format!("{}1{}", r#"{"a":"#.repeat(levels), "}".repeat(levels));
+        let eight_levels = format!(r#"{{"connectionPurpose":"control","future":{}}}"#, nested(7));
+        let nine_levels = format!(r#"{{"connectionPurpose":"control","future":{}}}"#, nested(8));
+        assert!(ConnectionIntent::decode(eight_levels.as_bytes()).is_ok());
+
+        for text in [
+            r#"{"connectionPurpose":"control","future":{"a":1,"a":2}}"#,
+            r#"{"connectionPurpose":"control","future":[{"a":null}]}"#,
+            nine_levels.as_str(),
+        ] {
+            assert!(ConnectionIntent::decode(text.as_bytes()).is_err(), "{text}");
+        }
+    }
+
+    #[test]
+    fn carries_a_pairing_token_only_with_the_control_purpose() {
+        let control =
+            ConnectionIntent::decode(br#"{"connectionPurpose":"control","pairingToken":"JBSWY3DPEHPK3PXPJBSWY3DPEE"}"#);
+        let presence = ConnectionIntent::decode(
+            br#"{"connectionPurpose":"presence","pairingToken":"JBSWY3DPEHPK3PXPJBSWY3DPEE"}"#,
+        );
+
+        assert_eq!(
+            control.unwrap().pairing_token.map(|token| token.as_text().to_owned()),
+            Some("JBSWY3DPEHPK3PXPJBSWY3DPEE".to_owned())
+        );
+        assert!(presence.is_err());
     }
 }

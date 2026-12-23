@@ -11,7 +11,7 @@ pub(crate) struct LexicalScan {
     pub breaks_lexical_rules: bool,
 }
 
-pub(crate) struct LexicalScanner<'text> {
+pub struct LexicalScanner<'text> {
     bytes: &'text [u8],
     cursor: usize,
     type_name: Option<String>,
@@ -21,6 +21,10 @@ pub(crate) struct LexicalScanner<'text> {
 }
 
 impl<'text> LexicalScanner<'text> {
+    pub fn follows_json_rules(body: &'text [u8]) -> bool {
+        Self::scan(body, false).is_ok_and(|scan| !scan.breaks_lexical_rules)
+    }
+
     pub(crate) fn scan(body: &'text [u8], requires_type_member: bool) -> Result<LexicalScan, ProtocolError> {
         std::str::from_utf8(body).map_err(|_| ProtocolError::ProtocolViolation)?;
         let mut scanner = Self {
@@ -262,5 +266,28 @@ impl<'text> LexicalScanner<'text> {
         ProtocolError::violation_unless(text.bytes().all(|byte| byte.is_ascii_hexdigit()))?;
         self.cursor += 4;
         u16::from_str_radix(text, 16).map_err(|_| ProtocolError::ProtocolViolation)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::LexicalScanner;
+
+    #[test]
+    fn a_repeated_name_inside_a_nested_unknown_member_breaks_the_json_rules() {
+        assert!(LexicalScanner::follows_json_rules(br#"{"a":{"b":[{"c":1}]}}"#));
+        assert!(!LexicalScanner::follows_json_rules(
+            br#"{"a":{"b":[{"c":1,"\u0063":2}]}}"#
+        ));
+    }
+
+    #[test]
+    fn nesting_deeper_than_eight_levels_and_a_top_level_array_break_the_json_rules() {
+        let eight_levels = br#"{"a":{"a":{"a":{"a":{"a":{"a":{"a":[]}}}}}}}"#;
+        let nine_levels = br#"{"a":{"a":{"a":{"a":{"a":{"a":{"a":[[]]}}}}}}}"#;
+
+        assert!(LexicalScanner::follows_json_rules(eight_levels));
+        assert!(!LexicalScanner::follows_json_rules(nine_levels));
+        assert!(!LexicalScanner::follows_json_rules(br#"["control"]"#));
     }
 }

@@ -4,8 +4,8 @@ from scenario_builder import Scenario, peer_identity
 FIRST = "first device"
 SECOND = "second device"
 THIRD = "third device"
+TRUSTED_DEVICE = "trusted device"
 WRONG_TOKEN = "JBSWY3DPEHPK3PXPJBSWY3DPEA"
-TOKEN_VALID_MILLISECONDS = 120000
 ATTEMPT_MILLISECONDS = 120000
 BINDING_REQUESTS_PER_FINGERPRINT = 3
 BINDING_REQUESTS_IN_TOTAL = 10
@@ -25,6 +25,10 @@ def result(trusted, reason=None):
 
 def trust_state(label, source):
     return {"trust": {"peer": label, "source": source}}
+
+
+def paired_trust_store(labels):
+    return [{"peer": label, "source": "pairing"} for label in labels]
 
 
 def setup(*labels, qr_code=True, **changes):
@@ -47,16 +51,10 @@ def qr_cases():
     wrong.send(FIRST, result(False, "pairingRejected")).expect(localState=trust_state(FIRST, "none"))
     wrong.connect(SECOND, "control").send(SECOND, request(PAIRING_TOKEN)).expect_message(SECOND, result(True))
     wrong.expect(localState=trust_state(SECOND, "pairing"))
-    expired = opened("pairing-qr-expired-token", "A token read exactly 120,000 ms after it was shown has expired: pairingRejected", FIRST, test_clock=True)
-    expired.local("advanceTestClock", milliseconds=TOKEN_VALID_MILLISECONDS)
-    expired.send(FIRST, request(PAIRING_TOKEN)).expect_message(FIRST, result(False, "pairingRejected"))
-    fresh = opened("pairing-qr-token-just-before-expiry", "A token that is 1 ms short of 120 seconds old is still valid", FIRST, test_clock=True)
-    fresh.local("advanceTestClock", milliseconds=TOKEN_VALID_MILLISECONDS - 1)
-    fresh.send(FIRST, request(PAIRING_TOKEN)).expect_message(FIRST, result(True))
     confirmation_case = opened("pairing-qr-confirmation-is-unexpected", "A pairingConfirmation in QR pairing is unexpectedMessage", FIRST)
     confirmation_case.send(FIRST, request(PAIRING_TOKEN)).expect_message(FIRST, result(True))
     confirmation_case.send(FIRST, confirmation(True)).expect_error(FIRST, "unexpectedMessage")
-    return [success, wrong, expired, fresh, confirmation_case]
+    return [success, wrong, confirmation_case]
 
 
 def sas_cases():

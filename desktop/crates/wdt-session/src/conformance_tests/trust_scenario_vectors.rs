@@ -1,46 +1,79 @@
 use std::collections::HashMap;
-use std::sync::Arc;
 use std::time::Duration;
 
-use futures::StreamExt;
 use serde_json::Value;
 use tokio::io::AsyncWriteExt;
-use tokio::time::{advance, timeout};
-use tokio_stream::wrappers::ReceiverStream;
-use wdt_crypto::StaticKeyPair;
-use wdt_protocol::{ControlMessage, PresenceVisibility, Record, UuidIdentifier};
+use tokio::task::JoinHandle;
+use tokio::time::{advance, sleep, timeout};
+use wdt_crypto::{NoiseRole, StaticKeyPair};
+use wdt_protocol::{ControlMessage, PairingToken, PresenceVisibility, Record, UuidIdentifier};
 
-use super::scripted_peer::{Fixtures, InitiatorScript, ScriptedPeer};
+use super::fake_pairing_application::FakePairingApplication;
+use super::scripted_peer::{DuplexEnd, Fixtures, InitiatorScript, ScriptedPeer};
 use crate::test_support::{read_vector_cases, static_key_pair_from_hex};
 use crate::{
-    ConnectionIntent, ConnectionPurpose, LocalTrustView, PeerStanding, SessionConnection, SessionError, SessionInbound,
-    StreamIndex,
+    ConnectionIntent, ConnectionPurpose, EstablishedHandshake, LocalTrustView, PeerStanding, SessionError,
+    SessionInbound, StreamIndex,
 };
 
-const DECIDED_EXPECTATIONS: [&str; 5] = ["error", "sessionClosed", "pong", "noMessage", "message"];
-const EXPECTED_SCENARIO_COUNT: usize = 40;
-const SCENARIO_DEFERRED_TO_THE_DIRECTION_CHECK: &str = "A message that only the receiver sends";
+const DECIDED_EXPECTATIONS: [&str; 6] = ["error", "sessionClosed", "pong", "noMessage", "message", "localState"];
+const DECIDED_LOCAL_STATES: [&str; 2] = ["unknownSessions", "trust"];
+const DECIDED_LOCAL_ACTIONS: [&str; 4] = [
+    "setVisibility",
+    "removeTrustedDevice",
+    "advanceTestClock",
+    "resetIdentity",
+];
+const EXPECTED_TRUST_SCENARIO_COUNT: usize = 45;
+const EXPECTED_PAIRING_SCENARIO_COUNT: usize = 21;
+const CASES_DECIDED_BY_THE_PAIRING_ENGINE: [&str; 4] = [
+    "The timer fires at 120,000 ms, after the local result was sent",
+    "A pairingResult false after the local side stored trust",
+    "A pairingResult false after trust was stored",
+    "The same for a device that was trusted by pairing before",
+];
 
-fn expectation_kind(step: &Value) -> Option<String> {
-    step.get("expect")?
+type LinkKey = (String, String);
+type ResponderRun = JoinHandle<(Result<EstablishedHandshake, SessionError>, DuplexEnd)>;
+
+fn expectation_kind(expectation: &Value) -> Option<String> {
+    expectation
         .as_object()?
         .keys()
-        .find(|member| !["peer", "withinMilliseconds"].contains(&member.as_str()))
+        .find(|member| !["peer", "session", "withinMilliseconds"].contains(&member.as_str()))
         .cloned()
 }
 
 fn is_decided_by_the_session(case: &Value) -> bool {
-    let steps = case["steps"].as_array().unwrap();
-    let connect_count = steps.iter().filter(|step| step["peer"]["action"] == "connect").count();
-    let expectations_are_decided = steps
-        .iter()
-        .filter_map(expectation_kind)
-        .all(|kind| DECIDED_EXPECTATIONS.contains(&kind.as_str()));
-    let resets_identity = steps.iter().any(|step| step["local"]["action"] == "resetIdentity");
-    let is_deferred = case["name"]
-        .as_str()
-        .is_some_and(|name| name.starts_with(SCENARIO_DEFERRED_TO_THE_DIRECTION_CHECK));
-    connect_count == 1 && expectations_are_decided && !resets_identity && !is_deferred
+    case["steps"].as_array().unwrap().iter().all(|step| {
+        if let Some(local) = step.get("local") {
+            return DECIDED_LOCAL_ACTIONS.contains(&local["action"].as_str().unwrap());
+        }
+        let Some(expectation) = step.get("expect") else {
+            return true;
+        };
+        let local_states_are_decided = expectation.get("localState").is_none_or(|local_state| {
+            local_state
+                .as_object()
+                .unwrap()
+                .keys()
+                .all(|key| DECIDED_LOCAL_STATES.contains(&key.as_str()))
+        });
+        expectation_kind(expectation).is_some_and(|kind| DECIDED_EXPECTATIONS.contains(&kind.as_str()))
+            && local_states_are_decided
+    })
+}
+
+fn needs_the_pairing_engine(case: &Value) -> bool {
+    let name = case["name"].as_str().unwrap();
+    let needs_sas = case["steps"].as_array().unwrap().iter().any(|step| {
+        let sent = step["peer"]["json"].as_str().unwrap_or_default();
+        sent.contains("pairingConfirmation") || (sent.contains("pairingRequest") && !sent.contains("pairingToken"))
+    });
+    needs_sas
+        || CASES_DECIDED_BY_THE_PAIRING_ENGINE
+            .iter()
+            .any(|prefix| name.starts_with(prefix))
 }
 
 fn peers_of(setup: &Value) -> HashMap<String, StaticKeyPair> {
@@ -63,25 +96,33 @@ fn identifier_of(text: &str) -> UuidIdentifier {
     UuidIdentifier::new(text.to_owned()).unwrap()
 }
 
+fn standing_of(source: &str) -> PeerStanding {
+    match source {
+        "pairing" => PeerStanding::TrustedByPairing,
+        "incomingOffer" => PeerStanding::TrustedFromOffer,
+        _ => PeerStanding::Unknown,
+    }
+}
+
 fn fixtures_of(setup: &Value, peers: &HashMap<String, StaticKeyPair>) -> Fixtures {
     let fixtures = Fixtures::everyone_visible();
     let view = &fixtures.trust_view;
     view.set_visibility(serde_json::from_value::<PresenceVisibility>(setup["visibility"].clone()).unwrap());
     view.set_pairing_screen_open(setup["pairingScreenOpen"].as_bool().unwrap());
     for entry in setup["trustStore"].as_array().unwrap() {
-        let standing = match entry["source"].as_str().unwrap() {
-            "pairing" => PeerStanding::TrustedByPairing,
-            _ => PeerStanding::TrustedFromOffer,
-        };
+        let standing = standing_of(entry["source"].as_str().unwrap());
         view.set_standing(peers[entry["peer"].as_str().unwrap()].fingerprint(), standing);
     }
-    for transfer in setup["transfers"].as_array().unwrap() {
+    for transfer in setup["transfers"].as_array().map_or(&[][..], Vec::as_slice) {
         if transfer["status"] == "unfinished" {
             view.accept_transfer_with_identifier(
                 peers[transfer["peer"].as_str().unwrap()].fingerprint(),
                 identifier_of(transfer["transferIdentifier"].as_str().unwrap()),
             );
         }
+    }
+    if let Some(token) = setup["qrCode"]["token"].as_str() {
+        view.set_valid_token(PairingToken::new(token.to_owned()).unwrap());
     }
     fixtures
 }
@@ -100,27 +141,40 @@ fn intent_of(connect: &Value) -> ConnectionIntent {
                 .as_u64()
                 .map(|index| StreamIndex::new(index).unwrap()),
         )
+        .maybe_pairing_token(
+            connect["pairingToken"]
+                .as_str()
+                .map(|token| PairingToken::new(token.to_owned()).unwrap()),
+        )
         .build()
 }
 
-struct EstablishedLink {
-    _connection: SessionConnection,
-    inbound: ReceiverStream<SessionInbound>,
+fn link_key_of(step: &Value, name_member: &str) -> LinkKey {
+    (
+        step[name_member].as_str().unwrap().to_owned(),
+        step["session"].as_str().unwrap_or_default().to_owned(),
+    )
 }
 
-enum Link {
-    Established(Box<EstablishedLink>),
-    RefusedBeforeEstablishment,
+struct Link {
+    application: Option<FakePairingApplication>,
+    script: ScriptedPeer,
+    refusal_record: Option<Record>,
+    sends_not_yet_matched: usize,
+}
+
+struct PausedHandshake {
+    responder: ResponderRun,
+    script: ScriptedPeer,
+    payload: Vec<u8>,
 }
 
 struct Scenario {
     name: String,
     fixtures: Fixtures,
     peers: HashMap<String, StaticKeyPair>,
-    link: Option<Link>,
-    script: Option<ScriptedPeer>,
-    refusal_record: Option<Record>,
-    sends_not_yet_matched: usize,
+    links: HashMap<LinkKey, Link>,
+    paused: HashMap<LinkKey, PausedHandshake>,
 }
 
 impl Scenario {
@@ -130,10 +184,8 @@ impl Scenario {
             name: case["name"].as_str().unwrap().to_owned(),
             fixtures: fixtures_of(&case["setup"], &peers),
             peers,
-            link: None,
-            script: None,
-            refusal_record: None,
-            sends_not_yet_matched: 0,
+            links: HashMap::new(),
+            paused: HashMap::new(),
         }
     }
 
@@ -150,142 +202,213 @@ impl Scenario {
     }
 
     async fn local(&mut self, step: &Value) {
+        let view = &self.fixtures.trust_view;
         match step["action"].as_str().unwrap() {
-            "setVisibility" => self
-                .fixtures
-                .trust_view
-                .set_visibility(serde_json::from_value(step["visibility"].clone()).unwrap()),
-            "removeTrustedDevice" => self
-                .fixtures
-                .trust_view
-                .remove_device(self.peers[step["peer"].as_str().unwrap()].fingerprint()),
-            "advanceTestClock" => {
-                advance(Duration::from_millis(step["milliseconds"].as_u64().unwrap())).await;
-                tokio::task::yield_now().await;
-            }
+            "setVisibility" => view.set_visibility(serde_json::from_value(step["visibility"].clone()).unwrap()),
+            "removeTrustedDevice" => view.remove_device(self.peers[step["peer"].as_str().unwrap()].fingerprint()),
+            "resetIdentity" => view.reset_identity(),
+            "advanceTestClock" => advance(Duration::from_millis(step["milliseconds"].as_u64().unwrap())).await,
             other => panic!("{}: unsupported local action {other}", self.name),
         }
+        tokio::task::yield_now().await;
     }
 
     async fn peer(&mut self, step: &Value) {
+        let key = link_key_of(step, "name");
         match step["action"].as_str().unwrap() {
-            "connect" => self.connect(step).await,
+            "connect" => self.connect(step, key).await,
+            "finishHandshake" => {
+                let paused = self.paused.remove(&key).unwrap();
+                self.finish(key, paused).await;
+            }
+            "close" => drop(self.links.remove(&key)),
             "send" => {
                 let record = Record::ControlMessage {
                     body: step["json"].as_str().unwrap().as_bytes().to_vec(),
                 };
-                self.send(&record).await;
-                self.sends_not_yet_matched += 1;
+                self.send(&key, &record).await;
+                self.links.get_mut(&key).unwrap().sends_not_yet_matched += 1;
             }
-            "ping" => self.send(&Record::Ping).await,
+            "ping" => self.send(&key, &Record::Ping).await,
             other => panic!("{}: unsupported peer action {other}", self.name),
         }
+        tokio::task::yield_now().await;
     }
 
-    async fn send(&mut self, record: &Record) {
-        if matches!(self.link, Some(Link::RefusedBeforeEstablishment)) {
+    async fn send(&mut self, key: &LinkKey, record: &Record) {
+        let link = self.links.get_mut(key).unwrap();
+        if link.application.is_none() {
             return;
         }
-        let script = self.script.as_mut().unwrap();
-        let frame = script.seal_frame(record);
-        script
+        let frame = link.script.seal_frame(record);
+        link.script
             .end
             .writer
             .write_all(&frame)
             .await
             .unwrap_or_else(|error| panic!("{}: {error} while sending {record:?}", self.name));
-        tokio::task::yield_now().await;
     }
 
-    async fn connect(&mut self, step: &Value) {
-        let keys = &self.peers[step["name"].as_str().unwrap()];
-        let payload = intent_of(step).encode().unwrap();
-        let script = InitiatorScript::builder().intent_payload(&payload).build();
-        let run = self.fixtures.run_responder_against_script(keys, &script).await;
-        self.script = Some(run.script);
-        match run.outcome {
-            Ok(established) => {
-                let trust_view: Arc<dyn LocalTrustView> = self.fixtures.trust_view.clone();
-                let mut connection = SessionConnection::start(
-                    established,
-                    run.device.reader,
-                    run.device.writer,
-                    &trust_view,
-                    &self.fixtures.connection_limits,
-                );
-                let inbound = connection.subscribe().unwrap();
-                tokio::task::yield_now().await;
-                self.link = Some(Link::Established(Box::new(EstablishedLink {
-                    _connection: connection,
-                    inbound,
-                })));
-            }
-            Err(SessionError::RefusedLocally(_)) => {
-                self.refusal_record = run.first_record;
-                self.link = Some(Link::RefusedBeforeEstablishment);
-            }
+    async fn connect(&mut self, step: &Value, key: LinkKey) {
+        let (device, peer_end) = DuplexEnd::pair();
+        let responder = self.fixtures.spawn_responder(device);
+        let mut script = ScriptedPeer::new(peer_end, &self.peers[&key.0], NoiseRole::Initiator);
+        script.play_until_message_three().await;
+        let paused = PausedHandshake {
+            responder,
+            script,
+            payload: intent_of(step).encode().unwrap(),
+        };
+        if step["pauseBeforeMessageThree"].as_bool() == Some(true) {
+            self.paused.insert(key, paused);
+        } else {
+            self.finish(key, paused).await;
+        }
+    }
+
+    async fn finish(&mut self, key: LinkKey, paused: PausedHandshake) {
+        let PausedHandshake {
+            responder,
+            mut script,
+            payload,
+        } = paused;
+        script
+            .play_from_message_three(&InitiatorScript::builder().intent_payload(&payload).build())
+            .await;
+        let (outcome, device) = responder.await.unwrap();
+        let first_record = script.read_buffered_record().await;
+        let application = match outcome {
+            Ok(established) => Some(FakePairingApplication::start(
+                self.fixtures.start_connection(established, device),
+                self.fixtures.trust_view.clone(),
+            )),
+            Err(SessionError::RefusedLocally(_)) => None,
             Err(other) => panic!("{}: the handshake failed with {other}", self.name),
-        }
-    }
-
-    async fn next_record(&mut self, within: Duration) -> Option<Record> {
-        if let Some(record) = self.refusal_record.take() {
-            return Some(record);
-        }
-        let script = self.script.as_mut().unwrap();
-        timeout(within, script.read_record_until_closed())
-            .await
-            .unwrap_or_else(|_| panic!("{}: no record and no close within {within:?}", self.name))
+        };
+        let refusal_record = first_record.filter(|_| application.is_none());
+        let link = Link {
+            application,
+            refusal_record,
+            script,
+            sends_not_yet_matched: 0,
+        };
+        self.links.insert(key, link);
     }
 
     async fn expect(&mut self, step: &Value) {
         let within = Duration::from_millis(step["withinMilliseconds"].as_u64().unwrap());
-        let kind = expectation_kind(&serde_json::json!({ "expect": step })).unwrap();
+        let kind = expectation_kind(step).unwrap();
+        if kind == "localState" {
+            return self.expect_local_state(&step["localState"], within).await;
+        }
+        let name = self.name.clone();
+        let link = self.links.get_mut(&link_key_of(step, "peer")).unwrap();
         match kind.as_str() {
             "error" => {
-                let record = self.next_record(within).await;
+                let record = link.next_record(within, &name).await;
                 let expected = step["error"]["code"].as_str().unwrap();
-                let observed = record.as_ref().and_then(error_code_name);
-                assert_eq!(observed.as_deref(), Some(expected), "{}", self.name);
+                assert_eq!(
+                    record.as_ref().and_then(error_code_name).as_deref(),
+                    Some(expected),
+                    "{name}"
+                );
             }
-            "pong" => assert_eq!(self.next_record(within).await, Some(Record::Pong), "{}", self.name),
-            "sessionClosed" => self.expect_closed(within).await,
+            "pong" => assert_eq!(link.next_record(within, &name).await, Some(Record::Pong), "{name}"),
+            "sessionClosed" => link.expect_closed(within, &name).await,
             "noMessage" => {
-                let script = self.script.as_mut().unwrap();
-                let nothing = timeout(Duration::ZERO, script.read_record_until_closed()).await;
-                assert!(nothing.is_err(), "{}: the device sent {nothing:?}", self.name);
+                let nothing = timeout(Duration::ZERO, link.script.read_record_until_closed()).await;
+                assert!(nothing.is_err(), "{name}: the device sent {nothing:?}");
             }
-            _ => self.expect_delivery(within).await,
+            _ if step["message"]["type"] == "pairingResult" => {
+                let record = link.next_record(within, &name).await;
+                let Some(Record::ControlMessage { body }) = record else {
+                    panic!("{name}: {record:?} in place of {}", step["message"]);
+                };
+                assert_eq!(
+                    serde_json::from_slice::<Value>(&body).unwrap(),
+                    step["message"],
+                    "{name}"
+                );
+            }
+            _ => link.expect_delivery(within, &name).await,
         }
     }
 
-    async fn expect_closed(&mut self, within: Duration) {
-        if let Some(Link::RefusedBeforeEstablishment) = self.link {
-            assert!(
-                self.refusal_record.is_none(),
-                "{}: unread record before the close",
+    async fn expect_local_state(&self, local_state: &Value, within: Duration) {
+        let view = &self.fixtures.trust_view;
+        if let Some(trust) = local_state.get("trust") {
+            let fingerprint = self.peers[trust["peer"].as_str().unwrap()].fingerprint();
+            assert_eq!(
+                view.standing_of(&fingerprint),
+                standing_of(trust["source"].as_str().unwrap()),
+                "{}",
                 self.name
             );
-            return;
         }
-        assert_eq!(self.next_record(within).await, None, "{}", self.name);
+        if let Some(unknown_sessions) = local_state.get("unknownSessions") {
+            let limits = &self.fixtures.connection_limits;
+            let expected = (
+                unknown_sessions["count"].as_u64().unwrap(),
+                unknown_sessions["tokenAdmitted"].as_u64().unwrap_or(0),
+            );
+            let observed = || {
+                (
+                    limits.unknown_session_count() as u64,
+                    limits.token_session_count() as u64,
+                )
+            };
+            let reached = timeout(within, async {
+                while observed() != expected {
+                    sleep(Duration::from_millis(1)).await;
+                }
+            })
+            .await;
+            assert!(reached.is_ok(), "{}: {:?} unknown sessions", self.name, observed());
+        }
+    }
+}
+
+impl Link {
+    async fn next_record(&mut self, within: Duration, name: &str) -> Option<Record> {
+        if let Some(record) = self.refusal_record.take() {
+            return Some(record);
+        }
+        let next_other_than_ping = async {
+            loop {
+                match self.script.read_record_until_closed().await {
+                    Some(Record::Ping) => {}
+                    other => return other,
+                }
+            }
+        };
+        timeout(within, next_other_than_ping)
+            .await
+            .unwrap_or_else(|_| panic!("{name}: no record and no close within {within:?}"))
     }
 
-    async fn expect_delivery(&mut self, within: Duration) {
+    async fn expect_closed(&mut self, within: Duration, name: &str) {
+        if self.application.is_none() {
+            assert!(self.refusal_record.is_none(), "{name}: unread record before the close");
+            return;
+        }
+        assert_eq!(self.next_record(within, name).await, None, "{name}");
+    }
+
+    async fn expect_delivery(&mut self, within: Duration, name: &str) {
         if self.sends_not_yet_matched == 0 {
             return;
         }
         self.sends_not_yet_matched -= 1;
-        let Some(Link::Established(established)) = self.link.as_mut() else {
-            panic!("{}: a message was expected on a refused session", self.name);
-        };
-        let delivered = timeout(within, established.inbound.next()).await.unwrap_or_else(|_| {
-            panic!("{}: the message was not delivered to the application", self.name);
-        });
+        let application = self
+            .application
+            .as_mut()
+            .unwrap_or_else(|| panic!("{name}: a message was expected on a refused session"));
+        let delivered = timeout(within, application.next_delivered())
+            .await
+            .unwrap_or_else(|_| panic!("{name}: the message was not delivered to the application"));
         assert!(
             matches!(delivered, Some(SessionInbound::Message(_))),
-            "{}: {delivered:?}",
-            self.name
+            "{name}: {delivered:?}"
         );
     }
 }
@@ -302,14 +425,30 @@ fn error_code_name(record: &Record) -> Option<String> {
     }
 }
 
-#[tokio::test(start_paused = true)]
-async fn every_trust_scenario_that_the_session_decides_ends_as_the_vector_says() {
-    let cases: Vec<Value> = read_vector_cases("scenarios/trust.json")
+async fn play_decided_scenarios(relative_path: &str, is_decided: fn(&Value) -> bool) -> usize {
+    let cases: Vec<Value> = read_vector_cases(relative_path)
         .into_iter()
         .filter(is_decided_by_the_session)
+        .filter(is_decided)
         .collect();
-    assert_eq!(cases.len(), EXPECTED_SCENARIO_COUNT);
     for case in &cases {
         Scenario::new(case).play(case).await;
     }
+    cases.len()
+}
+
+#[tokio::test(start_paused = true)]
+async fn every_trust_scenario_that_the_session_decides_ends_as_the_vector_says() {
+    assert_eq!(
+        play_decided_scenarios("scenarios/trust.json", |_| true).await,
+        EXPECTED_TRUST_SCENARIO_COUNT
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn every_pairing_scenario_that_the_session_and_a_token_holding_application_decide_ends_as_the_vector_says() {
+    assert_eq!(
+        play_decided_scenarios("scenarios/pairing.json", |case| !needs_the_pairing_engine(case)).await,
+        EXPECTED_PAIRING_SCENARIO_COUNT
+    );
 }

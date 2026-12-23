@@ -157,6 +157,7 @@ pub use index_range::IndexRange;
 pub use index_range_list::IndexRangeList;
 pub use index_range_list_aliases::*;
 pub use item_kind::ItemKind;
+pub use lexical_scan::LexicalScanner;
 pub use local_address_policy::LocalAddressPolicy;
 pub use local_subnet::LocalSubnet;
 pub use lowercase_hex_digest::LowercaseHexDigest;

@@ -13,15 +13,18 @@ use wdt_protocol::{ControlMessage, DataSegment, ErrorCode, PresenceVisibility, R
 
 use crate::conformance_tests::scripted_peer::{DuplexEnd, Fixtures, InitiatorScript, ScriptedPeer};
 use crate::session_writer::PriorityClose;
-use crate::test_support::{FakeTrustView, finished_sessions, key_pair, sample_device_hello};
+use crate::test_support::{FakeInterfaceSource, FakeTrustView, finished_sessions, key_pair, sample_device_hello};
 use crate::{
-    ConnectionIntent, ConnectionLimits, ConnectionPurpose, ExpectedPeer, LocalTrustView, PeerStanding,
-    RunningSessionListener, SessionActivity, SessionConnection, SessionConnector, SessionEndReason, SessionError,
-    SessionInbound, SessionListener, SessionWriter, TransportFailure,
+    ConnectionIntent, ConnectionPurpose, ExpectedPeer, HandshakeFailureKind, PeerStanding, RunningSessionListener,
+    SessionActivity, SessionClosedTrace, SessionConnection, SessionConnector, SessionEndReason, SessionError,
+    SessionInbound, SessionListener, SessionPhase, SessionPhaseChanged, SessionStanding, SessionWriter,
+    TransportFailure,
 };
 
 const PRESENCE_STATUS: &str = r#"{"type":"presenceStatus","visibility":"everyone"}"#;
 const TRANSFER: &str = "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b";
+const DUPLEX_CAPACITY_BYTES: usize = 512;
+const PONG_FRAME_BYTES: usize = 2 + 1 + 16;
 
 fn presence_intent() -> ConnectionIntent {
     ConnectionIntent::builder()
@@ -58,23 +61,13 @@ async fn responder_against_script_over(
     view: Arc<FakeTrustView>,
     intent: &ConnectionIntent,
 ) -> (SessionConnection, ReceiverStream<SessionInbound>, ScriptedPeer) {
-    let fixtures = Fixtures {
-        trust_view: Arc::clone(&view),
-        connection_limits: Arc::new(ConnectionLimits::default()),
-    };
+    let fixtures = Fixtures::with_view(view);
     let payload = intent.encode().unwrap();
     let script = InitiatorScript::builder().intent_payload(&payload).build();
     let run = fixtures
         .run_responder_against_script_over(ends, &key_pair(1), &script)
         .await;
-    let trust_view: Arc<dyn LocalTrustView> = view;
-    let mut connection = SessionConnection::start(
-        run.outcome.unwrap(),
-        run.device.reader,
-        run.device.writer,
-        &trust_view,
-        &fixtures.connection_limits,
-    );
+    let mut connection = fixtures.start_connection(run.outcome.unwrap(), run.device);
     let inbound = connection.subscribe().unwrap();
     tokio::task::yield_now().await;
     (connection, inbound, run.script)
@@ -90,38 +83,17 @@ async fn connected_pair(
     responder_view: Arc<FakeTrustView>,
     intent: ConnectionIntent,
 ) -> (SessionConnection, SessionConnection) {
-    let limits: Arc<ConnectionLimits> = Arc::default();
-    let initiator_fixtures = Fixtures {
-        trust_view: Arc::clone(&initiator_view),
-        connection_limits: Arc::clone(&limits),
-    };
-    let responder_fixtures = Fixtures {
-        trust_view: Arc::clone(&responder_view),
-        connection_limits: Arc::clone(&limits),
-    };
+    let initiator_fixtures = Fixtures::with_view(initiator_view);
+    let responder_fixtures = Fixtures::with_view(responder_view);
     let (mut initiator_end, mut responder_end) = DuplexEnd::pair();
     let expected = ExpectedPeer::Fingerprint(key_pair(2).fingerprint());
     let (initiated, responded) = tokio::join!(
         initiator_fixtures.run_initiator(&mut initiator_end, expected, intent),
         responder_fixtures.run_responder(&mut responder_end),
     );
-    let initiator_view: Arc<dyn LocalTrustView> = initiator_view;
-    let responder_view: Arc<dyn LocalTrustView> = responder_view;
     (
-        SessionConnection::start(
-            initiated.unwrap(),
-            initiator_end.reader,
-            initiator_end.writer,
-            &initiator_view,
-            &limits,
-        ),
-        SessionConnection::start(
-            responded.unwrap(),
-            responder_end.reader,
-            responder_end.writer,
-            &responder_view,
-            &limits,
-        ),
+        initiator_fixtures.start_connection(initiated.unwrap(), initiator_end),
+        responder_fixtures.start_connection(responded.unwrap(), responder_end),
     )
 }
 
@@ -346,37 +318,47 @@ fn free_loopback_port() -> u16 {
 }
 
 fn tcp_fixtures(view: &Arc<FakeTrustView>, port: u16) -> (SessionConnector, SessionListener) {
-    let limits: Arc<ConnectionLimits> = Arc::default();
-    let trust_view: Arc<dyn LocalTrustView> = view.clone();
+    tcp_fixtures_with(view, port, FakeInterfaceSource::loopback_only())
+}
+
+fn tcp_fixtures_with(
+    view: &Arc<FakeTrustView>,
+    port: u16,
+    interface_source: Arc<FakeInterfaceSource>,
+) -> (SessionConnector, SessionListener) {
+    let context = Fixtures::with_view(Arc::clone(view)).context();
     let allow_everything: crate::AddressCheck = Arc::new(|_| true);
     let connector = SessionConnector::builder()
         .static_key_pair(Arc::new(key_pair(1)))
         .local_device_hello(sample_device_hello())
-        .trust_view(Arc::clone(&trust_view))
-        .connection_limits(Arc::clone(&limits))
+        .context(context.clone())
         .destination_address_check(Arc::clone(&allow_everything))
         .build();
     let listener = SessionListener::builder()
-        .bind_address(SocketAddrV4::new(Ipv4Addr::LOCALHOST, port))
+        .announced_port(port)
         .static_key_pair(Arc::new(key_pair(2)))
         .local_device_hello(sample_device_hello())
-        .trust_view(trust_view)
-        .connection_limits(limits)
+        .context(context)
+        .interface_source(interface_source)
         .source_address_check(allow_everything)
+        .binds_loopback(true)
         .build();
     (connector, listener)
 }
 
-async fn address_when_listening(watcher: &mut watch::Receiver<Option<SocketAddrV4>>) -> SocketAddrV4 {
-    let listening = timeout(Duration::from_secs(5), watcher.wait_for(Option::is_some))
-        .await
-        .unwrap()
-        .unwrap();
-    (*listening).unwrap()
+async fn address_when_listening(watcher: &mut watch::Receiver<Vec<SocketAddrV4>>) -> SocketAddrV4 {
+    let listening = timeout(
+        Duration::from_secs(5),
+        watcher.wait_for(|addresses| !addresses.is_empty()),
+    )
+    .await
+    .unwrap()
+    .unwrap();
+    listening[0]
 }
 
-async fn wait_until_closed(watcher: &mut watch::Receiver<Option<SocketAddrV4>>) {
-    timeout(Duration::from_secs(5), watcher.wait_for(Option::is_none))
+async fn wait_until_closed(watcher: &mut watch::Receiver<Vec<SocketAddrV4>>) {
+    timeout(Duration::from_secs(5), watcher.wait_for(Vec::is_empty))
         .await
         .unwrap()
         .unwrap();
@@ -384,7 +366,7 @@ async fn wait_until_closed(watcher: &mut watch::Receiver<Option<SocketAddrV4>>) 
 
 async fn started(listener: SessionListener) -> (RunningSessionListener, SocketAddrV4) {
     let running = listener.start();
-    let address = address_when_listening(&mut running.listening_address()).await;
+    let address = address_when_listening(&mut running.listening_addresses()).await;
     (running, address)
 }
 
@@ -471,7 +453,7 @@ async fn a_hidden_device_has_no_listening_socket_until_the_pairing_screen_opens_
     let port = free_loopback_port();
     let (connector, listener) = tcp_fixtures(&view, port);
     let running = listener.start();
-    let mut watcher = running.listening_address();
+    let mut watcher = running.listening_addresses();
     let mut accepted = running.subscribe();
     let address = address_when_listening(&mut watcher).await;
     let initiator = connector
@@ -533,7 +515,7 @@ async fn an_aborted_session_writer_resets_the_tcp_connection() {
     });
     let (read_half, write_half) = client.into_split();
     let (_command_sender, command_receiver) = mpsc::channel(1);
-    let (priority_sender, priority_receiver) = mpsc::channel(1);
+    let (priority_sender, priority_receiver) = watch::channel(None);
     let (_activity_sender, activity_receiver) = watch::channel(SessionActivity::Idle);
     let (failure_sender, _failure_receiver) = watch::channel(None);
     let (initiator_ciphers, _) = finished_sessions();
@@ -544,10 +526,18 @@ async fn an_aborted_session_writer_resets_the_tcp_connection() {
         .priority_close(priority_receiver)
         .activity(activity_receiver)
         .failure(failure_sender)
+        .standing(
+            SessionStanding::builder()
+                .trust_view(trusted_view())
+                .remote_fingerprint(key_pair(2).fingerprint())
+                .admitted_standing(PeerStanding::TrustedByPairing)
+                .identity_generation(0)
+                .build(),
+        )
         .build();
     let running = tokio::spawn(writer.run());
 
-    priority_sender.send(PriorityClose::Abort).await.unwrap();
+    PriorityClose::Abort.request(&priority_sender);
     running.await.unwrap();
     drop(read_half);
 
@@ -570,7 +560,7 @@ fn error_code_of(record: &Record) -> Option<ErrorCode> {
 async fn a_trust_removal_skips_the_queued_records_and_untrusted_peer_is_the_last_record() {
     let view = trusted_view();
     let (connection, _inbound, mut script) = responder_against_script_over(
-        DuplexEnd::pair_with_capacity(512),
+        DuplexEnd::pair_with_capacity(DUPLEX_CAPACITY_BYTES),
         Arc::clone(&view),
         &presence_intent(),
     )
@@ -590,7 +580,7 @@ async fn a_trust_removal_skips_the_queued_records_and_untrusted_peer_is_the_last
         }
         last = Some(record);
     }
-    assert!(pongs < 40, "{pongs} queued records still reached the removed device");
+    assert_eq!(pongs, DUPLEX_CAPACITY_BYTES.div_ceil(PONG_FRAME_BYTES));
     assert_eq!(error_code_of(&last.unwrap()), Some(ErrorCode::UntrustedPeer));
 }
 
@@ -693,4 +683,147 @@ async fn closing_a_session_skips_its_queued_records() {
         pongs += 1;
     }
     assert!(pongs < 40, "{pongs} queued records were written after close");
+}
+
+#[tokio::test]
+async fn the_listener_binds_again_on_its_port_when_the_interfaces_change() {
+    let view = trusted_view();
+    let interfaces = FakeInterfaceSource::loopback_only();
+    let (_connector, listener) = tcp_fixtures_with(&view, 0, Arc::clone(&interfaces));
+    let running = listener.start();
+    let mut watcher = running.listening_addresses();
+    let address = address_when_listening(&mut watcher).await;
+
+    interfaces.replace(vec![FakeInterfaceSource::loopback(false)]);
+    wait_until_closed(&mut watcher).await;
+    assert!(TcpStream::connect(address).await.is_err());
+
+    interfaces.replace(vec![FakeInterfaceSource::loopback(true)]);
+    assert_eq!(address_when_listening(&mut watcher).await, address);
+    assert!(TcpStream::connect(address).await.is_ok());
+}
+
+#[tokio::test]
+async fn a_listener_without_the_test_option_never_binds_loopback() {
+    let view = trusted_view();
+    let context = Fixtures::with_view(Arc::clone(&view)).context();
+    let listener = SessionListener::builder()
+        .announced_port(0)
+        .static_key_pair(Arc::new(key_pair(2)))
+        .local_device_hello(sample_device_hello())
+        .context(context)
+        .interface_source(FakeInterfaceSource::loopback_only())
+        .source_address_check(Arc::new(|_| true))
+        .build();
+
+    let running = listener.start();
+    let mut watcher = running.listening_addresses();
+    let bound = timeout(
+        Duration::from_millis(500),
+        watcher.wait_for(|addresses| !addresses.is_empty()),
+    )
+    .await
+    .is_ok();
+
+    assert!(!bound, "{:?}", watcher.borrow());
+}
+
+#[tokio::test]
+async fn an_open_session_and_the_bound_socket_survive_an_address_that_keeps_failing_to_bind_and_hiding() {
+    let view = trusted_view();
+    let interfaces = FakeInterfaceSource::loopback_only();
+    let (connector, listener) = tcp_fixtures_with(&view, 0, Arc::clone(&interfaces));
+    let running = listener.start();
+    let mut watcher = running.listening_addresses();
+    let mut accepted = running.subscribe();
+    let address = address_when_listening(&mut watcher).await;
+    let initiator = connector
+        .connect(
+            address,
+            ExpectedPeer::Fingerprint(key_pair(2).fingerprint()),
+            presence_intent(),
+        )
+        .await
+        .unwrap();
+    let mut responder = timeout(Duration::from_secs(5), accepted.next()).await.unwrap().unwrap();
+    let mut inbound = responder.subscribe().unwrap();
+    let unassigned = crate::NetworkInterface::builder()
+        .name("unassigned".to_owned())
+        .address(Ipv4Addr::new(10, 254, 253, 252))
+        .prefix_length(24)
+        .is_up(true)
+        .build();
+
+    interfaces.replace(vec![FakeInterfaceSource::loopback(true), unassigned]);
+    watcher.mark_unchanged();
+    tokio::time::sleep(Duration::from_millis(2_500)).await;
+
+    assert!(!watcher.has_changed().unwrap());
+    assert_eq!(*watcher.borrow(), vec![address]);
+    initiator.send_record(control_record(PRESENCE_STATUS)).await.unwrap();
+    assert!(matches!(
+        next_inbound(&mut inbound).await,
+        SessionInbound::Message(ControlMessage::PresenceStatus(_))
+    ));
+
+    view.set_visibility(PresenceVisibility::Hidden);
+    wait_until_closed(&mut watcher).await;
+    initiator.send_record(control_record(PRESENCE_STATUS)).await.unwrap();
+    assert!(matches!(
+        next_inbound(&mut inbound).await,
+        SessionInbound::Message(ControlMessage::PresenceStatus(_))
+    ));
+}
+
+#[tokio::test]
+async fn a_failed_handshake_publishes_a_session_closed_trace_and_ends_the_phase() {
+    let view = trusted_view();
+    let (connector, listener) = tcp_fixtures(&view, 0);
+    let event_stream = connector.event_stream();
+    let mut traces = Box::pin(event_stream.subscribe::<SessionClosedTrace>());
+    let mut phases = Box::pin(event_stream.subscribe::<SessionPhaseChanged>());
+    let (_running, address) = started(listener).await;
+
+    let mut stream = TcpStream::connect(address).await.unwrap();
+    tokio::io::AsyncWriteExt::write_all(&mut stream, b"XXXX\x01\0\0\0")
+        .await
+        .unwrap();
+
+    let trace = timeout(Duration::from_secs(5), traces.next())
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert_eq!(trace.reason.wire_name(), "protocolViolation");
+    assert_eq!(trace.failure_kind, Some(HandshakeFailureKind::PreambleInvalid));
+    let mut observed = Vec::new();
+    while observed.last() != Some(&SessionPhase::Closed) {
+        let changed = timeout(Duration::from_secs(5), phases.next())
+            .await
+            .unwrap()
+            .unwrap()
+            .unwrap();
+        observed.push(changed.phase);
+    }
+    assert_eq!(observed, [SessionPhase::Handshaking, SessionPhase::Closed]);
+}
+
+#[tokio::test]
+async fn a_refused_connect_attempt_publishes_a_session_closed_trace() {
+    let view = trusted_view();
+    let (connector, _listener) = tcp_fixtures(&view, 0);
+    let mut traces = Box::pin(connector.event_stream().subscribe::<SessionClosedTrace>());
+    let closed_address = SocketAddrV4::new(Ipv4Addr::LOCALHOST, free_loopback_port());
+
+    let outcome = connector
+        .connect(closed_address, ExpectedPeer::Unverified, ConnectionIntent::control())
+        .await;
+
+    assert!(outcome.is_err());
+    let trace = timeout(Duration::from_secs(5), traces.next())
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert_eq!(trace.reason.wire_name(), "connectionRefused");
 }

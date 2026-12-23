@@ -30,6 +30,7 @@ pub trait LocalTrustView: Send + Sync {
     fn visibility(&self) -> PresenceVisibility;
     fn is_pairing_screen_open(&self) -> bool;
     fn is_pairing_token_valid(&self, token: &PairingToken) -> bool;
+    fn identity_generation(&self) -> u64;
     fn subscribe_revocations(&self) -> broadcast::Receiver<TrustRevocation>;
     fn subscribe_listening_allowed(&self) -> watch::Receiver<bool>;
 }

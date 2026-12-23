@@ -10,6 +10,7 @@ from discovery_cases import datagram_cases, discovery_cases
 from handshake_limit_cases import handshake_limit_document
 from hostile_key_cases import hostile_document
 from json_text import compact_text
+from listener_cases import listener_document
 from long_component_cases import long_component_documents
 from message_vector_files import message_documents
 from noise_handshake_cases import handshake_documents
@@ -66,6 +67,7 @@ def build_documents(library, statistics):
     documents["discovery/datagrams.json"] = datagram_document(library)
     documents["qr/codes.json"] = code_documents()
     documents["qr/addresses.json"] = address_document()
+    documents["qr/listener-addresses.json"] = listener_document()
     documents["paths/rules.json"] = path_rules_document()
     documents["paths/name-mapping.json"] = name_mapping_document()
     documents["paths/collisions.json"] = collision_document()

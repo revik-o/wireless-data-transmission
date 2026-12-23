@@ -8,8 +8,9 @@ use wdt_protocol::{ControlMessage, DeviceHello, Record};
 
 use crate::session_writer::PriorityClose;
 use crate::{
-    AbortableSink, ConnectionIntent, ConnectionLimits, EstablishedHandshake, FrameReader, LocalTrustView, RecordCodec,
-    SessionActivity, SessionError, SessionGuard, SessionInbound, SessionReader, SessionWriter, WriterCommand,
+    AbortableSink, ConnectionIntent, ConnectionPurpose, DuplicateKey, EstablishedHandshake, FrameReader,
+    PairingResultDirection, RecordCodec, SessionActivity, SessionBinding, SessionContext, SessionError, SessionGuard,
+    SessionInbound, SessionPhase, SessionPhaseTracker, SessionReader, SessionStanding, SessionWriter, WriterCommand,
 };
 
 const QUEUE_CAPACITY: usize = 64;
@@ -21,9 +22,11 @@ pub struct SessionConnection {
     pub connection_intent: ConnectionIntent,
     pub sas_code: SasCode,
     commands: mpsc::Sender<WriterCommand>,
-    priority_close: mpsc::Sender<PriorityClose>,
+    priority_close: watch::Sender<Option<PriorityClose>>,
     activity: watch::Sender<SessionActivity>,
     inbound: Option<mpsc::Receiver<SessionInbound>>,
+    binding: SessionBinding,
+    is_token_session: bool,
 }
 
 impl SessionConnection {
@@ -31,8 +34,8 @@ impl SessionConnection {
         established: EstablishedHandshake,
         frames: FrameReader<Source>,
         sink: Sink,
-        trust_view: &Arc<dyn LocalTrustView>,
-        connection_limits: &Arc<ConnectionLimits>,
+        context: &SessionContext,
+        phase_tracker: Arc<SessionPhaseTracker>,
     ) -> Self
     where
         Source: AsyncRead + Unpin + Send + 'static,
@@ -40,6 +43,7 @@ impl SessionConnection {
     {
         let EstablishedHandshake {
             role,
+            local_fingerprint,
             remote_fingerprint,
             remote_device_hello,
             connection_intent,
@@ -48,21 +52,45 @@ impl SessionConnection {
             receive_cipher,
             scope,
             admitted_standing,
-            unknown_session_permit,
-            ..
+            admission_permit,
+            admitted_pairing_token,
+            identity_generation,
+            revocations,
         } = established;
         let (command_sender, command_receiver) = mpsc::channel(QUEUE_CAPACITY);
         let (inbound_sender, inbound_receiver) = mpsc::channel(QUEUE_CAPACITY);
         let (activity_sender, activity_receiver) = watch::channel(SessionActivity::Idle);
-        let (priority_sender, priority_receiver) = mpsc::channel(1);
+        let (priority_sender, priority_receiver) = watch::channel(None);
         let (failure_sender, failure_receiver) = watch::channel(None);
-        let guard = SessionGuard::builder()
+        let standing = SessionStanding::builder()
+            .trust_view(context.trust_view().clone())
             .remote_fingerprint(remote_fingerprint)
+            .admitted_standing(admitted_standing)
+            .identity_generation(identity_generation)
+            .build();
+        let initiator = match role {
+            NoiseRole::Initiator => local_fingerprint,
+            NoiseRole::Responder => remote_fingerprint,
+        };
+        let establishment_key = DuplicateKey::at_establishment(&connection_intent);
+        let (registration, displacement, refusal) =
+            match context
+                .session_registry()
+                .register(remote_fingerprint, initiator, establishment_key.clone())
+            {
+                Ok((registration, displacement)) => (Some(registration), Some(displacement), None),
+                Err(code) => (None, None, Some(code)),
+            };
+        let binding = SessionBinding::new(establishment_key, registration);
+        let is_token_session = admitted_pairing_token.is_some();
+        let guard = SessionGuard::builder()
+            .standing(standing.clone())
+            .local_role(role)
             .connection_intent(connection_intent.clone())
             .scope(scope)
-            .admitted_standing(admitted_standing)
-            .trust_view(Arc::clone(trust_view))
-            .connection_limits(Arc::clone(connection_limits))
+            .connection_limits(context.connection_limits().clone())
+            .maybe_admitted_pairing_token(admitted_pairing_token)
+            .binding(binding.clone())
             .build();
         let reader = SessionReader::builder()
             .frames(frames)
@@ -75,7 +103,10 @@ impl SessionConnection {
             .priority_close(priority_sender.clone())
             .activity(activity_receiver.clone())
             .writer_failure(failure_receiver)
-            .revocations(trust_view.subscribe_revocations())
+            .revocations(revocations)
+            .maybe_refusal(refusal)
+            .maybe_displacement(displacement)
+            .maybe_admission_permit(admission_permit)
             .build();
         let writer = SessionWriter::builder()
             .sink(sink)
@@ -84,10 +115,12 @@ impl SessionConnection {
             .priority_close(priority_receiver)
             .activity(activity_receiver)
             .failure(failure_sender)
+            .standing(standing)
             .build();
+        phase_tracker.advance_to(SessionPhase::Established);
         tokio::spawn(async move {
             reader.run().await;
-            drop(unknown_session_permit);
+            phase_tracker.advance_to(SessionPhase::Closed);
         });
         tokio::spawn(writer.run());
         Self {
@@ -100,6 +133,8 @@ impl SessionConnection {
             priority_close: priority_sender,
             activity: activity_sender,
             inbound: Some(inbound_receiver),
+            binding,
+            is_token_session,
         }
     }
 
@@ -115,7 +150,22 @@ impl SessionConnection {
     }
 
     pub async fn send_message(&self, message: &ControlMessage) -> Result<(), SessionError> {
-        self.send_record(RecordCodec::control_record(message)?).await
+        let record = RecordCodec::control_record(message)?;
+        let binds_on_send = self.role == NoiseRole::Initiator
+            && self.connection_intent.connection_purpose == ConnectionPurpose::Control;
+        if binds_on_send {
+            self.binding
+                .bind_if_unbound(message)
+                .map_err(|_| SessionError::SessionClosed)?;
+        }
+        self.send_record(record).await?;
+        if let (true, ControlMessage::PairingResult(result)) = (self.is_token_session, message) {
+            let is_exchanged = self.binding.record_pairing_result(PairingResultDirection::Sent);
+            if is_exchanged || !result.trusted {
+                self.binding.finish_pairing();
+            }
+        }
+        Ok(())
     }
 
     pub fn set_activity(&self, activity: SessionActivity) {
@@ -123,6 +173,6 @@ impl SessionConnection {
     }
 
     pub fn close(&self) {
-        let _ = self.priority_close.try_send(PriorityClose::Finish);
+        PriorityClose::Finish.request(&self.priority_close);
     }
 }

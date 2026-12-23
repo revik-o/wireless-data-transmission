@@ -7,7 +7,9 @@ pub enum SessionEndReason {
     PeerClosed,
     ClosedLocally,
     RefusedLocally(ErrorCode),
+    Superseded,
     BindingDeadlineMissed,
+    PairingFinished,
     Failed(TransportFailure),
 }
 

@@ -12,8 +12,9 @@ use wdt_protocol::{
 
 use crate::session_writer::PriorityClose;
 use crate::{
-    Admission, ConnectionPurpose, FrameFailure, FrameReader, GracefulClose, RecordCodec, SessionActivity,
-    SessionEndReason, SessionGuard, SessionInbound, TransportFailure, TrustRevocation, WriterCommand,
+    Admission, AdmissionPermit, ConnectionPurpose, DisplacementSignal, FrameFailure, FrameReader, GracefulClose,
+    RecordCodec, SessionActivity, SessionDisplacement, SessionEndReason, SessionGuard, SessionInbound,
+    TransportFailure, TrustRevocation, WriterCommand,
 };
 
 #[derive(bon::Builder)]
@@ -25,12 +26,13 @@ pub(crate) struct SessionReader<Source> {
     purpose: ConnectionPurpose,
     inbound: mpsc::Sender<SessionInbound>,
     writer: mpsc::Sender<WriterCommand>,
-    priority_close: mpsc::Sender<PriorityClose>,
+    priority_close: watch::Sender<Option<PriorityClose>>,
     activity: watch::Receiver<SessionActivity>,
     writer_failure: watch::Receiver<Option<TransportFailure>>,
     revocations: broadcast::Receiver<TrustRevocation>,
-    #[builder(skip = Instant::now() + ProtocolTimeouts::UNKNOWN_DEVICE_BINDING)]
-    binding_deadline: Instant,
+    refusal: Option<ErrorCode>,
+    displacement: Option<DisplacementSignal>,
+    admission_permit: Option<AdmissionPermit>,
     #[builder(skip = Instant::now())]
     last_record_at: Instant,
 }
@@ -38,6 +40,8 @@ pub(crate) struct SessionReader<Source> {
 impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
     pub(crate) async fn run(mut self) {
         let reason = self.read_until_end().await;
+        self.guard.binding().release_registration();
+        drop(self.admission_permit.take());
         self.close_writer(&reason);
         if !matches!(reason, SessionEndReason::Failed(_)) {
             GracefulClose::drain_until_peer_closes(self.frames.source_mut()).await;
@@ -52,7 +56,7 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
             SessionEndReason::Failed(_) => false,
             SessionEndReason::RefusedLocally(ErrorCode::UntrustedPeer) => {
                 if let Ok(record) = RecordCodec::error_record(ErrorCode::UntrustedPeer) {
-                    let _ = self.priority_close.try_send(PriorityClose::Refuse(record));
+                    PriorityClose::Refuse(record).request(&self.priority_close);
                 }
                 return;
             }
@@ -64,7 +68,7 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
             _ => self.writer.try_send(WriterCommand::Finish).is_ok(),
         };
         if !is_queued {
-            let _ = self.priority_close.try_send(PriorityClose::Abort);
+            PriorityClose::Abort.request(&self.priority_close);
         }
     }
 
@@ -72,11 +76,14 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
         let allowed_lengths =
             ProtocolLimits::MINIMUM_TRANSPORT_FRAME_BYTES..=ProtocolLimits::MAXIMUM_TRANSPORT_FRAME_BYTES;
         loop {
+            if let Some(code) = self.refusal {
+                return SessionEndReason::RefusedLocally(code);
+            }
             let silence_deadline = self.last_record_at + self.activity.borrow().silence_timeout();
-            let binding_deadline = self
-                .guard
-                .is_unbound_control_session_of_unknown_device()
-                .then_some(self.binding_deadline);
+            let closing_deadline = self.guard.closing_deadline();
+            let closing_instant = closing_deadline
+                .as_ref()
+                .map_or(silence_deadline, |(instant, _)| *instant);
             tokio::select! {
                 frame = self.frames.next_frame(&allowed_lengths) => match frame {
                     Ok(frame) => {
@@ -87,9 +94,10 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
                     Err(failure) => return Self::reason_of(failure),
                 },
                 () = sleep_until(silence_deadline) => return SessionEndReason::Failed(TransportFailure::SilenceTimeout),
-                () = sleep_until(binding_deadline.unwrap_or(silence_deadline)), if binding_deadline.is_some() => {
-                    return SessionEndReason::BindingDeadlineMissed;
+                () = sleep_until(closing_instant), if closing_deadline.is_some() => {
+                    return closing_deadline.map_or(SessionEndReason::ClosedLocally, |(_, reason)| reason);
                 }
+                () = self.guard.binding().pairing_finished() => return SessionEndReason::PairingFinished,
                 changed = self.activity.changed() => {
                     if changed.is_err() {
                         return SessionEndReason::ClosedLocally;
@@ -103,7 +111,22 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
                 () = Self::trust_was_revoked(&mut self.revocations, &self.guard, &self.remote_fingerprint) => {
                     return SessionEndReason::RefusedLocally(ErrorCode::UntrustedPeer);
                 }
+                displacement = Self::displaced(&mut self.displacement) => return Self::reason_of_displacement(displacement),
             }
+        }
+    }
+
+    async fn displaced(displacement: &mut Option<DisplacementSignal>) -> SessionDisplacement {
+        match displacement {
+            Some(signal) => signal.displaced().await,
+            None => std::future::pending().await,
+        }
+    }
+
+    fn reason_of_displacement(displacement: SessionDisplacement) -> SessionEndReason {
+        match displacement {
+            SessionDisplacement::Superseded => SessionEndReason::Superseded,
+            SessionDisplacement::DuplicateSession => SessionEndReason::RefusedLocally(ErrorCode::DuplicateSession),
         }
     }
 
@@ -166,8 +189,17 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
         match ControlMessage::decode(body) {
             Ok(message) => match self.guard.admit(&message) {
                 Admission::Deliver => self.deliver(SessionInbound::Message(message)).await,
+                Admission::DeliverAndClose => Some(
+                    self.deliver(SessionInbound::Message(message))
+                        .await
+                        .unwrap_or(SessionEndReason::PairingFinished),
+                ),
+                Admission::ReplyAndClose(reply) => {
+                    Some(self.send_reply(&reply).unwrap_or(SessionEndReason::PairingFinished))
+                }
                 Admission::Answer(code) => self.answer(code, None),
                 Admission::AnswerAndClose(code) => Some(SessionEndReason::RefusedLocally(code)),
+                Admission::Displaced(displacement) => Some(Self::reason_of_displacement(displacement)),
             },
             Err(ProtocolError::UnsupportedMessageType) => self.answer(ErrorCode::UnsupportedMessageType, None),
             Err(ProtocolError::MalformedMessage) => self.handle_malformed_message(body).await,
@@ -190,7 +222,7 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
                 .await;
         }
         match transfer_identifier {
-            Some(identifier) if self.guard.bound_transfer() == Some(&identifier) => {
+            Some(identifier) if self.guard.bound_transfer().as_ref() == Some(&identifier) => {
                 if let Some(reason) = self.answer(ErrorCode::MalformedMessage, Some(identifier.clone())) {
                     return Some(reason);
                 }
@@ -205,7 +237,11 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
             .code(code)
             .maybe_transfer_identifier(transfer_identifier)
             .build();
-        let record = RecordCodec::control_record(&ControlMessage::Error(error)).ok()?;
+        self.send_reply(&ControlMessage::Error(error))
+    }
+
+    fn send_reply(&mut self, reply: &ControlMessage) -> Option<SessionEndReason> {
+        let record = RecordCodec::control_record(reply).ok()?;
         match self.writer.try_send(WriterCommand::Send(record)) {
             Ok(()) => None,
             Err(TrySendError::Full(_)) => Some(SessionEndReason::Failed(TransportFailure::WriteStall)),

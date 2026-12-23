@@ -2,19 +2,42 @@ use tokio::io::AsyncWriteExt;
 use tokio::sync::{mpsc, watch};
 use tokio::time::{Instant, sleep_until};
 use wdt_crypto::TransportCipher;
-use wdt_protocol::Record;
+use wdt_protocol::{ErrorCode, Record};
 
-use crate::{AbortableSink, FrameWriter, RecordCodec, SessionActivity, SessionError, TransportFailure};
+use crate::{
+    AbortableSink, FrameWriter, RecordCodec, SessionActivity, SessionError, SessionStanding, TransportFailure,
+};
 
 pub(crate) enum WriterCommand {
     Send(Record),
     Finish,
 }
 
+#[derive(Clone)]
 pub(crate) enum PriorityClose {
     Abort,
     Finish,
     Refuse(Record),
+}
+
+impl PriorityClose {
+    fn rank(&self) -> u8 {
+        match self {
+            Self::Finish => 0,
+            Self::Abort => 1,
+            Self::Refuse(_) => 2,
+        }
+    }
+
+    pub(crate) fn request(self, signal: &watch::Sender<Option<Self>>) {
+        signal.send_if_modified(|current| {
+            let is_stronger = current.as_ref().is_none_or(|current| self.rank() > current.rank());
+            if is_stronger {
+                *current = Some(self);
+            }
+            is_stronger
+        });
+    }
 }
 
 #[derive(bon::Builder)]
@@ -22,9 +45,10 @@ pub(crate) struct SessionWriter<Sink> {
     sink: Sink,
     cipher: TransportCipher,
     commands: mpsc::Receiver<WriterCommand>,
-    priority_close: mpsc::Receiver<PriorityClose>,
+    priority_close: watch::Receiver<Option<PriorityClose>>,
     activity: watch::Receiver<SessionActivity>,
     failure: watch::Sender<Option<TransportFailure>>,
+    standing: SessionStanding,
 }
 
 impl<Sink: AbortableSink> SessionWriter<Sink> {
@@ -41,9 +65,17 @@ impl<Sink: AbortableSink> SessionWriter<Sink> {
             let ping_deadline = last_sent_at + self.activity.borrow().ping_interval();
             tokio::select! {
                 biased;
-                Some(close) = self.priority_close.recv() => return self.close_with(close).await,
+                Ok(()) = self.priority_close.changed() => {
+                    let close = self.priority_close.borrow_and_update().clone();
+                    if let Some(close) = close {
+                        return self.close_with(close).await;
+                    }
+                }
                 command = self.commands.recv() => match command {
                     Some(WriterCommand::Send(record)) => {
+                        if self.standing.is_lost() {
+                            return self.close_with(PriorityClose::Refuse(RecordCodec::error_record(ErrorCode::UntrustedPeer)?)).await;
+                        }
                         self.write(&record).await?;
                         last_sent_at = Instant::now();
                     }
@@ -81,5 +113,25 @@ impl<Sink: AbortableSink> SessionWriter<Sink> {
     async fn write(&mut self, record: &Record) -> Result<(), SessionError> {
         let frame = RecordCodec::seal(&mut self.cipher, record)?;
         FrameWriter::write_frame(&mut self.sink, &frame).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use tokio::sync::watch;
+    use wdt_protocol::Record;
+
+    use super::PriorityClose;
+
+    #[test]
+    fn a_refusal_replaces_a_pending_finish_and_a_later_finish_or_abort_never_replaces_the_refusal() {
+        let (signal, receiver) = watch::channel(None);
+
+        PriorityClose::Finish.request(&signal);
+        PriorityClose::Refuse(Record::Pong).request(&signal);
+        PriorityClose::Finish.request(&signal);
+        PriorityClose::Abort.request(&signal);
+
+        assert!(matches!(*receiver.borrow(), Some(PriorityClose::Refuse(_))));
     }
 }

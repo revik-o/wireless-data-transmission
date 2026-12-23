@@ -3,6 +3,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt, DuplexStream, ReadHalf, WriteHalf, duplex};
+use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep, sleep_until, timeout};
 use wdt_crypto::{HandshakePrologue, NoiseHandshake, NoiseRole, StaticKeyPair, TransportCipher};
 use wdt_protocol::Record;
@@ -10,7 +11,8 @@ use wdt_protocol::Record;
 use crate::test_support::{DEVICE_HELLO_JSON, FakeTrustView, key_pair, sample_device_hello};
 use crate::{
     ConnectionIntent, ConnectionLimits, EstablishedHandshake, ExpectedPeer, FrameReader, InitiatorHandshake,
-    LocalTrustView, Preamble, RecordCodec, ResponderHandshake, SessionError,
+    LocalTrustView, Preamble, RecordCodec, ResponderHandshake, SessionConnection, SessionContext, SessionError,
+    SessionRegistry,
 };
 
 pub const RESPONDER_ANSWER: [u8; 8] = *b"WDT2\x01\0\0\0";
@@ -138,11 +140,31 @@ impl ScriptedPeer {
     }
 
     pub async fn play_initiator(&mut self, script: &InitiatorScript<'_>) {
+        self.play_until_message_three().await;
+        self.play_from_message_three(script).await;
+    }
+
+    pub async fn play_until_message_three(&mut self) {
         self.end.write_bytes(&Preamble::initiator_bytes()).await;
         let message_one = self.handshake_frame(&[]);
         self.end.write_bytes(&message_one).await;
         self.end.read_preamble().await;
         self.read_handshake_message(96..=96).await;
+    }
+
+    pub async fn play_responder(&mut self) {
+        self.end.read_preamble().await;
+        self.end.write_bytes(&RESPONDER_ANSWER).await;
+        self.read_handshake_message(32..=32).await;
+        let message_two = self.handshake_frame(&[]);
+        self.end.write_bytes(&message_two).await;
+        self.read_handshake_message(65..=320).await;
+        self.finish_handshake();
+        let device_hello = self.device_hello_frame(DEVICE_HELLO_JSON);
+        self.end.write_bytes(&device_hello).await;
+    }
+
+    pub async fn play_from_message_three(&mut self, script: &InitiatorScript<'_>) {
         let mut message_three = self.handshake_message(script.intent_payload);
         if script.flips_message_three {
             let last = message_three.len() - 1;
@@ -168,22 +190,62 @@ pub struct ScriptedResponderRun {
     pub outcome: Result<EstablishedHandshake, SessionError>,
     pub device: DuplexEnd,
     pub script: ScriptedPeer,
-    pub first_record: Option<Record>,
 }
 
 pub struct Fixtures {
     pub trust_view: Arc<FakeTrustView>,
     pub connection_limits: Arc<ConnectionLimits>,
+    pub session_registry: Arc<SessionRegistry>,
 }
 
 impl Fixtures {
     pub fn everyone_visible() -> Self {
         let trust_view = FakeTrustView::arc();
         trust_view.set_visibility(wdt_protocol::PresenceVisibility::Everyone);
+        Self::with_view(trust_view)
+    }
+
+    pub fn with_view(trust_view: Arc<FakeTrustView>) -> Self {
         Self {
             trust_view,
             connection_limits: Arc::default(),
+            session_registry: Arc::default(),
         }
+    }
+
+    pub fn context(&self) -> SessionContext {
+        let trust_view: Arc<dyn LocalTrustView> = self.trust_view.clone();
+        SessionContext::builder()
+            .trust_view(trust_view)
+            .connection_limits(Arc::clone(&self.connection_limits))
+            .session_registry(Arc::clone(&self.session_registry))
+            .build()
+    }
+
+    pub fn start_connection(&self, established: EstablishedHandshake, device: DuplexEnd) -> SessionConnection {
+        let context = self.context();
+        let phase_tracker = Arc::new(context.new_phase_tracker());
+        SessionConnection::start(established, device.reader, device.writer, &context, phase_tracker)
+    }
+
+    pub fn spawn_responder(
+        &self,
+        mut device: DuplexEnd,
+    ) -> JoinHandle<(Result<EstablishedHandshake, SessionError>, DuplexEnd)> {
+        let trust_view: Arc<dyn LocalTrustView> = self.trust_view.clone();
+        let connection_limits = Arc::clone(&self.connection_limits);
+        tokio::spawn(async move {
+            let static_key_pair = key_pair(2);
+            let outcome = ResponderHandshake::builder()
+                .static_key_pair(&static_key_pair)
+                .local_device_hello(sample_device_hello())
+                .trust_view(trust_view)
+                .connection_limits(connection_limits)
+                .build()
+                .run(&mut device.reader, &mut device.writer)
+                .await;
+            (outcome, device)
+        })
     }
 
     pub async fn run_responder(&self, end: &mut DuplexEnd) -> Result<EstablishedHandshake, SessionError> {
@@ -257,12 +319,11 @@ impl Fixtures {
         let (mut device, peer) = ends;
         let mut peer = ScriptedPeer::new(peer, peer_keys, NoiseRole::Initiator);
         let (outcome, ()) = tokio::join!(self.run_responder(&mut device), peer.play_initiator(script));
-        let first_record = peer.read_buffered_record().await;
+        let _first_record = peer.read_buffered_record().await;
         ScriptedResponderRun {
             outcome,
             device,
             script: peer,
-            first_record,
         }
     }
 }

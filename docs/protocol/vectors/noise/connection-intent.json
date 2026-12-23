@@ -77,6 +77,116 @@
       "expected": "handshakeMessageLength",
       "json": "{\"connectionPurpose\":\"control\",\"padding\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
       "name": "a payload of 257 bytes, which makes message 3 321 bytes"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"control\"}",
+      "name": "control without pairingToken, as for SAS pairing"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+      "name": "control with the pairingToken of a QR code"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEA\"}",
+      "name": "control with a pairingToken ending in A"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEI\"}",
+      "name": "control with a pairingToken ending in I"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEM\"}",
+      "name": "control with a pairingToken ending in M"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEQ\"}",
+      "name": "control with a pairingToken ending in Q"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEU\"}",
+      "name": "control with a pairingToken ending in U"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEY\"}",
+      "name": "control with a pairingToken ending in Y"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPE4\"}",
+      "name": "control with a pairingToken ending in 4"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"presence\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+      "name": "presence with a pairingToken"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"transferData\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"streamIndex\":1,\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+      "name": "transferData with a pairingToken"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEH\"}",
+      "name": "a pairingToken with a padding bit set"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"jbswy3dpehpk3pxpjbswy3dpee\"}",
+      "name": "a lowercase pairingToken"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPE\"}",
+      "name": "a pairingToken of 25 characters"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEEA\"}",
+      "name": "a pairingToken of 27 characters"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"1BSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+      "name": "a pairingToken with 1"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"\"}",
+      "name": "an empty pairingToken"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":12345}",
+      "name": "a pairingToken that is a number"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":[\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"]}",
+      "name": "a pairingToken that is an array"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":null}",
+      "name": "a pairingToken that is null"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+      "name": "a repeated pairingToken"
+    },
+    {
+      "expected": "handshakePayloadInvalid",
+      "json": "{\"connectionPurpose\":\"control\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\",\"pairing\\u0054oken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+      "name": "a pairingToken repeated under an escaped name"
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",

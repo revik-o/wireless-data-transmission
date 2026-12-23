@@ -58,6 +58,8 @@ impl ResponderHandshake<'_> {
         Source: AsyncRead + Unpin,
         Sink: AsyncWrite + Unpin,
     {
+        let revocations = self.trust_view.subscribe_revocations();
+        let identity_generation = self.trust_view.identity_generation();
         let mut channel = HandshakeChannel::starting_now(reader, writer);
         let initiator_preamble = channel.read_preamble().await?;
         let answer = Preamble::answer(initiator_preamble, !self.is_serving).map_err(SessionError::Handshake)?;
@@ -83,17 +85,25 @@ impl ResponderHandshake<'_> {
         let sas_code = session.sas_code()?;
         let (mut send_cipher, mut receive_cipher) = session.into_ciphers();
 
+        if self.trust_view.identity_generation() != identity_generation {
+            return Self::refuse(&mut channel, &mut send_cipher, ErrorCode::UntrustedPeer).await;
+        }
+        let admitted_standing = self.trust_view.standing_of(&remote_fingerprint);
         let scope = match ResponderTrustCheck::evaluate(&*self.trust_view, &remote_fingerprint, &connection_intent) {
             Ok(scope) => scope,
             Err(code) => return Self::refuse(&mut channel, &mut send_cipher, code).await,
         };
-        let unknown_session_permit = if scope.is_unknown_device() {
-            match self.connection_limits.acquire_unknown_session(remote_fingerprint) {
-                Ok(permit) => Some(permit),
-                Err(_) => return Self::refuse(&mut channel, &mut send_cipher, ErrorCode::LimitExceeded).await,
-            }
-        } else {
-            None
+        let admitted_pairing_token = connection_intent
+            .pairing_token
+            .clone()
+            .filter(|token| scope.is_unknown_device() && self.trust_view.is_pairing_token_valid(token));
+        let admission_permit = match (&admitted_pairing_token, scope.is_unknown_device()) {
+            (_, false) => None,
+            (Some(token), true) => Some(self.connection_limits.acquire_token_session(token.clone())),
+            (None, true) => Some(self.connection_limits.acquire_unknown_session(remote_fingerprint)),
+        };
+        let Ok(admission_permit) = admission_permit.transpose() else {
+            return Self::refuse(&mut channel, &mut send_cipher, ErrorCode::LimitExceeded).await;
         };
 
         channel
@@ -104,6 +114,7 @@ impl ResponderHandshake<'_> {
             .await?;
         Ok(EstablishedHandshake::builder()
             .role(NoiseRole::Responder)
+            .local_fingerprint(self.static_key_pair.fingerprint())
             .remote_fingerprint(remote_fingerprint)
             .remote_device_hello(remote_device_hello)
             .connection_intent(connection_intent)
@@ -111,8 +122,11 @@ impl ResponderHandshake<'_> {
             .send_cipher(send_cipher)
             .receive_cipher(receive_cipher)
             .scope(scope)
-            .admitted_standing(self.trust_view.standing_of(&remote_fingerprint))
-            .maybe_unknown_session_permit(unknown_session_permit)
+            .admitted_standing(admitted_standing)
+            .maybe_admission_permit(admission_permit)
+            .maybe_admitted_pairing_token(admitted_pairing_token)
+            .identity_generation(identity_generation)
+            .revocations(revocations)
             .build())
     }
 
