@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E WP-1.2i, docs none
+- In progress by lane: A none, B WP-1.3f, E none (WP-1.2i reviewed, uncommitted), docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -121,11 +121,12 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2e | Scenarios for pairing, trust and session purposes, phone alerts; item 12 growth sequences (row 51); AC2 cases moved from 1.2c (items 12, 16, 21 to 26); FU-76 digest journal states; 7.3 step 8 and item 24 driver answers; continuation and `schedule` content checks | test | 1.2c, FU-77 | done | see log | code review 3 rounds, security 2 rounds (opus); also encode the FU-77 rows (stall-out, pause rate cap, discovery identity cases); security review covers the FU-77 text |
 | 1.2f | Vectors for the FU-78 behaviours (answer close, clipboard request cancel, presenceStatus rules, pairing on reset) | test | 1.2e | done | see log | code review approve |
 | 1.3 | Rust protocol, crypto, session | rust | 1.2 | split | | into 1.3a protocol, 1.3b crypto, 1.3c session, 1.3d fuzz and eventstream |
-| 1.2i | Vectors for PROTOCOL revision WP-1.3c: `pairingToken` in connectionIntent, token slot, limitExceeded, identity generation, hidden listener (FU-83 part 1) | test | 1.3c | in-progress | | lane E |
+| 1.2i | Vectors for PROTOCOL revision WP-1.3c: `pairingToken` in connectionIntent, token slot, limitExceeded, identity generation, hidden listener (FU-83 part 1) | test | 1.3c | reviewed | | approved, uncommitted; commits with WP-1.3f (Rust count test) |
 | 1.3a | `wdt-protocol`: records, control messages, strict JSON, limits, error codes | rust | 1.2f | done | see log | code review 2 rounds, security 2 rounds (opus) |
 | 1.3b | `wdt-crypto`: Noise XX with own resolver and key checks, SAS, HKDF, nonce rule, zeroize | rust | 1.3a | done | see log | code review 2 rounds, security approve (opus) |
 | 1.3c | `wdt-session`: handshake driver, trust checks, listener, limits, keepalive; FU-81 | rust | 1.3b | done | see log | code 2 rounds, security 2 rounds (opus) |
 | 1.3e | CI fix: Windows clippy `unnecessary_wraps` in wdt-session (run 51202487396); FU-82 flaky startup_marks test | rust | 1.3c | done | see log | code approve (opus); also node_startup ready-mark race |
+| 1.3f | `wdt-session` admission completion: pairingToken, scanner export, token slot, identity generation, registry and 8-session limit, direction check, per-interface listener, tracker and trace events (FU-83) | rust | 1.2i, 1.3e | in-progress | | lane B |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | todo | | |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
@@ -191,6 +192,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-23: WP-1.2i approved, held uncommitted (Rust connection-intent count test fails until WP-1.3f). PROTOCOL WP-1.3c entry extended (token only with control, defaults, test-only loopback), uncommitted.
 - 2026-12-23: WP-1.3e CI green (Windows fixed). WP-1.2i delegated (lane E).
 - 2026-12-23: WP-1.3e committed: Windows clippy fix (PlatformHardening trait), FU-82 flake (tracing interest cache) fixed, node_startup NodeReady order race fixed.
 - 2026-12-23: Sonnet weekly limit until 2026-12-28 02:00 (Helsinki); engineers run on opus until then. WP-1.3c CI: Desktop Windows red (clippy), fix in WP-1.3e.
