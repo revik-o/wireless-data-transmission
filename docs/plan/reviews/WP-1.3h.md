@@ -23,3 +23,14 @@ Non-blocking (R1 and R2 are added before the commit):
 For wdt-architect:
 - A1 fact: `read_device_hello` uses `decode`; `receive` would show the malformed `error` directly.
 - A2 (older than this WP, by reading) section 5: a waiting stream still answers Ping and the wait has no timeout, but `session_connection.rs` has a 64-item inbound queue. Once full, the reader blocks in `deliver`, answers no Ping and ends the session with `WriteStall` after 60 s. One stream may have 32 MiB outstanding, so a sender can fill it. Decide what holds.
+
+## Tests added after round 1 (2026-12-23)
+- R1 and R2 have tests; each planted defect fails its test. No production change. 587 workspace tests, clippy, fmt, style gate pass.
+
+## wdt-security-reviewer (opus): APPROVE (WP-1.3h and the N fixes of WP-1.4a, 30f011e)
+A7 fixed, no reply loop, a malformed message fails only the bound transfer, D-81 gives a peer no new way to harm another peer, N1, N2, N4, N5 and N6 fixed (Kotlin by reading).
+- S1 (inferred) an `error` is delivered with whatever identifier it names. WP-1.6 and WP-1.7 must look transfers up by (session fingerprint, identifier), with a test where peer B names peer A's transfer.
+- S2 if `accept_waiting_record` refuses, the checker forgets the record and would accept the next one, in both languages. The caller must end the session on every refusal.
+- S3 PairingToken's `text` is public in Kotlin; later code compares tokens, never `.text`. D-06 rule 7 and ARCHITECTURE.md:35 still place the comparison in `core/crypto`; it lives in `core/protocol`. Architect updates the text.
+- A2 rated LOW, not a blocker for the push, to be settled before WP-1.6 and WP-1.7. Probe: 64 undrained records, Ping answered; 65, not answered and `WriteStall`. Only a trusted device with an accepted transfer can cause it on a waiting data stream; no data is lost. An honest sender can hit it when the manifest lags. Kotlin's planned queue of 16 would fill after about 1 MiB.
+- S4 (probe, older than this WP, LOW) while `deliver` in session_reader.rs blocks, only a trust revocation is noticed: an unknown device held an undrained session for 61 s instead of the 10 s binding deadline. `deliver` must also watch the binding and pairing deadlines, displacement and writer failure.

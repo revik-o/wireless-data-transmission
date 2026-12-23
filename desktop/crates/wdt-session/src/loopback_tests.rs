@@ -9,7 +9,7 @@ use tokio::net::TcpStream;
 use tokio::sync::{mpsc, watch};
 use tokio::time::{advance, timeout};
 use tokio_stream::wrappers::ReceiverStream;
-use wdt_protocol::{ControlMessage, DataSegment, ErrorCode, PresenceVisibility, Record};
+use wdt_protocol::{ControlMessage, DataSegment, ErrorCode, PresenceVisibility, Record, UuidIdentifier};
 
 use crate::conformance_tests::scripted_peer::{DuplexEnd, Fixtures, InitiatorScript, ScriptedPeer};
 use crate::session_writer::PriorityClose;
@@ -270,6 +270,116 @@ async fn a_malformed_message_of_the_bound_transfer_fails_that_transfer_and_other
             (ErrorCode::MalformedMessage, false)
         ]
     );
+}
+
+fn lexically_bad_and_broken_errors() -> Vec<(String, Option<&'static str>)> {
+    let identified = format!(r#""transferIdentifier":"{TRANSFER}""#);
+    let error = |members: String| format!(r#"{{"type":"error","code":"cancelled",{members}}}"#);
+    vec![
+        (error(format!(r#"{identified},"detail":"\ud800""#)), Some(TRANSFER)),
+        (error(format!(r#"{identified},"unrelated":1e999"#)), Some(TRANSFER)),
+        (
+            error(format!(r#"{identified},"unrelated":{{"a":null}}"#)),
+            Some(TRANSFER),
+        ),
+        (error(format!(r#"{identified},"det\ud800ail":"x""#)), Some(TRANSFER)),
+        (error(format!(r#"{identified},"code":"cancelled""#)), Some(TRANSFER)),
+        (error(format!("{identified},{identified}")), None),
+        (error(r#""transferIdentifier":"not-an-identifier""#.to_owned()), None),
+        (error(r#""transferIdentifier":5"#.to_owned()), None),
+        (error(r#""transferIdentifier":"\ud800""#.to_owned()), None),
+        (
+            format!(r#"{{"\u0074ype":"\u0065rror","code":"noSuchCode",{identified}}}"#),
+            Some(TRANSFER),
+        ),
+    ]
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_bad_error_is_delivered_as_internal_error_and_never_answered() {
+    let cancel = format!(r#"{{"type":"transferCancel","transferIdentifier":"{TRANSFER}","reason":"userRequested"}}"#);
+    for is_bound_to_the_transfer in [false, true] {
+        for (text, identifier) in lexically_bad_and_broken_errors() {
+            let (_connection, mut inbound, mut script) =
+                responder_against_script(trusted_view(), &ConnectionIntent::control()).await;
+            if is_bound_to_the_transfer {
+                send_from_script(&mut script, &control_record(&cancel)).await;
+                next_inbound(&mut inbound).await;
+            }
+
+            send_from_script(&mut script, &control_record(&text)).await;
+            send_from_script(&mut script, &Record::Ping).await;
+
+            assert_eq!(script.read_record().await, Record::Pong, "{text}");
+            let SessionInbound::Message(ControlMessage::Error(error)) = next_inbound(&mut inbound).await else {
+                panic!("not an error: {text}");
+            };
+            assert_eq!(error.code, ErrorCode::InternalError, "{text}");
+            assert_eq!(
+                error.transfer_identifier.as_ref().map(UuidIdentifier::as_text),
+                identifier,
+                "{text}"
+            );
+        }
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_message_that_only_another_parser_would_reject_still_fails_the_bound_transfer() {
+    for fault in [r#""extra":1e999"#, r#""extra":"\ud800""#, r#""ex\ud800tra":1"#] {
+        let (_connection, mut inbound, mut script) =
+            responder_against_script(trusted_view(), &ConnectionIntent::control()).await;
+        let cancel =
+            format!(r#"{{"type":"transferCancel","transferIdentifier":"{TRANSFER}","reason":"userRequested"}}"#);
+        send_from_script(&mut script, &control_record(&cancel)).await;
+        next_inbound(&mut inbound).await;
+
+        let malformed = format!(r#"{{"type":"transferContinue","transferIdentifier":"{TRANSFER}",{fault}}}"#);
+        send_from_script(&mut script, &control_record(&malformed)).await;
+
+        assert_eq!(
+            next_inbound(&mut inbound).await,
+            SessionInbound::MalformedTransferMessage(UuidIdentifier::new(TRANSFER.to_owned()).unwrap()),
+            "{fault}"
+        );
+        let Record::ControlMessage { body } = script.read_record().await else {
+            panic!("not control")
+        };
+        let ControlMessage::Error(error) = ControlMessage::decode(&body).unwrap() else {
+            panic!("not error")
+        };
+        assert_eq!(error.code, ErrorCode::MalformedMessage, "{fault}");
+        assert!(error.transfer_identifier.is_some(), "{fault}");
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_malformed_message_that_names_another_transfer_than_the_bound_one_fails_no_transfer() {
+    const OTHER_TRANSFER: &str = "7f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b";
+    let (_connection, mut inbound, mut script) =
+        responder_against_script(trusted_view(), &ConnectionIntent::control()).await;
+    let cancel = format!(r#"{{"type":"transferCancel","transferIdentifier":"{TRANSFER}","reason":"userRequested"}}"#);
+    send_from_script(&mut script, &control_record(&cancel)).await;
+    next_inbound(&mut inbound).await;
+
+    let malformed = format!(r#"{{"type":"transferContinue","transferIdentifier":"{OTHER_TRANSFER}","extra":null}}"#);
+    send_from_script(&mut script, &control_record(&malformed)).await;
+    send_from_script(&mut script, &control_record(&cancel)).await;
+    send_from_script(&mut script, &Record::Ping).await;
+
+    let Record::ControlMessage { body } = script.read_record().await else {
+        panic!("not control")
+    };
+    let ControlMessage::Error(error) = ControlMessage::decode(&body).unwrap() else {
+        panic!("not error")
+    };
+    assert_eq!(error.code, ErrorCode::MalformedMessage);
+    assert_eq!(error.transfer_identifier, None);
+    assert_eq!(script.read_record().await, Record::Pong);
+    assert!(matches!(
+        next_inbound(&mut inbound).await,
+        SessionInbound::Message(ControlMessage::TransferCancel(_))
+    ));
 }
 
 #[tokio::test(start_paused = true)]

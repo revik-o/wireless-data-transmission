@@ -7,7 +7,8 @@ use tokio::sync::watch;
 use tokio::time::{Instant, sleep_until, timeout};
 use wdt_crypto::{DeviceFingerprint, TransportCipher};
 use wdt_protocol::{
-    ControlMessage, ErrorCode, ProtocolError, ProtocolLimits, ProtocolTimeouts, Record, SessionKind, UuidIdentifier,
+    ControlMessage, ErrorCode, MalformedControlMessage, ProtocolLimits, ProtocolTimeouts, ReceivedControlMessage,
+    Record, SessionKind, UuidIdentifier,
 };
 
 use crate::session_writer::PriorityClose;
@@ -193,40 +194,39 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
     }
 
     async fn handle_control_message(&mut self, body: &[u8]) -> Option<SessionEndReason> {
-        match ControlMessage::decode(body) {
-            Ok(message) => match self.guard.admit(&message) {
-                Admission::Deliver => self.deliver(SessionInbound::Message(message)).await,
-                Admission::DeliverAndClose => Some(
-                    self.deliver(SessionInbound::Message(message))
-                        .await
-                        .unwrap_or(SessionEndReason::PairingFinished),
-                ),
-                Admission::ReplyAndClose(reply) => {
-                    Some(self.send_reply(&reply).unwrap_or(SessionEndReason::PairingFinished))
-                }
-                Admission::Answer(code) => self.answer(code, None),
-                Admission::AnswerAndClose(code) => Some(SessionEndReason::RefusedLocally(code)),
-                Admission::Displaced(displacement) => Some(Self::reason_of_displacement(displacement)),
-            },
-            Err(ProtocolError::UnsupportedMessageType) => self.answer(ErrorCode::UnsupportedMessageType, None),
-            Err(ProtocolError::MalformedMessage) => self.handle_malformed_message(body).await,
+        match ControlMessage::receive(body) {
+            Ok(ReceivedControlMessage::Valid(message)) => self.admit(message).await,
+            Ok(ReceivedControlMessage::Malformed(malformed)) => self.handle_malformed_message(malformed).await,
+            Ok(ReceivedControlMessage::UnsupportedType) => self.answer(ErrorCode::UnsupportedMessageType, None),
             Err(_) => Some(SessionEndReason::Failed(TransportFailure::ProtocolViolation)),
         }
     }
 
-    async fn handle_malformed_message(&mut self, body: &[u8]) -> Option<SessionEndReason> {
-        let readable: Option<serde_json::Value> = serde_json::from_slice(body).ok();
-        let member = |name: &str| readable.as_ref().and_then(|value| value.get(name)?.as_str());
-        let transfer_identifier =
-            member("transferIdentifier").and_then(|text| UuidIdentifier::new(text.to_owned()).ok());
-        if member("type") == Some("error") {
+    async fn admit(&mut self, message: ControlMessage) -> Option<SessionEndReason> {
+        match self.guard.admit(&message) {
+            Admission::Deliver => self.deliver(SessionInbound::Message(message)).await,
+            Admission::DeliverAndClose => Some(
+                self.deliver(SessionInbound::Message(message))
+                    .await
+                    .unwrap_or(SessionEndReason::PairingFinished),
+            ),
+            Admission::ReplyAndClose(reply) => {
+                Some(self.send_reply(&reply).unwrap_or(SessionEndReason::PairingFinished))
+            }
+            Admission::Answer(code) => self.answer(code, None),
+            Admission::AnswerAndClose(code) => Some(SessionEndReason::RefusedLocally(code)),
+            Admission::Displaced(displacement) => Some(Self::reason_of_displacement(displacement)),
+        }
+    }
+
+    async fn handle_malformed_message(&mut self, malformed: MalformedControlMessage) -> Option<SessionEndReason> {
+        let transfer_identifier = malformed.transfer_identifier;
+        if malformed.is_error_message {
             let internal_error = wdt_protocol::Error::builder()
                 .code(ErrorCode::InternalError)
                 .maybe_transfer_identifier(transfer_identifier)
                 .build();
-            return self
-                .deliver(SessionInbound::Message(ControlMessage::Error(internal_error)))
-                .await;
+            return self.admit(ControlMessage::Error(internal_error)).await;
         }
         match transfer_identifier {
             Some(identifier) if self.guard.bound_transfer().as_ref() == Some(&identifier) => {

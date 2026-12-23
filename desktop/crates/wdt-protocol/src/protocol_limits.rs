@@ -32,6 +32,8 @@ impl ProtocolLimits {
     pub const MAXIMUM_CHUNK_RANGES_PER_ACKNOWLEDGEMENT: usize = 32;
     pub const MAXIMUM_ENTRY_RESTARTS: u64 = 3;
     pub const MAXIMUM_PARALLEL_STREAMS: u64 = 4;
+    pub const CONTROL_STREAM_INDEX: u64 = 0;
+    pub const MAXIMUM_TRANSFER_STREAM_INDEX: u64 = Self::MAXIMUM_PARALLEL_STREAMS - 1;
     pub const MAXIMUM_CALL_COMMANDS: usize = 3;
     pub const MAXIMUM_PATH_BYTES: usize = 4_096;
     pub const MAXIMUM_PATH_COMPONENT_BYTES: usize = 255;

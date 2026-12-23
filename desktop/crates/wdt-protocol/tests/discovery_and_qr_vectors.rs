@@ -3,10 +3,15 @@
 mod vector_loader;
 
 #[cfg(test)]
+#[path = "support/vector_mismatches.rs"]
+mod vector_mismatches;
+
+#[cfg(test)]
 mod discovery_and_qr_vectors {
     use std::net::Ipv4Addr;
 
     use crate::vector_loader::{hex_to_bytes, read_cases, text_of};
+    use crate::vector_mismatches::VectorMismatches;
     use serde_json::{Value, json};
     use wdt_protocol::{
         DiscoveryDatagram, DiscoveryPayload, LocalAddressPolicy, LocalSubnet, ProtocolError, QrPairingCode,
@@ -29,75 +34,94 @@ mod discovery_and_qr_vectors {
             .collect()
     }
 
+    fn subject_of(file: &str, case: &Value) -> String {
+        format!("{file}: {}", text_of(case, "name"))
+    }
+
     #[test]
     fn every_discovery_payload_vector_passes() {
+        let mut mismatches = VectorMismatches::default();
         for case in read_cases("discovery/payloads.json") {
-            let name = text_of(&case, "name");
+            let subject = subject_of("discovery/payloads.json", &case);
             let outcome = DiscoveryPayload::decode(text_of(&case, "json").as_bytes());
-            match text_of(&case, "expected") {
-                "valid" => {
-                    let payload = outcome.unwrap_or_else(|error| panic!("{name}: {error}"));
+            match (text_of(&case, "expected"), outcome) {
+                ("valid", Ok(payload)) => {
                     if let Some(decoded) = case.get("decoded") {
-                        assert_eq!(&serde_json::to_value(&payload).unwrap(), decoded, "{name}");
+                        mismatches.compare(&subject, decoded, &serde_json::to_value(&payload).unwrap());
                     }
                 }
-                _ => assert_eq!(outcome.err(), Some(ProtocolError::DatagramDropped), "{name}"),
+                ("valid", Err(error)) => mismatches.compare(&subject, &"valid", &error.to_string().as_str()),
+                (_, outcome) => mismatches.compare(&subject, &Some(ProtocolError::DatagramDropped), &outcome.err()),
             }
         }
+        mismatches.assert_none();
     }
 
     #[test]
     fn every_discovery_datagram_vector_passes() {
+        let mut mismatches = VectorMismatches::default();
         for case in read_cases("discovery/datagrams.json") {
-            let name = text_of(&case, "name");
+            let subject = subject_of("discovery/datagrams.json", &case);
             let outcome = DiscoveryDatagram::decode(&hex_to_bytes(text_of(&case, "datagramHex")));
-            match text_of(&case, "expected") {
-                "valid" => assert!(outcome.is_ok(), "{name}: {outcome:?}"),
-                _ => assert_eq!(outcome.err(), Some(ProtocolError::DatagramDropped), "{name}"),
-            }
+            let expected = match text_of(&case, "expected") {
+                "valid" => None,
+                _ => Some(ProtocolError::DatagramDropped),
+            };
+            mismatches.compare(&subject, &expected, &outcome.err());
         }
+        mismatches.assert_none();
     }
 
     #[test]
     fn every_qr_code_vector_passes() {
+        let mut mismatches = VectorMismatches::default();
         for case in read_cases("qr/codes.json") {
-            let name = text_of(&case, "name");
+            let subject = subject_of("qr/codes.json", &case);
             let outcome = QrPairingCode::parse(text_of(&case, "uri"), &subnets_of(&case));
-            match (text_of(&case, "expected"), outcome) {
-                ("valid", Ok(code)) => {
-                    let decoded = json!({
-                        "host": code.host.to_string(),
-                        "port": code.port.get(),
-                        "fingerprint": code.fingerprint.as_text(),
-                        "token": code.token.as_text(),
-                        "name": code.name.as_text(),
-                    });
-                    assert_eq!(decoded, case["decoded"], "{name}");
-                }
-                ("invalidCode", Err(error)) => assert_eq!(error, ProtocolError::InvalidQrCode, "{name}"),
-                ("newerVersion", Err(error)) => assert_eq!(error, ProtocolError::NewerVersionQrCode, "{name}"),
-                ("addressNotLocal", Err(error)) => assert_eq!(error, ProtocolError::AddressNotLocal, "{name}"),
-                (expected, outcome) => panic!("{name}: expected {expected}, got {outcome:?}"),
+            let actual = match &outcome {
+                Ok(_) => "valid".to_owned(),
+                Err(ProtocolError::InvalidQrCode) => "invalidCode".to_owned(),
+                Err(ProtocolError::NewerVersionQrCode) => "newerVersion".to_owned(),
+                Err(ProtocolError::AddressNotLocal) => "addressNotLocal".to_owned(),
+                Err(error) => error.to_string(),
+            };
+            mismatches.compare(&subject, &text_of(&case, "expected").to_owned(), &actual);
+            if let Ok(code) = outcome {
+                let decoded = json!({
+                    "host": code.host.to_string(),
+                    "port": code.port.get(),
+                    "fingerprint": code.fingerprint.as_text(),
+                    "token": code.token.as_text(),
+                    "name": code.name.as_text(),
+                });
+                mismatches.compare(&format!("{subject}: decoded"), &case["decoded"], &decoded);
             }
         }
+        mismatches.assert_none();
     }
 
     #[test]
     fn every_address_vector_passes_as_a_manual_address_and_as_a_qr_host() {
+        let mut mismatches = VectorMismatches::default();
         for case in read_cases("qr/addresses.json") {
-            let name = text_of(&case, "name");
+            let subject = subject_of("qr/addresses.json", &case);
             let address_text = text_of(&case, "address");
             let address: Ipv4Addr = address_text.parse().unwrap();
             let as_manual_address = LocalAddressPolicy::check(address, &subnets_of(&case));
             let as_qr_host =
                 QrPairingCode::parse(&VALID_CODE_TEMPLATE.replace("HOST", address_text), &subnets_of(&case));
-            if text_of(&case, "expected") == "valid" {
-                assert!(as_manual_address.is_ok() && as_qr_host.is_ok(), "{name}");
-            } else {
-                assert_eq!(as_manual_address, Err(ProtocolError::AddressNotLocal), "{name}");
-                assert_eq!(as_qr_host.err(), Some(ProtocolError::AddressNotLocal), "{name}");
-            }
+            let expected = match text_of(&case, "expected") {
+                "valid" => None,
+                _ => Some(ProtocolError::AddressNotLocal),
+            };
+            mismatches.compare(
+                &format!("{subject}: as a manual address"),
+                &expected,
+                &as_manual_address.err(),
+            );
+            mismatches.compare(&format!("{subject}: as a QR host"), &expected, &as_qr_host.err());
         }
+        mismatches.assert_none();
     }
 
     #[test]

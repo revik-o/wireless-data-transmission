@@ -10,6 +10,7 @@ pub type ChunkCount = BoundedInteger<1, { ProtocolLimits::MAXIMUM_ENCODED_CHUNK_
 pub type RestartCount = BoundedInteger<0, { ProtocolLimits::MAXIMUM_ENTRY_RESTARTS }>;
 pub type PositiveRestartCount = BoundedInteger<1, { ProtocolLimits::MAXIMUM_ENTRY_RESTARTS }>;
 pub type ParallelStreamCount = BoundedInteger<1, { ProtocolLimits::MAXIMUM_PARALLEL_STREAMS }>;
+pub type TransferStreamIndex = BoundedInteger<0, { ProtocolLimits::MAXIMUM_TRANSFER_STREAM_INDEX }>;
 pub type ProtocolVersionNumber = BoundedInteger<1, { ProtocolLimits::MAXIMUM_PROTOCOL_VERSION }>;
 pub type TcpPort = BoundedInteger<1, { ProtocolLimits::MAXIMUM_TCP_PORT }>;
 pub type AnnouncementSequence = BoundedInteger<0, { ProtocolLimits::MAXIMUM_ENCODED_CHUNK_INDEX }>;

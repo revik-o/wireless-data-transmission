@@ -67,7 +67,7 @@ impl Record {
         }
     }
 
-    fn check_limits(&self) -> Result<(), ProtocolError> {
+    pub(crate) fn check_limits(&self) -> Result<(), ProtocolError> {
         match self {
             Self::ControlMessage { body } => {
                 let allowed = ProtocolLimits::MINIMUM_CONTROL_JSON_BYTES..=ProtocolLimits::MAXIMUM_CONTROL_JSON_BYTES;

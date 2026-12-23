@@ -3,12 +3,17 @@
 mod vector_loader;
 
 #[cfg(test)]
+#[path = "support/vector_mismatches.rs"]
+mod vector_mismatches;
+
+#[cfg(test)]
 mod record_vectors {
     use crate::vector_loader::{hex_to_bytes, read_cases, text_of};
+    use crate::vector_mismatches::VectorMismatches;
     use serde_json::{Map, Value, json};
     use wdt_protocol::{
         EntryKind, ManifestEntryView, ManifestView, ProtocolError, Record, RecordDisposition, SessionKind,
-        StreamOrderChecker,
+        StreamOrderChecker, TransferStreamIndex,
     };
 
     fn hex_of(bytes: &[u8]) -> String {
@@ -106,89 +111,113 @@ mod record_vectors {
         Ok((record, disposition))
     }
 
+    fn check_record_case(case: &Value, mismatches: &mut VectorMismatches) {
+        let subject = format!("records/records.json: {}", text_of(case, "name"));
+        let bytes = record_bytes_of(case);
+        let outcome = judge(case, &bytes);
+        let actual = match &outcome {
+            Ok((_, RecordDisposition::Accepted)) => "valid".to_owned(),
+            Ok((_, RecordDisposition::WaitsForEntry)) => "waitsForEntry".to_owned(),
+            Err(ProtocolError::ProtocolViolation) => "protocolViolation".to_owned(),
+            other => format!("{other:?}"),
+        };
+        mismatches.compare(&subject, &text_of(case, "expected").to_owned(), &actual);
+        let (Ok((record, _)), "valid") = (outcome, text_of(case, "expected")) else {
+            return;
+        };
+        mismatches.compare(&format!("{subject}: encode"), &Ok(bytes), &record.encode());
+        let described = describe(&record);
+        for (member, expected) in case["decoded"].as_object().into_iter().flatten() {
+            mismatches.compare(&format!("{subject}: {member}"), &Some(expected), &described.get(member));
+        }
+    }
+
     #[test]
     fn every_record_vector_passes() {
-        for case in read_cases("records/records.json") {
-            let name = text_of(&case, "name");
-            let bytes = record_bytes_of(&case);
-            let outcome = judge(&case, &bytes);
-            match text_of(&case, "expected") {
-                "valid" => {
-                    let (record, disposition) = outcome.unwrap_or_else(|error| panic!("{name}: {error}"));
-                    assert_eq!(disposition, RecordDisposition::Accepted, "{name}");
-                    assert_eq!(record.encode().unwrap(), bytes, "{name}: encode");
-                    let described = describe(&record);
-                    for (member, expected) in case["decoded"].as_object().into_iter().flatten() {
-                        assert_eq!(&described[member], expected, "{name}: {member}");
-                    }
-                }
-                "waitsForEntry" => assert_eq!(
-                    outcome.map(|(_, disposition)| disposition),
-                    Ok(RecordDisposition::WaitsForEntry),
-                    "{name}"
-                ),
-                _ => assert_eq!(outcome.err(), Some(ProtocolError::ProtocolViolation), "{name}"),
-            }
+        let mut mismatches = VectorMismatches::default();
+        let cases = read_cases("records/records.json");
+        for case in &cases {
+            check_record_case(case, &mut mismatches);
         }
+        mismatches.assert_none();
+        assert_eq!(cases.len(), 81);
     }
 
     #[test]
     fn every_transport_frame_length_vector_passes() {
-        for case in read_cases("records/frames.json") {
+        let mut mismatches = VectorMismatches::default();
+        let cases = read_cases("records/frames.json");
+        for case in &cases {
             let length = usize::try_from(case["frameLength"].as_u64().unwrap()).unwrap();
-            let is_valid = Record::check_transport_frame_length(length).is_ok();
-            assert_eq!(
-                is_valid,
-                text_of(&case, "expected") == "valid",
-                "{}",
-                text_of(&case, "name")
-            );
+            let actual = match Record::check_transport_frame_length(length) {
+                Ok(()) => "valid",
+                Err(_) => "protocolViolation",
+            };
+            let subject = format!("records/frames.json: {}", text_of(case, "name"));
+            mismatches.compare(&subject, &text_of(case, "expected"), &actual);
         }
+        mismatches.assert_none();
+        assert_eq!(cases.len(), 7);
+    }
+
+    fn stream_index_of(case: &Value) -> TransferStreamIndex {
+        let stream_index = case.get("streamIndex").map_or(1, |index| index.as_u64().unwrap());
+        TransferStreamIndex::new(stream_index).unwrap()
+    }
+
+    fn run_stream(case: &Value) -> (Vec<String>, String) {
+        let manifest = manifest_of(case).unwrap();
+        let mut checker = StreamOrderChecker::builder()
+            .session_kind(SessionKind::TransferStream)
+            .stream_index(stream_index_of(case))
+            .build();
+        let mut chunk_results = Vec::new();
+        for (position, record_hex) in case["recordsHex"].as_array().unwrap().iter().enumerate() {
+            let step = Record::decode(&hex_to_bytes(record_hex.as_str().unwrap()))
+                .and_then(|record| checker.accept(&record, &manifest));
+            match step {
+                Ok(RecordDisposition::ChunkVerified) => chunk_results.push("verified".to_owned()),
+                Ok(RecordDisposition::ChunkDigestMismatch) => chunk_results.push("digestMismatch".to_owned()),
+                Ok(RecordDisposition::Accepted) => {}
+                Ok(RecordDisposition::WaitsForEntry) => {
+                    return (chunk_results, format!("waitsForEntry at record {position}"));
+                }
+                Err(ProtocolError::ProtocolViolation) => {
+                    return (chunk_results, format!("protocolViolation at record {position}"));
+                }
+                Err(error) => return (chunk_results, format!("{error} at record {position}")),
+            }
+        }
+        (chunk_results, "valid".to_owned())
+    }
+
+    fn expected_stream_outcome(case: &Value) -> String {
+        let expected = text_of(case, "expected");
+        let position_member = match expected {
+            "valid" => return expected.to_owned(),
+            "waitsForEntry" => "waitsAtRecordIndex",
+            _ => "violationAtRecordIndex",
+        };
+        format!("{expected} at record {}", case[position_member].as_u64().unwrap())
     }
 
     #[test]
     fn every_stream_order_vector_passes() {
-        for case in read_cases("records/stream-order.json") {
-            let name = text_of(&case, "name");
-            let mut checker = StreamOrderChecker::new(SessionKind::TransferStream, manifest_of(&case).unwrap());
-            let mut chunk_results = Vec::new();
-            let mut stopped_at = None;
-            for (position, record_hex) in case["recordsHex"].as_array().unwrap().iter().enumerate() {
-                let step = Record::decode(&hex_to_bytes(record_hex.as_str().unwrap()))
-                    .and_then(|record| checker.accept(&record));
-                match step {
-                    Ok(RecordDisposition::ChunkVerified) => chunk_results.push("verified"),
-                    Ok(RecordDisposition::ChunkDigestMismatch) => chunk_results.push("digestMismatch"),
-                    Ok(RecordDisposition::Accepted) => {}
-                    Ok(RecordDisposition::WaitsForEntry) => {
-                        stopped_at = Some(("waitsForEntry", position));
-                        break;
-                    }
-                    Err(error) => {
-                        assert_eq!(error, ProtocolError::ProtocolViolation, "{name}");
-                        stopped_at = Some(("protocolViolation", position));
-                        break;
-                    }
-                }
-            }
-            let expected_results: Vec<&str> = case["expectedChunkResults"]
+        let mut mismatches = VectorMismatches::default();
+        let cases = read_cases("records/stream-order.json");
+        for case in &cases {
+            let subject = format!("records/stream-order.json: {}", text_of(case, "name"));
+            let (chunk_results, outcome) = run_stream(case);
+            let expected_results: Vec<String> = case["expectedChunkResults"]
                 .as_array()
                 .unwrap()
                 .iter()
-                .map(|result| result.as_str().unwrap())
+                .map(|result| result.as_str().unwrap().to_owned())
                 .collect();
-            assert_eq!(chunk_results, expected_results, "{name}: chunk results");
-            match text_of(&case, "expected") {
-                "valid" => assert_eq!(stopped_at, None, "{name}"),
-                "waitsForEntry" => {
-                    let waits_at = usize::try_from(case["waitsAtRecordIndex"].as_u64().unwrap()).unwrap();
-                    assert_eq!(stopped_at, Some(("waitsForEntry", waits_at)), "{name}");
-                }
-                _ => {
-                    let violation_at = usize::try_from(case["violationAtRecordIndex"].as_u64().unwrap()).unwrap();
-                    assert_eq!(stopped_at, Some(("protocolViolation", violation_at)), "{name}");
-                }
-            }
+            mismatches.compare(&format!("{subject}: chunk results"), &expected_results, &chunk_results);
+            mismatches.compare(&subject, &expected_stream_outcome(case), &outcome);
         }
+        mismatches.assert_none();
+        assert_eq!(cases.len(), 42);
     }
 }

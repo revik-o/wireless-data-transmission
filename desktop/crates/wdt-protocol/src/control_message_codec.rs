@@ -1,20 +1,36 @@
 use crate::lexical_scan::LexicalScanner;
-use crate::{ControlMessage, ProtocolError, ProtocolLimits};
+use crate::{ControlMessage, MalformedControlMessage, ProtocolError, ProtocolLimits, ReceivedControlMessage};
+
+const ERROR_TYPE_NAME: &str = "error";
 
 impl ControlMessage {
-    pub fn decode(body: &[u8]) -> Result<Self, ProtocolError> {
+    pub fn receive(body: &[u8]) -> Result<ReceivedControlMessage, ProtocolError> {
         let allowed = ProtocolLimits::MINIMUM_CONTROL_JSON_BYTES..=ProtocolLimits::MAXIMUM_CONTROL_JSON_BYTES;
         ProtocolError::violation_unless(allowed.contains(&body.len()))?;
         let scan = LexicalScanner::scan(body, true)?;
-        let type_name = scan.type_name.unwrap_or_default();
-        let is_known_type = scan.type_name_is_well_formed && Self::TYPE_NAMES.contains(&type_name.as_str());
-        if !is_known_type {
-            return Err(ProtocolError::UnsupportedMessageType);
+        let Some(type_name) = scan.type_name.filter(|name| Self::TYPE_NAMES.contains(&name.as_str())) else {
+            return Ok(ReceivedControlMessage::UnsupportedType);
+        };
+        let valid_message = (!scan.breaks_lexical_rules)
+            .then(|| Self::decode_known_type(&type_name, body))
+            .flatten()
+            .and_then(Result::ok)
+            .filter(|message| message.check_cross_field_rules().is_ok());
+        Ok(match valid_message {
+            Some(message) => ReceivedControlMessage::Valid(message),
+            None => ReceivedControlMessage::Malformed(MalformedControlMessage {
+                is_error_message: type_name == ERROR_TYPE_NAME,
+                transfer_identifier: scan.transfer_identifier,
+            }),
+        })
+    }
+
+    pub fn decode(body: &[u8]) -> Result<Self, ProtocolError> {
+        match Self::receive(body)? {
+            ReceivedControlMessage::Valid(message) => Ok(message),
+            ReceivedControlMessage::Malformed(_) => Err(ProtocolError::MalformedMessage),
+            ReceivedControlMessage::UnsupportedType => Err(ProtocolError::UnsupportedMessageType),
         }
-        ProtocolError::malformed_unless(!scan.breaks_lexical_rules)?;
-        let message = Self::decode_known_type(&type_name, body).ok_or(ProtocolError::UnsupportedMessageType)??;
-        message.check_cross_field_rules()?;
-        Ok(message)
     }
 
     pub fn encode(&self) -> Result<Vec<u8>, ProtocolError> {
@@ -35,8 +51,8 @@ impl ControlMessage {
 #[cfg(test)]
 mod tests {
     use crate::{
-        BoundedInteger, ChunkRejection, ChunkRejectionReason, ControlMessage, ProtocolError, TransferContinue,
-        UuidIdentifier,
+        BoundedInteger, ChunkRejection, ChunkRejectionReason, ControlMessage, MalformedControlMessage, ProtocolError,
+        ReceivedControlMessage, TransferContinue, UuidIdentifier,
     };
 
     const CONTINUE_BODY: &[u8] =
@@ -65,6 +81,26 @@ mod tests {
         let body = br#"{"type":"transferContinue","a":1.0}"#;
 
         assert_eq!(ControlMessage::decode(body), Err(ProtocolError::MalformedMessage));
+    }
+
+    #[test]
+    fn reports_a_malformed_message_with_its_kind_and_readable_identifier() {
+        let identifier = "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b";
+        for (type_name, fault, is_error_message) in [
+            ("error", r#""code":"cancelled","extra":1e999"#, true),
+            ("transferContinue", r#""extra":"\ud800""#, false),
+        ] {
+            let body = format!(r#"{{"type":"{type_name}","transferIdentifier":"{identifier}",{fault}}}"#);
+
+            assert_eq!(
+                ControlMessage::receive(body.as_bytes()),
+                Ok(ReceivedControlMessage::Malformed(MalformedControlMessage {
+                    is_error_message,
+                    transfer_identifier: Some(UuidIdentifier::new(identifier.to_owned()).unwrap()),
+                })),
+                "{body}"
+            );
+        }
     }
 
     #[test]
