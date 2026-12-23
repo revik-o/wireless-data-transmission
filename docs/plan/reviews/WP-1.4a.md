@@ -12,3 +12,28 @@
 - A2 Rust against the spec: `chunk_end.rs` refuses `chunkLength` above 8 MiB at layout; section 5 does not list that. Kotlin refuses it at the manifest check, so an unlisted entry waits first. Which is right?
 - A3 Is the QR scheme case-sensitive? Both implementations require lowercase `wdt://pair?`.
 - A4 PROTOCOL 1.3 and CROSS_LANGUAGE_NETWORKING section 3 describe kotlinx.serialization settings; the Kotlin decoder is hand-written.
+- A2 addition: Kotlin accepts `chunkLength` 2^32 - 1 for an unlisted entry (`WAITS_FOR_ENTRY`) and also encodes such a ChunkEnd.
+- A5 ARCHITECTURE.md:38 puts BLAKE3 in `core/transfer` and D-42 puts Bouncy Castle in `core/crypto`; this WP adds both to `core/protocol`. Rust `wdt-protocol` also hashes there. Confirm, then update ARCHITECTURE and VERSION_BASELINE:255.
+- A6 With a chunk open, a segment of another, unlisted entry returns `WAITS_FOR_ENTRY`; section 7 item 5 reads as an immediate violation. Rust checks in the same order (by reading). No vector covers it.
+- A7 6.2 item 3 "readable `transferIdentifier`" is undefined for a repeated identifier or a body with a lone surrogate. Rust re-reads the body with serde_json (`session_reader.rs:218`), which should fail on a lone surrogate; Kotlin keeps the members, so the answers may differ (by reading, not run).
+
+## wdt-code-reviewer (opus), round 1: REQUEST_CHANGES
+Paths: PM = `android/core/protocol/src/main/kotlin/com/revik/wdt/protocol`, PT = the same package under `src/test`, CS = `android/core/conformance/src/main/kotlin/com/revik/wdt/conformance/suites`. "Survived" = the seeded defect left `:core:protocol:test` green (9 of 11 survived).
+
+Blocking:
+- K1 PM/json/JsonDocument.kt:3, PM/json/StrictJsonParser.kt:42: a repeated `type` cannot be told from any other repeated name. `{"type":"a","\u0074ype":"b"}` and `{"type":"b","x":1,"x":2}` both return type `b`, `followsLexicalRules=false`. PROTOCOL 1.3 wants `protocolViolation` for the first and `malformedMessage` for the second (json-rules cases 04 and 16). Enforce or expose "exactly one string `type`" for control messages, not for `connectionIntent`, with a test. Rust: `requires_type_member`.
+- K2 CS/ConnectionIntentVectorSuite.kt:27: a missing `decoded` counts as a pass, and only 1 of 14 valid cases has one. Survived: `streamIndex` always 1; `pairingToken` always dropped. Compare every valid case with values read from its `json` by the conformance reader; fail if there is nothing to compare.
+- K3 PM/record/StreamOrderChecker.kt:14: the section 5 rule "no DataSegment or ChunkEnd on a presence session or one without a transfer" is untested in production code; CS/RecordVectorSuite.kt:65 re-implements the decision and returns "protocolViolation" itself. Survived: check removed. One production check that the suite and `StreamOrderChecker` both call, or test the checker directly.
+- K4 PT/json/StrictJsonParserTest.kt:27: scanner rules unproven. Survived: depth limit 9; depth limit 7; raw control characters accepted in strings; `\b` decoded as `b`; TAB no longer whitespace. Test 8 levels valid and 9 refused (top level and inside an unknown member), raw TAB and U+001F, each escape's decoded value, all four whitespace characters. Assert the `failure` value, not only the exception type.
+- K5 CS/VectorSuiteReport.kt:18: a case that throws anything but `ProtocolException` aborts the run unnamed; ordinary failures lack file, expected and actual outcome. Catch per case, record path, case name, expected and actual, carry on.
+
+Non-blocking:
+- K6 PM/error/ProtocolCheck.kt:5: `failure` defaults to `PROTOCOL_VIOLATION`; a forgotten argument would close the session instead of answering `malformedMessage`. Remove the default.
+- K7 PM/intent/ConnectionIntentDecoder.kt:53: `textOf`, the integer cast and `invalid()` are private here. WP-1.4a2 starts with one typed member reader (required or optional text, integer range, boolean, enum, object, array, UTF-8 byte limits) that is given its failure once; catch-and-remap (line 27) cannot be reused.
+- K8 PM/record/ManifestEntryShape.kt:6: `sizeBytes` unchecked; `File(Long.MAX_VALUE).chunkCount` overflows to 1, and -1 also gives 1. Require 0 to 2^53 - 1.
+- K9 PM/ProtocolLimits.kt, PM/ProtocolTimeouts.kt: no test (survived: idle silence 12 s instead of 120 s). Missing and not message fields: handshake message lengths, starting streams (2), untrusted streams (1), third-stall limit, 15 s final move retry, 1 discovery reply per address per second.
+- K10 PM/ProtocolTimeouts.kt:19,29,38: two percentages and a retry count belong in `ProtocolLimits`.
+- K11 CS/PairingVectorSuite.kt:70: in `addresses.json` any non-valid scan passes for `addressNotLocal`. Compare the exact outcome.
+- K12 PT/record/RecordCodecTest.kt:9: add encoder cases for `entryIndex` 10,000,000, a segment ending past 8 MiB, a digest that is not 32 bytes.
+
+Design answers: all 325 cases run, none skipped, counts pinned per file; keep both JSON readers (D-77); the hand-written decoder is a sound base once K1 is fixed (strict UTF-8, depth checked before recursion, `TreeMap`, no quadratic path, 60 to 69 KB bodies in 1 to 15 ms on the JVM); animalsniffer passes, no emulator run or APK build.

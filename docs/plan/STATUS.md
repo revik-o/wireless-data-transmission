@@ -34,7 +34,7 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
-- WP-1.4a, `review round 1`: engineer stopped at the size cap with a compiling part (report and architect questions A1 to A4 in `reviews/WP-1.4a.md`). Uncommitted: `android/core/protocol/`, `android/core/conformance/`. Next: wdt-code-reviewer, then wdt-security-reviewer (opus), then wdt-architect on A1 to A4, fixes, commit. Rest split into WP-1.4a2 and WP-1.4a3, briefs needed.
+- WP-1.4a, `review round 1`: engineer stopped at the size cap with a compiling part (report and architect questions A1 to A4 in `reviews/WP-1.4a.md`). Uncommitted: `android/core/protocol/`, `android/core/conformance/`. Code review REQUEST_CHANGES (K1 to K12). Next: wdt-security-reviewer round 1, then wdt-architect on A1 to A7, then one engineer fix pass, commit. Rest split into WP-1.4a2 and WP-1.4a3, briefs needed.
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
 - WP-0.5d and WP-0.5d-fix done; emulator CI green (run 50883889010). Watch item: a warm run's emulator log should show "Successfully loaded snapshot". Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5`.
