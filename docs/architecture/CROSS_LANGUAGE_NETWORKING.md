@@ -1,6 +1,6 @@
 # Kotlin and Rust networking: how the two implementations meet
 
-Owner: `wdt-architect`. Decision D-26. Read together with `docs/protocol/PROTOCOL.md`. Revised on 2026-12-14 (FU-16, D-06 rules 2 and 3): the silence timeout counts complete frames, frame lengths are checked before the body is read, and handshake failures are final. Revised on 2026-12-15 (FU-37, D-64): spike S3 confirms the socket design; transfer streams add a stream worker beside the reader and writer (section 4, pitfall 15, section 10). Revised on 2026-12-22 (WP-1.1, D-76, D-64 status note): the JSON structure checks of PROTOCOL.md 1.3 (section 3), and Kotlin queues of 16 records to fit the legacy memory budget (section 4). After the WP-1.1 security review (D-76 points 20 and 22): the lexical pass is mandatory in both languages (section 3), and the local address check runs before every connect and on every accepted connection (section 4). Revised on 2026-12-22 (WP-1.1b, D-76 status note): decoder settings and the scope of the lexical pass (section 3). Revised on 2026-12-23 (WP-1.4a, D-81): Kotlin decodes and encodes control messages with its own strict JSON code instead of kotlinx.serialization (sections 2, 3 and 9).
+Owner: `wdt-architect`. Decision D-26. Read together with `docs/protocol/PROTOCOL.md`. Revised on 2026-12-14 (FU-16, D-06 rules 2 and 3): the silence timeout counts complete frames, frame lengths are checked before the body is read, and handshake failures are final. Revised on 2026-12-15 (FU-37, D-64): spike S3 confirms the socket design; transfer streams add a stream worker beside the reader and writer (section 4, pitfall 15, section 10). Revised on 2026-12-22 (WP-1.1, D-76, D-64 status note): the JSON structure checks of PROTOCOL.md 1.3 (section 3), and Kotlin queues of 16 records to fit the legacy memory budget (section 4). After the WP-1.1 security review (D-76 points 20 and 22): the lexical pass is mandatory in both languages (section 3), and the local address check runs before every connect and on every accepted connection (section 4). Revised on 2026-12-22 (WP-1.1b, D-76 status note): decoder settings and the scope of the lexical pass (section 3). Revised on 2026-12-23 (WP-1.4a, D-81): Kotlin decodes and encodes control messages with its own strict JSON code instead of kotlinx.serialization (sections 2, 3 and 9). Revised on 2026-12-23 (FU-93, D-82): what a reader does while its queue is full (section 4, pitfall 16).
 
 ## 1. The short answer
 
@@ -62,11 +62,13 @@ The desktop IPC JSON between Rust and the Angular frontend (`wdt-ipc-contract`) 
 |---|---|---|
 | Threading model | Blocking sockets on `Dispatchers.IO`; one reader and one writer coroutine per connection. No NIO. | `TcpStream::into_split()`; one reader and one writer task per connection |
 | Queues | `Channel(capacity = 16)` in both directions; `send` suspends when full. 16, not 64, so that four streams fit the 24 MiB legacy memory budget (PROTOCOL.md 7.14, D-64 status note) | `tokio::sync::mpsc::channel(64)` in both directions |
+| Full inbound queue (PROTOCOL.md section 5, "Blocked delivery") | `Channel.send` suspends the reader coroutine. The watchers of trust changes, replacement, the closing deadlines, the end of pairing and writer failures are coroutines of the connection scope, so they cancel the suspended `send` as they would close the socket. The reader marks the `FrameClock` as blocked before `send` and starts it anew after it | One `select!` over the `send` and every event that the reader watches while it waits for a frame, without a timeout around the `send`. The frame deadline is set anew when the `send` returns |
+| Queue after the end | After a trust change, a replacement or a requested close, the queue is cancelled (`Channel.cancel`), so the consumer gets no further record. After other ends it is closed (`Channel.close`) and drained first | The same: the receiver drops the queued records in the first case and drains them in the second |
 | Stream worker (D-64) | On every stream that carries chunks, the reader and writer coroutines only frame, decrypt and encrypt. One more coroutine on `Dispatchers.IO` per stream hashes segments and reads or writes the file, and the connection's queues connect it to the reader and writer. No separate hashing coroutine | The reader and writer tasks only frame, decrypt and encrypt. One blocking worker per stream (`tokio::task::spawn_blocking` running a loop over the connection's queue) hashes and reads or writes the file. No file I/O or hashing inside an async task |
 | Listen | `ServerSocket` with `reuseAddress = true` before bind | Unix: `SO_REUSEADDR` through `socket2` before bind. Windows: never set `SO_REUSEADDR` on the listener |
 | Local address check (PROTOCOL.md 4.6) | Before every connect, and on every accepted connection, on the 4 bytes of `Inet4Address.getAddress()`: only 10/8, 172.16/12, 192.168/16, 169.254/16, never a broadcast address | The same check on `Ipv4Addr::octets()`; the standard library's `is_private` and `is_link_local` may be used, with the broadcast check added |
 | Connect | `Socket()`, then on API 21+ `network.bindSocket(socket)`, then `connect(address, 5_000)` | `tokio::time::timeout(5 s, TcpStream::connect(address))`; bind to the LAN interface address when several interfaces exist |
-| Silence timeout | Counts complete frames, never bytes (PROTOCOL.md 4.2 and section 8). The reader records `System.nanoTime()` after each complete frame, and one watchdog coroutine per connection closes the socket when no frame has completed within the timeout; during the handshake it uses the frame and phase deadlines of 4.2. `soTimeout` is set to the same timeout only as a backstop, because it restarts on every partial read | One deadline per frame, fixed when the reader starts waiting: `tokio::time::timeout_at(frame_deadline, ...)` around reading the header and the body together; during the handshake the earlier of the frame and phase deadlines |
+| Silence timeout | Counts complete frames, never bytes (PROTOCOL.md 4.2 and section 8). The reader records `System.nanoTime()` after each complete frame, and one watchdog coroutine per connection closes the socket when no frame has completed within the timeout, and never while the reader waits for room in its own queue; during the handshake it uses the frame and phase deadlines of 4.2. `soTimeout` is set to the same timeout only as a backstop, because it restarts on every partial read | One deadline per frame, fixed when the reader starts waiting: `tokio::time::timeout_at(frame_deadline, ...)` around reading the header and the body together; during the handshake the earlier of the frame and phase deadlines |
 | Write stall | `java.net` has no write timeout: a watchdog coroutine closes the socket when a write runs longer than the stall timeout | `tokio::time::timeout` around every `write_all` |
 | Nagle | `tcpNoDelay = true` | `set_nodelay(true)` |
 | Keepalive | `keepAlive = true` (system intervals) | `TcpKeepalive::new().with_time(30 s).with_interval(10 s)` through `SockRef` |
@@ -123,11 +125,24 @@ class FrameClock {
     @Volatile
     private var lastCompleteFrameAtNanoseconds = System.nanoTime()
 
+    @Volatile
+    private var isDeliveryBlocked = false
+
     fun recordCompleteFrame() {
         lastCompleteFrameAtNanoseconds = System.nanoTime()
     }
 
-    fun nanosecondsSinceLastCompleteFrame(): Long = System.nanoTime() - lastCompleteFrameAtNanoseconds
+    fun pauseWhileDeliveryBlocks() {
+        isDeliveryBlocked = true
+    }
+
+    fun restartAfterDelivery() {
+        recordCompleteFrame()
+        isDeliveryBlocked = false
+    }
+
+    fun nanosecondsSinceLastCompleteFrame(): Long =
+        if (isDeliveryBlocked) 0L else System.nanoTime() - lastCompleteFrameAtNanoseconds
 }
 
 suspend fun closeOnSilence(socket: Socket, frameClock: FrameClock, silenceTimeoutNanoseconds: Long, silenceDetected: AtomicBoolean) {
@@ -270,6 +285,7 @@ Each step must be green before the next one is trusted.
 13. A timeout that restarts on every read call, such as a bare `soTimeout` or one `timeout` per `read_exact`. A peer that sends one byte just before each timeout keeps the connection alive forever. Silence means that no complete frame has arrived (PROTOCOL.md 4.2, section 8).
 14. Continuing, or retrying, a Noise handshake on the same connection after a failed message, and reading or decrypting a handshake message before its length has been checked (PROTOCOL.md 4.2).
 15. Hashing or file I/O on the thread or task that decrypts or encrypts (D-64). On the API 19 emulator one stream would drop from about 5.4 to about 3.6 MiB/s.
+16. Ending a session as silent or stalled because the own inbound queue is full, or watching only the queue while it is full, so that a revoked peer or a missed deadline is noticed late (PROTOCOL.md section 5, "Blocked delivery").
 
 ## 10. Spikes that settle this early
 
