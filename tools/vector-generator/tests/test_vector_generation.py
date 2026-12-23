@@ -42,10 +42,10 @@ class VectorGenerationTest(unittest.TestCase):
                 self.assertIn("valid", {case["expected"] for case in cases})
                 self.assertTrue({case["expected"] for case in cases} - {"valid"})
 
-    def test_the_json_rules_cover_all_twenty_six_rows(self):
+    def test_the_json_rules_cover_all_thirty_two_rows(self):
         names = [case["name"] for case in self.documents["messages/json-rules.json"]["cases"]]
 
-        self.assertEqual(set(range(1, 27)), {int(re.match(r"rule (\d+)", name).group(1)) for name in names})
+        self.assertEqual(set(range(1, 33)), {int(re.match(r"rule (\d+)", name).group(1)) for name in names})
 
     def test_every_vector_file_records_the_protocol_revision(self):
         for text in rendered_files(self.documents, REVISION).values():

@@ -106,7 +106,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-85",
+  "protocolRevision": "2026-12-23, WP-1.4a",
   "rule": "chunkCount = max(1, ceil(entrySizeBytes / 8388608)); a chunk index at or above chunkCount is outside the entry; chunkLength = min(8388608, entrySizeBytes - chunkIndex * 8388608), and 0 for a zero-byte file",
   "vectorSet": "chunkGeometry"
 }

@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A chunkRejection puts the chunk back into the re-send queue and the free stream sends it again; writes to the socket are only counted",
-  "protocolRevision": "2026-12-24, FU-85",
+  "protocolRevision": "2026-12-23, WP-1.4a",
   "role": "sender",
   "steps": [
     {

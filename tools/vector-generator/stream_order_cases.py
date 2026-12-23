@@ -58,6 +58,14 @@ def stream_specifications():
         ("a DataSegment of entry 10,000,000 is a violation even while the manifest is incomplete", first_chunk + [end(0, 0, DATA), segment(10_000_000, 0, 0, DATA[:10])], False),
         ("a DataSegment of an entry that the manifest has not listed yet makes the stream wait", first_chunk + [end(0, 0, DATA), segment(9, 0, 0, DATA[:10])], False),
         ("a ChunkEnd of an entry that the manifest has not listed yet makes the stream wait", [end(9, 0, b"")], False),
+        ("a DataSegment of an entry that is not listed while a chunk is in progress is refused at once, at the offset of the bytes received", [segment(0, 0, 0, DATA[:40]), segment(9, 0, 40, DATA[40:50])], False),
+        ("a ChunkEnd of an entry that is not listed while a chunk is in progress is refused at once, with the length of the bytes received", [segment(0, 0, 0, DATA[:40]), end(9, 0, DATA[:40])], False),
+        ("a DataSegment with segmentOffset 1 of an entry that is not listed, with no chunk in progress", [segment(9, 0, 1, DATA[:10])], False),
+        ("a ChunkEnd with chunkLength 1 of an entry that is not listed, with no chunk in progress", [end(9, 0, DATA[:1])], False),
+        ("on stream 0 a DataSegment of an entry that is not listed yet is refused", first_chunk + [end(0, 0, DATA), segment(9, 0, 0, DATA[:10])], False, 0),
+        ("on stream 0 a ChunkEnd of an entry that is not listed yet is refused", [end(9, 0, b"")], False, 0),
+        ("on stream 0 a chunk of a listed entry is valid", first_chunk + [end(0, 0, DATA)], False, 0),
+        ("on stream 3 a DataSegment of an entry that is not listed yet makes the stream wait", [segment(9, 0, 0, DATA[:10])], False, 3),
     ]
 
 
@@ -65,8 +73,9 @@ def stream_order_document():
     cases = []
     for name, records, *rest in stream_specifications():
         manifest_complete = rest[0] if rest else True
-        expected, position, results = classify_stream(MANIFEST, records, manifest_complete)
-        case = {"name": name, "manifest": MANIFEST, "manifestComplete": manifest_complete, "recordsHex": [record.hex() for record in records], "expected": expected}
+        stream_index = {"streamIndex": rest[1]} if len(rest) > 1 else {}
+        expected, position, results = classify_stream(MANIFEST, records, manifest_complete, *stream_index.values())
+        case = {"name": name, "manifest": MANIFEST, "manifestComplete": manifest_complete, **stream_index, "recordsHex": [record.hex() for record in records], "expected": expected}
         positions = {"protocolViolation": "violationAtRecordIndex", "waitsForEntry": "waitsAtRecordIndex"}
         case.update({positions[expected]: position} if expected in positions else {})
         case["expectedChunkResults"] = results
@@ -74,6 +83,6 @@ def stream_order_document():
     return {
         "vectorSet": "streamOrder",
         "specification": "PROTOCOL.md section 5 and 7 item 5, section 11 item 3",
-        "scope": "One stream of one transfer on a session that carries data. A runner feeds the records in order. A violation ends the session at the record named by violationAtRecordIndex, and expectedChunkResults lists the outcome of every ChunkEnd before it. manifestComplete says whether the manifest has been received completely: a record of an entry that a complete manifest does not list is a violation at that record (a receiver that waited for the entry ends the session when the manifest completes, with the same result), and with an incomplete manifest the receiver stops reading the stream at that record, waitsForEntry at waitsAtRecordIndex, which is no violation. expectedChunkResults has one entry per ChunkEnd: verified when the BLAKE3 digest of the bytes received matches, digestMismatch otherwise (7 item 6, which is a chunkRejection and not a protocol violation).",
+        "scope": "One stream of one transfer on a session that carries data. A runner feeds the records in order. A violation ends the session at the record named by violationAtRecordIndex, and expectedChunkResults lists the outcome of every ChunkEnd before it. Each record is checked in the order of PROTOCOL.md section 5: fixed limits, session, stream order, listing, entry. streamIndex is 1 when absent. manifestComplete says whether the manifest has been received completely: a record of an entry that a complete manifest does not list is a violation at that record (a receiver that waited for the entry ends the session when the manifest completes, with the same result), and with an incomplete manifest the receiver of a data stream (streamIndex 1 to 3) stops reading the stream at that record, waitsForEntry at waitsAtRecordIndex, which is no violation. Stream 0 never waits: such a record is a violation there. expectedChunkResults has one entry per ChunkEnd: verified when the BLAKE3 digest of the bytes received matches, digestMismatch otherwise (7 item 6, which is a chunkRejection and not a protocol violation).",
         "cases": cases,
     }

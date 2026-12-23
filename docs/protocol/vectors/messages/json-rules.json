@@ -4,18 +4,21 @@
       "expected": "malformedMessage",
       "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"\\ud800\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
       "name": "rule 10: unpaired surrogate in a free-text field",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "transferOffer.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
       "name": "rule 01: repeated top-level member, same value",
+      "readableTransferIdentifier": null,
       "schema": "transferContinue.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"a\":1,\"\\u0061\":2}",
       "name": "rule 03: unknown members equal after unescaping",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "transferContinue.schema.json"
     },
     {
@@ -28,30 +31,35 @@
       "expected": "malformedMessage",
       "json": "{\"type\":\"pairingRequest\",\"pairingToken\":null}",
       "name": "rule 05: null for an optional field",
+      "readableTransferIdentifier": null,
       "schema": "pairingRequest.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":null}",
       "name": "rule 05: null for a required field",
+      "readableTransferIdentifier": null,
       "schema": "transferContinue.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"\\ud800\"}",
       "name": "rule 10: unpaired high surrogate",
+      "readableTransferIdentifier": null,
       "schema": "transferContinue.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"\\udc00\"}",
       "name": "rule 10: unpaired low surrogate",
+      "readableTransferIdentifier": null,
       "schema": "transferContinue.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"\\ud800\\u0041\"}",
       "name": "rule 10: high surrogate followed by a plain escape",
+      "readableTransferIdentifier": null,
       "schema": "transferContinue.schema.json"
     },
     {
@@ -64,24 +72,28 @@
       "expected": "malformedMessage",
       "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":{\"a\":1,\"a\":2}}",
       "name": "rule 12: repeated member name inside an unknown member",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "transferContinue.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":{\"a\":null}}",
       "name": "rule 13: null inside an unknown member",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "transferContinue.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":\"\\ud800\"}",
       "name": "rule 14: unpaired surrogate inside an unknown member",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "transferContinue.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":1E3}",
       "name": "rule 15: 1E3 inside an unknown member",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "transferContinue.schema.json"
     },
     {
@@ -120,62 +132,196 @@
     },
     {
       "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"ty\\ud800pe\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "rule 27: member name with an unpaired surrogate next to a known type",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":{\"a\\udc00\":1}}",
+      "name": "rule 27: member name with an unpaired surrogate inside an unknown member",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "unsupportedMessageType",
+      "json": "{\"type\":\"futureMessage\",\"ty\\ud800pe\":\"transferContinue\"}",
+      "name": "rule 28: member name with an unpaired surrogate next to an unknown type",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "protocolViolation",
+      "json": "{\"ty\\ud800pe\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "rule 29: a member name with an unpaired surrogate where type would be, so there is no type",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "handledAsInternalError",
+      "json": "{\"type\":\"error\",\"code\":\"cancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"detail\":\"\\ud800\"}",
+      "name": "rule 30: error with only an unpaired surrogate in detail",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+      "schema": "error.schema.json"
+    },
+    {
+      "expected": "handledAsInternalError",
+      "json": "{\"type\":\"error\",\"code\":\"cancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":1e999}",
+      "name": "rule 30: error with only 1e999 in an unknown member",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+      "schema": "error.schema.json"
+    },
+    {
+      "expected": "handledAsInternalError",
+      "json": "{\"type\":\"error\",\"code\":\"cancelled\",\"code\":\"cancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "rule 30: error with only a repeated member",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+      "schema": "error.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":1E3}",
+      "name": "rule 31: identifier readable next to a lexical fault in another member",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transfer\\u0049dentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":null}",
+      "name": "rule 31: identifier readable when its name is written with an escape",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"transferIdentifier\\ud800\":\"0a1b2c3d-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "rule 31: identifier readable beside a name that differs only by an unpaired surrogate",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"extra\":1E3}",
+      "name": "rule 32: identifier unreadable when missing",
+      "readableTransferIdentifier": null,
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"transferIdentifier\":\"0a1b2c3d-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "rule 32: identifier unreadable when repeated with different values",
+      "readableTransferIdentifier": null,
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentif\\ud800ier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "rule 32: identifier unreadable when only a name with an unpaired surrogate resembles it",
+      "readableTransferIdentifier": null,
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":5}",
+      "name": "rule 32: identifier unreadable when it is a number",
+      "readableTransferIdentifier": null,
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6F1C2A9E-5B7D-4E8F-9A0B-1C2D3E4F5A6B\"}",
+      "name": "rule 32: identifier unreadable when it is uppercase",
+      "readableTransferIdentifier": null,
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6\"}",
+      "name": "rule 32: identifier unreadable when it is shortened by one character",
+      "readableTransferIdentifier": null,
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"transferIdentifier\":\"6f1c2a9e-5b7d-1e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "rule 32: identifier unreadable when it is a UUID of version 1",
+      "readableTransferIdentifier": null,
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"transferContinue\",\"extra\":{\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}}",
+      "name": "rule 32: identifier unreadable when it is only inside a nested object",
+      "readableTransferIdentifier": null,
+      "schema": "transferContinue.schema.json"
+    },
+    {
+      "expected": "malformedMessage",
       "json": "{\"type\":\"chunkRejection\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"chunkIndex\":2,\"reason\":{\"a\":1}}",
       "name": "rule 24: object as an enum value",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "chunkRejection.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"chunkRejection\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"chunkIndex\":2,\"reason\":[\"digestMismatch\"]}",
       "name": "rule 24: array as an enum value",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "chunkRejection.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"chunkAcknowledgementBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"acknowledgements\":[[0,[[0,3]]]]}",
       "name": "rule 25: array where a nested object belongs",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "chunkAcknowledgementBatch.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
       "name": "rule 02: repeated nested member in partialEntries",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "resumeState.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":1.0,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
       "name": "rule 06: integer 1.0",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "resumeState.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":1e3,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
       "name": "rule 06: integer 1e3",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "resumeState.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":1E3,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
       "name": "rule 06: integer 1E3",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "resumeState.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":-0,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
       "name": "rule 06: integer -0",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "resumeState.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":-1,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
       "name": "rule 06: integer -1",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "resumeState.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":9007199254740992,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
       "name": "rule 06: integer 9007199254740992",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "resumeState.schema.json"
     },
     {
@@ -188,12 +334,14 @@
       "expected": "malformedMessage",
       "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":\"1\",\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
       "name": "rule 08: integer as the string \"1\"",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "resumeState.schema.json"
     },
     {
       "expected": "malformedMessage",
       "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":\"true\"}",
       "name": "rule 09: boolean as the string \"true\"",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
       "schema": "resumeState.schema.json"
     },
     {
@@ -272,6 +420,6 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-85",
+  "protocolRevision": "2026-12-23, WP-1.4a",
   "vectorSet": "controlMessages"
 }

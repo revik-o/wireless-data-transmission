@@ -334,6 +334,16 @@
     },
     {
       "expected": "invalidCode",
+      "name": "the scheme in uppercase, WDT://pair",
+      "uri": "WDT://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
+    },
+    {
+      "expected": "invalidCode",
+      "name": "the host in uppercase, wdt://PAIR",
+      "uri": "wdt://PAIR?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Vector%20Phone"
+    },
+    {
+      "expected": "invalidCode",
       "name": "a raw non-ASCII character",
       "uri": "wdt://pair?version=1&host=192.168.1.20&port=47002&fingerprint=7c1c0c628ed61a161c08d51fd9c758baa80dca28b0c0a87811996c8f3301919b&token=JBSWY3DPEHPK3PXPJBSWY3DPEE&name=Caf\u00e9"
     },
@@ -834,6 +844,6 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-85",
+  "protocolRevision": "2026-12-23, WP-1.4a",
   "vectorSet": "qrCodes"
 }

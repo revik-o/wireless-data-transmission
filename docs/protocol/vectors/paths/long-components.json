@@ -838,7 +838,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-85",
+  "protocolRevision": "2026-12-23, WP-1.4a",
   "specification": "PROTOCOL.md 7.9, the length rule, and 7.7 item 5 for the sender",
   "vectorSet": "longComponents"
 }

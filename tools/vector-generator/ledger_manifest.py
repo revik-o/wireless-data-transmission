@@ -3,6 +3,8 @@ from ledger_part import LedgerPart, LedgerViolation
 MAXIMUM_SIZE_SUM = 2**53 - 1
 RESTARTS_BEFORE_UNAVAILABLE = 3
 SENDER_RESTART_STATES = ("sending", "paused")
+CHUNK_RECEIVING_STATES = ("receiving", "paused")
+CONTROL_STREAM_INDEX = 0
 LISTED_RECORDS = {"sender": "manifestEntriesListed", "receiver": "manifestEntriesReceived"}
 COMPLETE_FIELDS = {"sender": "listingComplete", "receiver": "manifestComplete"}
 RESTART_RECORDS = {"sender": "entryRestarted", "receiver": "entryRestartApplied"}
@@ -62,7 +64,14 @@ class ManifestSizes(LedgerPart):
             return {"restart": "unavailable"}
         return {"restart": "limit" if self.sum_with(step_input["entryIndex"], step_input["sizeBytes"]) > MAXIMUM_SIZE_SUM else "restarts"}
 
+    def check_listed_on_the_control_session(self, step_input, state_before, sessions):
+        if self.role_name != "receiver" or step_input["kind"] != "chunkStarted" or state_before not in CHUNK_RECEIVING_STATES:
+            return
+        if step_input["entryIndex"] not in self.sizes and sessions[step_input["sessionIdentifier"]] == CONTROL_STREAM_INDEX:
+            raise LedgerViolation(f"the driver ends the control session at a chunk of the unlisted entry {step_input['entryIndex']}, so the machine never sees it (PROTOCOL.md section 5)")
+
     def observe_input(self, step_input, state_before, sessions):
+        self.check_listed_on_the_control_session(step_input, state_before, sessions)
         if step_input["kind"] == "started":
             self.reset(step_input["records"])
         if step_input["kind"] == "manifestEntriesListed":

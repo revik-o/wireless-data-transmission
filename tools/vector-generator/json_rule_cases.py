@@ -1,15 +1,20 @@
 from json_text import Raw, compact_text
 from message_bases import TRANSFER_IDENTIFIER, variant
-from message_case_spec import VALID, nested_arrays, nested_objects, spec
+from message_case_spec import VALID, nested_arrays, nested_objects, spec, uuid_with
 
 MALFORMED = "malformedMessage"
 VIOLATION = "protocolViolation"
 CONTINUE = "transferContinue"
 RESUME = "resumeState"
+INTERNAL_ERROR = "handledAsInternalError"
+UNSUPPORTED = "unsupportedMessageType"
+OTHER_TRANSFER_IDENTIFIER = uuid_with(0, "0a1b2c3d")
 RESUME_TEXT = compact_text(variant(RESUME))
 CONTINUE_TEXT = compact_text(variant(CONTINUE))
 HEAD = '{"type":"transferContinue",'
 IDENTIFIER_MEMBER = f'"transferIdentifier":"{TRANSFER_IDENTIFIER}"'
+ERROR_HEAD = '{"type":"error","code":"cancelled",'
+SURROGATE_TYPE_NAME = '"ty\\ud800pe":"transferContinue"'
 
 
 def rule(number, summary):
@@ -18,6 +23,14 @@ def rule(number, summary):
 
 def text_case(number, summary, expected, text):
     return spec(rule(number, summary), expected=expected, text=text)
+
+
+def identifier_case(number, summary, members, identifier):
+    return spec(rule(number, summary), expected=MALFORMED, text=f"{HEAD}{members}}}", readableTransferIdentifier=identifier)
+
+
+def unreadable_value_case(summary, raw_value):
+    return identifier_case(32, summary, f'"transferIdentifier":{raw_value}', None)
 
 
 def string_value_case(number, summary, expected, raw_string):
@@ -30,11 +43,11 @@ def integer_cases(number):
 
 
 CONTINUE_RULES = [
-    text_case(1, "repeated top-level member, same value", MALFORMED, f"{HEAD}{IDENTIFIER_MEMBER},{IDENTIFIER_MEMBER}}}"),
+    spec(rule(1, "repeated top-level member, same value"), expected=MALFORMED, text=f"{HEAD}{IDENTIFIER_MEMBER},{IDENTIFIER_MEMBER}}}", readableTransferIdentifier=None),
     text_case(3, "unknown members equal after unescaping", MALFORMED, f'{HEAD}{IDENTIFIER_MEMBER},"a":1,"\\u0061":2}}'),
     text_case(4, "type and \\u0074ype", VIOLATION, f'{HEAD}"\\u0074ype":"transferContinue",{IDENTIFIER_MEMBER}}}'),
     spec(rule(5, "null for an optional field"), expected=MALFORMED, text='{"type":"pairingRequest","pairingToken":null}'),
-    spec(rule(5, "null for a required field"), {"transferIdentifier": None}, MALFORMED),
+    spec(rule(5, "null for a required field"), {"transferIdentifier": None}, MALFORMED, readableTransferIdentifier=None),
     string_value_case(10, "unpaired high surrogate", MALFORMED, '"\\ud800"'),
     string_value_case(10, "unpaired low surrogate", MALFORMED, '"\\udc00"'),
     string_value_case(10, "high surrogate followed by a plain escape", MALFORMED, '"\\ud800\\u0041"'),
@@ -75,10 +88,40 @@ TYPE_RULES = [
 
 OFFER_RULES = [spec(rule(10, "unpaired surrogate in a free-text field"), {"title": Raw('"\\ud800"')}, MALFORMED)]
 
+SURROGATE_NAME_RULES = [
+    text_case(27, "member name with an unpaired surrogate next to a known type", MALFORMED, f"{HEAD}{SURROGATE_TYPE_NAME},{IDENTIFIER_MEMBER}}}"),
+    spec(rule(27, "member name with an unpaired surrogate inside an unknown member"), {"extra": Raw('{"a\\udc00":1}')}, MALFORMED, readableTransferIdentifier=TRANSFER_IDENTIFIER),
+    text_case(28, "member name with an unpaired surrogate next to an unknown type", UNSUPPORTED, f'{{"type":"futureMessage",{SURROGATE_TYPE_NAME}}}'),
+    text_case(29, "a member name with an unpaired surrogate where type would be, so there is no type", VIOLATION, f"{{{SURROGATE_TYPE_NAME},{IDENTIFIER_MEMBER}}}"),
+]
+
+MALFORMED_ERROR_RULES = [
+    spec(rule(30, "error with only an unpaired surrogate in detail"), expected=INTERNAL_ERROR, text=f'{ERROR_HEAD}{IDENTIFIER_MEMBER},"detail":"\\ud800"}}', readableTransferIdentifier=TRANSFER_IDENTIFIER),
+    spec(rule(30, "error with only 1e999 in an unknown member"), expected=INTERNAL_ERROR, text=f'{ERROR_HEAD}{IDENTIFIER_MEMBER},"extra":1e999}}', readableTransferIdentifier=TRANSFER_IDENTIFIER),
+    spec(rule(30, "error with only a repeated member"), expected=INTERNAL_ERROR, text=f'{ERROR_HEAD}"code":"cancelled",{IDENTIFIER_MEMBER}}}', readableTransferIdentifier=TRANSFER_IDENTIFIER),
+]
+
+IDENTIFIER_RULES = [
+    identifier_case(31, "identifier readable next to a lexical fault in another member", f'{IDENTIFIER_MEMBER},"extra":1E3', TRANSFER_IDENTIFIER),
+    identifier_case(31, "identifier readable when its name is written with an escape", f'"transfer\\u0049dentifier":"{TRANSFER_IDENTIFIER}","extra":null', TRANSFER_IDENTIFIER),
+    identifier_case(31, "identifier readable beside a name that differs only by an unpaired surrogate", f'{IDENTIFIER_MEMBER},"transferIdentifier\\ud800":"{OTHER_TRANSFER_IDENTIFIER}"', TRANSFER_IDENTIFIER),
+    identifier_case(32, "identifier unreadable when missing", '"extra":1E3', None),
+    identifier_case(32, "identifier unreadable when repeated with different values", f'{IDENTIFIER_MEMBER},"transferIdentifier":"{OTHER_TRANSFER_IDENTIFIER}"', None),
+    identifier_case(32, "identifier unreadable when only a name with an unpaired surrogate resembles it", f'"transferIdentif\\ud800ier":"{TRANSFER_IDENTIFIER}"', None),
+    unreadable_value_case("identifier unreadable when it is a number", "5"),
+    unreadable_value_case("identifier unreadable when it is uppercase", f'"{TRANSFER_IDENTIFIER.upper()}"'),
+    unreadable_value_case("identifier unreadable when it is shortened by one character", f'"{TRANSFER_IDENTIFIER[:-1]}"'),
+    unreadable_value_case("identifier unreadable when it is a UUID of version 1", f'"{uuid_with(2, "1e8f")}"'),
+    identifier_case(32, "identifier unreadable when it is only inside a nested object", f'"extra":{{{IDENTIFIER_MEMBER}}}', None),
+]
+
 JSON_RULES = [
     ("transferOffer", OFFER_RULES),
     (CONTINUE, CONTINUE_RULES),
     (CONTINUE, TYPE_RULES),
+    (CONTINUE, SURROGATE_NAME_RULES),
+    ("error", MALFORMED_ERROR_RULES),
+    (CONTINUE, IDENTIFIER_RULES),
     ("chunkRejection", ENUM_RULES),
     ("chunkAcknowledgementBatch", NESTED_STRUCT_RULES),
     (RESUME, RESUME_RULES),

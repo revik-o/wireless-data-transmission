@@ -1,11 +1,13 @@
 from message_bases import DIGEST, file_item, manifest_entry, variant
-from reliability_builder import CONTROL, cancel_timer, close_session, ended, plain, record, send, start_timer, trace
+from reliability_builder import CONTROL, DATA_SESSIONS, SECOND_DATA, cancel_timer, close_session, ended, plain, record, send, start_timer, trace
 from reliability_messages import FIRST_ENTRY, OTHER_DIGEST, SECOND_ENTRY, cancel, decision, entry_ends, error_message, manifest_batch, pause, resume_page, simple
 from reliability_receiver_cases import OFFER_WITHOUT_TOTAL, accept_automatically, committed, receiver_builder
+from reliability_receiver_cases import receive_manifest, verified_chunk
 from reliability_receiver_flow_cases import acknowledge_chunks, chunk_record, ready_with_two_entries, settle
 
 FIRST_RUN_UPTIME = 2000000
 MAXIMUM_SAFE_INTEGER = 2**53 - 1
+DATA_ONE = DATA_SESSIONS[1]
 IMAGE_OFFER = variant("transferOffer", {"clipboardContentKind": "image", "itemCount": 1, "items": [file_item(0, "image.png", 1000)], "totalBytesEstimate": 1000, "totalEntryCountEstimate": 1})
 ACCEPTED = decision("accepted", 4)
 
@@ -20,9 +22,9 @@ def restarted_receiver(identifier, title, records, **configuration):
     return builder
 
 
-def persist_retention(builder, count):
+def persist_retention(builder, count, consumed_before=0):
     for number in range(1, count + 1):
-        builder.step("timerFired", "waitingForSender", [builder.commit(record("retentionConsumed", retentionMilliseconds=60000 * number)), start_timer("retentionPersist", 60000, "uptime")], timerName="retentionPersist")
+        builder.step("timerFired", "waitingForSender", [builder.commit(record("retentionConsumed", retentionMilliseconds=consumed_before + 60000 * number)), start_timer("retentionPersist", 60000, "uptime")], timerName="retentionPersist")
 
 
 def retention_cases():
@@ -136,6 +138,28 @@ def clipboard_cases():
     return [limit, disabled, expired]
 
 
+def manifest_completes_without_a_waited_entry():
+    builder = receiver_builder("receiver-manifest-completes-without-a-waited-entry", "A manifest that completes without the entry that a data stream waits for ends that stream with protocolViolation and closes its open batch, which is committed and never acknowledged, while the batch of another stream stays open")
+    accept_automatically(builder)
+    receive_manifest(builder, complete=False)
+    builder.step("sessionOpened", "receiving", [], sessionIdentifier=DATA_ONE, streamIndex=1)
+    builder.step("sessionOpened", "receiving", [], sessionIdentifier=SECOND_DATA, streamIndex=2)
+    verified_chunk(builder, 0, session=DATA_ONE, stream_index=1)
+    verified_chunk(builder, 1, session=SECOND_DATA, stream_index=2, length=4096)
+    builder.step("chunkStarted", "receiving", [plain("setChunkDisposition", sessionIdentifier=DATA_ONE, entryIndex=5, chunkIndex=0, disposition="wait")], sessionIdentifier=DATA_ONE, entryIndex=5, chunkIndex=0)
+    third = manifest_entry(2, 1, "c.jpg", "file", 1024)
+    completing = builder.commit(record("manifestEntriesReceived", entries=[third], manifestComplete=True))
+    outputs = [completing, trace("manifestBatchReceived", entryIndex=2, batchEntryCount=1), plain("createEntry", entryIndex=2), close_session(DATA_ONE, "abort", "protocolViolation"), cancel_timer("acknowledgementBatch1"), builder.flush(0)]
+    builder.message(manifest_batch([third], True), "receiving", outputs, via="otherwise")
+    builder.step("sessionClosed", "receiving", [], sessionIdentifier=DATA_ONE, reason="protocolViolation")
+    settle(builder, completing, "receiving")
+    closed_batch = builder.commit(record("chunksVerified", chunks=[chunk_record(0)]))
+    builder.step("filesFlushed", "receiving", [closed_batch], flushIdentifier=builder.flushes, result="flushed")
+    builder.step("journalCommitted", "receiving", [trace("journalCommitted", chunkCount=1)], commitIdentifier=closed_batch["commitIdentifier"], result="committed")
+    acknowledge_chunks(builder, {1: 4096}, stream_index=2, session=SECOND_DATA)
+    return builder
+
+
 def manifest_races():
     huge = manifest_entry(0, 0, "huge-a.bin", "file", MAXIMUM_SAFE_INTEGER)
     other_huge = manifest_entry(1, 1, "huge-b.bin", "file", MAXIMUM_SAFE_INTEGER)
@@ -149,23 +173,19 @@ def manifest_races():
     final = skipped.commit(record("transferEnded", outcome="failed", errorCode="malformedMessage", decision="accepted"))
     skipped.message(manifest_batch([manifest_entry(5, 0, "late.jpg")], False), "ending", [plain("deletePartFiles", allWithoutOutcome=True), final], via="above the next")
     settle(skipped, final, "failed", [send(error_message("malformedMessage")), trace("transferFailed", errorCode="malformedMessage"), ended("failed", "malformedMessage")])
-    waits = receiver_builder("receiver-chunk-waits-for-an-unlisted-entry", "A chunk of an entry that the manifest has not listed yet waits, and continues once the entry is created")
+    waits = receiver_builder("receiver-chunk-waits-for-an-unlisted-entry", "A chunk on a data stream of an entry that the manifest has not listed yet waits, and continues once the entry is created")
     accept_automatically(waits)
-    waits.step("chunkStarted", "receiving", [plain("setChunkDisposition", sessionIdentifier=CONTROL, entryIndex=1, chunkIndex=0, disposition="wait")], sessionIdentifier=CONTROL, entryIndex=1, chunkIndex=0)
+    waits.step("sessionOpened", "receiving", [], sessionIdentifier=DATA_ONE, streamIndex=1)
+    waits.step("chunkStarted", "receiving", [plain("setChunkDisposition", sessionIdentifier=DATA_ONE, entryIndex=1, chunkIndex=0, disposition="wait")], sessionIdentifier=DATA_ONE, entryIndex=1, chunkIndex=0)
     receive_batch = [waits.commit(record("manifestEntriesReceived", entries=[FIRST_ENTRY, SECOND_ENTRY], manifestComplete=False)), trace("manifestBatchReceived", entryIndex=0, batchEntryCount=2), plain("createEntry", entryIndex=0), plain("createEntry", entryIndex=1)]
     waits.message(manifest_batch([FIRST_ENTRY, SECOND_ENTRY], False), "receiving", receive_batch, via="otherwise")
-    waits.step("entryCreated", "receiving", [plain("setChunkDisposition", sessionIdentifier=CONTROL, entryIndex=1, chunkIndex=0, disposition="write")], entryIndex=1, result="created", via="a file")
-    missing = receiver_builder("receiver-manifest-completes-without-a-waited-entry", "A manifest that completes without the entry that a chunk waits for ends that stream with protocolViolation")
-    accept_automatically(missing)
-    missing.step("chunkStarted", "receiving", [plain("setChunkDisposition", sessionIdentifier=CONTROL, entryIndex=5, chunkIndex=0, disposition="wait")], sessionIdentifier=CONTROL, entryIndex=5, chunkIndex=0)
-    missing_batch = [missing.commit(record("manifestEntriesReceived", entries=[FIRST_ENTRY, SECOND_ENTRY], manifestComplete=True)), trace("manifestBatchReceived", entryIndex=0, batchEntryCount=2), plain("createEntry", entryIndex=0), plain("createEntry", entryIndex=1), close_session(CONTROL, "abort", "protocolViolation")]
-    missing.message(manifest_batch([FIRST_ENTRY, SECOND_ENTRY], True), "receiving", missing_batch, via="otherwise")
+    waits.step("entryCreated", "receiving", [plain("setChunkDisposition", sessionIdentifier=DATA_ONE, entryIndex=1, chunkIndex=0, disposition="write")], entryIndex=1, result="created", via="a file")
+    missing = manifest_completes_without_a_waited_entry()
     return [sum_limit, skipped, waits, missing]
 
 
 def storage_returns_with_lost_progress():
     builder = ready_with_two_entries("receiver-lost-storage-returns-with-lost-progress", "Storage returns and a partial entry lost its progress: the receiver closes the sessions so that resumeState reports the actual state")
-    from reliability_receiver_cases import verified_chunk
     verified_chunk(builder, 0)
     acknowledge_chunks(builder, {0: 2048})
     builder.step("storageStateChanged", "paused", [builder.commit(record("pauseChanged", pausedBy="receiver", reasons=["storageUnavailable"])), send(pause("storageUnavailable")), trace("transferPaused", pausedBy="receiver", reason="storageUnavailable")], available=False, via="false")

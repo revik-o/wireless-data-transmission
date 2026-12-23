@@ -16,6 +16,10 @@ def committed(builder, commit_identifier, state, outputs=()):
     return builder.step("journalCommitted", state, [trace("journalCommitted", chunkCount=0), *outputs], commitIdentifier=commit_identifier, result="committed")
 
 
+def retention_started(remaining_milliseconds=900000):
+    return [start_timer("retention", remaining_milliseconds, "uptime"), start_timer("retentionPersist", 60000, "uptime")]
+
+
 def accepted_decision(streams=4, trust_sender=False):
     return decision("accepted", streams, trust_sender)
 

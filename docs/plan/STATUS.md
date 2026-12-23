@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload; Q-67 (default applies)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E WP-1.2k; A WP-1.4a waits uncommitted (no agent running), B none, docs none
+- In progress by lane: A WP-1.4a, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -36,8 +36,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81), four steps, one agent at a time, pushed together because CI stays red until the vectors match the revision label:
   1. wdt-architect: done and committed locally, not pushed (includes the 7.14 retention fix, D-81 point 10).
-  2. WP-1.2k (lane E, wdt-test-engineer), `implementing`. Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`, `docs/protocol/schemas/`.
-  3. WP-1.4a (lane A, wdt-android-engineer), `fixing round 1`: brief Amendment 1, findings in `reviews/WP-1.4a.md`. Uncommitted: `android/core/protocol/`, `android/core/conformance/`.
+  2. WP-1.2k: approved, committed locally, not pushed.
+  3. WP-1.4a (lane A, wdt-android-engineer), `fixing round 1`, agent running: brief Amendment 1, findings in `reviews/WP-1.4a.md`. Uncommitted: `android/core/protocol/`, `android/core/conformance/`.
   4. WP-1.3h (lane B, wdt-rust-engineer): brief written.
   Then narrow reviews, commit, push all. At commit: VERSION_BASELINE:241 (kotlinx.serialization not used by `core/protocol`) and :255 (bcprov also in `core/protocol`).
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
@@ -138,7 +138,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3d | Rust fuzz targets, `wdt-eventstream` check, ProcessHardening call at start | rust | 1.3g | done | 65df1d4 | code and security review approve (opus, 2 rounds each); five targets 601 s each without findings; D-79 (core limit 1, process stays dumpable), D-80; FU-88 to FU-91 |
 | 1.3e | CI fix: Windows clippy `unnecessary_wraps` in wdt-session (run 51202487396); FU-82 flaky startup_marks test | rust | 1.3c | done | see log | code approve (opus); also node_startup ready-mark race |
 | 1.3f | `wdt-session` admission completion: pairingToken, scanner export, token slot, identity generation, registry and 8-session limit, direction check, per-interface listener, tracker and trace events (FU-83) | rust | 1.2i, 1.3e | done | see log | code 3 rounds, security approve (opus) |
-| 1.2k | Vectors for the PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) | test | D-81 | in-progress | | lane E |
+| 1.2k | Vectors for the PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) | test | D-81 | done | | lane E |
 | 1.3h | Rust follows the PROTOCOL revision (D-81): surrogate names, readable identifier, check order, stream 0 | rust | 1.2k | ready | | lane B |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
 | 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | in-review | | lane A; split at the size cap |
@@ -445,6 +445,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-91 (from WP-1.3d, D-79 point 6, researcher, before H2): what Windows Error Reporting and WebView2 store or send when WDT crashes, and which exclusion covers it.
 - FU-90 (from WP-1.3d, D-80, small rust WP, before H2): build the main window with the dark theme set; check on a private session bus with a stub portal that never answers.
 - FU-89 (from WP-1.3d, rust): fuzz targets for the preamble, `FrameReader` and Noise handshake messages (all before authentication), then stream order, path rules and name mapping (TEST_STRATEGY 1.1).
+- FU-93 (from WP-1.2k, BLOCKS WP-1.6 and WP-1.7): architect settles in 7.14 and section 5 who closes the session for an unlisted stream 0 chunk (A1) and for a waited entry the manifest never lists (A2), and the close and batch order for two waiting streams; then lane E tightens the ledger and fixes findings 1 to 4 in `reviews/WP-1.2k.md`.
 - FU-92 (from WP-1.4a security review N7, with FU-54, lane E): OSV advisory check for the Gradle dependencies; Bouncy Castle now ships in the app.
 - FU-88 (from WP-1.3d, lane E): CI job that builds, lints, tests and license-checks `desktop/fuzz`; dependency updates for it. With it, or in a docs batch: TEST_STRATEGY.md line 18 (light and dark screenshots) and MANUAL_TEST_CHECKLIST.md step 2.7 (theme choice) contradict D-34.
 - FU-87 (from WP-1.3g reviews): the 120 s offer decision deadline (PROTOCOL FU-85) lives in the wdt-transfer receiver driver; run the 3 trust.json decision-deadline cases there. Architecture note: the real LocalTrustView replaces the key pair before or with the generation raise, and `valid_pairing_token` returns only an unexpired token. wdt-cli interop on loopback only through a dev-only feature, never a runtime flag. listening_socket gives a clear compile error on targets other than Linux and Windows.

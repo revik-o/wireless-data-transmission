@@ -1,3 +1,5 @@
+import re
+
 from cross_field_rules import clipboard_offer_is_declined, cross_field_problems
 from protocol_constants import (
     CONNECTION_INTENT_MAXIMUM_BYTES,
@@ -18,6 +20,9 @@ DECLINED = "declined"
 DROPPED = "dropped"
 HANDSHAKE_PAYLOAD_INVALID = "handshakePayloadInvalid"
 HANDSHAKE_MESSAGE_LENGTH = "handshakeMessageLength"
+
+TRANSFER_IDENTIFIER_MEMBER = "transferIdentifier"
+IDENTIFIER_PATTERN = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
 
 FAILURE_BY_TYPE = {"deviceHello": PROTOCOL_VIOLATION, "error": HANDLED_AS_INTERNAL_ERROR}
 
@@ -54,6 +59,14 @@ def classify_control_message(library, body, context=None, first_record=False):
     if type_name == "transferOffer" and clipboard_offer_is_declined(parsed.value):
         return DECLINED
     return VALID
+
+
+def readable_transfer_identifier(body):
+    parsed = parse_body(body)
+    if parsed is None or not isinstance(parsed.value, dict) or TRANSFER_IDENTIFIER_MEMBER in parsed.repeated_top_level_names:
+        return None
+    value = parsed.value.get(TRANSFER_IDENTIFIER_MEMBER)
+    return value if isinstance(value, str) and IDENTIFIER_PATTERN.fullmatch(value) else None
 
 
 def classify_connection_intent(library, body):

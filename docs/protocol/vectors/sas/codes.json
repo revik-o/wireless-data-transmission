@@ -81,6 +81,6 @@
     "saltHex": "0000000000000000000000000000000000000000000000000000000000000000"
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-85",
+  "protocolRevision": "2026-12-23, WP-1.4a",
   "vectorSet": "sasCodes"
 }

@@ -18,26 +18,48 @@
     {
       "expected": "handledAsInternalError",
       "json": "{\"type\":\"error\",\"code\":\"noSuchCode\"}",
-      "name": "unknown code"
+      "name": "unknown code",
+      "readableTransferIdentifier": null
     },
     {
       "expected": "handledAsInternalError",
       "json": "{\"type\":\"error\",\"code\":\"unexpectedMessage\",\"detail\":\"ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\"}",
-      "name": "detail of 1,025 bytes"
+      "name": "detail of 1,025 bytes",
+      "readableTransferIdentifier": null
     },
     {
       "expected": "handledAsInternalError",
       "json": "{\"type\":\"error\",\"code\":\"unexpectedMessage\",\"detail\":\"\"}",
-      "name": "empty detail"
+      "name": "empty detail",
+      "readableTransferIdentifier": null
     },
     {
       "expected": "handledAsInternalError",
       "json": "{\"type\":\"error\"}",
-      "name": "missing code"
+      "name": "missing code",
+      "readableTransferIdentifier": null
+    },
+    {
+      "expected": "handledAsInternalError",
+      "json": "{\"type\":\"error\",\"code\":\"cancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"extra\":{\"a\":null}}",
+      "name": "only a lexical fault: null inside an unknown member",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    },
+    {
+      "expected": "handledAsInternalError",
+      "json": "{\"type\":\"error\",\"code\":\"cancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"det\\ud800ail\":\"x\"}",
+      "name": "only a lexical fault: an unpaired surrogate in a member name",
+      "readableTransferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+    },
+    {
+      "expected": "handledAsInternalError",
+      "json": "{\"type\":\"error\",\"code\":\"cancelled\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"transferIdentifier\":\"0a1b2c3d-5b7d-4e8f-9a0b-1c2d3e4f5a6b\"}",
+      "name": "only a lexical fault: transferIdentifier repeated with different values, so it names no transfer",
+      "readableTransferIdentifier": null
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-85",
+  "protocolRevision": "2026-12-23, WP-1.4a",
   "schema": "error.schema.json",
   "vectorSet": "controlMessages"
 }

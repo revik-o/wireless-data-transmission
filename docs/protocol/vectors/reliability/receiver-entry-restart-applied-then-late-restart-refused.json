@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An entryRestart on the newly bound session, before the resume request, restarts the entry; after the resume request it is unexpectedMessage",
-  "protocolRevision": "2026-12-24, FU-85",
+  "protocolRevision": "2026-12-23, WP-1.4a",
   "role": "receiver",
   "steps": [
     {

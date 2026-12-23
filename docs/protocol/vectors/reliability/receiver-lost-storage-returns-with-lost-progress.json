@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Storage returns and a partial entry lost its progress: the receiver closes the sessions so that resumeState reports the actual state",
-  "protocolRevision": "2026-12-24, FU-85",
+  "protocolRevision": "2026-12-23, WP-1.4a",
   "role": "receiver",
   "steps": [
     {

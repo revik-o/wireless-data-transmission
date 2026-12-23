@@ -47,6 +47,10 @@ COMMON = [
     ]),
 ]
 
+OTHER_TRANSFER_IDENTIFIER = uuid_with(0, "0a1b2c3d")
+ERROR_HEAD = '{"type":"error","code":"cancelled",'
+ERROR_IDENTIFIER_MEMBER = f'"transferIdentifier":"{TRANSFER_IDENTIFIER}"'
+
 ERROR = [
     ("error", [
         spec("session error", {"code": "untrustedPeer"}),
@@ -56,6 +60,9 @@ ERROR = [
         spec("detail of 1,025 bytes", {"detail": "d" * 1025}, INVALID),
         spec("empty detail", {"detail": ""}, INVALID),
         spec("missing code", {"code": MISSING}, INVALID),
+        spec("only a lexical fault: null inside an unknown member", expected=INVALID, text=f'{ERROR_HEAD}{ERROR_IDENTIFIER_MEMBER},"extra":{{"a":null}}}}', readableTransferIdentifier=TRANSFER_IDENTIFIER),
+        spec("only a lexical fault: an unpaired surrogate in a member name", expected=INVALID, text=f'{ERROR_HEAD}{ERROR_IDENTIFIER_MEMBER},"det\\ud800ail":"x"}}', readableTransferIdentifier=TRANSFER_IDENTIFIER),
+        spec("only a lexical fault: transferIdentifier repeated with different values, so it names no transfer", expected=INVALID, text=f'{ERROR_HEAD}{ERROR_IDENTIFIER_MEMBER},"transferIdentifier":"{OTHER_TRANSFER_IDENTIFIER}"}}', readableTransferIdentifier=None),
     ]),
 ]
 

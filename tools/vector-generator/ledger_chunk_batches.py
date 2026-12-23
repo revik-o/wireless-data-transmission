@@ -1,5 +1,5 @@
 from ledger_part import LedgerPart, LedgerViolation
-from transition_patterns import timer_index
+from transition_patterns import BATCH_TIMER, timer_family, timer_index
 
 BATCH_RESULT_DISPOSITIONS = {"committed": "compare", "writeFailed": "write", "failed": "write", "insufficientStorage": "discard", "storageUnavailable": "discard"}
 BATCH_RESULT_KINDS = ("filesFlushed", "journalCommitted")
@@ -27,7 +27,9 @@ class ChunkBatches(LedgerPart):
         batches = [*self.open_batches.values(), *self.flushing.values(), *self.committing.values()]
         return any(chunk in batch for batch in batches)
 
-    def closing_streams(self, step_input):
+    def closing_streams(self, step_input, outputs):
+        if step_input["kind"] == "controlMessageReceived" and step_input["message"]["type"] == "manifestBatch":
+            return [timer_index(output["timerName"]) for output in outputs if output["kind"] == "cancelTimer" and timer_family(output["timerName"]) == BATCH_TIMER]
         if step_input["kind"] == "timerFired":
             return [timer_index(step_input["timerName"])]
         if step_input["kind"] == "sessionOpened":
@@ -74,7 +76,7 @@ class ChunkBatches(LedgerPart):
             if output["kind"] == "setChunkDisposition" and step_input["kind"] not in BATCH_RESULT_KINDS:
                 self.observe_disposition(output)
         flushes = [output for output in outputs if output["kind"] == "flushFiles"]
-        written = [stream for stream in self.closing_streams(step_input) if self.open_batches.get(stream)]
+        written = [stream for stream in self.closing_streams(step_input, outputs) if self.open_batches.get(stream)]
         for flush, stream in zip(flushes, written):
             self.flushing[flush["flushIdentifier"]] = self.open_batches.pop(stream)
         for output in outputs:

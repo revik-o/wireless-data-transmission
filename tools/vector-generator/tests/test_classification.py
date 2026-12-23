@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from control_message_classifier import classify_control_message, classify_discovery_datagram
+from control_message_classifier import classify_control_message, classify_discovery_datagram, readable_transfer_identifier
 from name_mapping_reference import POSIX, WINDOWS_COMPATIBLE, map_component, saved_paths
 from schema_validator import SchemaLibrary
 
@@ -38,6 +38,29 @@ class ClassificationTest(unittest.TestCase):
 
         self.assertEqual("malformedMessage", self.classify(text, context={"receiverDeviceHello": {"maximumParallelStreams": 2}}))
         self.assertEqual("valid", self.classify(text))
+
+    def test_a_member_name_with_an_unpaired_surrogate_is_never_the_type(self):
+        name = '"ty\\ud800pe":"transferContinue"'
+        identifier = f'"transferIdentifier":"{IDENTIFIER}"'
+
+        self.assertEqual("malformedMessage", self.classify(f'{{"type":"transferContinue",{name},{identifier}}}'))
+        self.assertEqual("unsupportedMessageType", self.classify(f'{{"type":"later",{name}}}'))
+        self.assertEqual("protocolViolation", self.classify(f"{{{name},{identifier}}}"))
+
+    def test_the_transfer_identifier_is_readable_only_as_one_top_level_uuid(self):
+        member = f'"transferIdentifier":"{IDENTIFIER}"'
+        for text, expected in (
+            (f'{{{member},"extra":1E3}}', IDENTIFIER),
+            (f'{{"transfer\\u0049dentifier":"{IDENTIFIER}"}}', IDENTIFIER),
+            (f'{{{member},"transferIdentifier\\ud800":"x"}}', IDENTIFIER),
+            (f"{{{member},{member}}}", None),
+            (f'{{"transferIdentifier":"{IDENTIFIER.upper()}"}}', None),
+            (f'{{"transferIdentifier":"{IDENTIFIER}\\n"}}', None),
+            (f'{{"extra":{{{member}}}}}', None),
+            ('{"transferIdentifier":null}', None),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(expected, readable_transfer_identifier(text.encode("utf-8")))
 
     def test_a_datagram_with_the_wrong_magic_is_dropped(self):
         self.assertEqual("dropped", classify_discovery_datagram(self.library, b"WDTX\x01\x01{}"))

@@ -158,6 +158,34 @@ class UnlistedEntryTest(unittest.TestCase):
         self.assertEqual(("protocolViolation", 2, ["verified"]), classify_stream(MANIFEST, records, True))
 
 
+class CheckOrderTest(unittest.TestCase):
+    def test_a_chunk_length_above_8_mebibytes_is_refused_without_a_manifest_and_for_an_unlisted_entry(self):
+        for length in (CHUNK_BYTES + 1, 2**32 - 1):
+            for context in (None, {"manifest": MANIFEST}):
+                with self.subTest(length=length, context=context):
+                    self.assertEqual("protocolViolation", classify_record(chunk_end_record(9, 0, length, bytes(32)), context)[0])
+        self.assertEqual("waitsForEntry", classify_record(chunk_end_record(9, 0, CHUNK_BYTES, bytes(32)), {"manifest": MANIFEST})[0])
+
+    def test_the_stream_order_is_checked_before_the_listing(self):
+        started = data_segment_record(0, 0, 0, bytes(40))
+        for name, records, position in (
+            ("segment of another entry", [started, data_segment_record(9, 0, 40, b"x")], 1),
+            ("end of another entry", [started, chunk_end_record(9, 0, 40, bytes(32))], 1),
+            ("offset without a chunk", [data_segment_record(9, 0, 1, b"x")], 0),
+            ("length without a chunk", [chunk_end_record(9, 0, 1, bytes(32))], 0),
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(("protocolViolation", position, []), classify_stream(MANIFEST, records, False))
+
+    def test_only_the_data_streams_wait_for_a_listing(self):
+        records = [data_segment_record(9, 0, 0, b"x")]
+
+        self.assertEqual("protocolViolation", classify_stream(MANIFEST, records, False, 0)[0])
+        for stream_index in (1, 2, 3):
+            with self.subTest(stream_index=stream_index):
+                self.assertEqual("waitsForEntry", classify_stream(MANIFEST, records, False, stream_index)[0])
+
+
 class EntryIndexLimitTest(unittest.TestCase):
     def test_an_entry_index_of_ten_million_or_more_violates_with_or_without_a_manifest(self):
         for context in (None, {"manifest": MANIFEST}, {"manifest": MANIFEST, "manifestComplete": True}):
@@ -385,8 +413,8 @@ class GeneratedSetsTest(unittest.TestCase):
                 "paths/long-collisions.json": 21,
                 "paths/long-components.json": 42,
                 "records/frames.json": 7,
-                "records/records.json": 76,
-                "records/stream-order.json": 31,
+                "records/records.json": 81,
+                "records/stream-order.json": 39,
             },
             counts,
         )

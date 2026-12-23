@@ -1,6 +1,6 @@
 from reliability_builder import CONTROL, DATA_SESSIONS, close_session, ended, plain, record, send, start_timer, cancel_timer, trace
 from reliability_messages import FIRST_ENTRY, SECOND_ENTRY, decision, error_message, simple
-from reliability_receiver_cases import OFFER_WITHOUT_TOTAL, committed, receiver_builder
+from reliability_receiver_cases import OFFER_WITHOUT_TOTAL, committed, receiver_builder, retention_started
 from reliability_receiver_flow_cases import ready_with_two_entries, settle
 from reliability_receiver_lifecycle_cases import ACCEPTED, stored_records
 
@@ -40,9 +40,14 @@ def sessions_and_streams():
     committed(builder, 2, "receiving", [send(sent, SECOND_CONTROL), trace("decisionSent", decision="accepted")])
     builder.step("sessionOpened", "receiving", [send(error_message("limitExceeded", False), DATA_ONE), close_session(DATA_ONE, "graceful", "refused")], sessionIdentifier=DATA_ONE, streamIndex=1, via="at or above")
     builder.message(simple("transferResumeRequest"), "receiving", [send(error_message("unexpectedMessage", False), SECOND_CONTROL)], session=SECOND_CONTROL)
-    early = receiver_builder("receiver-chunk-before-the-decision-closes-its-session", "A chunk that starts on the control session before the decision closes that session with protocolViolation", senderTrust="unknown", automaticAccept=False)
+    early = receiver_builder("receiver-chunk-before-the-decision-closes-its-session", "A chunk that starts on the control session before the decision closes that session with protocolViolation; the accepted decision then sends no message and starts the retention time", senderTrust="unknown", automaticAccept=False)
     early.step("started", "deciding", [early.commit(record("offerReceived", offer=OFFER_WITHOUT_TOTAL)), trace("offerReceived"), plain("requestDecision")], records=[], offer=OFFER_WITHOUT_TOTAL, sessionIdentifier=CONTROL, via="otherwise")
-    early.step("chunkStarted", "deciding", [close_session(CONTROL, "abort", "protocolViolation")], sessionIdentifier=CONTROL, entryIndex=0, chunkIndex=0)
+    early.step("chunkStarted", "deciding", [close_session(CONTROL, "abort", "protocolViolation")], sessionIdentifier=CONTROL, entryIndex=0, chunkIndex=0, via="in deciding")
+    early.step("sessionClosed", "deciding", [], sessionIdentifier=CONTROL, reason="protocolViolation")
+    accepted = decision("accepted", 1)
+    early.step("decisionMade", "deciding", [early.commit(record("decisionSent", decision=accepted))], decision="accepted", trustSender=False)
+    committed(early, 1, "deciding")
+    committed(early, 2, "waitingForSender", [trace("decisionSent", decision="accepted"), *retention_started()])
     return [builder, early]
 
 

@@ -8,8 +8,8 @@
     "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "name": "A manifest that completes without the entry that a chunk waits for ends that stream with protocolViolation",
-  "protocolRevision": "2026-12-24, FU-85",
+  "name": "A manifest that completes without the entry that a data stream waits for ends that stream with protocolViolation and closes its open batch, which is committed and never acknowledged, while the batch of another stream stays open",
+  "protocolRevision": "2026-12-23, WP-1.4a",
   "role": "receiver",
   "steps": [
     {
@@ -155,25 +155,6 @@
     {
       "expectedOutputs": [
         {
-          "chunkIndex": 0,
-          "disposition": "wait",
-          "entryIndex": 5,
-          "kind": "setChunkDisposition",
-          "sessionIdentifier": "control-1"
-        }
-      ],
-      "input": {
-        "chunkIndex": 0,
-        "entryIndex": 5,
-        "kind": "chunkStarted",
-        "monotonicMilliseconds": 1004,
-        "sessionIdentifier": "control-1",
-        "uptimeMilliseconds": 501004
-      }
-    },
-    {
-      "expectedOutputs": [
-        {
           "commitIdentifier": 3,
           "kind": "commitJournal",
           "records": [
@@ -197,7 +178,7 @@
                 }
               ],
               "kind": "manifestEntriesReceived",
-              "manifestComplete": true
+              "manifestComplete": false
             }
           ]
         },
@@ -215,12 +196,6 @@
         {
           "entryIndex": 1,
           "kind": "createEntry"
-        },
-        {
-          "kind": "closeSession",
-          "mode": "abort",
-          "reason": "protocolViolation",
-          "sessionIdentifier": "control-1"
         }
       ],
       "input": {
@@ -244,21 +219,430 @@
               "sizeBytes": 4096
             }
           ],
+          "manifestComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "manifestBatch"
+        },
+        "monotonicMilliseconds": 1004,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501004
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 3,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1005,
+        "result": "committed",
+        "uptimeMilliseconds": 501005
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 0,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1006,
+        "result": "created",
+        "uptimeMilliseconds": 501006
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 1,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1007,
+        "result": "created",
+        "uptimeMilliseconds": 501007
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1008,
+        "sessionIdentifier": "data-1",
+        "streamIndex": 1,
+        "uptimeMilliseconds": 501008
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1009,
+        "sessionIdentifier": "data-2",
+        "streamIndex": 2,
+        "uptimeMilliseconds": 501009
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 0,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "data-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 0,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1010,
+        "sessionIdentifier": "data-1",
+        "uptimeMilliseconds": 501010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 2048,
+          "chunkIndex": 0,
+          "entryIndex": 0,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 1,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 250,
+          "kind": "startTimer",
+          "timerName": "acknowledgementBatch1"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 2048,
+        "entryIndex": 0,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1011,
+        "sessionIdentifier": "data-1",
+        "uptimeMilliseconds": 501011
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 1,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "data-2"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 1,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1012,
+        "sessionIdentifier": "data-2",
+        "uptimeMilliseconds": 501012
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 4096,
+          "chunkIndex": 0,
+          "entryIndex": 1,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 2,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 250,
+          "kind": "startTimer",
+          "timerName": "acknowledgementBatch2"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 4096,
+        "entryIndex": 1,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1013,
+        "sessionIdentifier": "data-2",
+        "uptimeMilliseconds": 501013
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "wait",
+          "entryIndex": 5,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "data-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 5,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1014,
+        "sessionIdentifier": "data-1",
+        "uptimeMilliseconds": 501014
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 4,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entries": [
+                {
+                  "entryIndex": 2,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "c.jpg",
+                  "sizeBytes": 1024
+                }
+              ],
+              "kind": "manifestEntriesReceived",
+              "manifestComplete": true
+            }
+          ]
+        },
+        {
+          "batchEntryCount": 1,
+          "entryIndex": 2,
+          "event": "manifestBatchReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "entryIndex": 2,
+          "kind": "createEntry"
+        },
+        {
+          "kind": "closeSession",
+          "mode": "abort",
+          "reason": "protocolViolation",
+          "sessionIdentifier": "data-1"
+        },
+        {
+          "kind": "cancelTimer",
+          "timerName": "acknowledgementBatch1"
+        },
+        {
+          "entryIndexes": [
+            0
+          ],
+          "flushIdentifier": 1,
+          "kind": "flushFiles"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entries": [
+            {
+              "entryIndex": 2,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "c.jpg",
+              "sizeBytes": 1024
+            }
+          ],
           "manifestComplete": true,
           "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
           "type": "manifestBatch"
         },
-        "monotonicMilliseconds": 1005,
+        "monotonicMilliseconds": 1015,
         "sessionIdentifier": "control-1",
-        "uptimeMilliseconds": 501005
+        "uptimeMilliseconds": 501015
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "kind": "sessionClosed",
+        "monotonicMilliseconds": 1016,
+        "reason": "protocolViolation",
+        "sessionIdentifier": "data-1",
+        "uptimeMilliseconds": 501016
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 4,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1017,
+        "result": "committed",
+        "uptimeMilliseconds": 501017
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 5,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "chunks": [
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 0
+                }
+              ],
+              "kind": "chunksVerified"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "flushIdentifier": 1,
+        "kind": "filesFlushed",
+        "monotonicMilliseconds": 1018,
+        "result": "flushed",
+        "uptimeMilliseconds": 501018
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 1,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 5,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1019,
+        "result": "committed",
+        "uptimeMilliseconds": 501019
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "entryIndexes": [
+            1
+          ],
+          "flushIdentifier": 2,
+          "kind": "flushFiles"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 1263,
+        "timerName": "acknowledgementBatch2",
+        "uptimeMilliseconds": 501263
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 6,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "chunks": [
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 1
+                }
+              ],
+              "kind": "chunksVerified"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "flushIdentifier": 2,
+        "kind": "filesFlushed",
+        "monotonicMilliseconds": 1264,
+        "result": "flushed",
+        "uptimeMilliseconds": 501264
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 1,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "acknowledgements": [
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 1
+              }
+            ],
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "chunkAcknowledgementBatch"
+          },
+          "sessionIdentifier": "data-2"
+        },
+        {
+          "byteCount": 4096,
+          "chunkIndex": 0,
+          "entryIndex": 1,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 2,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 6,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1265,
+        "result": "committed",
+        "uptimeMilliseconds": 501265
       }
     }
   ],
   "tableRows": [
     "receiver:1",
+    "receiver:21",
     "receiver:24",
+    "receiver:25",
     "receiver:26",
-    "receiver:29"
+    "receiver:27",
+    "receiver:29",
+    "receiver:30"
   ],
   "vectorSet": "reliability"
 }

@@ -8,8 +8,8 @@
     "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "name": "A chunk of an entry that the manifest has not listed yet waits, and continues once the entry is created",
-  "protocolRevision": "2026-12-24, FU-85",
+  "name": "A chunk on a data stream of an entry that the manifest has not listed yet waits, and continues once the entry is created",
+  "protocolRevision": "2026-12-23, WP-1.4a",
   "role": "receiver",
   "steps": [
     {
@@ -153,22 +153,32 @@
       }
     },
     {
+      "expectedOutputs": [],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1004,
+        "sessionIdentifier": "data-1",
+        "streamIndex": 1,
+        "uptimeMilliseconds": 501004
+      }
+    },
+    {
       "expectedOutputs": [
         {
           "chunkIndex": 0,
           "disposition": "wait",
           "entryIndex": 1,
           "kind": "setChunkDisposition",
-          "sessionIdentifier": "control-1"
+          "sessionIdentifier": "data-1"
         }
       ],
       "input": {
         "chunkIndex": 0,
         "entryIndex": 1,
         "kind": "chunkStarted",
-        "monotonicMilliseconds": 1004,
-        "sessionIdentifier": "control-1",
-        "uptimeMilliseconds": 501004
+        "monotonicMilliseconds": 1005,
+        "sessionIdentifier": "data-1",
+        "uptimeMilliseconds": 501005
       }
     },
     {
@@ -242,9 +252,9 @@
           "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
           "type": "manifestBatch"
         },
-        "monotonicMilliseconds": 1005,
+        "monotonicMilliseconds": 1006,
         "sessionIdentifier": "control-1",
-        "uptimeMilliseconds": 501005
+        "uptimeMilliseconds": 501006
       }
     },
     {
@@ -254,20 +264,21 @@
           "disposition": "write",
           "entryIndex": 1,
           "kind": "setChunkDisposition",
-          "sessionIdentifier": "control-1"
+          "sessionIdentifier": "data-1"
         }
       ],
       "input": {
         "entryIndex": 1,
         "kind": "entryCreated",
-        "monotonicMilliseconds": 1006,
+        "monotonicMilliseconds": 1007,
         "result": "created",
-        "uptimeMilliseconds": 501006
+        "uptimeMilliseconds": 501007
       }
     }
   ],
   "tableRows": [
     "receiver:1",
+    "receiver:21",
     "receiver:24",
     "receiver:25",
     "receiver:26",

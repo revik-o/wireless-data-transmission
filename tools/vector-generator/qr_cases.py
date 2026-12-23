@@ -118,6 +118,8 @@ def code_cases():
         qr_case("a fragment", uri_from(fragment="#section"), invalid),
         qr_case("another scheme", uri_from(scheme_and_path="http://pair"), invalid),
         qr_case("another host", uri_from(scheme_and_path="wdt://other"), invalid),
+        qr_case("the scheme in uppercase, WDT://pair", uri_from(scheme_and_path="WDT://pair"), invalid),
+        qr_case("the host in uppercase, wdt://PAIR", uri_from(scheme_and_path="wdt://PAIR"), invalid),
         qr_case("a raw non-ASCII character", uri_from(name="Caf\u00e9"), invalid),
         qr_case("a host with a leading zero", uri_from(host="192.168.01.5"), invalid),
         qr_case("a host that is not dotted decimal", uri_from(host="printer.local"), invalid),

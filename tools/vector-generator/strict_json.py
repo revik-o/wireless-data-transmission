@@ -13,10 +13,14 @@ class SyntaxViolation(Exception):
 
 
 class ParsedDocument:
-    def __init__(self, value, lexical_failures, repeated_top_level_type):
+    def __init__(self, value, lexical_failures, repeated_top_level_names):
         self.value = value
         self.lexical_failures = lexical_failures
-        self.repeated_top_level_type = repeated_top_level_type
+        self.repeated_top_level_names = repeated_top_level_names
+
+    @property
+    def repeated_top_level_type(self):
+        return "type" in self.repeated_top_level_names
 
 
 class DocumentReader:
@@ -24,7 +28,7 @@ class DocumentReader:
         self.text = text
         self.position = 0
         self.lexical_failures = []
-        self.repeated_top_level_type = False
+        self.repeated_top_level_names = set()
 
     def refuse(self, reason):
         raise SyntaxViolation(f"{reason} at {self.position}")
@@ -46,7 +50,7 @@ class DocumentReader:
         self.skip_whitespace()
         if self.position != len(self.text):
             self.refuse("content after the document")
-        return ParsedDocument(value, self.lexical_failures, self.repeated_top_level_type)
+        return ParsedDocument(value, self.lexical_failures, self.repeated_top_level_names)
 
     def read_value(self, depth):
         self.skip_whitespace()
@@ -81,7 +85,8 @@ class DocumentReader:
             self.expect(":")
             if name in members:
                 self.lexical_failures.append(f"repeated member name {name}")
-                self.repeated_top_level_type = self.repeated_top_level_type or (depth == 1 and name == "type")
+                if depth == 1:
+                    self.repeated_top_level_names.add(name)
             members[name] = self.read_value(depth)
             self.skip_whitespace()
             if self.next_character() == "}":
@@ -163,7 +168,6 @@ class DocumentReader:
             self.position = low_start
         if 0xD800 <= unit <= 0xDFFF:
             self.lexical_failures.append("unpaired surrogate")
-            return "\ufffd"
         return chr(unit)
 
 

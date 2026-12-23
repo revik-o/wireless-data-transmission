@@ -1,6 +1,7 @@
 from control_message_classifier import VALID, classify_control_message, classify_trace_line
 from json_text import compact_text
 from message_bases import EPOCH_MILLISECONDS
+from reliability_control_sessions import ControlSessions
 from reliability_durability import DurabilityLog
 from reliability_timers import RunningTimers
 from transition_walker import WalkViolation, walk_step
@@ -38,6 +39,7 @@ def walk_sequence(library, tables, builder):
     role = tables[builder.role_name]
     state, sessions, rows, steps, timers, durability = role["initialState"], {}, set(), [], RunningTimers(), DurabilityLog()
     ledger = WalkLedger(builder.role_name, builder.configuration)
+    control_sessions = ControlSessions(builder.role_name)
     for position, step in enumerate(builder.steps):
         label = f"{builder.identifier} step {position}"
         problems = message_problems(library, step["input"], label)
@@ -47,11 +49,13 @@ def walk_sequence(library, tables, builder):
             raise WalkViolation("; ".join(problems))
         try:
             timers.apply_input(step["input"])
+            control_sessions.apply_input(step["input"])
             required, stale = ledger.required(step["input"], state), ledger.is_stale(step["input"])
             state_before = state
             state = walk_step(builder.role_name, role, state, step["input"], step["expectedOutputs"], step["state"], step["via"], sessions, rows, timers.running, required, stale)
             timers.apply_outputs(step["input"], step["expectedOutputs"], state)
             durability.check_step(step["input"], step["expectedOutputs"])
+            control_sessions.check_step(step["expectedOutputs"], state, timers.running)
             if not stale:
                 ledger.observe_input(step["input"], state_before, sessions)
                 if step["input"]["kind"] == "timerFired":

@@ -34,6 +34,12 @@ class StrictJsonTest(unittest.TestCase):
                 self.assertTrue(self.failures(f'{{"a":{text}}}'))
         self.assertEqual([], self.failures('{"a":"\\ud83d\\ude00"}'))
 
+    def test_an_unpaired_surrogate_in_a_member_name_counts_as_itself(self):
+        parsed = parse_document('{"ty\\ud800pe":1,"type":2,"a\\ud800":3,"a\\udc00":4}')
+
+        self.assertEqual(["ty\ud800pe", "type", "a\ud800", "a\udc00"], list(parsed.value))
+        self.assertEqual(set(), parsed.repeated_top_level_names)
+
     def test_refuses_syntax_errors(self):
         for text in ('{"a":01}', '{"a":"\t"}', '{"a":1,}', '{"a":NaN}', '{"a":1} x', '{"a":"\\x"}', '{"a":'):
             with self.subTest(text=text), self.assertRaises(SyntaxViolation):

@@ -7,6 +7,8 @@ MEMORY_ACTION = "memory"
 GROUP = "group"
 BATCH_PROCEDURE = "closeBatch"
 BATCH_TIMER = "acknowledgementBatch"
+OF_CLOSED_STREAMS = "ofClosedStreams"
+REFUSING_CLOSE = "abort/protocolViolation"
 STREAM_SCOPE = "stream"
 PROGRESS_TIMER = "streamProgress"
 CLOSE_EACH = "closeEach"
@@ -80,11 +82,19 @@ def combined_quantifier(outer, inner):
     return "?" if "?" in (outer, inner) else inner or outer
 
 
-def procedure_patterns(role, name, quantifier, context, bound, trail):
+def batch_timers(context, argument):
+    running = running_names(context, BATCH_TIMER)
+    if argument != OF_CLOSED_STREAMS:
+        return running
+    closed = {stream for produced, stream in context.closes if produced == REFUSING_CLOSE}
+    return [name for name in running if timer_index(name) in closed]
+
+
+def procedure_patterns(role, name, argument, quantifier, context, bound, trail):
     inner_trail = (*trail, name)
     if name == BATCH_PROCEDURE and quantifier == "*":
         patterns = []
-        for batch_name in running_names(context, BATCH_TIMER):
+        for batch_name in batch_timers(context, argument):
             patterns += [expanded for item in role["procedures"][name] for expanded in expand_item(role, item, "", context, timer_index(batch_name), inner_trail)]
         return patterns
     inner_bound = context.input_stream if name == BATCH_PROCEDURE and bound is None else bound
@@ -106,7 +116,7 @@ def expand_item(role, item, inherited, context, bound=None, trail=()):
     if name == "cancelTimer":
         return [(name, cancelled, "") for cancelled in cancelled_names(argument, context, bound)]
     if name in role["procedures"]:
-        return procedure_patterns(role, name, quantifier, context, bound, trail)
+        return procedure_patterns(role, name, argument, quantifier, context, bound, trail)
     if quantifier == "+":
         return [(name, argument, ""), (name, argument, "*")]
     return [(name, argument, quantifier)]

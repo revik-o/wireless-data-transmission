@@ -1214,11 +1214,323 @@
         "03000000090000000000000000af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
       ],
       "waitsAtRecordIndex": 0
+    },
+    {
+      "expected": "protocolViolation",
+      "expectedChunkResults": [],
+      "manifest": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "sizeBytes": 100
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 3,
+          "entryKind": "file",
+          "sizeBytes": 16777226
+        },
+        {
+          "entryIndex": 4,
+          "entryKind": "file",
+          "sizeBytes": 50
+        }
+      ],
+      "manifestComplete": false,
+      "name": "a DataSegment of an entry that is not listed while a chunk is in progress is refused at once, at the offset of the bytes received",
+      "recordsHex": [
+        "02000000000000000000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+        "0200000009000000000000002828292a2b2c2d2e2f3031"
+      ],
+      "violationAtRecordIndex": 1
+    },
+    {
+      "expected": "protocolViolation",
+      "expectedChunkResults": [],
+      "manifest": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "sizeBytes": 100
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 3,
+          "entryKind": "file",
+          "sizeBytes": 16777226
+        },
+        {
+          "entryIndex": 4,
+          "entryKind": "file",
+          "sizeBytes": 50
+        }
+      ],
+      "manifestComplete": false,
+      "name": "a ChunkEnd of an entry that is not listed while a chunk is in progress is refused at once, with the length of the bytes received",
+      "recordsHex": [
+        "02000000000000000000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+        "030000000900000000000000289563a50f070b26eeaa1ee0a6ac95b8ba9168c32b1af71af2fe55a8b4e268ce5e"
+      ],
+      "violationAtRecordIndex": 1
+    },
+    {
+      "expected": "protocolViolation",
+      "expectedChunkResults": [],
+      "manifest": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "sizeBytes": 100
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 3,
+          "entryKind": "file",
+          "sizeBytes": 16777226
+        },
+        {
+          "entryIndex": 4,
+          "entryKind": "file",
+          "sizeBytes": 50
+        }
+      ],
+      "manifestComplete": false,
+      "name": "a DataSegment with segmentOffset 1 of an entry that is not listed, with no chunk in progress",
+      "recordsHex": [
+        "0200000009000000000000000100010203040506070809"
+      ],
+      "violationAtRecordIndex": 0
+    },
+    {
+      "expected": "protocolViolation",
+      "expectedChunkResults": [],
+      "manifest": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "sizeBytes": 100
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 3,
+          "entryKind": "file",
+          "sizeBytes": 16777226
+        },
+        {
+          "entryIndex": 4,
+          "entryKind": "file",
+          "sizeBytes": 50
+        }
+      ],
+      "manifestComplete": false,
+      "name": "a ChunkEnd with chunkLength 1 of an entry that is not listed, with no chunk in progress",
+      "recordsHex": [
+        "030000000900000000000000012d3adedff11b61f14c886e35afa036736dcd87a74d27b5c1510225d0f592e213"
+      ],
+      "violationAtRecordIndex": 0
+    },
+    {
+      "expected": "protocolViolation",
+      "expectedChunkResults": [
+        "verified"
+      ],
+      "manifest": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "sizeBytes": 100
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 3,
+          "entryKind": "file",
+          "sizeBytes": 16777226
+        },
+        {
+          "entryIndex": 4,
+          "entryKind": "file",
+          "sizeBytes": 50
+        }
+      ],
+      "manifestComplete": false,
+      "name": "on stream 0 a DataSegment of an entry that is not listed yet is refused",
+      "recordsHex": [
+        "02000000000000000000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+        "0200000000000000000000002828292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f",
+        "02000000000000000000000050505152535455565758595a5b5c5d5e5f60616263",
+        "030000000000000000000000648e2eb1bba3040b8f611a1240a0e111c74b45cfc9caed10b95f6372db1c40b8b5",
+        "0200000009000000000000000000010203040506070809"
+      ],
+      "streamIndex": 0,
+      "violationAtRecordIndex": 4
+    },
+    {
+      "expected": "protocolViolation",
+      "expectedChunkResults": [],
+      "manifest": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "sizeBytes": 100
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 3,
+          "entryKind": "file",
+          "sizeBytes": 16777226
+        },
+        {
+          "entryIndex": 4,
+          "entryKind": "file",
+          "sizeBytes": 50
+        }
+      ],
+      "manifestComplete": false,
+      "name": "on stream 0 a ChunkEnd of an entry that is not listed yet is refused",
+      "recordsHex": [
+        "03000000090000000000000000af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+      ],
+      "streamIndex": 0,
+      "violationAtRecordIndex": 0
+    },
+    {
+      "expected": "valid",
+      "expectedChunkResults": [
+        "verified"
+      ],
+      "manifest": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "sizeBytes": 100
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 3,
+          "entryKind": "file",
+          "sizeBytes": 16777226
+        },
+        {
+          "entryIndex": 4,
+          "entryKind": "file",
+          "sizeBytes": 50
+        }
+      ],
+      "manifestComplete": false,
+      "name": "on stream 0 a chunk of a listed entry is valid",
+      "recordsHex": [
+        "02000000000000000000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+        "0200000000000000000000002828292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f",
+        "02000000000000000000000050505152535455565758595a5b5c5d5e5f60616263",
+        "030000000000000000000000648e2eb1bba3040b8f611a1240a0e111c74b45cfc9caed10b95f6372db1c40b8b5"
+      ],
+      "streamIndex": 0
+    },
+    {
+      "expected": "waitsForEntry",
+      "expectedChunkResults": [],
+      "manifest": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "sizeBytes": 100
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 3,
+          "entryKind": "file",
+          "sizeBytes": 16777226
+        },
+        {
+          "entryIndex": 4,
+          "entryKind": "file",
+          "sizeBytes": 50
+        }
+      ],
+      "manifestComplete": false,
+      "name": "on stream 3 a DataSegment of an entry that is not listed yet makes the stream wait",
+      "recordsHex": [
+        "0200000009000000000000000000010203040506070809"
+      ],
+      "streamIndex": 3,
+      "waitsAtRecordIndex": 0
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-85",
-  "scope": "One stream of one transfer on a session that carries data. A runner feeds the records in order. A violation ends the session at the record named by violationAtRecordIndex, and expectedChunkResults lists the outcome of every ChunkEnd before it. manifestComplete says whether the manifest has been received completely: a record of an entry that a complete manifest does not list is a violation at that record (a receiver that waited for the entry ends the session when the manifest completes, with the same result), and with an incomplete manifest the receiver stops reading the stream at that record, waitsForEntry at waitsAtRecordIndex, which is no violation. expectedChunkResults has one entry per ChunkEnd: verified when the BLAKE3 digest of the bytes received matches, digestMismatch otherwise (7 item 6, which is a chunkRejection and not a protocol violation).",
+  "protocolRevision": "2026-12-23, WP-1.4a",
+  "scope": "One stream of one transfer on a session that carries data. A runner feeds the records in order. A violation ends the session at the record named by violationAtRecordIndex, and expectedChunkResults lists the outcome of every ChunkEnd before it. Each record is checked in the order of PROTOCOL.md section 5: fixed limits, session, stream order, listing, entry. streamIndex is 1 when absent. manifestComplete says whether the manifest has been received completely: a record of an entry that a complete manifest does not list is a violation at that record (a receiver that waited for the entry ends the session when the manifest completes, with the same result), and with an incomplete manifest the receiver of a data stream (streamIndex 1 to 3) stops reading the stream at that record, waitsForEntry at waitsAtRecordIndex, which is no violation. Stream 0 never waits: such a record is a violation there. expectedChunkResults has one entry per ChunkEnd: verified when the BLAKE3 digest of the bytes received matches, digestMismatch otherwise (7 item 6, which is a chunkRejection and not a protocol violation).",
   "specification": "PROTOCOL.md section 5 and 7 item 5, section 11 item 3",
   "vectorSet": "streamOrder"
 }
