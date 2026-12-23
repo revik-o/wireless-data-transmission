@@ -8,7 +8,7 @@
 
 ## Scope (D-82; PROTOCOL.md 4.3, 5, 6.2, 8, 10; `docs/plan/reviews/WP-1.3h.md` A1, A2, S4)
 
-1. `session_reader.rs`, `deliver`: a full inbound queue (64) is backpressure. Drop the 60 s timeout. While blocked, Pings are still answered and the own silence timeout pauses and restarts afterwards. The reader still notices trust change, displacement, binding and pairing deadlines, writer failure and local close. Queued records are dropped after a trust change or displacement.
+1. `session_reader.rs`, `deliver`: a full inbound queue (64) is backpressure. Drop the 60 s timeout. While blocked, the own Pings go on, so the peer sees a live session; a Ping of the peer behind the full queue gets its Pong only when it is read (PROTOCOL.md section 5). The own silence timeout pauses and restarts afterwards. The reader still notices trust change, displacement, binding and pairing deadlines, writer failure and local close. Queued records are dropped after a trust change or displacement.
 2. `read_device_hello`: a malformed `error` from the responder is a refusal with `InternalError`; `decode_first_record_of_session` accepts the responder's `error`. The 4,096 byte limit covers each side's first record, `error` included, before parsing; a later `deviceHello` is an ordinary message.
 3. `encode` checks the cross-field rules and returns a local encoding error that cannot be mistaken for a peer fault.
 4. `PairingToken` compares with `subtle` (D-06 rule 7).
@@ -17,7 +17,7 @@
 
 ## Tests
 
-The session tests of section 11 item 31, through the real reader with a paused clock: Ping answered with the queue full; no session loss after more than 60 s of backpressure; each watched event ends or closes a blocked session at its own deadline (S4: 10 s binding deadline); no queued record delivered after a trust change. One planted defect per rule, caught of planted.
+The session tests of section 11 item 31, through the real reader with a paused clock: own Pings still sent with the queue full, and a peer's Ping behind the full queue answered once it is read; no session loss after more than 60 s of backpressure; each watched event ends or closes a blocked session at its own deadline (S4: 10 s binding deadline); no queued record delivered after a trust change. One planted defect per rule, caught of planted.
 
 ## Acceptance
 

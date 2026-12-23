@@ -27,3 +27,9 @@ For wdt-architect:
 - A2 4.3: a malformed first `error` is `internalError`, yet the attempt ends "with the code it read"; for a readable `untrustedPeer` with a lexical fault these differ. The vector uses `internalError`.
 - A3 10.1: U+180E, U+180B to U+180D and U+FFF9 to U+FFFB are neither removed nor in the step 4 list, so a name of only U+180E counts as visible.
 Not recomputed: growth windows, pause reason sets, `transferEnded` details, entry digests.
+
+## wdt-architect on A1 to A3 (2026-12-24, same revision label)
+- A1 limits stay at 16 per address and 512 in total; a sender sends announcements, queries and goodbyes to both the group and the broadcast address. 256 devices reach 512 only if all announce in one second; the rest is dropped and a missed device appears 3 or 10 s later. WP-1.5 measures the cost on API 19.
+- A2 a malformed first `error` always ends the attempt with `internalError`. The vector is right.
+- A3 final character lists in PROTOCOL.md 10.1, checked against Unicode 17.0.
+- `peer-text.json`: U+E01F0 alone becomes "nothing to see", its visible neighbour is U+E1000; add U+180E alone, the ends and outside neighbours of every new range, each visible sign alone.
