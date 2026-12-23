@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A transfer with 1 ms of retention time left expires 1 ms after the receiver starts",
-  "protocolRevision": "2026-12-23, WP-1.3c",
+  "protocolRevision": "2026-12-24, FU-85",
   "role": "receiver",
   "steps": [
     {

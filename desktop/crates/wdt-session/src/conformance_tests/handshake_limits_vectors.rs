@@ -138,7 +138,7 @@ async fn every_tampered_handshake_message_ends_as_the_vector_says() {
             fixtures
                 .run_initiator_with(
                     &mut device,
-                    &static_key_pair_from_hex(&text(case, "initiatorStaticPrivateKeyHex")),
+                    Some(static_key_pair_from_hex(&text(case, "initiatorStaticPrivateKeyHex"))),
                     Some(hex_to_bytes(&text(case, "initiatorEphemeralPrivateKeyHex"))),
                     ExpectedPeer::Unverified,
                     ConnectionIntent::control(),
@@ -152,7 +152,7 @@ async fn every_tampered_handshake_message_ends_as_the_vector_says() {
             fixtures
                 .run_responder_with(
                     &mut device,
-                    &static_key_pair_from_hex(&text(case, "responderStaticPrivateKeyHex")),
+                    Some(static_key_pair_from_hex(&text(case, "responderStaticPrivateKeyHex"))),
                     Some(hex_to_bytes(&text(case, "responderEphemeralPrivateKeyHex"))),
                 )
                 .await

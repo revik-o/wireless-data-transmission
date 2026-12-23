@@ -65,6 +65,7 @@ struct TrustState {
     is_pairing_screen_open: bool,
     valid_token: Option<(PairingToken, Instant)>,
     identity_generation: u64,
+    static_key_pair: Arc<StaticKeyPair>,
 }
 
 pub struct FakeTrustView {
@@ -83,6 +84,7 @@ impl Default for FakeTrustView {
                 is_pairing_screen_open: false,
                 valid_token: None,
                 identity_generation: 0,
+                static_key_pair: Arc::new(key_pair(2)),
             }),
             revocations: broadcast::channel(8).0,
             listening_allowed: watch::channel(true).0,
@@ -127,6 +129,7 @@ impl FakeTrustView {
         state.accepted_transfers.clear();
         state.valid_token = None;
         state.identity_generation += 1;
+        state.static_key_pair = Arc::new(StaticKeyPair::generate().unwrap());
         drop(state);
         let _ = self.revocations.send(TrustRevocation::IdentityReset);
     }
@@ -159,6 +162,10 @@ impl FakeTrustView {
         let is_allowed = ListenerAddressSelection::is_open(state.visibility, state.is_pairing_screen_open);
         drop(state);
         self.listening_allowed.send_replace(is_allowed);
+    }
+
+    pub fn set_static_key_pair(&self, static_key_pair: StaticKeyPair) {
+        self.state().static_key_pair = Arc::new(static_key_pair);
     }
 
     pub fn set_valid_token(&self, token: PairingToken) {
@@ -199,15 +206,20 @@ impl LocalTrustView for FakeTrustView {
         self.state().is_pairing_screen_open
     }
 
-    fn is_pairing_token_valid(&self, token: &PairingToken) -> bool {
+    fn valid_pairing_token(&self) -> Option<PairingToken> {
         self.state()
             .valid_token
             .as_ref()
-            .is_some_and(|(shown, expiry)| shown == token && Instant::now() < *expiry)
+            .filter(|(_, expiry)| Instant::now() < *expiry)
+            .map(|(shown, _)| shown.clone())
     }
 
     fn identity_generation(&self) -> u64 {
         self.state().identity_generation
+    }
+
+    fn static_key_pair(&self) -> Arc<StaticKeyPair> {
+        Arc::clone(&self.state().static_key_pair)
     }
 
     fn subscribe_revocations(&self) -> broadcast::Receiver<TrustRevocation> {

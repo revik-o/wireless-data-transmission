@@ -1,3 +1,7 @@
+use std::fmt;
+use std::hash::{Hash, Hasher};
+use std::hint::black_box;
+
 use serde::{Deserialize, Serialize};
 
 use crate::ProtocolError;
@@ -5,9 +9,36 @@ use crate::ProtocolError;
 const TOKEN_CHARACTERS: usize = 26;
 const ZERO_PADDING_FINAL_CHARACTERS: &str = "AEIMQUY4";
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 #[serde(try_from = "String")]
 pub struct PairingToken(String);
+
+impl PartialEq for PairingToken {
+    fn eq(&self, other: &Self) -> bool {
+        let (own_bytes, other_bytes) = (self.0.as_bytes(), other.0.as_bytes());
+        let difference = own_bytes
+            .iter()
+            .zip(other_bytes)
+            .fold(0_u8, |difference, (own_byte, other_byte)| {
+                black_box(difference | (own_byte ^ other_byte))
+            });
+        difference == 0 && own_bytes.len() == other_bytes.len()
+    }
+}
+
+impl Eq for PairingToken {}
+
+impl Hash for PairingToken {
+    fn hash<State: Hasher>(&self, state: &mut State) {
+        self.0.hash(state);
+    }
+}
+
+impl fmt::Debug for PairingToken {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("PairingToken(redacted)")
+    }
+}
 
 impl PairingToken {
     pub fn new(text: String) -> Result<Self, ProtocolError> {
@@ -41,6 +72,17 @@ impl TryFrom<String> for PairingToken {
 #[cfg(test)]
 mod tests {
     use super::PairingToken;
+
+    #[test]
+    fn compares_equal_only_for_the_same_text_and_never_prints_the_token() {
+        let shown = PairingToken::new("JBSWY3DPEHPK3PXPJBSWY3DPEE".to_owned()).unwrap();
+        let other = PairingToken::new("JBSWY3DPEHPK3PXPJBSWY3DPEA".to_owned()).unwrap();
+
+        assert_eq!(shown, shown.clone());
+        assert_ne!(shown, other);
+        assert_eq!(format!("{shown:?}"), "PairingToken(redacted)");
+        assert!(!format!("{:?}", Some(&shown)).contains("JBSWY"));
+    }
 
     #[test]
     fn accepts_a_token_whose_last_character_has_zero_padding_bits() {

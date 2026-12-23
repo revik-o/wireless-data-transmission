@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A listing whose file sizes add up past 2^53 - 1 fails the transfer with limitExceeded and the same error",
-  "protocolRevision": "2026-12-23, WP-1.3c",
+  "protocolRevision": "2026-12-24, FU-85",
   "role": "sender",
   "steps": [
     {

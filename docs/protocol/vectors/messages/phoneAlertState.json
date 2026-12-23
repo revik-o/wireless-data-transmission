@@ -36,7 +36,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-23, WP-1.3c",
+  "protocolRevision": "2026-12-24, FU-85",
   "schema": "phoneAlertState.schema.json",
   "vectorSet": "controlMessages"
 }

@@ -1,6 +1,6 @@
-from message_bases import PAIRING_TOKEN, variant
-from responder_admission_reference import BINDING_DEADLINE_MILLISECONDS, PAIRING_TIMER_MILLISECONDS, TOKEN_VALID_MILLISECONDS, UNKNOWN_SESSIONS_IN_TOTAL
-from scenario_admission_script import AdmissionScript
+from message_bases import PAIRING_TOKEN
+from responder_admission_reference import BINDING_DEADLINE_MILLISECONDS, DECISION_DEADLINE_MILLISECONDS, PAIRING_TIMER_MILLISECONDS, TOKEN_VALID_MILLISECONDS, UNKNOWN_SESSIONS_IN_TOTAL
+from scenario_admission_script import OFFER, AdmissionScript
 from scenario_pairing_cases import TRUSTED_DEVICE, WRONG_TOKEN
 
 UNKNOWN_LABELS = tuple(f"unknown {number}" for number in range(1, UNKNOWN_SESSIONS_IN_TOTAL + 2))
@@ -9,7 +9,8 @@ EXTRA_LABEL = UNKNOWN_LABELS[UNKNOWN_SESSIONS_IN_TOTAL]
 SCANNER = "scanner"
 SECOND_SCANNER = "second scanner"
 RACER = "racing device"
-OFFER = variant("transferOffer")
+PING_INTERVAL_MILLISECONDS = 30000
+FREQUENT_PING_INTERVAL_MILLISECONDS = 10000
 
 
 def token_script(identifier, name, *extra_labels):
@@ -81,3 +82,14 @@ def identity_generation_cases():
     paused = AdmissionScript("trust-a-paused-handshake-without-a-reset-is-admitted", "A handshake that waits before message 3 and finishes without a reset in between is admitted", RACER)
     paused.begin_handshake(RACER).finish_handshake(RACER)
     return [reset.scenario, paused.scenario]
+
+
+def decision_deadline_cases():
+    offerer = UNKNOWN_LABELS[0]
+    waiting = AdmissionScript("trust-an-unknown-offer-gets-busy-at-the-decision-deadline", "An offer from an unknown device that waits for the user's decision is still open 119,999 ms after it arrived; at exactly 120,000 ms the device answers transferDecision busy, removes the prompt and closes the session. The harness pings every 30,000 ms so that no silence timeout applies", offerer)
+    waiting.connect(offerer).offer(offerer).advance_with_pings(offerer, DECISION_DEADLINE_MILLISECONDS - 1, PING_INTERVAL_MILLISECONDS).advance(1)
+    pinged = AdmissionScript("trust-pings-do-not-keep-a-bound-unknown-session-open", "Ping records every 10,000 ms do not extend the decision deadline of a bound unknown session: busy and the close at exactly 120,000 ms after the offer", offerer)
+    pinged.connect(offerer).offer(offerer).advance_with_pings(offerer, DECISION_DEADLINE_MILLISECONDS - FREQUENT_PING_INTERVAL_MILLISECONDS, FREQUENT_PING_INTERVAL_MILLISECONDS).advance(FREQUENT_PING_INTERVAL_MILLISECONDS)
+    running = AdmissionScript("trust-an-accepted-unknown-transfer-closes-its-session-when-it-ends", "After the user accepts an unknown device's offer the decision deadline no longer applies, so the session is open past 120,000 ms after the offer (the harness pings every 30,000 ms); the running transfer bounds it, and when the sender cancels, the device answers transferCancel and closes the session as the transfer ends", offerer)
+    running.connect(offerer).offer(offerer).accept(offerer).advance_with_pings(offerer, DECISION_DEADLINE_MILLISECONDS, PING_INTERVAL_MILLISECONDS).cancel_transfer(offerer)
+    return [script.scenario for script in (waiting, pinged, running)]

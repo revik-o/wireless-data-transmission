@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use tokio::io::{AsyncRead, AsyncWrite};
 use wdt_crypto::{CryptoError, DeviceFingerprint, HandshakePrologue, NoiseHandshake, NoiseRole, StaticKeyPair};
-use wdt_protocol::DeviceHello;
+use wdt_protocol::{DeviceHello, ErrorCode};
 
 use crate::{
     ConnectionIntent, ConnectionPurpose, EstablishedHandshake, FrameReader, HandshakeChannel, HandshakeFailureKind,
@@ -16,8 +16,9 @@ pub enum ExpectedPeer {
 }
 
 #[derive(bon::Builder)]
-pub struct InitiatorHandshake<'keys> {
-    static_key_pair: &'keys StaticKeyPair,
+pub struct InitiatorHandshake {
+    #[cfg(test)]
+    static_key_pair: Option<Arc<StaticKeyPair>>,
     expected_peer: ExpectedPeer,
     connection_intent: ConnectionIntent,
     local_device_hello: DeviceHello,
@@ -26,31 +27,38 @@ pub struct InitiatorHandshake<'keys> {
     ephemeral_private_key: Option<Vec<u8>>,
 }
 
-impl InitiatorHandshake<'_> {
+impl InitiatorHandshake {
     #[cfg(not(test))]
-    fn begin_noise(&self, prologue: &[u8]) -> Result<NoiseHandshake, CryptoError> {
-        NoiseHandshake::builder()
+    fn begin_noise(&self, prologue: &[u8]) -> Result<(NoiseHandshake, Arc<StaticKeyPair>), CryptoError> {
+        let static_key_pair = self.trust_view.static_key_pair();
+        let noise = NoiseHandshake::builder()
             .role(NoiseRole::Initiator)
-            .static_key_pair(self.static_key_pair)
+            .static_key_pair(&static_key_pair)
             .prologue(prologue)
-            .build()
+            .build()?;
+        Ok((noise, static_key_pair))
     }
 
     #[cfg(test)]
-    fn begin_noise(&self, prologue: &[u8]) -> Result<NoiseHandshake, CryptoError> {
-        match &self.ephemeral_private_key {
+    fn begin_noise(&self, prologue: &[u8]) -> Result<(NoiseHandshake, Arc<StaticKeyPair>), CryptoError> {
+        let static_key_pair = self
+            .static_key_pair
+            .clone()
+            .unwrap_or_else(|| self.trust_view.static_key_pair());
+        let noise = match &self.ephemeral_private_key {
             Some(ephemeral_private_key) => NoiseHandshake::with_fixed_ephemeral_key(
                 NoiseRole::Initiator,
-                self.static_key_pair,
+                &static_key_pair,
                 prologue,
                 ephemeral_private_key,
             ),
             None => NoiseHandshake::builder()
                 .role(NoiseRole::Initiator)
-                .static_key_pair(self.static_key_pair)
+                .static_key_pair(&static_key_pair)
                 .prologue(prologue)
                 .build(),
-        }
+        }?;
+        Ok((noise, static_key_pair))
     }
 
     pub async fn run<Source, Sink>(
@@ -76,7 +84,7 @@ impl InitiatorHandshake<'_> {
         let selected_version = Preamble::read_answer(responder_preamble, Preamble::HIGHEST_VERSION)?;
 
         let prologue = HandshakePrologue::compose(&initiator_preamble, &responder_preamble);
-        let mut noise = self.begin_noise(&prologue)?;
+        let (mut noise, static_key_pair) = self.begin_noise(&prologue)?;
         channel.write_noise_message(&noise.write_message(&[])?).await?;
         let message_two = channel.read_noise_message(HandshakeMessage::Two).await?;
         noise.read_message(&message_two)?;
@@ -92,6 +100,9 @@ impl InitiatorHandshake<'_> {
             return Err(SessionError::Handshake(HandshakeFailureKind::RemoteKeyMismatch));
         }
 
+        if self.trust_view.identity_generation() != identity_generation {
+            return Err(SessionError::RefusedLocally(ErrorCode::UntrustedPeer));
+        }
         let message_three = noise.write_message(&self.connection_intent.encode()?)?;
         channel.write_noise_message(&message_three).await?;
         let session = noise.into_session()?;
@@ -106,7 +117,7 @@ impl InitiatorHandshake<'_> {
             .await?;
         Ok(EstablishedHandshake::builder()
             .role(NoiseRole::Initiator)
-            .local_fingerprint(self.static_key_pair.fingerprint())
+            .local_fingerprint(static_key_pair.fingerprint())
             .remote_fingerprint(remote_fingerprint)
             .remote_device_hello(remote_device_hello)
             .connection_intent(self.connection_intent)

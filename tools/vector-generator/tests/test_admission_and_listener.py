@@ -9,6 +9,7 @@ from message_bases import PAIRING_TOKEN
 from responder_admission_reference import (
     ADMITTED,
     BINDING_DEADLINE_MILLISECONDS,
+    DECISION_DEADLINE_MILLISECONDS,
     PAIRING_TIMER_MILLISECONDS,
     LIMIT_EXCEEDED,
     PAIRING_REJECTED,
@@ -115,6 +116,19 @@ class ResponderAdmissionTest(unittest.TestCase):
         self.assertEqual(["silent"], reference.advance(1))
         self.assertEqual([], reference.advance(PAIRING_TIMER_MILLISECONDS - 2))
         self.assertEqual(["scanner"], reference.advance(1))
+
+    def test_an_unknown_offer_is_answered_busy_at_exactly_the_decision_deadline_unless_decided(self):
+        reference = ResponderAdmission()
+        reference.admit("waiting", "w")
+        reference.admit("decided", "d")
+        reference.offer("waiting")
+        reference.offer("decided")
+        reference.decide("decided")
+
+        self.assertEqual([], reference.advance(DECISION_DEADLINE_MILLISECONDS - 1))
+        self.assertEqual(["waiting"], reference.advance(1))
+        self.assertEqual({"waiting"}, reference.answered_busy)
+        self.assertIn("decided", reference.open_sessions)
 
     def test_the_responder_closes_a_token_session_after_its_false_result(self):
         reference = ResponderAdmission(PAIRING_TOKEN)

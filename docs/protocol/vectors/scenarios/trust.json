@@ -5240,10 +5240,706 @@
           }
         }
       ]
+    },
+    {
+      "name": "An offer from an unknown device that waits for the user's decision is still open 119,999 ms after it arrived; at exactly 120,000 ms the device answers transferDecision busy, removes the prompt and closes the session. The harness pings every 30,000 ms so that no silence timeout applies",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "4fcee1f582239cd09b86741e341bafe92fd5167632489feb1148b4692af63136",
+            "name": "unknown 1",
+            "staticPrivateKeyHex": "a7ff3e6e1333afdb39472d8d5b15736148e0feff9c76fb7f4bad7b2f77fd7376",
+            "staticPublicKeyHex": "d309a2274668cecb45528ef4ac47b5fea6b52c021de642431db509abd0110b3d"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "unknown 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pendingDecisions": 1
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 30000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 30000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 30000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 29999
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 1
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "decision": "busy",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "unknown 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pendingDecisions": 0
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "unknownSessions": {
+                "count": 0,
+                "tokenAdmitted": 0
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "Ping records every 10,000 ms do not extend the decision deadline of a bound unknown session: busy and the close at exactly 120,000 ms after the offer",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "4fcee1f582239cd09b86741e341bafe92fd5167632489feb1148b4692af63136",
+            "name": "unknown 1",
+            "staticPrivateKeyHex": "a7ff3e6e1333afdb39472d8d5b15736148e0feff9c76fb7f4bad7b2f77fd7376",
+            "staticPublicKeyHex": "d309a2274668cecb45528ef4ac47b5fea6b52c021de642431db509abd0110b3d"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "unknown 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pendingDecisions": 1
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 10000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 10000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 10000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 10000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 10000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 10000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 10000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 10000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 10000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 10000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 10000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 10000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "decision": "busy",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "unknown 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pendingDecisions": 0
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "unknownSessions": {
+                "count": 0,
+                "tokenAdmitted": 0
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "After the user accepts an unknown device's offer the decision deadline no longer applies, so the session is open past 120,000 ms after the offer (the harness pings every 30,000 ms); the running transfer bounds it, and when the sender cancels, the device answers transferCancel and closes the session as the transfer ends",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "4fcee1f582239cd09b86741e341bafe92fd5167632489feb1148b4692af63136",
+            "name": "unknown 1",
+            "staticPrivateKeyHex": "a7ff3e6e1333afdb39472d8d5b15736148e0feff9c76fb7f4bad7b2f77fd7376",
+            "staticPublicKeyHex": "d309a2274668cecb45528ef4ac47b5fea6b52c021de642431db509abd0110b3d"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "unknown 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "pendingDecisions": 1
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "decide",
+            "decision": "accepted",
+            "trustSender": false
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "decision": "accepted",
+              "maximumParallelStreams": 1,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "peer": "unknown 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 30000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 30000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 30000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 30000
+          }
+        },
+        {
+          "peer": {
+            "action": "ping",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "pong": true,
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"transferCancel\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"reason\":\"userRequested\"}",
+            "name": "unknown 1"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "reason": "userRequested",
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferCancel"
+            },
+            "peer": "unknown 1",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "unknown 1",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "unknownSessions": {
+                "count": 0,
+                "tokenAdmitted": 0
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-23, WP-1.3c",
+  "protocolRevision": "2026-12-24, FU-85",
   "scenarioSet": "trust",
   "vectorSet": "scenarios"
 }

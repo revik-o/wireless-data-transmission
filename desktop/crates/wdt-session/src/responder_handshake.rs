@@ -11,8 +11,9 @@ use crate::{
 };
 
 #[derive(bon::Builder)]
-pub struct ResponderHandshake<'keys> {
-    static_key_pair: &'keys StaticKeyPair,
+pub struct ResponderHandshake {
+    #[cfg(test)]
+    static_key_pair: Option<Arc<StaticKeyPair>>,
     local_device_hello: DeviceHello,
     trust_view: Arc<dyn LocalTrustView>,
     #[cfg(test)]
@@ -22,31 +23,38 @@ pub struct ResponderHandshake<'keys> {
     is_serving: bool,
 }
 
-impl ResponderHandshake<'_> {
+impl ResponderHandshake {
     #[cfg(not(test))]
-    fn begin_noise(&self, prologue: &[u8]) -> Result<NoiseHandshake, CryptoError> {
-        NoiseHandshake::builder()
+    fn begin_noise(&self, prologue: &[u8]) -> Result<(NoiseHandshake, Arc<StaticKeyPair>), CryptoError> {
+        let static_key_pair = self.trust_view.static_key_pair();
+        let noise = NoiseHandshake::builder()
             .role(NoiseRole::Responder)
-            .static_key_pair(self.static_key_pair)
+            .static_key_pair(&static_key_pair)
             .prologue(prologue)
-            .build()
+            .build()?;
+        Ok((noise, static_key_pair))
     }
 
     #[cfg(test)]
-    fn begin_noise(&self, prologue: &[u8]) -> Result<NoiseHandshake, CryptoError> {
-        match &self.ephemeral_private_key {
+    fn begin_noise(&self, prologue: &[u8]) -> Result<(NoiseHandshake, Arc<StaticKeyPair>), CryptoError> {
+        let static_key_pair = self
+            .static_key_pair
+            .clone()
+            .unwrap_or_else(|| self.trust_view.static_key_pair());
+        let noise = match &self.ephemeral_private_key {
             Some(ephemeral_private_key) => NoiseHandshake::with_fixed_ephemeral_key(
                 NoiseRole::Responder,
-                self.static_key_pair,
+                &static_key_pair,
                 prologue,
                 ephemeral_private_key,
             ),
             None => NoiseHandshake::builder()
                 .role(NoiseRole::Responder)
-                .static_key_pair(self.static_key_pair)
+                .static_key_pair(&static_key_pair)
                 .prologue(prologue)
                 .build(),
-        }
+        }?;
+        Ok((noise, static_key_pair))
     }
 
     pub async fn run<Source, Sink>(
@@ -71,7 +79,7 @@ impl ResponderHandshake<'_> {
         }
 
         let prologue = HandshakePrologue::compose(&initiator_preamble, &answer.bytes);
-        let mut noise = self.begin_noise(&prologue)?;
+        let (mut noise, static_key_pair) = self.begin_noise(&prologue)?;
         noise.read_message(&channel.read_noise_message(HandshakeMessage::One).await?)?;
         channel.write_noise_message(&noise.write_message(&[])?).await?;
         let message_three = channel.read_noise_message(HandshakeMessage::Three).await?;
@@ -89,7 +97,12 @@ impl ResponderHandshake<'_> {
             return Self::refuse(&mut channel, &mut send_cipher, ErrorCode::UntrustedPeer).await;
         }
         let admitted_standing = self.trust_view.standing_of(&remote_fingerprint);
-        let scope = match ResponderTrustCheck::evaluate(&*self.trust_view, &remote_fingerprint, &connection_intent) {
+        let scope = match ResponderTrustCheck::evaluate(
+            &*self.trust_view,
+            &remote_fingerprint,
+            admitted_standing,
+            &connection_intent,
+        ) {
             Ok(scope) => scope,
             Err(code) => return Self::refuse(&mut channel, &mut send_cipher, code).await,
         };
@@ -114,7 +127,7 @@ impl ResponderHandshake<'_> {
             .await?;
         Ok(EstablishedHandshake::builder()
             .role(NoiseRole::Responder)
-            .local_fingerprint(self.static_key_pair.fingerprint())
+            .local_fingerprint(static_key_pair.fingerprint())
             .remote_fingerprint(remote_fingerprint)
             .remote_device_hello(remote_device_hello)
             .connection_intent(connection_intent)

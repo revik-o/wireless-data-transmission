@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use std::time::Duration;
 
 use futures::StreamExt;
@@ -6,7 +7,7 @@ use tokio_stream::wrappers::ReceiverStream;
 use wdt_crypto::{DeviceFingerprint, NoiseRole};
 use wdt_protocol::{ControlMessage, ErrorCode, PairingToken, Record, UuidIdentifier};
 
-use crate::conformance_tests::scripted_peer::{DuplexEnd, Fixtures, InitiatorScript, ScriptedPeer};
+use crate::conformance_tests::scripted_peer::{DuplexEnd, Fixtures, InitiatorScript, RESPONDER_ANSWER, ScriptedPeer};
 use crate::test_support::{key_pair, read_vector_cases};
 use crate::{
     ConnectionIntent, ConnectionPurpose, DuplicateKey, ExpectedPeer, PeerStanding, SessionConnection, SessionEndReason,
@@ -395,4 +396,95 @@ async fn an_outgoing_session_whose_sent_binding_loses_the_duplicate_rule_closes_
         SessionInbound::Ended(SessionEndReason::RefusedLocally(ErrorCode::DuplicateSession))
     );
     assert_eq!(fixtures.session_registry.session_count(&peer), 1);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_session_whose_standing_dropped_answers_no_further_record_of_any_kind() {
+    let fixtures = Fixtures::everyone_visible();
+    fixtures
+        .trust_view
+        .set_standing(key_pair(1).fingerprint(), PeerStanding::TrustedByPairing);
+    let mut trusted = open(&fixtures, 1, &presence_intent()).await;
+
+    fixtures
+        .trust_view
+        .set_standing(key_pair(1).fingerprint(), PeerStanding::Unknown);
+    send_from_peer(&mut trusted, &control_record(r#"{"type":"futureMessageType"}"#)).await;
+
+    assert_eq!(
+        error_code_of(trusted.script.read_record_until_closed().await),
+        Some(ErrorCode::UntrustedPeer)
+    );
+    assert_eq!(trusted.script.read_record_until_closed().await, None);
+}
+
+#[tokio::test(start_paused = true)]
+async fn pings_never_extend_the_binding_deadline_of_an_unknown_session() {
+    let fixtures = Fixtures::everyone_visible();
+    let mut unknown = open(&fixtures, 23, &control_intent_with(None)).await;
+    let start = tokio::time::Instant::now();
+
+    for _ in 0..3 {
+        tokio::time::advance(Duration::from_secs(3)).await;
+        send_from_peer(&mut unknown, &Record::Ping).await;
+        assert_eq!(unknown.script.read_record().await, Record::Pong);
+    }
+
+    assert_eq!(unknown.script.read_record_until_closed().await, None);
+    assert_eq!(start.elapsed(), Duration::from_secs(10));
+    assert_eq!(
+        next_inbound(&mut unknown).await,
+        SessionInbound::Ended(SessionEndReason::BindingDeadlineMissed)
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_displaced_session_delivers_no_record_that_arrives_after_the_displacement() {
+    let fixtures = Fixtures::everyone_visible();
+    let peer = key_pair(1).fingerprint();
+    fixtures.trust_view.set_standing(peer, PeerStanding::TrustedByPairing);
+    let mut older = open(&fixtures, 1, &presence_intent()).await;
+
+    let (_newer, _newer_signal) = fixtures
+        .session_registry
+        .register(peer, peer, Some(DuplicateKey::Presence))
+        .unwrap();
+    send_from_peer(
+        &mut older,
+        &control_record(r#"{"type":"presenceStatus","visibility":"everyone"}"#),
+    )
+    .await;
+
+    assert_eq!(
+        next_inbound(&mut older).await,
+        SessionInbound::Ended(SessionEndReason::Superseded)
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_identity_reset_after_message_two_stops_the_initiator_before_message_three() {
+    let fixtures = Fixtures::everyone_visible();
+    let (mut device, peer_end) = DuplexEnd::pair();
+    let mut script = ScriptedPeer::new(peer_end, &key_pair(2), NoiseRole::Responder);
+    let trust_view = Arc::clone(&fixtures.trust_view);
+    let initiator = tokio::spawn(async move {
+        let outcome = fixtures
+            .run_initiator(&mut device, ExpectedPeer::Unverified, control_intent_with(None))
+            .await;
+        drop(device);
+        outcome
+    });
+    script.end.read_preamble().await;
+    script.end.write_bytes(&RESPONDER_ANSWER).await;
+    script.read_handshake_message(32..=32).await;
+
+    trust_view.reset_identity();
+    let message_two = script.handshake_frame(&[]);
+    script.end.write_bytes(&message_two).await;
+
+    assert!(matches!(
+        initiator.await.unwrap(),
+        Err(SessionError::RefusedLocally(ErrorCode::UntrustedPeer))
+    ));
+    assert!(script.end.reader.next_frame(&(1..=65_535)).await.is_err());
 }

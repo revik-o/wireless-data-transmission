@@ -13,12 +13,12 @@ mod handshake_failure_kind;
 mod initiator_handshake;
 mod interface_source;
 mod listener_address_selection;
+mod listening_socket;
 mod local_address_gate;
 mod local_trust_view;
 mod message_direction;
 mod message_family;
 mod network_interface;
-mod pairing_token_match;
 mod preamble;
 mod process_hardening;
 mod record_codec;
@@ -47,7 +47,11 @@ mod tcp_socket_options;
 mod transport_failure;
 
 #[cfg(target_os = "linux")]
+mod linux_listening_socket;
+#[cfg(target_os = "linux")]
 mod linux_process_hardening;
+#[cfg(target_os = "windows")]
+mod windows_listening_socket;
 #[cfg(target_os = "windows")]
 mod windows_process_hardening;
 
@@ -67,7 +71,6 @@ pub use handshake_failure_kind::HandshakeFailureKind;
 pub use initiator_handshake::ExpectedPeer;
 pub use interface_source::InterfaceSource;
 pub use listener_address_selection::ListenerAddressSelection;
-pub use local_address_gate::{AddressCheck, LocalAddressGate};
 pub use local_trust_view::{LocalTrustView, PeerStanding, TrustRevocation};
 pub use network_interface::NetworkInterface;
 pub use process_hardening::ProcessHardening;
@@ -96,9 +99,10 @@ pub(crate) use graceful_close::GracefulClose;
 pub(crate) use handshake_channel::{HandshakeChannel, HandshakeMessage};
 pub(crate) use handshake_deadlines::HandshakeDeadlines;
 pub(crate) use initiator_handshake::InitiatorHandshake;
+pub(crate) use listening_socket::ListeningSocket;
+pub(crate) use local_address_gate::LocalAddressGate;
 pub(crate) use message_direction::MessageDirection;
 pub(crate) use message_family::{MessageFamily, MessageTransferIdentifier};
-pub(crate) use pairing_token_match::PairingTokenMatch;
 pub(crate) use preamble::Preamble;
 pub(crate) use record_codec::RecordCodec;
 pub(crate) use responder_handshake::ResponderHandshake;

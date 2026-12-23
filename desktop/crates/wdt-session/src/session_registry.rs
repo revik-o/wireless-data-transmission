@@ -20,6 +20,7 @@ struct RegisteredSession {
 struct RegistryState {
     next_registration_number: u64,
     sessions: HashMap<DeviceFingerprint, Vec<RegisteredSession>>,
+    displaced: HashMap<u64, SessionDisplacement>,
 }
 
 #[derive(Default)]
@@ -51,14 +52,19 @@ impl SessionRegistry {
         duplicate_key: Option<DuplicateKey>,
     ) -> Result<(SessionRegistration, DisplacementSignal), ErrorCode> {
         let mut state = self.lock();
-        let registration_number = state.next_registration_number;
-        let sessions = state.sessions.entry(peer).or_default();
+        let RegistryState {
+            next_registration_number,
+            sessions,
+            displaced,
+        } = &mut *state;
+        let registration_number = *next_registration_number;
+        let sessions = sessions.entry(peer).or_default();
         let losers = Self::losers(sessions, registration_number, initiator, duplicate_key.as_ref())
             .map_err(|_| ErrorCode::DuplicateSession)?;
         if sessions.len() - losers.len() >= CONCURRENT_SESSIONS_PER_PEER {
             return Err(ErrorCode::LimitExceeded);
         }
-        Self::displace(sessions, &losers);
+        Self::displace(sessions, displaced, &losers);
         let (displacement_sender, receiver) = oneshot::channel();
         sessions.push(RegisteredSession {
             registration_number,
@@ -66,7 +72,7 @@ impl SessionRegistry {
             duplicate_key,
             displacement: Some(displacement_sender),
         });
-        state.next_registration_number += 1;
+        *next_registration_number += 1;
         let registration = SessionRegistration {
             registry: Arc::clone(self),
             peer,
@@ -112,8 +118,13 @@ impl SessionRegistry {
         Ok(losers)
     }
 
-    fn displace(sessions: &mut Vec<RegisteredSession>, losers: &[(u64, SessionDisplacement)]) {
+    fn displace(
+        sessions: &mut Vec<RegisteredSession>,
+        displaced: &mut HashMap<u64, SessionDisplacement>,
+        losers: &[(u64, SessionDisplacement)],
+    ) {
         for (loser, displacement) in losers {
+            displaced.insert(*loser, *displacement);
             let sender = sessions
                 .iter_mut()
                 .find(|session| session.registration_number == *loser)
@@ -133,25 +144,32 @@ impl SessionRegistry {
 impl SessionRegistration {
     pub(crate) fn rebind(&self, duplicate_key: Option<DuplicateKey>) -> Result<(), SessionDisplacement> {
         let mut state = self.registry.lock();
-        let Some(sessions) = state.sessions.get_mut(&self.peer) else {
-            return Ok(());
+        let RegistryState {
+            sessions, displaced, ..
+        } = &mut *state;
+        let own_displacement = displaced
+            .get(&self.registration_number)
+            .copied()
+            .unwrap_or(SessionDisplacement::Superseded);
+        let Some(sessions) = sessions.get_mut(&self.peer) else {
+            return Err(own_displacement);
         };
         let Some(initiator) = sessions
             .iter()
             .find(|session| session.registration_number == self.registration_number)
             .map(|session| session.initiator)
         else {
-            return Ok(());
+            return Err(own_displacement);
         };
         let losers =
             match SessionRegistry::losers(sessions, self.registration_number, initiator, duplicate_key.as_ref()) {
                 Ok(losers) => losers,
                 Err(displacement) => {
-                    SessionRegistry::displace(sessions, &[(self.registration_number, displacement)]);
+                    SessionRegistry::displace(sessions, displaced, &[(self.registration_number, displacement)]);
                     return Err(displacement);
                 }
             };
-        SessionRegistry::displace(sessions, &losers);
+        SessionRegistry::displace(sessions, displaced, &losers);
         if let Some(own) = sessions
             .iter_mut()
             .find(|session| session.registration_number == self.registration_number)
@@ -163,6 +181,10 @@ impl SessionRegistration {
 }
 
 impl DisplacementSignal {
+    pub(crate) fn try_displaced(&mut self) -> Option<SessionDisplacement> {
+        self.receiver.try_recv().ok()
+    }
+
     pub(crate) async fn displaced(&mut self) -> SessionDisplacement {
         match (&mut self.receiver).await {
             Ok(displacement) => displacement,
@@ -174,6 +196,7 @@ impl DisplacementSignal {
 impl Drop for SessionRegistration {
     fn drop(&mut self) {
         let mut state = self.registry.lock();
+        state.displaced.remove(&self.registration_number);
         if let Some(sessions) = state.sessions.get_mut(&self.peer) {
             sessions.retain(|session| session.registration_number != self.registration_number);
             if sessions.is_empty() {
@@ -264,6 +287,23 @@ mod tests {
         );
         assert_eq!(larger_signal.displaced().await, SessionDisplacement::DuplicateSession);
         assert_eq!(registry.session_count(&larger), 1);
+    }
+
+    #[test]
+    fn a_rebind_after_the_registration_was_displaced_reports_that_displacement() {
+        let registry = Arc::new(SessionRegistry::default());
+        let (smaller, larger) = ordered_pair();
+        let (from_larger, _larger_signal) = registry.register(larger, larger, Some(DuplicateKey::Presence)).unwrap();
+        let (_from_smaller, _smaller_signal) = registry
+            .register(larger, smaller, Some(DuplicateKey::Presence))
+            .unwrap();
+
+        assert_eq!(
+            from_larger.rebind(Some(transfer_key())),
+            Err(SessionDisplacement::DuplicateSession)
+        );
+        drop(from_larger);
+        assert!(registry.lock().displaced.is_empty());
     }
 
     #[test]

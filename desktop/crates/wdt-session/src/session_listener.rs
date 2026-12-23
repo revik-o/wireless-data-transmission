@@ -9,13 +9,12 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{mpsc, watch};
 use tokio::task::{AbortHandle, JoinSet};
 use tokio_stream::wrappers::ReceiverStream;
-use wdt_crypto::StaticKeyPair;
 use wdt_protocol::DeviceHello;
 
 use crate::{
-    AbortableSink, AddressCheck, FrameReader, GracefulClose, InterfaceSource, ListenerAddressSelection,
-    NetworkInterface, ResponderHandshake, SessionClosedTrace, SessionConnection, SessionContext, SessionPhase,
-    TcpSocketOptions,
+    AbortableSink, FrameReader, GracefulClose, InterfaceSource, ListenerAddressSelection, ListeningSocket,
+    LocalAddressGate, NetworkInterface, ResponderHandshake, SessionClosedTrace, SessionConnection, SessionContext,
+    SessionPhase, TcpSocketOptions,
 };
 
 const ACCEPT_FAILURE_PAUSE: Duration = Duration::from_millis(100);
@@ -25,11 +24,9 @@ const ESTABLISHED_QUEUE_CAPACITY: usize = 16;
 #[derive(bon::Builder)]
 pub struct SessionListener {
     announced_port: u16,
-    static_key_pair: Arc<StaticKeyPair>,
     local_device_hello: DeviceHello,
     context: SessionContext,
     interface_source: Arc<dyn InterfaceSource>,
-    source_address_check: AddressCheck,
     #[cfg(test)]
     #[builder(default)]
     binds_loopback: bool,
@@ -64,6 +61,16 @@ impl SessionListener {
             listening_addresses: address_receiver,
             connections: ReceiverStream::new(connection_receiver),
         }
+    }
+
+    #[cfg(not(test))]
+    fn address_gate(&self) -> LocalAddressGate {
+        LocalAddressGate::new(self.interface_source.subscribe())
+    }
+
+    #[cfg(test)]
+    fn address_gate(&self) -> LocalAddressGate {
+        LocalAddressGate::new(self.interface_source.subscribe(), self.binds_loopback)
     }
 
     async fn keep_listening(
@@ -104,7 +111,7 @@ impl SessionListener {
                 .copied()
                 .collect();
             for address in missing {
-                let Some((tcp_listener, bound_address)) = Self::bind(address, port).await else {
+                let Some((tcp_listener, bound_address)) = Self::bind(address, port) else {
                     continue;
                 };
                 port = bound_address.port();
@@ -177,8 +184,8 @@ impl SessionListener {
         addresses
     }
 
-    async fn bind(address: Ipv4Addr, port: u16) -> Option<(TcpListener, SocketAddrV4)> {
-        let tcp_listener = TcpListener::bind(SocketAddrV4::new(address, port)).await.ok()?;
+    fn bind(address: Ipv4Addr, port: u16) -> Option<(TcpListener, SocketAddrV4)> {
+        let tcp_listener = ListeningSocket::bind(SocketAddrV4::new(address, port)).ok()?;
         let bound_address = SockRef::from(&tcp_listener).local_addr().ok()?.as_socket_ipv4()?;
         Some((tcp_listener, bound_address))
     }
@@ -202,7 +209,8 @@ impl SessionListener {
             .ok()
             .and_then(|source| source.as_socket_ipv4())
             .map(|source| *source.ip());
-        let is_admitted = source_address.filter(|source_address| (self.source_address_check)(*source_address));
+        let address_gate = self.address_gate();
+        let is_admitted = source_address.filter(|source_address| address_gate.admits(*source_address));
         let permit = is_admitted
             .and_then(|source_address| self.context.connection_limits().admit_connection(source_address).ok());
         let Some(permit) = permit.filter(|_| TcpSocketOptions::configure_session_socket(&stream).is_ok()) else {
@@ -215,7 +223,6 @@ impl SessionListener {
             let (read_half, mut write_half) = stream.into_split();
             let mut frames = FrameReader::new(read_half);
             let handshake = ResponderHandshake::builder()
-                .static_key_pair(&self.static_key_pair)
                 .local_device_hello(self.local_device_hello.clone())
                 .trust_view(Arc::clone(self.context.trust_view()))
                 .connection_limits(Arc::clone(self.context.connection_limits()))

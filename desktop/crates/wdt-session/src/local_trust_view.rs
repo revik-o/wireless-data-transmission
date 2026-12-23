@@ -1,5 +1,7 @@
+use std::sync::Arc;
+
 use tokio::sync::{broadcast, watch};
-use wdt_crypto::DeviceFingerprint;
+use wdt_crypto::{DeviceFingerprint, StaticKeyPair};
 use wdt_protocol::{PairingToken, PresenceVisibility, UuidIdentifier};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -29,10 +31,17 @@ pub trait LocalTrustView: Send + Sync {
     fn accepted_unfinished_transfers(&self, fingerprint: &DeviceFingerprint) -> Vec<UuidIdentifier>;
     fn visibility(&self) -> PresenceVisibility;
     fn is_pairing_screen_open(&self) -> bool;
-    fn is_pairing_token_valid(&self, token: &PairingToken) -> bool;
+    fn valid_pairing_token(&self) -> Option<PairingToken>;
     fn identity_generation(&self) -> u64;
+    fn static_key_pair(&self) -> Arc<StaticKeyPair>;
     fn subscribe_revocations(&self) -> broadcast::Receiver<TrustRevocation>;
     fn subscribe_listening_allowed(&self) -> watch::Receiver<bool>;
+}
+
+impl dyn LocalTrustView + '_ {
+    pub fn is_pairing_token_valid(&self, token: &PairingToken) -> bool {
+        self.valid_pairing_token().is_some_and(|valid| valid == *token)
+    }
 }
 
 #[cfg(test)]

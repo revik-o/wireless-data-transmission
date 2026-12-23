@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An entryRestart with a count that is not above the entry's changes nothing, even with a size that would pass the limit",
-  "protocolRevision": "2026-12-23, WP-1.3c",
+  "protocolRevision": "2026-12-24, FU-85",
   "role": "receiver",
   "steps": [
     {

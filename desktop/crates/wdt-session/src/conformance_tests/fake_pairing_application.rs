@@ -43,7 +43,7 @@ impl FakePairingApplication {
         remote_fingerprint: DeviceFingerprint,
         token: &PairingToken,
     ) -> PairingResult {
-        if !trust_view.is_pairing_token_valid(token) {
+        if trust_view.valid_pairing_token().as_ref() != Some(token) {
             return PairingResult {
                 trusted: false,
                 failure_reason: Some(PairingFailureReason::PairingRejected),

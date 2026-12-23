@@ -321,26 +321,45 @@ fn tcp_fixtures(view: &Arc<FakeTrustView>, port: u16) -> (SessionConnector, Sess
     tcp_fixtures_with(view, port, FakeInterfaceSource::loopback_only())
 }
 
+fn initiator_view() -> Arc<FakeTrustView> {
+    let initiator_view = FakeTrustView::arc();
+    initiator_view.set_static_key_pair(key_pair(1));
+    initiator_view.set_standing(key_pair(2).fingerprint(), PeerStanding::TrustedByPairing);
+    initiator_view
+}
+
 fn tcp_fixtures_with(
     view: &Arc<FakeTrustView>,
     port: u16,
     interface_source: Arc<FakeInterfaceSource>,
 ) -> (SessionConnector, SessionListener) {
+    tcp_fixtures_between(&initiator_view(), view, port, interface_source)
+}
+
+fn tcp_fixtures_between(
+    initiator_view: &Arc<FakeTrustView>,
+    view: &Arc<FakeTrustView>,
+    port: u16,
+    interface_source: Arc<FakeInterfaceSource>,
+) -> (SessionConnector, SessionListener) {
     let context = Fixtures::with_view(Arc::clone(view)).context();
-    let allow_everything: crate::AddressCheck = Arc::new(|_| true);
+    let initiator_view: Arc<dyn crate::LocalTrustView> = initiator_view.clone();
     let connector = SessionConnector::builder()
-        .static_key_pair(Arc::new(key_pair(1)))
         .local_device_hello(sample_device_hello())
-        .context(context.clone())
-        .destination_address_check(Arc::clone(&allow_everything))
+        .context(
+            crate::SessionContext::builder()
+                .trust_view(initiator_view)
+                .event_stream(context.event_stream().clone())
+                .build(),
+        )
+        .interface_source(FakeInterfaceSource::loopback_only())
+        .allows_loopback(true)
         .build();
     let listener = SessionListener::builder()
         .announced_port(port)
-        .static_key_pair(Arc::new(key_pair(2)))
         .local_device_hello(sample_device_hello())
         .context(context)
         .interface_source(interface_source)
-        .source_address_check(allow_everything)
         .binds_loopback(true)
         .build();
     (connector, listener)
@@ -709,11 +728,9 @@ async fn a_listener_without_the_test_option_never_binds_loopback() {
     let context = Fixtures::with_view(Arc::clone(&view)).context();
     let listener = SessionListener::builder()
         .announced_port(0)
-        .static_key_pair(Arc::new(key_pair(2)))
         .local_device_hello(sample_device_hello())
         .context(context)
         .interface_source(FakeInterfaceSource::loopback_only())
-        .source_address_check(Arc::new(|_| true))
         .build();
 
     let running = listener.start();
@@ -826,4 +843,52 @@ async fn a_refused_connect_attempt_publishes_a_session_closed_trace() {
         .unwrap()
         .unwrap();
     assert_eq!(trace.reason.wire_name(), "connectionRefused");
+}
+
+#[tokio::test]
+async fn after_an_identity_reset_both_the_listener_and_the_connector_handshake_with_the_new_key() {
+    let view = trusted_view();
+    view.set_visibility(PresenceVisibility::Everyone);
+    let initiator_view = initiator_view();
+    let (connector, listener) = tcp_fixtures_between(&initiator_view, &view, 0, FakeInterfaceSource::loopback_only());
+    let (running, address) = started(listener).await;
+    let mut accepted = running.subscribe();
+
+    view.reset_identity();
+    initiator_view.reset_identity();
+    let initiator = connector
+        .connect(address, ExpectedPeer::Unverified, ConnectionIntent::control())
+        .await
+        .unwrap();
+    let responder = timeout(Duration::from_secs(5), accepted.next()).await.unwrap().unwrap();
+
+    assert_eq!(
+        initiator.remote_fingerprint,
+        crate::LocalTrustView::static_key_pair(&*view).fingerprint()
+    );
+    assert_ne!(initiator.remote_fingerprint, key_pair(2).fingerprint());
+    assert_eq!(
+        responder.remote_fingerprint,
+        crate::LocalTrustView::static_key_pair(&*initiator_view).fingerprint()
+    );
+    assert_ne!(responder.remote_fingerprint, key_pair(1).fingerprint());
+}
+
+#[tokio::test]
+async fn a_connector_without_the_test_option_refuses_a_loopback_destination() {
+    let connector = SessionConnector::builder()
+        .local_device_hello(sample_device_hello())
+        .context(Fixtures::with_view(initiator_view()).context())
+        .interface_source(FakeInterfaceSource::loopback_only())
+        .build();
+
+    let outcome = connector
+        .connect(
+            SocketAddrV4::new(Ipv4Addr::LOCALHOST, 9),
+            ExpectedPeer::Fingerprint(key_pair(2).fingerprint()),
+            presence_intent(),
+        )
+        .await;
+
+    assert!(matches!(outcome, Err(SessionError::AddressNotLocal)));
 }

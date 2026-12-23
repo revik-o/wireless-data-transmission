@@ -1,7 +1,11 @@
 from responder_admission_reference import ADMITTED, LIMIT_EXCEEDED, PAIRING_REJECTED, PAIRING_TRUSTED, PAIRING_WAITING_FOR_USER, ResponderAdmission
+from message_bases import variant
+from reliability_messages import cancel, decision
 from scenario_builder import Scenario, peer_fingerprint
 from scenario_pairing_cases import paired_trust_store, request, result, setup, trust_state
 from scenario_trust_cases import alive, refused
+
+OFFER = variant("transferOffer")
 
 
 class AdmissionScript:
@@ -14,8 +18,41 @@ class AdmissionScript:
         closed = self.reference.advance(milliseconds)
         self.scenario.local("advanceTestClock", milliseconds=milliseconds)
         for label, session in closed:
+            if (label, session) in self.reference.answered_busy:
+                self.scenario.expect_message(label, decision("busy", streams=1), session=session)
             self.scenario.expect_closed(label, session=session)
+        if any(key in self.reference.answered_busy for key in closed):
+            self.scenario.expect(localState={"pendingDecisions": len(self.reference.pending_offers)})
         return self.synchronized() if closed else self
+
+    def advance_with_pings(self, label, total_milliseconds, interval_milliseconds, session=None):
+        remaining = total_milliseconds
+        while remaining > 0:
+            step = min(interval_milliseconds, remaining)
+            self.advance(step).expect_alive(label, session)
+            remaining -= step
+        return self
+
+    def offer(self, label, session=None):
+        self.reference.require_open((label, session))
+        self.reference.offer((label, session))
+        self.scenario.send(label, OFFER, session).expect(label, session=session, noMessage=True)
+        self.scenario.expect(localState={"pendingDecisions": len(self.reference.pending_offers)})
+        return self
+
+    def accept(self, label, session=None):
+        self.reference.require_open((label, session))
+        self.reference.decide((label, session))
+        self.scenario.local("decide", decision="accepted", trustSender=False)
+        self.scenario.expect_message(label, decision("accepted", streams=1), session=session)
+        return self
+
+    def cancel_transfer(self, label, session=None):
+        self.reference.require_open((label, session))
+        self.reference.close((label, session))
+        self.scenario.send(label, cancel("userRequested"), session).expect_message(label, cancel("userRequested"), session=session)
+        self.scenario.expect_closed(label, session=session)
+        return self.synchronized()
 
     def synchronized(self):
         counts = {"count": len(self.reference.unknown_sessions), "tokenAdmitted": len(self.reference.token_sessions)}

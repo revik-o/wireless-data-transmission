@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A receiver that starts with 15 minutes of retention time consumed, after the transfer expired while the app was not running, ends it at once with transferExpired",
-  "protocolRevision": "2026-12-23, WP-1.3c",
+  "protocolRevision": "2026-12-24, FU-85",
   "role": "receiver",
   "steps": [
     {

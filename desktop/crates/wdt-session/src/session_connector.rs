@@ -4,24 +4,36 @@ use std::sync::Arc;
 use tokio::io::AsyncWriteExt;
 use tokio::net::TcpStream;
 use tokio::time::timeout;
-use wdt_crypto::StaticKeyPair;
 use wdt_eventstream::EventStream;
 use wdt_protocol::{DeviceHello, ProtocolTimeouts};
 
 use crate::{
-    AbortableSink, AddressCheck, ConnectionIntent, ExpectedPeer, FrameReader, InitiatorHandshake, SessionClosedTrace,
-    SessionConnection, SessionContext, SessionError, SessionPhase, SessionPhaseTracker, TcpSocketOptions,
+    AbortableSink, ConnectionIntent, ExpectedPeer, FrameReader, InitiatorHandshake, InterfaceSource, LocalAddressGate,
+    SessionClosedTrace, SessionConnection, SessionContext, SessionError, SessionPhase, SessionPhaseTracker,
+    TcpSocketOptions,
 };
 
 #[derive(bon::Builder)]
 pub struct SessionConnector {
-    static_key_pair: Arc<StaticKeyPair>,
     local_device_hello: DeviceHello,
     context: SessionContext,
-    destination_address_check: AddressCheck,
+    interface_source: Arc<dyn InterfaceSource>,
+    #[cfg(test)]
+    #[builder(default)]
+    allows_loopback: bool,
 }
 
 impl SessionConnector {
+    #[cfg(not(test))]
+    fn address_gate(&self) -> LocalAddressGate {
+        LocalAddressGate::new(self.interface_source.subscribe())
+    }
+
+    #[cfg(test)]
+    fn address_gate(&self) -> LocalAddressGate {
+        LocalAddressGate::new(self.interface_source.subscribe(), self.allows_loopback)
+    }
+
     pub fn event_stream(&self) -> &EventStream {
         self.context.event_stream()
     }
@@ -32,7 +44,7 @@ impl SessionConnector {
         expected_peer: ExpectedPeer,
         connection_intent: ConnectionIntent,
     ) -> Result<SessionConnection, SessionError> {
-        if !(self.destination_address_check)(*destination.ip()) {
+        if !self.address_gate().admits(*destination.ip()) {
             return Err(SessionError::AddressNotLocal);
         }
         let phase_tracker = Arc::new(self.context.new_phase_tracker());
@@ -67,7 +79,6 @@ impl SessionConnector {
         let (read_half, mut write_half) = stream.into_split();
         let mut frames = FrameReader::new(read_half);
         let handshake = InitiatorHandshake::builder()
-            .static_key_pair(&self.static_key_pair)
             .expected_peer(expected_peer)
             .connection_intent(connection_intent)
             .local_device_hello(self.local_device_hello.clone())

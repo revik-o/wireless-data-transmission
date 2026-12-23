@@ -23,10 +23,11 @@ impl ResponderTrustCheck {
     pub fn evaluate(
         trust_view: &dyn LocalTrustView,
         fingerprint: &DeviceFingerprint,
+        standing: PeerStanding,
         intent: &ConnectionIntent,
     ) -> Result<SessionScope, ErrorCode> {
         let purpose = intent.connection_purpose;
-        match trust_view.standing_of(fingerprint) {
+        match standing {
             PeerStanding::TrustedFromOffer if purpose == ConnectionPurpose::Presence => Err(ErrorCode::UntrustedPeer),
             PeerStanding::TrustedByPairing | PeerStanding::TrustedFromOffer => {
                 Self::trusted_scope(trust_view, fingerprint, intent)
@@ -78,7 +79,7 @@ mod tests {
 
     use super::{ResponderTrustCheck, SessionScope};
     use crate::test_support::FakeTrustView;
-    use crate::{ConnectionIntent, ConnectionPurpose, PeerStanding};
+    use crate::{ConnectionIntent, ConnectionPurpose, LocalTrustView, PeerStanding};
 
     fn fingerprint() -> DeviceFingerprint {
         DeviceFingerprint::of_public_key(&[5; 32])
@@ -89,7 +90,13 @@ mod tests {
     }
 
     fn scope(trust_view: &FakeTrustView, purpose: ConnectionPurpose) -> Option<SessionScope> {
-        ResponderTrustCheck::evaluate(trust_view, &fingerprint(), &intent_for(purpose)).ok()
+        ResponderTrustCheck::evaluate(
+            trust_view,
+            &fingerprint(),
+            trust_view.standing_of(&fingerprint()),
+            &intent_for(purpose),
+        )
+        .ok()
     }
 
     fn transfer_data_intent(transfer_identifier: &str) -> ConnectionIntent {
@@ -156,11 +163,11 @@ mod tests {
             trust_view.accept_transfer_with_identifier(fingerprint(), UuidIdentifier::new(KNOWN.to_owned()).unwrap());
 
             assert_eq!(
-                ResponderTrustCheck::evaluate(&trust_view, &fingerprint(), &transfer_data_intent(KNOWN)),
+                ResponderTrustCheck::evaluate(&trust_view, &fingerprint(), standing, &transfer_data_intent(KNOWN)),
                 Ok(SessionScope::FullTrust)
             );
             assert_eq!(
-                ResponderTrustCheck::evaluate(&trust_view, &fingerprint(), &transfer_data_intent(OTHER)),
+                ResponderTrustCheck::evaluate(&trust_view, &fingerprint(), standing, &transfer_data_intent(OTHER)),
                 Err(ErrorCode::TransferNotFound)
             );
         }
@@ -175,6 +182,7 @@ mod tests {
             ResponderTrustCheck::evaluate(
                 &trust_view,
                 &fingerprint(),
+                PeerStanding::Unknown,
                 &transfer_data_intent("6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b")
             ),
             Err(ErrorCode::UntrustedPeer)

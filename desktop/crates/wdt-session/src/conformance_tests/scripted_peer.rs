@@ -235,9 +235,7 @@ impl Fixtures {
         let trust_view: Arc<dyn LocalTrustView> = self.trust_view.clone();
         let connection_limits = Arc::clone(&self.connection_limits);
         tokio::spawn(async move {
-            let static_key_pair = key_pair(2);
             let outcome = ResponderHandshake::builder()
-                .static_key_pair(&static_key_pair)
                 .local_device_hello(sample_device_hello())
                 .trust_view(trust_view)
                 .connection_limits(connection_limits)
@@ -249,18 +247,18 @@ impl Fixtures {
     }
 
     pub async fn run_responder(&self, end: &mut DuplexEnd) -> Result<EstablishedHandshake, SessionError> {
-        self.run_responder_with(end, &key_pair(2), None).await
+        self.run_responder_with(end, None, None).await
     }
 
     pub async fn run_responder_with(
         &self,
         end: &mut DuplexEnd,
-        static_key_pair: &StaticKeyPair,
+        static_key_pair: Option<StaticKeyPair>,
         ephemeral_private_key: Option<Vec<u8>>,
     ) -> Result<EstablishedHandshake, SessionError> {
         let trust_view: Arc<dyn LocalTrustView> = self.trust_view.clone();
         ResponderHandshake::builder()
-            .static_key_pair(static_key_pair)
+            .maybe_static_key_pair(static_key_pair.map(Arc::new))
             .local_device_hello(sample_device_hello())
             .trust_view(trust_view)
             .connection_limits(Arc::clone(&self.connection_limits))
@@ -276,21 +274,21 @@ impl Fixtures {
         expected_peer: ExpectedPeer,
         intent: ConnectionIntent,
     ) -> Result<EstablishedHandshake, SessionError> {
-        self.run_initiator_with(end, &key_pair(1), None, expected_peer, intent)
+        self.run_initiator_with(end, Some(key_pair(1)), None, expected_peer, intent)
             .await
     }
 
     pub async fn run_initiator_with(
         &self,
         end: &mut DuplexEnd,
-        static_key_pair: &StaticKeyPair,
+        static_key_pair: Option<StaticKeyPair>,
         ephemeral_private_key: Option<Vec<u8>>,
         expected_peer: ExpectedPeer,
         intent: ConnectionIntent,
     ) -> Result<EstablishedHandshake, SessionError> {
         let trust_view: Arc<dyn LocalTrustView> = self.trust_view.clone();
         InitiatorHandshake::builder()
-            .static_key_pair(static_key_pair)
+            .maybe_static_key_pair(static_key_pair.map(Arc::new))
             .expected_peer(expected_peer)
             .connection_intent(intent)
             .local_device_hello(sample_device_hello())

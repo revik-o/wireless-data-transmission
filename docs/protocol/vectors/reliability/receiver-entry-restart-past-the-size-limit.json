@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An entryRestart whose new size makes the size sum pass 2^53 - 1 fails the transfer with limitExceeded; the same restart at exactly 2^53 - 1 is applied",
-  "protocolRevision": "2026-12-23, WP-1.3c",
+  "protocolRevision": "2026-12-24, FU-85",
   "role": "receiver",
   "steps": [
     {

@@ -85,6 +85,11 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
                 .as_ref()
                 .map_or(silence_deadline, |(instant, _)| *instant);
             tokio::select! {
+                biased;
+                () = Self::trust_was_revoked(&mut self.revocations, &self.guard, &self.remote_fingerprint) => {
+                    return SessionEndReason::RefusedLocally(ErrorCode::UntrustedPeer);
+                }
+                displacement = Self::displaced(&mut self.displacement) => return Self::reason_of_displacement(displacement),
                 frame = self.frames.next_frame(&allowed_lengths) => match frame {
                     Ok(frame) => {
                         if let Some(reason) = self.handle_frame(&frame).await {
@@ -108,10 +113,6 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
                         return SessionEndReason::Failed(failure);
                     }
                 }
-                () = Self::trust_was_revoked(&mut self.revocations, &self.guard, &self.remote_fingerprint) => {
-                    return SessionEndReason::RefusedLocally(ErrorCode::UntrustedPeer);
-                }
-                displacement = Self::displaced(&mut self.displacement) => return Self::reason_of_displacement(displacement),
             }
         }
     }
@@ -159,6 +160,12 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
         let Ok(record) = RecordCodec::open(&mut self.cipher, frame) else {
             return violation();
         };
+        if let Some(displacement) = self.displacement.as_mut().and_then(DisplacementSignal::try_displaced) {
+            return Some(Self::reason_of_displacement(displacement));
+        }
+        if self.guard.has_lost_standing() {
+            return Some(SessionEndReason::RefusedLocally(ErrorCode::UntrustedPeer));
+        }
         match record {
             Record::Ping => {
                 let _ = self.writer.try_send(WriterCommand::Send(Record::Pong));

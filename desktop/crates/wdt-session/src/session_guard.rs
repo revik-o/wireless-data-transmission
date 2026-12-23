@@ -8,8 +8,8 @@ use wdt_protocol::{
 
 use crate::{
     Binding, ConnectionIntent, ConnectionLimits, ConnectionPurpose, MessageDirection, MessageFamily,
-    MessageTransferIdentifier, PairingResultDirection, PairingTokenMatch, SessionBinding, SessionDisplacement,
-    SessionEndReason, SessionScope, SessionStanding,
+    MessageTransferIdentifier, PairingResultDirection, SessionBinding, SessionDisplacement, SessionEndReason,
+    SessionScope, SessionStanding,
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -111,7 +111,7 @@ impl SessionGuard {
                 if self.is_over_request_limit(message) {
                     return Admission::AnswerAndClose(ErrorCode::RateLimited);
                 }
-                if !PairingTokenMatch::matches(admitted_token, request.pairing_token.as_ref()) {
+                if request.pairing_token.as_ref() != Some(admitted_token) {
                     return Admission::ReplyAndClose(ControlMessage::PairingResult(PairingResult {
                         trusted: false,
                         failure_reason: Some(PairingFailureReason::PairingRejected),

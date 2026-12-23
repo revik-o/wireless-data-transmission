@@ -1,5 +1,5 @@
 from scenario_builder import scenario_document
-from scenario_admission_cases import identity_generation_cases, token_admission_cases, token_expiry_cases, token_session_cases, unknown_limit_cases
+from scenario_admission_cases import decision_deadline_cases, identity_generation_cases, token_admission_cases, token_expiry_cases, token_session_cases, unknown_limit_cases
 from scenario_answer_cases import answer_scenarios
 from scenario_binding_cases import initiator_binding_cases
 from scenario_clipboard_cases import clipboard_scenarios
@@ -13,7 +13,7 @@ from scenario_phone_alert_cases import phone_alert_scenarios
 from scenario_presence_status_cases import presence_status_scenarios
 from scenario_trust_cases import trust_scenarios
 
-SCENARIO_SETS = (("discovery", lambda: [*discovery_scenarios(), *discovery_move_scenarios()]), ("clipboard", lambda: [*clipboard_scenarios(), *clipboard_extra_scenarios()]), ("pairing", lambda: [*pairing_scenarios(), *initiator_check_cases(), *token_expiry_cases(), *token_admission_cases(), *token_session_cases()]), ("trust", lambda: [*trust_scenarios(), *unknown_limit_cases(), *identity_generation_cases(), *listener_scenarios(), *initiator_binding_cases()]), ("phoneAlerts", lambda: [*phone_alert_scenarios(), *presence_status_scenarios()]), ("answers", answer_scenarios))
+SCENARIO_SETS = (("discovery", lambda: [*discovery_scenarios(), *discovery_move_scenarios()]), ("clipboard", lambda: [*clipboard_scenarios(), *clipboard_extra_scenarios()]), ("pairing", lambda: [*pairing_scenarios(), *initiator_check_cases(), *token_expiry_cases(), *token_admission_cases(), *token_session_cases()]), ("trust", lambda: [*trust_scenarios(), *unknown_limit_cases(), *identity_generation_cases(), *listener_scenarios(), *initiator_binding_cases(), *decision_deadline_cases()]), ("phoneAlerts", lambda: [*phone_alert_scenarios(), *presence_status_scenarios()]), ("answers", answer_scenarios))
 
 
 def build_scenarios():
