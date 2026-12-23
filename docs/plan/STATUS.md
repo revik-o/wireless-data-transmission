@@ -4,7 +4,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-23
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.4b (lane A, brief needed) after WP-1.4a, one agent at a time (OR-5)
+- Next ready: WP-1.4a2 after WP-1.4a, then WP-1.4a3 (lane A, briefs needed), one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload; Q-67 (default applies)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
@@ -33,8 +33,8 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-1.3d 65df1d4, `committed, CI pending`: watch the desktop workflows.
-- WP-1.4a, wdt-android-engineer, `implementing` (started 2026-12-23). Uncommitted: `android/core/protocol/`, `android/core/conformance/`, `android/gradle/libs.versions.toml`. Next: engineer report, then wdt-code-reviewer and wdt-security-reviewer (opus), one at a time.
+- WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
+- WP-1.4a, `review round 1`: engineer stopped at the size cap with a compiling part (report and architect questions A1 to A4 in `reviews/WP-1.4a.md`). Uncommitted: `android/core/protocol/`, `android/core/conformance/`. Next: wdt-code-reviewer, then wdt-security-reviewer (opus), then wdt-architect on A1 to A4, fixes, commit. Rest split into WP-1.4a2 and WP-1.4a3, briefs needed.
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
 - WP-0.5d and WP-0.5d-fix done; emulator CI green (run 50883889010). Watch item: a warm run's emulator log should show "Successfully loaded snapshot". Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5`.
@@ -134,7 +134,9 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3e | CI fix: Windows clippy `unnecessary_wraps` in wdt-session (run 51202487396); FU-82 flaky startup_marks test | rust | 1.3c | done | see log | code approve (opus); also node_startup ready-mark race |
 | 1.3f | `wdt-session` admission completion: pairingToken, scanner export, token slot, identity generation, registry and 8-session limit, direction check, per-interface listener, tracker and trace events (FU-83) | rust | 1.2i, 1.3e | done | see log | code 3 rounds, security approve (opus) |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
-| 1.4a | Kotlin `core/protocol`: records, control messages, strict JSON, limits, error codes | android | 1.2d | in-progress | | lane A |
+| 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | in-review | | lane A; split at the size cap |
+| 1.4a2 | Kotlin `core/protocol` part 2: control message framework (decode steps, builders, encoding) with the first half of the message types, discovery decoding, `connectionIntent` encoding | android | 1.4a | todo | | lane A |
+| 1.4a3 | Kotlin `core/protocol` part 3: remaining control message types, full `messages/` vector suite | android | 1.4a2 | todo | | lane A |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
 | 1.7 | Kotlin transfer engine | android | 1.4 | todo | | |
@@ -199,6 +201,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-23: WP-1.3d CI green. WP-1.4a stopped at the size cap; split into 1.4a (in review), 1.4a2 and 1.4a3.
 - 2026-12-23: WP-1.3d committed (65df1d4): fuzz targets for five decoders, exact lag point in wdt-eventstream, core limit at start. The non-dumpable flag was dropped because the desktop portal refuses such a process (D-79, Q-67). WP-1.4a delegated.
 - 2026-12-24: WP-1.2d CI: Android job failed on Maven Central HTTP 429 (infrastructure), rerun green; all workflows green incl. Android emulator.
 - 2026-12-24: WP-1.2d committed: core/conformance module, strict JSON reader, loaders for 12 sets, boundary rule, release APK and mapping check. Owner: delete ~/.cache/wdt-wp12d-emulator (4.5 GB) and two wdt-wp12d logs.
