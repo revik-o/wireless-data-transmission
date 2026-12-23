@@ -18,8 +18,8 @@ impl NodeStartup {
     pub async fn run(&self, behavior: &NodeStartBehavior) {
         match StandInNode::start(behavior).await {
             Ok(_node) => {
-                self.readiness.become_ready();
                 self.startup_marks.record(StartupMark::NodeReady);
+                self.readiness.become_ready();
             }
             Err(failure) => {
                 tracing::error!(%failure, "the node failed to start");
@@ -31,12 +31,30 @@ impl NodeStartup {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
+    use std::sync::{Arc, Mutex};
     use std::time::Duration;
 
     use super::NodeStartup;
-    use crate::{BackendReadinessState, ManualMonotonicClock, NodeStartBehavior, StartupMark, StartupMarks};
+    use crate::{
+        BackendReadinessState, ManualMonotonicClock, MonotonicClock, NodeStartBehavior, StartupMark, StartupMarks,
+    };
     use wdt_ipc_contract::BackendReadiness;
+    use wdt_platform_clock::ClockReadingError;
+
+    struct ReadinessObservingClock {
+        readiness: Arc<BackendReadinessState>,
+        readiness_at_each_reading: Mutex<Vec<BackendReadiness>>,
+    }
+
+    impl MonotonicClock for ReadinessObservingClock {
+        fn now_nanoseconds(&self) -> Result<u64, ClockReadingError> {
+            self.readiness_at_each_reading
+                .lock()
+                .unwrap()
+                .push(self.readiness.current());
+            Ok(1)
+        }
+    }
 
     fn startup() -> (NodeStartup, Arc<BackendReadinessState>, Arc<StartupMarks>) {
         let readiness = Arc::new(BackendReadinessState::starting());
@@ -52,6 +70,25 @@ mod tests {
 
         assert_eq!(readiness.current(), BackendReadiness::Ready);
         assert_eq!(marks.recorded_marks(), [StartupMark::NodeReady]);
+    }
+
+    #[tokio::test]
+    async fn the_node_ready_mark_is_recorded_before_listeners_can_see_ready() {
+        let readiness = Arc::new(BackendReadinessState::starting());
+        let clock = Arc::new(ReadinessObservingClock {
+            readiness: readiness.clone(),
+            readiness_at_each_reading: Mutex::new(Vec::new()),
+        });
+        let marks = Arc::new(StartupMarks::in_memory(clock.clone()));
+        let startup = NodeStartup::new(readiness.clone(), marks.clone());
+
+        startup.run(&NodeStartBehavior::Immediate).await;
+
+        assert_eq!(
+            *clock.readiness_at_each_reading.lock().unwrap(),
+            [BackendReadiness::Starting]
+        );
+        assert_eq!(readiness.current(), BackendReadiness::Ready);
     }
 
     #[tokio::test(start_paused = true)]

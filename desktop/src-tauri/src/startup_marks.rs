@@ -166,11 +166,12 @@ fn lock<Value>(mutex: &Mutex<Value>) -> MutexGuard<'_, Value> {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
     use std::io::Write;
     use std::path::PathBuf;
-    use std::sync::{Arc, Mutex};
+    use std::sync::{Arc, Once};
 
-    use tracing_subscriber::fmt::MakeWriter;
+    use tracing_subscriber::EnvFilter;
     use wdt_ipc_contract::{
         ContentSecurityPolicyViolationReport, DiagnosticText, FirstContentfulPaintReport, SafeUnsignedInteger,
     };
@@ -178,24 +179,19 @@ mod tests {
     use super::StartupMarks;
     use crate::{ManualMonotonicClock, StartupMark};
 
-    #[derive(Clone, Default)]
-    struct CapturedLog {
-        bytes: Arc<Mutex<Vec<u8>>>,
+    thread_local! {
+        static CAPTURED_LOG: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
     }
 
-    impl CapturedLog {
-        fn lines(&self) -> Vec<String> {
-            String::from_utf8(self.bytes.lock().unwrap().clone())
-                .unwrap()
-                .lines()
-                .map(str::to_owned)
-                .collect()
-        }
-    }
+    static LOG_CAPTURE_INSTALLATION: Once = Once::new();
 
-    impl Write for CapturedLog {
+    const CAPTURED_TARGET_FILTER: &str = concat!(env!("CARGO_CRATE_NAME"), "::startup_marks=warn");
+
+    struct ThreadCapturedLog;
+
+    impl Write for ThreadCapturedLog {
         fn write(&mut self, buffer: &[u8]) -> std::io::Result<usize> {
-            self.bytes.lock().unwrap().extend_from_slice(buffer);
+            CAPTURED_LOG.with_borrow_mut(|captured| captured.extend_from_slice(buffer));
             Ok(buffer.len())
         }
 
@@ -204,15 +200,32 @@ mod tests {
         }
     }
 
-    impl<'writer> MakeWriter<'writer> for CapturedLog {
-        type Writer = CapturedLog;
+    fn install_log_capture() {
+        LOG_CAPTURE_INSTALLATION.call_once(|| {
+            let subscriber = tracing_subscriber::fmt()
+                .with_env_filter(EnvFilter::new(CAPTURED_TARGET_FILTER))
+                .with_writer(|| ThreadCapturedLog)
+                .with_ansi(false)
+                .finish();
+            tracing::subscriber::set_global_default(subscriber).unwrap();
+        });
+        tracing::callsite::rebuild_interest_cache();
+    }
 
-        fn make_writer(&'writer self) -> Self::Writer {
-            self.clone()
-        }
+    fn log_lines_written_during(action: impl FnOnce()) -> Vec<String> {
+        install_log_capture();
+        CAPTURED_LOG.with_borrow_mut(Vec::clear);
+        action();
+        let captured = CAPTURED_LOG.with_borrow_mut(std::mem::take);
+        String::from_utf8(captured)
+            .unwrap()
+            .lines()
+            .map(str::to_owned)
+            .collect()
     }
 
     fn marks_at(nanoseconds: u64) -> (StartupMarks, Arc<ManualMonotonicClock>) {
+        install_log_capture();
         let clock = Arc::new(ManualMonotonicClock::starting_at(nanoseconds));
         (StartupMarks::in_memory(clock.clone()), clock)
     }
@@ -344,45 +357,31 @@ mod tests {
 
     #[test]
     fn reaching_the_maximum_is_logged_once_however_many_entries_follow() {
-        let log = CapturedLog::default();
-        let subscriber = tracing_subscriber::fmt()
-            .with_writer(log.clone())
-            .with_ansi(false)
-            .finish();
         let (marks, _clock) = marks_at(1);
 
-        tracing::subscriber::with_default(subscriber, || {
+        let log_lines = log_lines_written_during(|| {
             for _ in 0..(StartupMarks::MAXIMUM_ENTRY_COUNT + 500) {
                 marks.record(StartupMark::TitleBarRendered);
             }
         });
 
-        let full_lines: Vec<String> = log
-            .lines()
-            .into_iter()
-            .filter(|line| line.contains("is full"))
-            .collect();
+        let full_lines: Vec<String> = log_lines.into_iter().filter(|line| line.contains("is full")).collect();
         assert_eq!(full_lines.len(), 1);
         assert_eq!(marks.dropped_entry_count(), 500);
     }
 
     #[test]
     fn a_repeated_policy_violation_stops_growing_the_memory_and_the_log_after_the_maximum() {
-        let log = CapturedLog::default();
-        let subscriber = tracing_subscriber::fmt()
-            .with_writer(log.clone())
-            .with_ansi(false)
-            .finish();
         let (marks, _clock) = marks_at(1);
         let report = ContentSecurityPolicyViolationReport::new(DiagnosticText::new("a"), DiagnosticText::new("b"));
 
-        tracing::subscriber::with_default(subscriber, || {
+        let log_lines = log_lines_written_during(|| {
             for _ in 0..(StartupMarks::MAXIMUM_ENTRY_COUNT * 4) {
                 marks.record_content_security_policy_violation(&report);
             }
         });
 
         assert_eq!(marks.entries().len(), StartupMarks::MAXIMUM_ENTRY_COUNT);
-        assert_eq!(log.lines().len(), StartupMarks::MAXIMUM_ENTRY_COUNT + 1);
+        assert_eq!(log_lines.len(), StartupMarks::MAXIMUM_ENTRY_COUNT + 1);
     }
 }

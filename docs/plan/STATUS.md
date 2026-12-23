@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B WP-1.3e (CI red: Desktop Windows), E none, docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -124,7 +124,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3a | `wdt-protocol`: records, control messages, strict JSON, limits, error codes | rust | 1.2f | done | see log | code review 2 rounds, security 2 rounds (opus) |
 | 1.3b | `wdt-crypto`: Noise XX with own resolver and key checks, SAS, HKDF, nonce rule, zeroize | rust | 1.3a | done | see log | code review 2 rounds, security approve (opus) |
 | 1.3c | `wdt-session`: handshake driver, trust checks, listener, limits, keepalive; FU-81 | rust | 1.3b | done | see log | code 2 rounds, security 2 rounds (opus) |
-| 1.3e | CI fix: Windows clippy `unnecessary_wraps` in wdt-session (run 51202487396); FU-82 flaky startup_marks test | rust | 1.3c | in-progress | | lane B, stop-the-line |
+| 1.3e | CI fix: Windows clippy `unnecessary_wraps` in wdt-session (run 51202487396); FU-82 flaky startup_marks test | rust | 1.3c | done | see log | code approve (opus); also node_startup ready-mark race |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | todo | | |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
@@ -190,6 +190,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-23: WP-1.3e committed: Windows clippy fix (PlatformHardening trait), FU-82 flake (tracing interest cache) fixed, node_startup NodeReady order race fixed.
+- 2026-12-23: Sonnet weekly limit until 2026-12-28 02:00 (Helsinki); engineers run on opus until then. WP-1.3c CI: Desktop Windows red (clippy), fix in WP-1.3e.
 - 2026-12-23: WP-1.3c committed: wdt-session (preamble, handshake driver, trust checks, listener, limits, keepalive), FU-81, PROTOCOL revision WP-1.3c with regenerated vectors; the vector-generator revision test now reads PROTOCOL.md. WP-1.3b CI green.
 - 2026-12-23: WP-1.3b committed: wdt-crypto (Noise XX, key checks, nonce rule, SAS, zeroize); WP-1.3a CI green.
 - 2026-12-23: WP-1.3a and WP-1.2h committed with PROTOCOL revision "2026-12-23, WP-1.3a".
@@ -412,7 +414,6 @@ Newest first. One line per event: date, WP, what happened.
 - FU-73 (architect, next batch, from owner answers 2026-12-22): Q-56 phone-alert history stays in memory only (7 days, 200 per phone); Q-57 no SMS reply from the computer in v2.0, wanted later (record as a post-v2.0 item, keep the protocol extensible); Q-58 naming and the four per-computer switches on the phone accepted; Q-59 accept D-75 (each spike deleted by the WP that replaces its last use); Q-60 done (WP-0.8g); Q-61 accept the Android 17 one-time-code hold, desktop note; Q-62 no CODEOWNERS file. Update D-73 and D-75 status (D-75 to Accepted) and MESSAGES.md/CALLS.md.
 - FU-74 (from WP-1.1): WP-1.2 brief: encode the 7.14 transition tables as data and run a completeness check in CI (reviewer script kept at the scratchpad `transitions-wp11-final.py`; rewrite it to the rules under `tools/`), build `core/conformance` (D-77) with devops, add the trace vector with a valid reason on the wrong event; (research items a and b answered, d8b89b9, applied by WP-1.1b) WP-1.2 also: the 11 item 6 link cases on API 19 first try creating the link from test code (toolbox `ln -s` via `Runtime.exec`, or hidden `libcore.io.Libcore.os.symlink`, app-private storage); only if neither works, record the skip in DECISIONS_NEEDED.md and link it from vectors/README.md item 6; an instrumented test on API 21+ and 37 asserts `Os.symlink` on shared storage fails; a runtime check of kotlinx.serialization 1.13.0 on the API 19 emulator with R8; lane E: align `tools/transfer-lab/schemas/trace.schema.json`, TRANSFER_RELIABILITY.md sections 2, 6, 7, 8 and F-R3, F-S10, F-N2, I6 with PROTOCOL.md 7.14 and 7.15 (events, fields, `batchEntryCount`, nine ports, 128 MiB, 15 min), keeping S3 prototype allowances; docs: refused 100.64/10 and public-address LANs as a known limitation (with Q-65) in the H1 checklist; WP-1.9 and WP-1.10 need test interfaces for scenario `local` actions and a test clock.
 - FU-83 (from WP-1.3c security review, PROTOCOL revision WP-1.3c): lane E first: `connection-intent.schema.json` gains optional `pairingToken` and the vectors cover the reserved token slot, per-interface listener and identity generation. Then WP-1.3d implements them: the token slot, one socket per allowed local IPv4 address (never 0.0.0.0) rebound on interface change, identity generation checked at admit and on Lagged, the store changing before the broadcast, the direction check (required), the registry and 8-session limit, the scanner export, the tracker and trace events, the remaining trust vectors, ProcessHardening called before the identity key loads, a CI check that `test-support` stays out of the wdt-desktop feature tree, a researcher check of `WerAddExcludedApplication`, the exact Pong-count assertion, and a writer standing check before each send.
-- FU-82 (flaky, found during WP-1.3c review): `desktop/src-tauri/src/startup_marks.rs:386` `a_repeated_policy_violation_stops_growing_the_memory_and_the_log_after_the_maximum` failed once, passed on rerun. Fix as lane B WP after WP-1.3c.
 - FU-81 (from WP-1.3b, with WP-1.3c): transport cipher refuses all calls after a failed open; clippy disallow `dangerously_get_raw_split`, `into_transport_mode`, `into_stateless_transport_mode` outside noise_handshake.rs; fingerprint takes `&[u8; 32]` and handshake vectors check the fingerprint fields; explicit constant-time in public_key_check; D-06 note names compiler move copies; desktop sets RLIMIT_CORE=0 and PR_SET_DUMPABLE=0 (Android same rule); WP-1.3c maps `TransportDecryptionFailed` to protocolViolation and a message 3 payload error to `handshakePayloadInvalid`; a test that the Drop wipes run.
 - FU-80 (from WP-1.3a, lane E): CI check that serde_json `unbounded_depth` and `arbitrary_precision` stay out of the runtime graph (`cargo tree -e normal,no-proc-macro`); confirm `cargo deny` passes in CI.
 - FU-79 (from WP-1.2f): architect adds to 7.11 step 2 that the requester's cancel of a started transfer also sends `transferCancel` and closes the transfer's own session; generator: reuse `decision()` in the clipboard cases, look up test cases by exact name, add battery increase and charging-with-small-battery-change cases.
