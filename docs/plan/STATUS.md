@@ -38,7 +38,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
   1. wdt-architect: done and committed locally, not pushed (includes the 7.14 retention fix, D-81 point 10).
   2. WP-1.2k: approved, committed locally, not pushed.
   3. WP-1.4a: code review approved, committed locally, not pushed.
-  4. WP-1.3h (lane B, wdt-rust-engineer), `implementing`. Uncommitted: `desktop/crates/wdt-protocol/`, `desktop/crates/wdt-session/`.
+  4. WP-1.3h (lane B), `review round 1`, report in `reviews/WP-1.3h.md`. Uncommitted: `desktop/crates/wdt-protocol/`, `desktop/crates/wdt-session/`.
   Then code review of WP-1.3h, one security review of WP-1.3h plus the N fixes of WP-1.4a, commit, push all, watch every workflow.
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
