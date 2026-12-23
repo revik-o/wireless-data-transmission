@@ -21,3 +21,7 @@ Non-blocking, moved to FU-93:
 For wdt-architect, FU-93:
 - A1 Section 5 ends the session on an unlisted stream 0 chunk before the machine gets `chunkStarted`, but 7.14 row 23 and section 11 item 12 have the machine receive it in `deciding` and close the session itself. Decide which holds.
 - A2 When the manifest completes without a waited entry, section 5 has the driver refuse the record, while row 24 has the machine output `closeSession`. State who closes and which input the machine then gets.
+
+## Addition after the WP-1.4a review, round 2 (2026-12-23)
+- stream-order 39 to 42: a DataSegment and a ChunkEnd of chunk 1 whose offset or length equals the bytes received of open chunk 0, and a ChunkEnd with the manifest length after fewer bytes. Each fails when only its check is ignored (0 before, 1 now). `segmentOffset` was already covered by 3 cases; `entryIndex` by 1 each.
+- PROTOCOL.md section 11 item 3 should name the cases (text in FU-93).

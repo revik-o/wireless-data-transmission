@@ -30,6 +30,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -71,6 +76,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -109,6 +119,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -154,6 +169,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -198,6 +218,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -238,6 +263,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -283,6 +313,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -322,6 +357,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -360,6 +400,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -398,6 +443,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -436,6 +486,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -473,6 +528,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -511,6 +571,140 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
+        }
+      ],
+      "manifestComplete": true,
+      "name": "a DataSegment of chunk 1 while chunk 0 is open, at the offset of the bytes received",
+      "recordsHex": [
+        "02000000050000000000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+        "0200000005000000010000002828292a2b2c2d2e2f3031"
+      ],
+      "violationAtRecordIndex": 1
+    },
+    {
+      "expected": "protocolViolation",
+      "expectedChunkResults": [],
+      "manifest": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "sizeBytes": 100
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 3,
+          "entryKind": "file",
+          "sizeBytes": 16777226
+        },
+        {
+          "entryIndex": 4,
+          "entryKind": "file",
+          "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
+        }
+      ],
+      "manifestComplete": true,
+      "name": "a ChunkEnd of chunk 1 while chunk 0 is open, with the length of the bytes received, which is the length of chunk 1",
+      "recordsHex": [
+        "02000000050000000000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
+        "030000000500000001000000648e2eb1bba3040b8f611a1240a0e111c74b45cfc9caed10b95f6372db1c40b8b5"
+      ],
+      "violationAtRecordIndex": 1
+    },
+    {
+      "expected": "protocolViolation",
+      "expectedChunkResults": [],
+      "manifest": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "sizeBytes": 100
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 3,
+          "entryKind": "file",
+          "sizeBytes": 16777226
+        },
+        {
+          "entryIndex": 4,
+          "entryKind": "file",
+          "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
+        }
+      ],
+      "manifestComplete": true,
+      "name": "a ChunkEnd with the length of the chunk from the manifest after fewer bytes",
+      "recordsHex": [
+        "02000000000000000000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+        "030000000000000000000000648e2eb1bba3040b8f611a1240a0e111c74b45cfc9caed10b95f6372db1c40b8b5"
+      ],
+      "violationAtRecordIndex": 1
+    },
+    {
+      "expected": "protocolViolation",
+      "expectedChunkResults": [],
+      "manifest": [
+        {
+          "entryIndex": 0,
+          "entryKind": "file",
+          "sizeBytes": 100
+        },
+        {
+          "entryIndex": 1,
+          "entryKind": "directory",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 2,
+          "entryKind": "file",
+          "sizeBytes": 0
+        },
+        {
+          "entryIndex": 3,
+          "entryKind": "file",
+          "sizeBytes": 16777226
+        },
+        {
+          "entryIndex": 4,
+          "entryKind": "file",
+          "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -549,6 +743,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -587,6 +786,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -627,6 +831,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -667,6 +876,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -705,6 +919,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -742,6 +961,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -779,6 +1003,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -817,6 +1046,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -854,6 +1088,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -892,6 +1131,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -929,6 +1173,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -966,6 +1215,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -1003,6 +1257,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -1042,6 +1301,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -1083,6 +1347,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": true,
@@ -1122,6 +1391,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": false,
@@ -1165,6 +1439,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": false,
@@ -1206,6 +1485,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": false,
@@ -1243,6 +1527,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": false,
@@ -1281,6 +1570,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": false,
@@ -1319,6 +1613,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": false,
@@ -1356,6 +1655,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": false,
@@ -1395,6 +1699,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": false,
@@ -1437,6 +1746,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": false,
@@ -1477,6 +1791,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": false,
@@ -1517,6 +1836,11 @@
           "entryIndex": 4,
           "entryKind": "file",
           "sizeBytes": 50
+        },
+        {
+          "entryIndex": 5,
+          "entryKind": "file",
+          "sizeBytes": 8388708
         }
       ],
       "manifestComplete": false,

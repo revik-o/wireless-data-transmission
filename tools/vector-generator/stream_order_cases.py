@@ -10,6 +10,7 @@ MANIFEST = [
     {"entryIndex": 2, "entryKind": "file", "sizeBytes": 0},
     {"entryIndex": 3, "entryKind": "file", "sizeBytes": 2 * CHUNK_BYTES + 10},
     {"entryIndex": 4, "entryKind": "file", "sizeBytes": 50},
+    {"entryIndex": 5, "entryKind": "file", "sizeBytes": CHUNK_BYTES + 100},
 ]
 CONTROL_TEXT = '{"type":"transferContinue","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"}'
 DATA = cached_generated_bytes(0, 100)
@@ -39,6 +40,9 @@ def stream_specifications():
         ("the same segment sent twice", [segment(0, 0, 0, DATA[:40]), segment(0, 0, 0, DATA[:40])]),
         ("the first segment of a chunk does not start at offset 0", [segment(0, 0, 10, DATA[10:])]),
         ("a DataSegment of a second chunk before the ChunkEnd of the first", [segment(3, 0, 0, b"\x01" * 100), segment(3, 1, 0, b"\x02" * 100)]),
+        ("a DataSegment of chunk 1 while chunk 0 is open, at the offset of the bytes received", [segment(5, 0, 0, DATA[:40]), segment(5, 1, 40, DATA[40:50])]),
+        ("a ChunkEnd of chunk 1 while chunk 0 is open, with the length of the bytes received, which is the length of chunk 1", [segment(5, 0, 0, DATA), end(5, 1, DATA)]),
+        ("a ChunkEnd with the length of the chunk from the manifest after fewer bytes", [segment(0, 0, 0, DATA[:40]), end(0, 0, DATA)]),
         ("a DataSegment of another entry before the ChunkEnd", [segment(0, 0, 0, DATA[:40]), segment(4, 0, 0, DATA[:10])]),
         ("a ChunkEnd of another chunk than the open one", [segment(0, 0, 0, DATA), end(4, 0, DATA[:50])]),
         ("a ChunkEnd whose length is one less than the bytes received", first_chunk + [end(0, 0, DATA, length=99)]),
