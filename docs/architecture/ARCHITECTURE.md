@@ -62,7 +62,7 @@ Dependency direction: `ui-*` → `localization` → `presentation` → `core/*` 
 | `crates/wdt-eventstream` | `EventStream` with one tokio `broadcast` channel per event type, capacity 64 per type, whose `subscribe` yields `Result<Arc<E>, EventStreamLagged { skipped_event_count }>`; `ObservableState` on tokio `watch` (D-11, D-50) |
 | `crates/wdt-protocol` | Wire types, codecs, limits, error codes (serde camelCase) |
 | `crates/wdt-crypto` | Noise XX through `snow` with an own resolver that rejects non-canonical and low-order public keys (D-06 rule 1), SAS, fingerprints, identity keys held in wiping holders |
-| `crates/wdt-session` | Connection lifecycle, handshake, trust decisions, record routing |
+| `crates/wdt-session` | Connection lifecycle, handshake, trust decisions, record routing; `ProcessHardening`, which `src-tauri` calls once at start (D-79) |
 | `crates/wdt-discovery` | Beacons, peer list, multicast and broadcast sockets |
 | `crates/wdt-transfer` | Transfer state machine without I/O (D-25) plus its drivers: folder walker, scheduler, chunking, BLAKE3, entry digests, receiver writer, journal, resume, reliability rules of PROTOCOL.md section 7, retention time over its own `UptimeClock` trait, implemented for `wdt-platform-clock`'s `SystemUptimeClock` (D-35, D-59). Its ports, inputs, outputs, journal records and trace follow the contract of PROTOCOL.md 7.14 and 7.15 (D-76) |
 | `crates/wdt-platform-clock` | Reads the operating system clocks through the platform calls and does nothing else: `SystemMonotonicClock` (`CLOCK_MONOTONIC` on Linux, `QueryPerformanceCounter` on Windows) for the startup marks (D-57), and `SystemUptimeClock` (`CLOCK_MONOTONIC` on Linux, `QueryUnbiasedInterruptTime` on Windows) for retention time (D-35), each returning nanoseconds or `ClockReadingError`. `rustix` on Linux, `windows-sys` on Windows. Exports no trait and no test double; consumers own their ports. One of the two crates allowed `unsafe`, with `wdt-window-chrome`: its own lint tables, the guard tests for both crates, and the review rule of D-59. Built so far: `SystemMonotonicClock`; `SystemUptimeClock` comes with the work package that implements retention time (D-59 point 1) |
@@ -144,6 +144,8 @@ While both sides run (Android with its foreground service), two devices trusted 
 
 Attacker on the same LAN: can see beacons and can try connections and offers. Defenses: Noise XX with trust checks at fixed points, no device details before trust, rejection of non-canonical and low-order keys, final failure on any handshake error, SAS confirmation for new devices, limits on unauthenticated connections, strict input validation, path sanitizing, visibility modes with the listener closed when hidden (D-06, D-08). Details: PROTOCOL.md sections 4 and 10.
 
+Attacker on the same computer (D-79): a process that runs as the same user as WDT is outside the threat model, on Linux and Windows. It can read WDT's memory where the system allows it, and it can probably reach the keys in other ways. Arguments and hand-overs from such processes are still untrusted input (D-62 point 5). On Linux the desktop app sets its core dump limit to 1 at start, so a crash leaves no copy of keys or clipboard content in a core file or in a crash report made through a pipe handler (the gap and its limits: D-79). It stays dumpable, because xdg-desktop-portal refuses calls from a non-dumpable process. On Windows nothing is done about crash dumps yet; the research is due before H2.
+
 Diagnostics, CI and release builds (WP-0.5c security review, FU-57):
 
 - `WDT_STARTUP_TRACE` is a diagnostic that release builds honor, like `RUST_LOG` (section 6). Whoever can set it can already run the app as the user, so it is not a privilege boundary. What keeps it safe is its content and its size. It holds mark names, clock readings, the reveal trigger and, for a policy violation, the directive and the blocked resource; never a secret, a user's file path or peer data. The writer stays bounded: at most 256 entries, the rest dropped and counted, and a symbolic link as the trace path is refused (D-57 point 11). A later diagnostic variable follows the same rules.
@@ -156,7 +158,7 @@ Diagnostics, CI and release builds (WP-0.5c security review, FU-57):
 |---|---|---|
 | Name | "Wireless Data Transmission" wherever the system or a store shows the app's name; "WDT" in identifiers | D-27 |
 | Languages | English, Russian, Ukrainian; every user-visible string externalized; device names, file names, error codes, logs and traces never translated | D-33 |
-| Theme | Dark only in v2.0; semantic tokens only, never raw colors | D-34 |
+| Theme | Dark only in v2.0; semantic tokens only, never raw colors; desktop windows are created with the dark theme set | D-34, D-80 |
 | Desktop window | Custom title bar on Windows and Linux with the native move, resize, tiling, window menu and Windows 11 snap layouts behavior; the move starts after 4 CSS px; minimum window width 500 effective pixels or less | D-31, D-46, D-65 |
 | Android file selection | Built-in file manager on API 19 to 29; system pickers on API 30 and later; no All files access | D-32 |
 | Desktop startup | One window: the splash is drawn inside the main window, on the canvas color from the first frame, until the app is fully ready | D-57 |

@@ -94,7 +94,7 @@ Lab layers: L1 deterministic simulation, L2 fault-injection lab on Linux, L3 pla
 | F-R3 | Entry digest mismatch at the end of an entry | The receiver keeps the file unpublished, sends `entryRestart` with `entryDigestMismatch`; a second mismatch fails the entry. | L1 |
 | F-R4 | Journals disagree after a crash | The receiver's `resumeState` is authoritative; the sender re-sends whatever the receiver lacks. | L1 |
 | F-R5 | Offer repeated after a reconnect, before the decision arrived | Same transfer identifier, same stored decision; the user is never asked twice. | L1 |
-| F-R6 | Malformed or hostile input (lengths, JSON, unknown records, ranges, paths) | Error and close; never crash; never allocate beyond the limits. Fuzzed. | L1 L2 |
+| F-R6 | Malformed or hostile input (lengths, JSON, unknown records, ranges, paths) | Error and close; never crash; never allocate beyond the limits. Fuzzed where a target exists (TEST_STRATEGY.md section 1.1). | L1 L2 |
 | F-R7 | Version mismatch | Preamble status `01`; the UI says which device needs an update. | L2 |
 | F-R8 | Peer stops reading (frozen process, full buffers) | Write stall timeout of 60 seconds, then reconnect; the unacknowledged window bounds memory. | L1 L2 |
 | F-R9 | Large numbers: files over 4 GiB, chunk index 512 and higher, 10,000,000 entries | 64-bit offsets everywhere; vectors with offsets above 2^32. | L1 L2 |

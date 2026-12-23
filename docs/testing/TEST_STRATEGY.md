@@ -17,9 +17,29 @@ Transfer reliability has its own document with invariants, the failure catalog, 
 | Platform reliability (L3) | adb scenarios on API 19 and API 37 | Windows and Linux edge suites | nightly, and on pull requests into `main` |
 | Screenshot | Roborazzi baselines for both UIs at reference sizes | Playwright `toHaveScreenshot` at 1280x800, light and dark | every push that touches UI |
 | End-to-end | Emulator app against `wdt-cli` (send, receive, pairing, resume after kill) | Playwright flows with mocked IPC; the real app against `wdt-cli` | nightly |
-| Fuzzing | Property tests for decoders | `cargo fuzz` targets for record decoder, control parser, path rules and name mapping | nightly, 10 minutes each |
+| Fuzzing | Property tests for decoders | libFuzzer targets in `desktop/fuzz`, built with the pinned stable toolchain (section 1.1) | by hand, 10 minutes per target; nightly once a CI job exists (none yet) |
 | Performance | Throughput benchmark on the JVM | Localhost throughput benchmark | nightly, fails on a regression of more than 20% |
 | Soak (L5) | Mixed transfers with random faults | Same | 5 hours nightly; 12 hours on the owner's workstation before each promotion |
+
+### 1.1 Fuzz targets (Rust)
+
+The engine is libFuzzer through the `libfuzzer-sys` crate. It builds with the stable toolchain pinned in `desktop/rust-toolchain.toml`; neither nightly Rust nor the `cargo fuzz` command is used. AddressSanitizer needs nightly, so it is off. The targets look for panics, integer overflow, hangs and broken round trips. The crate `desktop/fuzz` is its own workspace, so `cargo test --workspace` and `cargo deny` do not see it. How to run it: `desktop/fuzz/README.md`; for the acceptance run, `python3 desktop/fuzz/fuzz_campaign.py --seconds-per-target 600`.
+
+| Input | Target | State |
+|---|---|---|
+| Record | `record_decoder` | exists (WP-1.3d) |
+| Control message | `control_message_decoder` | exists (WP-1.3d) |
+| Connection intent | `connection_intent_decoder` | exists (WP-1.3d) |
+| Discovery datagram | `discovery_datagram_decoder` | exists (WP-1.3d) |
+| QR code text | `qr_pairing_code_parser` | exists (WP-1.3d) |
+| Preamble | none | remains; read before authentication |
+| Frame lengths and bodies (`FrameReader`) | none | remains; read before authentication |
+| Noise handshake messages | none | remains; read before authentication |
+| Path rules (PROTOCOL.md 7.8) | none | remains; waits for the code |
+| Name mapping (PROTOCOL.md 7.9) | none | remains; waits for the code |
+| Order of messages on a stream | none | remains |
+
+The three targets for input read before authentication come first, because any device on the network can send it. Path rules and name mapping get their targets in the WP that writes that code.
 
 ## 2. Interop scenarios (all four pairings)
 
