@@ -31,3 +31,12 @@ Plant one defect per rule and per compared field in a scratch copy under `~/.cac
 ## Acceptance
 
 `cd android && ./gradlew :core:protocol:test :core:conformance:test detektMain detektTest ktlintCheck animalsnifferMain checkLicenses`; `python3 tools/style-gate/style_gate.py check --changed --scope=android/core`. No emulator run (WP-1.4d). Report under 25 lines: CHANGED PATHS, changed lines, vector counts per file, defect result, commands, differences to Rust, spec questions, not done.
+
+## Amendment 1 (2026-12-24, after review round 1; D-82)
+
+- Runs after WP-1.2l. Discovery is section 3, not 2. The changed-line cap does not apply to this fix round.
+- Fix L1 to L8, S1, S2 (size check before the copy), S3, S4 (separate local encoding failure) and S9 of `docs/plan/reviews/WP-1.4a2.md`. S5 to S8 belong to later WPs (FU-95).
+- D-82: remove `maximumByteCount` from `ControlMessageType`; `decodeFirstRecord` refuses more than 4,096 bytes before parsing, `error` included; a later `deviceHello` is an ordinary message. A malformed first `error` gives `internalError`. The photo check does not change.
+- Tests: a 4,097 byte first `error` is refused, a 4,097 byte later `deviceHello` is valid, a malformed first `error` gives `internalError`.
+- The 33 defects of the code review that survived (L1 to L3) must each fail a test now, and so must S1. The reviewer's scripts are `mutate.py` and `mutate2b.py` in `~/.cache/wdt-wp14a2/code-review`. Report caught of planted.
+- Read the vectors of WP-1.2l: the first record and stream order cases, and new counts. The datagram rate cases belong to WP-1.5 and the peer text table to the cleaning function WP; name them as not judged.
