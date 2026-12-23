@@ -16,3 +16,11 @@
 ## Acceptance
 
 `cd desktop && cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check`; the fuzz run log summary per target (executions, duration, findings); style gate clean. Report under 12 lines: CHANGED PATHS, fuzz results, commands, NEW DEPENDENCIES, pin requests.
+
+## Amendment 1 (2026-12-23, after review round 1; D-79)
+
+- Scope extended: the process hardening files and their tests in `desktop/crates/wdt-session/`, `desktop/src-tauri/Cargo.toml`, `desktop/crates/wdt-session/Cargo.toml` if a dependency feature changes.
+- Item 4 now follows D-79: `LinuxProcessHardening` sets only `RLIMIT_CORE` to soft 1 and hard 1. `set_dumpable_behavior` is removed. Tests after `apply()`: the limit is (1, 1) and the process is dumpable. No test crashes a process.
+- Fix all findings C1 to C6, B1 and S1 to S4 of `docs/plan/reviews/WP-1.3d.md`.
+- After the last change to a fuzz target, a seed or the runner, run the full 10-minute campaign again for all targets.
+- Not in this WP: S5 (FU-89), S6 (FU-90, D-80), Windows crash dumps (FU-91), the CI job (FU-88). S7 is covered by D-79 point 7.

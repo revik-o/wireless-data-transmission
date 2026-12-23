@@ -2,13 +2,13 @@
 
 Maintained by `wdt-orchestrator` after every commit. A fresh session must be able to resume from this file alone. All work is on `v2.0.0-AI-agents` (D-24).
 
-- Last updated: 2026-12-22
-- Current phase: 0, Foundations and spikes
-- Next ready: WP-0.4h first (owner report: gray first frame on KDE Wayland, placeholder logo), then lane E: WP-0.5c, WP-0.6 after WP-0.5b; researcher batch FU-43, FU-46, FU-50
-- Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
+- Last updated: 2026-12-23
+- Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
+- Next ready: WP-1.4a (lane A) after WP-1.3d, one agent at a time (OR-5)
+- Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload; Q-67 (default applies)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-1.4a waits for Android CI rerun, B WP-1.3d, E none, docs none
+- In progress by lane: A none, B WP-1.3d, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -33,6 +33,8 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
+- WP-1.3d, `fixing round 1`: findings C1 to C6, B1, S1 to S4 in `reviews/WP-1.3d.md`, brief Amendment 1, D-79. Uncommitted: `desktop/Cargo.{toml,lock}`, `desktop/fuzz/`, `desktop/crates/wdt-eventstream/src/`, `desktop/crates/wdt-session/` (hardening), `desktop/src-tauri/Cargo.toml`, `desktop/src-tauri/src/{application_runner,lib,startup_hardening}.rs`. Next: wdt-rust-engineer fixes in one pass, narrow confirmation by both reviewers, commit. At commit: VERSION_BASELINE row libfuzzer-sys 0.4.13, CLAUDE.md command row "Rust fuzzing".
+- WP-1.4a, wdt-android-engineer, `ready`: brief committed, no code exists yet. Starts after WP-1.3d.
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
 - WP-0.5d and WP-0.5d-fix done; emulator CI green (run 50883889010). Watch item: a warm run's emulator log should show "Successfully loaded snapshot". Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5`.
@@ -197,7 +199,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
-- 2026-12-24: WP-1.2d CI: Android job failed on Maven Central HTTP 429 (infrastructure), rerun started; all other workflows green incl. Android emulator.
+- 2026-12-24: WP-1.2d CI: Android job failed on Maven Central HTTP 429 (infrastructure), rerun green; all workflows green incl. Android emulator.
 - 2026-12-24: WP-1.2d committed: core/conformance module, strict JSON reader, loaders for 12 sets, boundary rule, release APK and mapping check. Owner: delete ~/.cache/wdt-wp12d-emulator (4.5 GB) and two wdt-wp12d logs.
 - 2026-12-24: WP-1.3g CI green. WP-1.2d delegated (lane E, devops, opus).
 - 2026-12-24: WP-1.2j and WP-1.3g committed with PROTOCOL revision "2026-12-24, FU-85": decision-deadline vectors; wdt-session hardening (FU-85 done; decision deadline moved to wdt-transfer, FU-87).
@@ -429,6 +431,10 @@ Newest first. One line per event: date, WP, what happened.
 - FU-72 (from WP-0.7b): engine briefs (WP-1.x transfer engine, both languages) must make the full-destination scenarios pass, then remove their `pendingProductionEngine` markers: at transfer start an insufficient-space decision ends in `failed` with `insufficientStorage`; on disk full mid-transfer the receiver pauses with `transferPaused` reason `insufficientStorage` and resumes without re-sending more than the I3 limit (the S3 prototype re-sent 5.6 times the payload). Lab: disk-full scenario also checks `destinationFull` before the release step; first CI sudo run is the first real FAT32 run (check the 4 GiB size window); PROTOCOL 7.6 per-entry `fileTooLargeForDestination` trace event (architect, with WP-1.1); peers must be started from the lab's main thread (PR_SET_PDEATHSIG), WP-0.7c respects it.
 - FU-73 (architect, next batch, from owner answers 2026-12-22): Q-56 phone-alert history stays in memory only (7 days, 200 per phone); Q-57 no SMS reply from the computer in v2.0, wanted later (record as a post-v2.0 item, keep the protocol extensible); Q-58 naming and the four per-computer switches on the phone accepted; Q-59 accept D-75 (each spike deleted by the WP that replaces its last use); Q-60 done (WP-0.8g); Q-61 accept the Android 17 one-time-code hold, desktop note; Q-62 no CODEOWNERS file. Update D-73 and D-75 status (D-75 to Accepted) and MESSAGES.md/CALLS.md.
 - FU-74 (from WP-1.1): WP-1.2 brief: encode the 7.14 transition tables as data and run a completeness check in CI (reviewer script kept at the scratchpad `transitions-wp11-final.py`; rewrite it to the rules under `tools/`), build `core/conformance` (D-77) with devops, add the trace vector with a valid reason on the wrong event; (research items a and b answered, d8b89b9, applied by WP-1.1b) WP-1.2 also: the 11 item 6 link cases on API 19 first try creating the link from test code (toolbox `ln -s` via `Runtime.exec`, or hidden `libcore.io.Libcore.os.symlink`, app-private storage); only if neither works, record the skip in DECISIONS_NEEDED.md and link it from vectors/README.md item 6; an instrumented test on API 21+ and 37 asserts `Os.symlink` on shared storage fails; a runtime check of kotlinx.serialization 1.13.0 on the API 19 emulator with R8; lane E: align `tools/transfer-lab/schemas/trace.schema.json`, TRANSFER_RELIABILITY.md sections 2, 6, 7, 8 and F-R3, F-S10, F-N2, I6 with PROTOCOL.md 7.14 and 7.15 (events, fields, `batchEntryCount`, nine ports, 128 MiB, 15 min), keeping S3 prototype allowances; docs: refused 100.64/10 and public-address LANs as a known limitation (with Q-65) in the H1 checklist; WP-1.9 and WP-1.10 need test interfaces for scenario `local` actions and a test clock.
+- FU-91 (from WP-1.3d, D-79 point 6, researcher, before H2): what Windows Error Reporting and WebView2 store or send when WDT crashes, and which exclusion covers it.
+- FU-90 (from WP-1.3d, D-80, small rust WP, before H2): build the main window with the dark theme set; check on a private session bus with a stub portal that never answers.
+- FU-89 (from WP-1.3d, rust): fuzz targets for the preamble, `FrameReader` and Noise handshake messages (all before authentication), then stream order, path rules and name mapping (TEST_STRATEGY 1.1).
+- FU-88 (from WP-1.3d, lane E): CI job that builds, lints, tests and license-checks `desktop/fuzz`; dependency updates for it. With it, or in a docs batch: TEST_STRATEGY.md line 18 (light and dark screenshots) and MANUAL_TEST_CHECKLIST.md step 2.7 (theme choice) contradict D-34.
 - FU-87 (from WP-1.3g reviews): the 120 s offer decision deadline (PROTOCOL FU-85) lives in the wdt-transfer receiver driver; run the 3 trust.json decision-deadline cases there. Architecture note: the real LocalTrustView replaces the key pair before or with the generation raise, and `valid_pairing_token` returns only an unexpired token. wdt-cli interop on loopback only through a dev-only feature, never a runtime flag. listening_socket gives a clear compile error on targets other than Linux and Windows.
 - FU-86 (from WP-1.2j, lane E): take the `cancel_transfer` answer in scenario_admission_script.py from the 7.14 receiver tables instead of writing it by hand.
 - FU-83 (from WP-1.3c security review, PROTOCOL revision WP-1.3c): lane E first: `connection-intent.schema.json` gains optional `pairingToken` and the vectors cover the reserved token slot, per-interface listener and identity generation. Then WP-1.3d implements them: the token slot, one socket per allowed local IPv4 address (never 0.0.0.0) rebound on interface change, identity generation checked at admit and on Lagged, the store changing before the broadcast, the direction check (required), the registry and 8-session limit, the scanner export, the tracker and trace events, the remaining trust vectors, ProcessHardening called before the identity key loads, a CI check that `test-support` stays out of the wdt-desktop feature tree, a researcher check of `WerAddExcludedApplication`, the exact Pong-count assertion, and a writer standing check before each send.
