@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none
+- In progress by lane: A none, B WP-1.3e (CI red: Desktop Windows), E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -124,6 +124,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3a | `wdt-protocol`: records, control messages, strict JSON, limits, error codes | rust | 1.2f | done | see log | code review 2 rounds, security 2 rounds (opus) |
 | 1.3b | `wdt-crypto`: Noise XX with own resolver and key checks, SAS, HKDF, nonce rule, zeroize | rust | 1.3a | done | see log | code review 2 rounds, security approve (opus) |
 | 1.3c | `wdt-session`: handshake driver, trust checks, listener, limits, keepalive; FU-81 | rust | 1.3b | done | see log | code 2 rounds, security 2 rounds (opus) |
+| 1.3e | CI fix: Windows clippy `unnecessary_wraps` in wdt-session (run 51202487396); FU-82 flaky startup_marks test | rust | 1.3c | in-progress | | lane B, stop-the-line |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | todo | | |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
