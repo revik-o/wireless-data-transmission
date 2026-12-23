@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E WP-1.2j, docs none
+- In progress by lane: A none, B WP-1.3g, E none (WP-1.2j uncommitted), docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -122,7 +122,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2f | Vectors for the FU-78 behaviours (answer close, clipboard request cancel, presenceStatus rules, pairing on reset) | test | 1.2e | done | see log | code review approve |
 | 1.3 | Rust protocol, crypto, session | rust | 1.2 | split | | into 1.3a protocol, 1.3b crypto, 1.3c session, 1.3d fuzz and eventstream |
 | 1.2i | Vectors for PROTOCOL revision WP-1.3c: `pairingToken` in connectionIntent, token slot, limitExceeded, identity generation, hidden listener (FU-83 part 1) | test | 1.3c | done | see log | code 3 rounds (opus) |
-| 1.2j | Vectors for PROTOCOL revision FU-85 (decision deadline, bounded unknown sessions) | test | 1.3f | in-progress | | lane E |
+| 1.2j | Vectors for PROTOCOL revision FU-85 (decision deadline, bounded unknown sessions) | test | 1.3f | in review | | uncommitted, commits with 1.3g |
+| 1.3g | `wdt-session` hardening (FU-85) and the decision deadline | rust | 1.2j | in-progress | | lane B |
 | 1.3a | `wdt-protocol`: records, control messages, strict JSON, limits, error codes | rust | 1.2f | done | see log | code review 2 rounds, security 2 rounds (opus) |
 | 1.3b | `wdt-crypto`: Noise XX with own resolver and key checks, SAS, HKDF, nonce rule, zeroize | rust | 1.3a | done | see log | code review 2 rounds, security approve (opus) |
 | 1.3c | `wdt-session`: handshake driver, trust checks, listener, limits, keepalive; FU-81 | rust | 1.3b | done | see log | code 2 rounds, security 2 rounds (opus) |
