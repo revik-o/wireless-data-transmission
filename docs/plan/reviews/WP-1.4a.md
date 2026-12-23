@@ -54,3 +54,12 @@ Non-blocking:
 On the architect questions: no exploitable difference. A1 (Rust run): both refuse; Rust also takes a lone `"ty\ud800pe"` as `type` and answers malformedMessage instead of ending the session. A2: recommends immediate refusal above 8 MiB, Kotlin changes. A7 is a low-severity Rust defect: an `error` with a lone surrogate or `1e999` fails the serde_json re-read, so Rust answers an `error` with an `error` (against 6.2 item 4) and loses the transferIdentifier; take both members from the lexical pass.
 - T1 (inferred) section 5: on stream 0 a segment for an unlisted entry can never resolve, because the manifest batch would arrive on the same stopped stream; only the 60 s silence timeout ends it. Consider an immediate protocolViolation in both languages.
 - T2 State that after WAITS_FOR_ENTRY the caller keeps exactly that one record, reads nothing more and submits it again.
+
+## wdt-architect on A1 to A7, T1, T2 (2026-12-23)
+Settled in D-81 and PROTOCOL revision "2026-12-23, WP-1.4a".
+
+## Engineer fix round 1 (2026-12-23)
+- K1 to K6, K8 to K12, N1, N2, N4 to N6 and the D-81 rules fixed. K7 deferred to WP-1.4a2, N3 to WP-1.5, N7 to FU-92.
+- Vectors: records 81/81, frames 7/7, stream-order 39/39, connection-intent 37/37, QR codes 114/114, addresses 46/46, listener-addresses 16/16.
+- 22 of 22 planted defects caught, including the 9 that survived round 1.
+- Protocol 30 tests, conformance 39, static checks and style gate pass.

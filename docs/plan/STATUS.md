@@ -37,7 +37,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81), four steps, one agent at a time, pushed together because CI stays red until the vectors match the revision label:
   1. wdt-architect: done and committed locally, not pushed (includes the 7.14 retention fix, D-81 point 10).
   2. WP-1.2k: approved, committed locally, not pushed.
-  3. WP-1.4a (lane A, wdt-android-engineer), `fixing round 1`, agent running: brief Amendment 1, findings in `reviews/WP-1.4a.md`. Uncommitted: `android/core/protocol/`, `android/core/conformance/`.
+  3. WP-1.4a (lane A, wdt-android-engineer), `review round 2`, fixes done, brief Amendment 1, findings in `reviews/WP-1.4a.md`. Uncommitted: `android/core/protocol/`, `android/core/conformance/`.
   4. WP-1.3h (lane B, wdt-rust-engineer): brief written.
   Then narrow reviews, commit, push all. At commit: VERSION_BASELINE:241 (kotlinx.serialization not used by `core/protocol`) and :255 (bcprov also in `core/protocol`).
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
