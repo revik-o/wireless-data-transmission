@@ -63,3 +63,9 @@ Settled in D-81 and PROTOCOL revision "2026-12-23, WP-1.4a".
 - Vectors: records 81/81, frames 7/7, stream-order 39/39, connection-intent 37/37, QR codes 114/114, addresses 46/46, listener-addresses 16/16.
 - 22 of 22 planted defects caught, including the 9 that survived round 1.
 - Protocol 30 tests, conformance 39, static checks and style gate pass.
+
+## wdt-code-reviewer (opus), round 2: REQUEST_CHANGES (test only, production code correct)
+41 of 42 planted defects caught (9 of 9 round 1 survivors, 32 of 33 new ones).
+- K13 (blocking) `StreamOrderChecker.kt`, `requireStreamOrder`: no test covers the `chunkIndex` half of "the record belongs to the open chunk". Without it, a segment of chunk 1 at the offset where chunk 0 stands is hashed into chunk 0, so chunk 0 could count as verified with bytes missing on disk. Test the checker with a DataSegment and a ChunkEnd of chunk 1 whose offset or length equals the bytes received (entry above 8 MiB), both `protocolViolation`, and add both cases to `records/stream-order.json`. No full re-review: show that the removed check fails a test.
+- K14 (non-blocking) `VectorSuiteReport.kt`: `expectationOf` runs outside `runCatching`, so a case with a missing expected member aborts the run unnamed.
+- For WP-1.4a2: `members` keeps the last value of a repeated name; add one accessor for the readable `transferIdentifier`, and run json-rules.json and error.json in the suite.
