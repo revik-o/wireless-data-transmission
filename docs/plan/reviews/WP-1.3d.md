@@ -49,3 +49,18 @@ Non-blocking:
 ## wdt-architect on B1 and S6 (2026-12-23)
 - D-79: core limit soft 1 and hard 1, process stays dumpable, same-user processes outside the threat model. Apport reads the core even at limit 0 (from its source), so 1 is stricter than 0. Owner informed through Q-67.
 - D-80: main window built with the dark theme set, separate WP before H2.
+
+## Engineer fix round 1 (2026-12-23)
+- B1, C1 to C6, S1 to S4 fixed; C7 unchanged. Also libFuzzer's memory limit lowered to 256 MB, `RLIMIT_AS` 512 MiB, unit timeout 1 s.
+- Fuzz, final code, 601 s per target, 0 findings: record 54,190,812; control message 27,119,914; connection intent 171,678,843; discovery 93,900,787 (coverage 1282 to 1318 with the payload seeds); QR 135,205,329.
+- 566 workspace tests, 22 fuzz unit tests, clippy, fmt, cargo deny, style gate pass.
+
+## wdt-code-reviewer (opus), round 2: APPROVE
+- C1 to C6 confirmed; without the fuse the new test fails with the original panic. Runner limits and the wdt-session change checked; 5 s smoke run of all targets clean.
+- Non-blocking: the hardening test should fail where the hard core limit is already 0 (D-79), for example in a CI container that sets it.
+
+## wdt-security-reviewer (opus), round 2: APPROVE
+- B1 confirmed on a private bus with the real xdg-desktop-portal 1.20.3: the color-scheme read is answered. Core limit 1/1 in the app and both WebKit processes. With a hard limit of 0 the app logs one WARN and keeps running.
+- S1 to S4 confirmed with a scratch target through the real runner. A unit just over 1 s that runs only once can be missed (accepted).
+- Confirmed now, not in round 1 as D-79 words it: a sibling process of the same user reads the memory of the running app with ptrace_scope 0.
+- Not verified: the kernel log line for limit 1, Apport's behaviour, the core socket path of Linux 6.16 and later (D-79 cites sources).

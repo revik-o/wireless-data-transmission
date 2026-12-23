@@ -39,6 +39,7 @@ tracing-subscriber.workspace = true
 wdt-eventstream.workspace = true
 wdt-ipc-contract.workspace = true
 wdt-platform-clock.workspace = true
+wdt-session.workspace = true
 
 [target.'cfg(target_os = "linux")'.dependencies]
 rustix = { workspace = true, features = ["fs"] }

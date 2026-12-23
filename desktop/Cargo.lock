@@ -4798,6 +4798,7 @@ dependencies = [
  "wdt-eventstream",
  "wdt-ipc-contract",
  "wdt-platform-clock",
+ "wdt-session",
  "windows-sys 0.101.0",
 ]
 

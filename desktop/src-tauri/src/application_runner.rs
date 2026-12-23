@@ -7,7 +7,7 @@ use wdt_platform_clock::SystemMonotonicClock;
 
 use crate::{
     ApplicationError, ApplicationState, DebugStartupHooks, LaunchArguments, Logging, MainWindowFactory, MonitorListing,
-    StartupMark, StartupMarks, StartupSequence, handle_second_launch,
+    StartupHardening, StartupMark, StartupMarks, StartupSequence, handle_second_launch,
 };
 
 pub struct ApplicationRunner;
@@ -17,6 +17,7 @@ impl ApplicationRunner {
         let startup_marks = Arc::new(StartupMarks::in_memory(Arc::new(SystemMonotonicClock)));
         startup_marks.record(StartupMark::ProcessEntered);
         Logging::install()?;
+        StartupHardening::apply();
         Self::attach_requested_trace_file(&startup_marks);
         let launch_arguments = LaunchArguments::parse(std::env::args().skip(1));
         tracing::debug!(

@@ -1,0 +1,67 @@
+[package]
+name = "wdt-fuzz"
+version = "2.0.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+members = ["."]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+[dependencies]
+libfuzzer-sys = "0.4.13"
+wdt-protocol = { path = "../crates/wdt-protocol" }
+wdt-session = { path = "../crates/wdt-session" }
+
+[profile.release]
+debug = 1
+debug-assertions = true
+overflow-checks = true
+
+[[bin]]
+name = "record_decoder"
+path = "fuzz_targets/record_decoder.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "control_message_decoder"
+path = "fuzz_targets/control_message_decoder.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "connection_intent_decoder"
+path = "fuzz_targets/connection_intent_decoder.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "discovery_datagram_decoder"
+path = "fuzz_targets/discovery_datagram_decoder.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "qr_pairing_code_parser"
+path = "fuzz_targets/qr_pairing_code_parser.rs"
+test = false
+doc = false
+bench = false

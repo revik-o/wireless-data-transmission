@@ -403,6 +403,7 @@ All rows read from the npm registry. Source [S28]. Checked 2026-12-13.
 | JetBrains Mono | 2.304 | 2023-01-14 | SIL OFL 1.1 | [S30] | 2026-12-13 | No newer release since 2023 |
 | Toxiproxy (server and CLI) | 2.13.0 | 2026-10-14 | MIT | [S31] | 2026-12-13 | Faults named in PLANNING_RESEARCH.md are in 2.x |
 | cargo-deny | 0.22.3 | 2026-12-03 | MIT OR Apache-2.0 | [S27] | 2026-12-13 | CI downloads the musl release archive and checks its sha256 (WP-0.5b) |
+| libfuzzer-sys (`desktop/fuzz` only) | 0.4.13 | 2026-06-04 | (MIT OR Apache-2.0) AND NCSA | https://crates.io/crates/libfuzzer-sys | 2026-12-23 | Fuzzing engine, built with the pinned stable toolchain (WP-1.3d). Own lock file outside the workspace, never shipped. Transitive: arbitrary 1.5.0, jobserver 0.1.36 (MIT OR Apache-2.0) |
 | Gradle License Report (`com.github.jk1.dependency-license-report`, artifact `com.github.jk1:gradle-license-report`) | 3.1.6 | 2026-12-01 | Apache-2.0 | https://github.com/jk1/Gradle-License-Report | 2026-12-21 | Build-logic classpath only (WP-0.5b, D-70). Limitation: its tasks do not support the configuration cache, so `checkLicenses` discards the cache entry; exit when a release supports it |
 | actionlint (CI workflow linter, wdt-devops-engineer.md) | 1.7.12 | 2026-03-30 | MIT | [S33] | 2026-12-13 | Release is 8 months old; no newer release found |
 | winapp CLI (`@microsoft/winappcli`, Windows package identity for Tauri, wdt-devops-engineer.md) | 0.9.0 | 2026-12-21 | MIT | [S34] | 2026-12-22 | Pre-1.0. Microsoft's Tauri guide is cited in PLANNING_RESEARCH.md |
