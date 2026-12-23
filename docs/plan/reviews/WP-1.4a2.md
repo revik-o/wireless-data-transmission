@@ -57,3 +57,13 @@ A1 to A4: no exploitable difference. For wdt-architect:
 - T2 section 8 has no limit on received datagrams decoded per second; add one, in total and per source address.
 - T3 (inferred) a 32 KB contact photo can declare huge pixel dimensions; the computer should check the JPEG header and cap width and height before decoding.
 - T4 state whether the 4,096 byte limit covers a first `error` (1,024 control characters in `detail` encode to 6,144 bytes). Recommended: yes, as Rust does.
+
+## wdt-architect on A1 to A4 and T1 to T4 (2026-12-24)
+Settled in D-82 and PROTOCOL revision "2026-12-23, FU-93".
+
+## Engineer fix round 1 (wdt-android-engineer, second engineer, 2026-12-24)
+- L1 to L8, S1 to S4, S9 and the D-82 changes done. S5 to S8 left for later WPs (FU-95).
+- Production changes beyond the tests: `EncodingException` for local faults, sets written in declaration order with a cached body for comparison, four sealed interfaces per feature (detekt rejects one 14-branch `when`), `members` internal, one `named()` lookup, 4,096 byte check before decoding a first record.
+- Planted defects: the reviewer's 111 of 111 caught, 31 of 31 new ones caught (one survived first and got a boundary test). Four reviewer defects were re-expressed because the code changed.
+- `messages/first-record.json` 25 of 25. Not judged: the peer text table, the datagram rate cases, and the same 25 part 3 cases.
+- Protocol 75 tests, conformance 41, 0 failed, 0 skipped; static checks, checkLicenses and style gate pass. No emulator run.
