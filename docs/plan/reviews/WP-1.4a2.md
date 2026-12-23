@@ -33,3 +33,27 @@ Non-blocking:
 For WP-1.4a3: `itemIndex` below the offer's `itemCount` and streams at most the receiver's own `deviceHello` value need context that `decode` lacks; plan a separate check like Rust's `check_against_offer`. Measure `manifestBatch` encoding on API 19 in WP-1.4d (about 0.5 ms to write and to parse 62 KB on the JVM).
 Facts: A1 Rust and the schema also check only characters. A2 section 6 says "At most 4,096 bytes" for the message, section 8 lists it without "first", 4.3 names only the first. A3 4.3 reads "must be `deviceHello`, or `error` from the responder", as Kotlin does.
 The 25 unjudged cases: every reason is true. L1 to L3 need no full re-review: show that the survivors fail a test.
+
+## wdt-security-reviewer (opus), round 1: REQUEST_CHANGES (S1 only)
+400,000 rounds of mutated messages, datagrams, intents and random bodies on JVM 17, not API 19: only `ProtocolException`; no secret in `toString`; 100,000 hostile texts read back identically in Python's JSON parser.
+
+Blocking:
+- S1 (verified) PM/message/ControlMessageDecoder.kt:29: `decodeFirstRecord` parses up to 65,518 bytes before the 4,096 byte limit is looked at (4.3: "checked before decoding"). Any unknown device reaches this before trust; one 64 KB first record allocates 3.9 MB. Refuse above 4,096 bytes before `decode`, a first `error` included. Test: a 4,097 byte first `error` from the responder is refused. No full re-review: show the test failing without the check.
+
+Non-blocking:
+- S2 PM/discovery/DiscoveryDatagramDecoder.kt:16: copies an oversized payload before the size check; check first. Discovery WP: 1,207 byte buffer, source address check (section 3 rule 7) before decoding, a cap on decodes per second.
+- S3 PM/json/StrictJsonParser.kt:39: every object allocates a `TreeSet` for repeated names (64 KB of `{}` becomes 4 MB). Create it on the first repeat.
+- S4 PM/message/ControlMessageEncoder.kt:10,12: a bad local value throws the same `ProtocolException(MALFORMED_MESSAGE)` as hostile peer input. Use a separate failure for local encoding. Alert WP: do the 6.1 rule 7 cut and drop an alert that cannot be encoded.
+- S5 peer names and texts arrive with NUL, ESC, newlines, U+202E, U+2028, blanks or 63 combining marks, as the specification allows, and are plain `String` (DeviceDescription.kt:10,13, PhoneMessage.kt:13,15, CallStateChanged.kt:14). Before the first UI WP: one shared cleaning function or a peer-text type; the UI handles blank names and limits lines and height.
+- S6 PM/message/ErrorMessage.kt:15, CallCommandResult.kt:15: `detail` may only be logged escaped and never shown; the type of S5 should cover it.
+- S7 PM/message/ControlMessageDecoder.kt:24, for WP-1.4c: the caller must end the handshake on any first `error` and compare `protocolVersion` with the preamble; a result type "hello or refused" would enforce the first.
+- S8 PM/message/ControlMessage.kt:17, for WP-1.4c: `PairingRequest` equality is not constant time; compare `PairingToken` values only.
+- S9 PM/json/JsonValue.kt:5: `members` is public, so other modules can bypass `readableTransferIdentifier()`. Restrict it if the conformance module allows.
+- L6 is more severe for `isTextTruncated`: fix it in this round. L1 also matters for security.
+- Outside scope: Rust `phone_message.rs:6`, `call_state_changed.rs:6`, `control_message.rs:12` derive `Debug`, which prints numbers, names and texts; Kotlin redacts. No log call found. Rust WP: redacting `Debug`.
+
+A1 to A4: no exploitable difference. For wdt-architect:
+- T1 section 10 "Names from peers" omits `phoneNumber`, `operatingSystemVersion` and `messageText`; decide on U+061C, U+200E, U+200F, U+2028, U+2029 and zero-width characters (D-62 point 1 does not cover them).
+- T2 section 8 has no limit on received datagrams decoded per second; add one, in total and per source address.
+- T3 (inferred) a 32 KB contact photo can declare huge pixel dimensions; the computer should check the JPEG header and cap width and height before decoding.
+- T4 state whether the 4,096 byte limit covers a first `error` (1,024 control characters in `detail` encode to 6,144 bytes). Recommended: yes, as Rust does.
