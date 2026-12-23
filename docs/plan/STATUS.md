@@ -121,6 +121,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2e | Scenarios for pairing, trust and session purposes, phone alerts; item 12 growth sequences (row 51); AC2 cases moved from 1.2c (items 12, 16, 21 to 26); FU-76 digest journal states; 7.3 step 8 and item 24 driver answers; continuation and `schedule` content checks | test | 1.2c, FU-77 | done | see log | code review 3 rounds, security 2 rounds (opus); also encode the FU-77 rows (stall-out, pause rate cap, discovery identity cases); security review covers the FU-77 text |
 | 1.2f | Vectors for the FU-78 behaviours (answer close, clipboard request cancel, presenceStatus rules, pairing on reset) | test | 1.2e | done | see log | code review approve |
 | 1.3 | Rust protocol, crypto, session | rust | 1.2 | split | | into 1.3a protocol, 1.3b crypto, 1.3c session, 1.3d fuzz and eventstream |
+| 1.2d | `core/conformance` Kotlin module (D-77): resource copy, loaders, boundary rule, release APK check | devops | 1.2j | ready | | lane E, after WP-1.3g CI |
 | 1.2i | Vectors for PROTOCOL revision WP-1.3c: `pairingToken` in connectionIntent, token slot, limitExceeded, identity generation, hidden listener (FU-83 part 1) | test | 1.3c | done | see log | code 3 rounds (opus) |
 | 1.2j | Vectors for PROTOCOL revision FU-85 (decision deadline, bounded unknown sessions) | test | 1.3f | done | see log | code approve (opus) |
 | 1.3g | `wdt-session` hardening (FU-85) and the decision deadline | rust | 1.2j | done | see log | code 2 rounds, security approve (opus) |
