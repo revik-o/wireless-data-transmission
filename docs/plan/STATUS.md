@@ -37,7 +37,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
 - PROTOCOL revision "2026-12-23, FU-93" (D-82), one agent at a time, pushed together because CI stays red until the vectors match:
   1. wdt-architect: done, committed locally, not pushed.
-  2. WP-1.2l (lane E, wdt-test-engineer), `implementing`. Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`. Then code review.
+  2. WP-1.2l (lane E), `fixing round 1`: V1 to V6 in `reviews/WP-1.2l.md`. First wdt-architect settles its A1 to A3 in the same revision, then wdt-test-engineer fixes in one pass. Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`. Then code review.
   3. WP-1.4a2 (lane A, wdt-android-engineer), `fixing round 1`: brief Amendment 1, findings L1 to L8 and S1 to S9 in `reviews/WP-1.4a2.md`. Uncommitted: `android/core/protocol/`, `android/core/conformance/`.
   4. WP-1.3i (lane B, wdt-rust-engineer): brief written.
   Then narrow reviews, commit, push all, watch every workflow.
@@ -450,6 +450,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-90 (from WP-1.3d, D-80, small rust WP, before H2): build the main window with the dark theme set; check on a private session bus with a stub portal that never answers.
 - FU-89 (from WP-1.3d, rust): fuzz targets for the preamble, `FrameReader` and Noise handshake messages (all before authentication), then stream order, path rules and name mapping (TEST_STRATEGY 1.1).
 - FU-93 settled in D-82. Left for later WPs: WP-1.4c takes the 17 to 4,113 byte first frame, the refused result and blocked delivery (queue of 16); WP-1.5 the datagram parsing limit; WP-1.6 and WP-1.7 the driver order; before the first UI WP one text cleaning function per language and the 1,024 px photo rule; the clipboard WP a pixel limit for clipboard images. Docs batch: PAIRING.md:35, CLIPBOARD.md:52 and MESSAGES.md:46 name the old character set.
+- FU-96 (from WP-1.2l, `reviews/WP-1.2l.md`): WP-1.6 and WP-1.7 briefs demand own tests for the D-82 driver rules, which no vector can prove; WP-1.10 needs a loss-free datagram harness.
 - FU-95 (from WP-1.4a2, `reviews/WP-1.4a2.md`): WP-1.4c brief takes S7 and S8; WP-1.5 takes S2; the phone alert WP takes S4 (cut and drop); before the first UI WP, a peer-text type or cleaning function (S5, S6) and the JPEG dimension check (T3).
 - FU-94 (for the WP-1.6 and WP-1.7 briefs, `reviews/WP-1.3h.md`): look transfers up by (session fingerprint, identifier), with a test where peer B names peer A's transfer (S1); end the session on every refusal of `accept_waiting_record` (S2); an `Err` from `accept` on a waiting stream is a caller mistake, not a peer violation (R3); use `ControlMessage::receive` in session code (R4).
 - FU-92 (from WP-1.4a security review N7, with FU-54, lane E): OSV advisory check for the Gradle dependencies; Bouncy Castle now ships in the app.
