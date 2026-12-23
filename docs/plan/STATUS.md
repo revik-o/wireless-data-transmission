@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload; Q-67 (default applies)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-1.4a, B none, E none, docs none
+- In progress by lane: A none, B WP-1.3h, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -37,9 +37,9 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81), four steps, one agent at a time, pushed together because CI stays red until the vectors match the revision label:
   1. wdt-architect: done and committed locally, not pushed (includes the 7.14 retention fix, D-81 point 10).
   2. WP-1.2k: approved, committed locally, not pushed.
-  3. WP-1.4a (lane A, wdt-android-engineer), `fixing round 2` (K13, K14), agent running: vectors done (stream-order 42), now the checker test; brief Amendment 1, findings in `reviews/WP-1.4a.md`. Uncommitted: `android/core/protocol/`, `android/core/conformance/`.
-  4. WP-1.3h (lane B, wdt-rust-engineer): brief written.
-  Then narrow reviews, commit, push all. At commit: VERSION_BASELINE:241 (kotlinx.serialization not used by `core/protocol`) and :255 (bcprov also in `core/protocol`).
+  3. WP-1.4a: code review approved, committed locally, not pushed.
+  4. WP-1.3h (lane B, wdt-rust-engineer), `implementing`. Uncommitted: `desktop/crates/wdt-protocol/`, `desktop/crates/wdt-session/`.
+  Then code review of WP-1.3h, one security review of WP-1.3h plus the N fixes of WP-1.4a, commit, push all, watch every workflow.
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
 - WP-0.5d and WP-0.5d-fix done; emulator CI green (run 50883889010). Watch item: a warm run's emulator log should show "Successfully loaded snapshot". Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5`.
@@ -139,9 +139,9 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3e | CI fix: Windows clippy `unnecessary_wraps` in wdt-session (run 51202487396); FU-82 flaky startup_marks test | rust | 1.3c | done | see log | code approve (opus); also node_startup ready-mark race |
 | 1.3f | `wdt-session` admission completion: pairingToken, scanner export, token slot, identity generation, registry and 8-session limit, direction check, per-interface listener, tracker and trace events (FU-83) | rust | 1.2i, 1.3e | done | see log | code 3 rounds, security approve (opus) |
 | 1.2k | Vectors for the PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) | test | D-81 | done | | lane E |
-| 1.3h | Rust follows the PROTOCOL revision (D-81): surrogate names, readable identifier, check order, stream 0 | rust | 1.2k | ready | | lane B |
+| 1.3h | Rust follows the PROTOCOL revision (D-81): surrogate names, readable identifier, check order, stream 0 | rust | 1.2k | in-progress | | lane B |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
-| 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | in-review | | lane A; split at the size cap |
+| 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | done | see log | lane A; split at the size cap; code review 3 rounds, security approve (opus); D-81 |
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework (decode steps, builders, encoding) with the first half of the message types, discovery decoding, `connectionIntent` encoding | android | 1.4a | todo | | lane A |
 | 1.4a3 | Kotlin `core/protocol` part 3: remaining control message types, full `messages/` vector suite | android | 1.4a2 | todo | | lane A |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |

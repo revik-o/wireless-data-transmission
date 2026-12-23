@@ -1,0 +1,21 @@
+package com.revik.wdt.protocol.json
+
+import com.revik.wdt.protocol.error.ProtocolException
+import com.revik.wdt.protocol.error.ProtocolFailure
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.CodingErrorAction
+
+object Utf8Text {
+    fun decode(bytes: ByteArray): String =
+        try {
+            Charsets.UTF_8
+                .newDecoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+                .decode(ByteBuffer.wrap(bytes))
+                .toString()
+        } catch (ignored: CharacterCodingException) {
+            throw ProtocolException(ProtocolFailure.PROTOCOL_VIOLATION)
+        }
+}

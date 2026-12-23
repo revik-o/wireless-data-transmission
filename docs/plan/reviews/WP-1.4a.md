@@ -69,3 +69,8 @@ Settled in D-81 and PROTOCOL revision "2026-12-23, WP-1.4a".
 - K13 (blocking) `StreamOrderChecker.kt`, `requireStreamOrder`: no test covers the `chunkIndex` half of "the record belongs to the open chunk". Without it, a segment of chunk 1 at the offset where chunk 0 stands is hashed into chunk 0, so chunk 0 could count as verified with bytes missing on disk. Test the checker with a DataSegment and a ChunkEnd of chunk 1 whose offset or length equals the bytes received (entry above 8 MiB), both `protocolViolation`, and add both cases to `records/stream-order.json`. No full re-review: show that the removed check fails a test.
 - K14 (non-blocking) `VectorSuiteReport.kt`: `expectationOf` runs outside `runCatching`, so a case with a missing expected member aborts the run unnamed.
 - For WP-1.4a2: `members` keeps the last value of a repeated name; add one accessor for the readable `transferIdentifier`, and run json-rules.json and error.json in the suite.
+
+## Fix round 2 (2026-12-23): K13 and K14 fixed, WP approved
+- Without the chunkIndex check 2 checker tests and 2 vector cases fail; without the received-bytes check of ChunkEnd 1 checker test and 2 vector cases fail. This is the proof the reviewer asked for instead of a re-review.
+- Rerun by the orchestrator: protocol 33 tests, conformance 40, 0 failed, 0 skipped; checkLicenses passes. Stream-order 42/42.
+- The security reviewer checks the N fixes together with WP-1.3h before the push.

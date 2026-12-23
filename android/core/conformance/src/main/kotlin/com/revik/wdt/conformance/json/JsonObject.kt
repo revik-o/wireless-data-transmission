@@ -11,7 +11,11 @@ class JsonObject(
 
     fun requireInteger(name: String): Long = requireMember<JsonNumber>(name).toLong()
 
+    fun requireBoolean(name: String): Boolean = requireMember<JsonBoolean>(name).value
+
     fun requireObject(name: String): JsonObject = requireMember(name)
+
+    fun optionalObject(name: String): JsonObject? = optionalMember<JsonObject>(name)
 
     fun requireArray(name: String): List<JsonValue> = requireMember<JsonArray>(name).elements
 

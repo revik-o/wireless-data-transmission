@@ -1,0 +1,80 @@
+package com.revik.wdt.protocol.record
+
+import com.revik.wdt.protocol.error.ProtocolException
+import com.revik.wdt.protocol.error.ProtocolFailure
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class RecordCodecTest {
+    @Test
+    fun `refuses to encode a record that breaks a limit`() {
+        val records =
+            listOf(
+                Record.ControlMessage(ByteArray(1)),
+                Record.ControlMessage(ByteArray(65_519)),
+                segment(chunkIndex = 1L shl 30, payloadSize = 1),
+                segment(chunkIndex = 0, payloadSize = 0),
+                segment(chunkIndex = 0, payloadSize = 65_507),
+                segment(entryIndex = 10_000_000, payloadSize = 1),
+                segment(segmentOffset = 8_388_607, payloadSize = 2),
+                chunkEnd(entryIndex = 10_000_000),
+                chunkEnd(chunkLength = 8_388_609),
+                chunkEnd(digestSize = 31),
+                chunkEnd(digestSize = 33),
+            )
+
+        records.forEach { record -> assertViolation { RecordCodec.encode(record) } }
+    }
+
+    @Test
+    fun `accepts the largest values of the fixed limits`() {
+        RecordCodec.encode(segment(segmentOffset = 8_388_606, payloadSize = 2))
+        RecordCodec.decode(RecordCodec.encode(chunkEnd(entryIndex = 9_999_999, chunkLength = 8_388_608)))
+    }
+
+    @Test
+    fun `refuses to decode a chunk length above one chunk`() {
+        val plaintext = RecordCodec.encode(chunkEnd(chunkLength = 8_388_608))
+        plaintext[12] = 1
+
+        assertViolation { RecordCodec.decode(plaintext) }
+    }
+
+    @Test
+    fun `refuses a plaintext that is empty or longer than one record`() {
+        assertViolation { RecordCodec.decode(ByteArray(0)) }
+        assertViolation { RecordCodec.decode(ByteArray(65_520) { 1 }) }
+    }
+
+    private fun assertViolation(action: () -> Unit) {
+        val exception = assertFailsWith<ProtocolException> { action() }
+
+        assertEquals(ProtocolFailure.PROTOCOL_VIOLATION, exception.failure)
+    }
+
+    private fun segment(
+        entryIndex: Long = 0,
+        chunkIndex: Long = 0,
+        segmentOffset: Long = 0,
+        payloadSize: Int,
+    ) = DataSegment
+        .builder()
+        .entryIndex(entryIndex)
+        .chunkIndex(chunkIndex)
+        .segmentOffset(segmentOffset)
+        .payload(ByteArray(payloadSize))
+        .build()
+
+    private fun chunkEnd(
+        entryIndex: Long = 0,
+        chunkLength: Long = 0,
+        digestSize: Int = 32,
+    ) = ChunkEnd
+        .builder()
+        .entryIndex(entryIndex)
+        .chunkIndex(0)
+        .chunkLength(chunkLength)
+        .blake3Digest(ByteArray(digestSize))
+        .build()
+}
