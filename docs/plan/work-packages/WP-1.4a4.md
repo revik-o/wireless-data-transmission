@@ -32,3 +32,7 @@ All shared cases pass, 10 of them fail today (`docs/plan/reviews/WP-1.2n.md`). T
 ## Amendment 1 (2026-12-24)
 
 Part 2 reached 1,777 changed lines, about 200 of them required deletions. Accepted up to 1,850 instead of a split: a part 2b would need `NotImplemented` and the unjudged code again. No further scope.
+
+## Amendment 2 (2026-12-24, after review round 1 of part 2)
+
+Fix B1 to B6, N1 and N2 of `docs/plan/reviews/WP-1.4a4.md`. The size cap does not apply to this fix round. The 13 surviving defects of the review must each fail a named test.

@@ -59,3 +59,10 @@ Non-blocking:
 - N3 (engine, specification) `[[0,1073741823]]` and chunks past the count of the entry are valid in an acknowledgement in both languages; the engine intersects ranges with its unacknowledged window and never expands them; consider a sentence in PROTOCOL.md.
 - N4 (clipboard UI) a link address may be any text, also `javascript:`; the code that opens links checks the scheme.
 - N5 (session brief) `ClipboardFilesRequest` has a `transferIdentifier` but is not a `TransferMessage`.
+
+## wdt-security-reviewer (opus), parts 1 and 2, and Rust acb7341: APPROVE
+S1, S2 and N1 are closed in Kotlin; the one-use check holds with two threads (100,000 checks). 600,000 wrong local values: refused with `EncodingException` or sent and read back equal, none sent changed. Rust worst page 4.3 to 0.46 ms, verdicts unchanged.
+- X1 worst body of all nine messages: a small valid message with 65 KB of ignored members, 1 to 2.3 ms and 3.1 MB on the JVM; about 1.5 to 2 MB/s fill one core of an old phone (inferred). `json/StrictJsonParser.kt` builds objects for members nobody reads; check them without keeping them. (FU-105)
+- X2 `message/ControlMessage.kt` caches the encoded body on the first `equals` or `hashCode`, a second copy of a clipboard text as long as the message lives. The clipboard WP copies a `ClipboardItem` into a history type of its own, so that "clear all" and retention remove every copy. (FU-104)
+- N2 in this round. N3 rated higher: a rule before WP-1.6 and WP-1.7, ranges of an acknowledgement are intersected with the unacknowledged chunks of the stream and never expanded, with one shared vector. (FU-103)
+- N1 before anyone tunes the batch size: lowering the constant would refuse honest peers.
