@@ -85,6 +85,24 @@
       "expected": "malformedMessage",
       "json": "{\"type\":\"manifestBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entries\":[{\"entryIndex\":10000000,\"itemIndex\":0,\"relativePath\":\"photo.jpg\",\"entryKind\":\"file\",\"sizeBytes\":2048,\"modifiedAtEpochMilliseconds\":1766400000000}],\"manifestComplete\":true}",
       "name": "entryIndex 10,000,000"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"manifestBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entries\":[{\"entryIndex\":0,\"itemIndex\":0,\"relativePath\":\"photo.jpg\",\"entryKind\":\"file\",\"sizeBytes\":2048,\"modifiedAtEpochMilliseconds\":1766400000000},{\"entryIndex\":1,\"itemIndex\":0,\"relativePath\":\"photo.jpg\",\"entryKind\":\"file\",\"sizeBytes\":2048,\"modifiedAtEpochMilliseconds\":1766400000000},{\"entryIndex\":3,\"itemIndex\":0,\"relativePath\":\"photo.jpg\",\"entryKind\":\"file\",\"sizeBytes\":2048,\"modifiedAtEpochMilliseconds\":1766400000000},{\"entryIndex\":4,\"itemIndex\":0,\"relativePath\":\"photo.jpg\",\"entryKind\":\"file\",\"sizeBytes\":2048,\"modifiedAtEpochMilliseconds\":1766400000000}],\"manifestComplete\":true}",
+      "name": "a gap between the second and third of four entries"
+    },
+    {
+      "context": {
+        "offerItemCount": 2
+      },
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"manifestBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entries\":[{\"entryIndex\":0,\"itemIndex\":0,\"relativePath\":\"photo.jpg\",\"entryKind\":\"file\",\"sizeBytes\":2048,\"modifiedAtEpochMilliseconds\":1766400000000},{\"entryIndex\":1,\"itemIndex\":7,\"relativePath\":\"photo.jpg\",\"entryKind\":\"file\",\"sizeBytes\":2048,\"modifiedAtEpochMilliseconds\":1766400000000},{\"entryIndex\":2,\"itemIndex\":0,\"relativePath\":\"photo.jpg\",\"entryKind\":\"file\",\"sizeBytes\":2048,\"modifiedAtEpochMilliseconds\":1766400000000}],\"manifestComplete\":true}",
+      "name": "itemIndex far above itemCount in the second of three entries"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"manifestBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entries\":[{\"entryIndex\":0,\"itemIndex\":0,\"relativePath\":\"photo.jpg\",\"entryKind\":\"file\",\"sizeBytes\":2048,\"modifiedAtEpochMilliseconds\":1766400000000},{\"entryIndex\":1,\"itemIndex\":0,\"relativePath\":\"dir\",\"entryKind\":\"directory\",\"sizeBytes\":1,\"modifiedAtEpochMilliseconds\":1766400000000},{\"entryIndex\":2,\"itemIndex\":0,\"relativePath\":\"photo.jpg\",\"entryKind\":\"file\",\"sizeBytes\":2048,\"modifiedAtEpochMilliseconds\":1766400000000}],\"manifestComplete\":true}",
+      "name": "a directory with sizeBytes 1 between two files"
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",

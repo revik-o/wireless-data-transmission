@@ -37,6 +37,14 @@ def file_entries(count):
     return [{**manifest_entry(position, 0, "f", "file", 0), "modifiedAtEpochMilliseconds": 0} for position in range(count)]
 
 
+def indexed_entries(*entry_indexes):
+    return [manifest_entry(entry_index) for entry_index in entry_indexes]
+
+
+def between_two_entries(chunk_ranges):
+    return [chunk_range_entry(0, [[0, 0]]), chunk_range_entry(1, chunk_ranges), chunk_range_entry(2, [[0, 0]])]
+
+
 TRANSFER_OFFER = [
     ("transferOffer", [
         spec("2 files"),
@@ -118,6 +126,9 @@ MANIFEST_BATCH = [
         spec("itemIndex at itemCount", {"entries.0.itemIndex": 2}, INVALID, context={"offerItemCount": 2}),
         spec("itemIndex below itemCount", {"entries.0.itemIndex": 1}, context={"offerItemCount": 2}),
         spec("entryIndex 10,000,000", {"entries.0.entryIndex": 10000000}, INVALID),
+        spec("a gap between the second and third of four entries", {"entries": indexed_entries(0, 1, 3, 4)}, INVALID),
+        spec("itemIndex far above itemCount in the second of three entries", {"entries": [manifest_entry(0), manifest_entry(1, 7), manifest_entry(2)]}, INVALID, context={"offerItemCount": 2}),
+        spec("a directory with sizeBytes 1 between two files", {"entries": [manifest_entry(0), manifest_entry(1, 0, "dir", "directory", 1), manifest_entry(2)]}, INVALID),
     ]),
 ]
 
@@ -138,6 +149,7 @@ CHUNK_ACKNOWLEDGEMENT = [
         spec("33 entries", {"acknowledgements": [chunk_range_entry(position, [[0, 0]]) for position in range(33)]}, INVALID),
         spec("chunkIndex 2^30", {"acknowledgements": [chunk_range_entry(0, [[MAXIMUM_CHUNK_COUNT, MAXIMUM_CHUNK_COUNT]])]}, INVALID),
         spec("chunkIndex 2^30 - 1", {"acknowledgements": [chunk_range_entry(0, [[MAXIMUM_CHUNK_COUNT - 1, MAXIMUM_CHUNK_COUNT - 1]])]}),
+        spec("touching ranges in the middle of the second of three entries", {"acknowledgements": between_two_entries([[0, 0], [2, 3], [4, 5], [8, 8]])}, INVALID),
     ]),
 ]
 
@@ -179,6 +191,7 @@ ENTRY_COMPLETION = [
         spec("entry code untrustedPeer", {"entries": [{"entryIndex": 0, "outcome": "failed", "errorCode": "untrustedPeer"}]}, INVALID),
         spec("64 entries", {"entries": [{"entryIndex": position, "outcome": "verified"} for position in range(64)]}),
         spec("65 entries", {"entries": [{"entryIndex": position, "outcome": "verified"} for position in range(65)]}, INVALID),
+        spec("failed without errorCode between two verified entries", {"entries": [{"entryIndex": 0, "outcome": "verified"}, {"entryIndex": 1, "outcome": "failed"}, {"entryIndex": 2, "outcome": "verified"}]}, INVALID),
     ]),
 ]
 
@@ -264,6 +277,18 @@ RESUME_STATE = [
         spec("a second partial entry at manifestEntryCount with a chunk range", {"partialEntries": [partial_entry(2, 0, [(0, 1)]), partial_entry(5, 1, [(0, 1)])]}, INVALID),
         spec("a second completed range that ends at manifestEntryCount", {"completedEntryIndexRanges": [[0, 0], [2, 5]], "partialEntries": []}, INVALID),
         spec("a second failed range that ends at manifestEntryCount", {"completedEntryIndexRanges": [], "failedEntryIndexRanges": [[0, 0], [2, 5]], "partialEntries": []}, INVALID),
+        spec("the first of two partial entries inside a completed range", {"completedEntryIndexRanges": [[2, 3]], "partialEntries": [partial_entry(3), partial_entry(4)]}, INVALID),
+        spec("partial entries that fall and rise again", {"completedEntryIndexRanges": [], "partialEntries": [partial_entry(3), partial_entry(1), partial_entry(4)]}, INVALID),
+        spec("a partial entry at manifestEntryCount with a chunk range before one without", {"partialEntries": [partial_entry(5, 0, [(0, 0)]), partial_entry(6)]}, INVALID),
+        spec("a partial entry far above manifestEntryCount with a chunk range", {"partialEntries": [partial_entry(7, 0, [(0, 0)])]}, INVALID),
+        spec("chunk index 2^30 in the second chunk range", {"partialEntries": [partial_entry(2, 0, [(0, 0), (2, MAXIMUM_CHUNK_COUNT)])]}, INVALID),
+        spec("first above last in the second of three failed ranges", {"manifestEntryCount": 10, "completedEntryIndexRanges": [], "failedEntryIndexRanges": [[0, 0], [3, 2], [5, 5]], "partialEntries": []}, INVALID),
+        spec("touching failed ranges in the middle of four", {"manifestEntryCount": 10, "completedEntryIndexRanges": [], "failedEntryIndexRanges": [[0, 0], [2, 3], [4, 5], [8, 8]], "partialEntries": []}, INVALID),
+        spec("the middle completed range and the middle failed range overlap", {"manifestEntryCount": 10, "completedEntryIndexRanges": [[0, 0], [4, 4], [8, 8]], "failedEntryIndexRanges": [[2, 2], [4, 4], [6, 6]], "partialEntries": []}, INVALID),
+        spec("the second of three partial entries inside the second of three completed ranges", {"completedEntryIndexRanges": [[0, 0], [2, 2], [4, 4]], "partialEntries": [partial_entry(1), partial_entry(2), partial_entry(3)]}, INVALID),
+        spec("touching chunk ranges in the middle of the second of three partial entries", {"completedEntryIndexRanges": [], "partialEntries": [partial_entry(1), partial_entry(2, 0, [(0, 0), (2, 3), (4, 5), (8, 8)]), partial_entry(3)]}, INVALID),
+        spec("chunk index 2^32 - 1 in the second of three partial entries", {"completedEntryIndexRanges": [], "partialEntries": [partial_entry(1), partial_entry(2, 0, [(0, 0), (2, 4294967295)]), partial_entry(3)]}, INVALID),
+        spec("a second completed range that ends far above manifestEntryCount", {"completedEntryIndexRanges": [[0, 0], [2, 7]], "partialEntries": []}, INVALID),
     ]),
 ]
 

@@ -144,6 +144,66 @@
       "expected": "malformedMessage",
       "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[],\"failedEntryIndexRanges\":[[0,0],[2,5]],\"partialEntries\":[],\"resumeStateComplete\":true}",
       "name": "a second failed range that ends at manifestEntryCount"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[2,3]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":3,\"restartCount\":0,\"verifiedChunkIndexRanges\":[]},{\"entryIndex\":4,\"restartCount\":0,\"verifiedChunkIndexRanges\":[]}],\"resumeStateComplete\":true}",
+      "name": "the first of two partial entries inside a completed range"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":3,\"restartCount\":0,\"verifiedChunkIndexRanges\":[]},{\"entryIndex\":1,\"restartCount\":0,\"verifiedChunkIndexRanges\":[]},{\"entryIndex\":4,\"restartCount\":0,\"verifiedChunkIndexRanges\":[]}],\"resumeStateComplete\":true}",
+      "name": "partial entries that fall and rise again"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":5,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,0]]},{\"entryIndex\":6,\"restartCount\":0,\"verifiedChunkIndexRanges\":[]}],\"resumeStateComplete\":true}",
+      "name": "a partial entry at manifestEntryCount with a chunk range before one without"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":7,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,0]]}],\"resumeStateComplete\":true}",
+      "name": "a partial entry far above manifestEntryCount with a chunk range"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,0],[2,1073741824]]}],\"resumeStateComplete\":true}",
+      "name": "chunk index 2^30 in the second chunk range"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":10,\"completedEntryIndexRanges\":[],\"failedEntryIndexRanges\":[[0,0],[3,2],[5,5]],\"partialEntries\":[],\"resumeStateComplete\":true}",
+      "name": "first above last in the second of three failed ranges"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":10,\"completedEntryIndexRanges\":[],\"failedEntryIndexRanges\":[[0,0],[2,3],[4,5],[8,8]],\"partialEntries\":[],\"resumeStateComplete\":true}",
+      "name": "touching failed ranges in the middle of four"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":10,\"completedEntryIndexRanges\":[[0,0],[4,4],[8,8]],\"failedEntryIndexRanges\":[[2,2],[4,4],[6,6]],\"partialEntries\":[],\"resumeStateComplete\":true}",
+      "name": "the middle completed range and the middle failed range overlap"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,0],[2,2],[4,4]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":1,\"restartCount\":0,\"verifiedChunkIndexRanges\":[]},{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[]},{\"entryIndex\":3,\"restartCount\":0,\"verifiedChunkIndexRanges\":[]}],\"resumeStateComplete\":true}",
+      "name": "the second of three partial entries inside the second of three completed ranges"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":1,\"restartCount\":0,\"verifiedChunkIndexRanges\":[]},{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,0],[2,3],[4,5],[8,8]]},{\"entryIndex\":3,\"restartCount\":0,\"verifiedChunkIndexRanges\":[]}],\"resumeStateComplete\":true}",
+      "name": "touching chunk ranges in the middle of the second of three partial entries"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":1,\"restartCount\":0,\"verifiedChunkIndexRanges\":[]},{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,0],[2,4294967295]]},{\"entryIndex\":3,\"restartCount\":0,\"verifiedChunkIndexRanges\":[]}],\"resumeStateComplete\":true}",
+      "name": "chunk index 2^32 - 1 in the second of three partial entries"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,0],[2,7]],\"failedEntryIndexRanges\":[],\"partialEntries\":[],\"resumeStateComplete\":true}",
+      "name": "a second completed range that ends far above manifestEntryCount"
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
