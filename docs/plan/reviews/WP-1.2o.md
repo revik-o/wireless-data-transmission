@@ -111,3 +111,15 @@ The proposed counting rule would end honest transfers (a folder of thousands of 
 - No row, message, schema or expected output changed; `--check` up to date.
 - For the vector engineer: `ledger_listing.py` does not know the read-retry condition; vectors README line 225 names only the 4,096 limit.
 - For S2: an entry that fails while its creation is stopped keeps its place until the lift. For S7: outcome commits after a third `digestMismatch`, the index list of `checkPartialEntries`, the recorded ends of waiting entries.
+
+## wdt-security-reviewer (opus), round 2 (narrow, commit 397f06f): APPROVE
+
+From reading and arithmetic; nothing was run. Pacing bounds B1 during a pause, with slow storage, at a lift and after a restart. No deadlock and no starvation found. An honest sender cannot reach 4,096. The listing cannot stay open forever. Carried to WP-1.2p, before WP-1.6 and WP-1.7:
+
+- P1 (medium, extends S7). Recorded entry ends grow without a limit while every commit succeeds: the sender lists up to 10,000,000 files and sends an `entryEndBatch` for each without a chunk; the row at PROTOCOL.md 1026 records each one, and the digests alone are 320 MB. An honest transfer of very many small files can build a backlog too. So "about 29 MiB" in D-85 is not the full hostile figure; correct it. Rule: the sender holds further ends back while 4,096 entries whose end it sent have no outcome; the receiver ends the transfer with `limitExceeded` past 16,384 recorded ends without an outcome, committed or not. The architect rechecks the margin (repeated ends after a report).
+- P2 (low to medium). Wrong end digests: each mismatch frees its digest place at once and leaves a pending restart request, and all go out again in one step after every report (1015). Rule: an entry keeps its digest place until its restart is applied or it has an outcome.
+- P3 (low, text). Chunks are released only in a step in which a storage pause begins (851). A chunk of an unlisted entry whose batch arrives during the pause, with all places held, waits until the lift. Rule: release a chunk whenever its entry waits for a place while a storage pause is in force.
+- With S2: if the repeat for a failed entry is dropped, its place is freed in the same step.
+- FU-106 gets more likely past 500 entries (a digest place can be free while the directory still waits for `createEntry`). WP-1.2p stays a hard gate.
+- For the engine briefs (WP-1.6, WP-1.7): keep held paths as UTF-8 bytes, and read the path of an entry in work from the journal only when its work starts.
+- Past 16,384 the failure is permanent, not resumable: partial files are deleted, published files stay. Accepted as a remote case until P1's sender rule.
