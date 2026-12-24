@@ -151,3 +151,23 @@ The two rows disagreed. The disposition decides, not the outcome: a chunk discar
 - Size: about 3,430 added lines in 80 files under `tools/vector-generator/`, far over the 1,500 line rule. The growth is the check of mandatory outputs that the orchestrator asked for.
 
 Orchestrator rerun: `--check` up to date, 374 generator tests pass, style gate clean (78 files), changed paths inside the scope.
+
+## wdt-code-reviewer (opus), round 2: REQUEST_CHANGES (expected values are right; three new checks contradict the text)
+
+Confirmed: findings 1 and 2, N1 to N12 (except a rest of N1, see R4); the four new and seven changed sequences derived from 7.14 and correct; both older sequences (F1, F2) were wrong before and are right now. Checks run in a scratch copy: round 1 mutations, about 60 own variants on both rounds, one-output deletions over all sequences except the 90-retry one, vector comparison, style gate. Not run: `--check`, generator tests, Rust, Kotlin. Paths are under `tools/vector-generator/`.
+
+Blocking (correct variants that round 1's walk accepted and round 2's refuses):
+
+- R1. `ending` ignores every input but its own commit (7.14 Order, state table). `ledger_companion_outputs.py` `check_commit_trace` exempts only terminal states and demands `journalCommitted` for any other commit answered in `ending`; `ledger_batch_members.py` then demands the acknowledgement, and `ledger_decision_outputs.py` has no `ending` exemption. Variants: user cancel with an open `chunksVerified` commit; `transferCancel` with an open `decisionSent` commit; user cancel with an open manifest commit. Expected each time: no output; the wrong versions are accepted. Same cause in `ledger_transfer_end.py`: a `sessionOpened` 0 in `ending` is ignored, yet `transferCompleted` is demanded (the driver answers there, 7.3 step 8). Required: observe ignored inputs as ignored, and add one sequence, a cancel with a batch commit open. No sequence has another commit answered in `ending`, and engines meet it on nearly every cancel under load.
+- R2. `ledger_stream_outputs.py` `check_closes` demands `closeIdleStreams` where the text gives none (data stream 1 opens late, during a pause, and is idle): a user pause on top of a receiver pause (the row closes only "From `sending`"); a `chunkAcknowledgementBatch` that names nothing that counts ("the step has no output"); `userCommand` `retry` in `paused` (no row). Required: demand the close only where the row lists it and the input counts.
+- R3. `ledger_batch_members.py` `expected_acknowledgements` demands an acknowledgement on a replacement session (a batch is flushed, its session closes, stream n reopens, then the commit ends). 7.1 item 3 says "on the session of that stream. When that session has already failed", the chunks are acknowledged after a re-send or reported in `resumeState`. Expected: `journalCommitted` only. `ReceiverChunkChecks` has the same error. "When stream n's session is open" in `closeBatch` can be read both ways: one clarifying word from the architect. No committed sequence is affected.
+
+Non-blocking:
+
+- R4. `ReceiverChunkChecks.start` still keeps chunks that a later stored `entryProgressLost` or `entryRestartApplied` drops (rest of N1).
+- R5. Older table errors, no sequence hit: a second own receiver pause with an open batch must not close it (the walk refuses that and accepts the close); a second cancel in `ending` with the commit in flight gives nothing; a repeated sender pause gives nothing; a batch emptied by `entryProgressLost` during `loseControl` cannot be written either way.
+- R6. "0 accepted deletions" holds only with the author's `via` hints. Without them 7 of 7,011 pass: six `checkPartialEntries` after a storage return and one `retentionConsumed` at `stopping`. The vector JSON carries no `via`. Derive both conditions, or say so in the README.
+- R7. Add a sequence for a receiver start with an offer and no decision now: the walk accepts it with no output, and an engine that does nothing there leaves the sender waiting. Failed commits and publication failures can wait.
+- R8. Structure is maintainable. One duplication hides errors: batches are modelled in `ledger_chunk_batches.py`, `ledger_batch_members.py` and `reliability_durability.py`, and the first two disagree on emptied batches. Merge later.
+
+Orchestrator direction: wdt-architect clarifies R3 and says what the text gives for the emptied batch of R5; then the engineer fixes R1 to R7. R8 becomes FU-110.
