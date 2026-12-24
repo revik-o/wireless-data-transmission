@@ -49,7 +49,7 @@ Spike S5a measured these backends on Debian 13 (`docs/research/spike-S5-os-integ
 ## Receiving
 
 - Write the item to the local clipboard (when sync is on) and add it to the history. A copy of files is only added to the history until the user picks an action (section "Copied files"). On Wayland without data-control (GNOME) a program without keyboard focus cannot set the selection (Mutter refuses it; research FU-50, D-68 status note), so the item goes to the history, and its notification's Copy action writes it from the focused window.
-- Text from another device (item text, `sourceDeviceName`, names of copied files) is shown as plain text, with control and bidirectional formatting characters replaced in names (PROTOCOL.md section 10). Clipboard text never appears in logs or traces.
+- Text from another device (item text, `sourceDeviceName`, names of copied files) is shown as plain text after the cleaning of PROTOCOL.md 10.1: item text as several lines, names as a single line. The clipboard and the history keep the text as received. Clipboard text never appears in logs or traces.
 - Links follow the setting: open in the browser automatically, show a notification, or only copy. Android has "Open links automatically". An item counts as a link only when the receiver's own check finds exactly one `http` or `https` URL and nothing else; the sender's `link` kind is a hint for display (PROTOCOL.md 7.11 step 11).
 - Loop prevention: remember the hash of the last item written from the network, and ignore the local clipboard change it causes. For files the hash covers the ordered list of locations as written. On Linux a cleared selection ends it (section "Desktop monitoring on Linux").
 

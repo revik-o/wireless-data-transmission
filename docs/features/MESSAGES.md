@@ -43,8 +43,8 @@ Nothing here is measured yet: every cell is D (platform documentation). WP-6.5 r
 - History, in memory only (Q-56): per phone, the messages of the last 7 days, at most 200, newest first, grouped by phone with a filter for one phone, shared with missed calls (CALLS.md). A restart of the app clears it, as do "Clear", turning "Phone alerts" off for that phone, and forgetting the device. Read and unread exist only on the computer.
 - Action on a message: Copy text. Reply is not offered in v2.0 (Q-57).
 - One-time codes (Q-61): the "Phone alerts" group shows a short note that messages with one-time codes stay on phones with Android 17 and later.
-- Message text and sender names come from a peer: the frontend renders them as plain text, never as HTML, and links in them are not clickable and get no preview. Before they reach a system notification, control characters and bidirectional formatting characters are replaced, as D-62 point 1 does for text from the WebView.
-- All labels are externalized in English, Russian and Ukrainian (D-33). Message text and names are shown as received, never translated.
+- Message text and sender names come from a peer: the frontend renders them as plain text, never as HTML, and links in them are not clickable and get no preview. Before they reach a view or a system notification, they pass the cleaning of PROTOCOL.md 10.1: message text as several lines, sender names as a single line.
+- All labels are externalized in English, Russian and Ukrainian (D-33). Message text and names are never translated.
 
 ## Privacy
 

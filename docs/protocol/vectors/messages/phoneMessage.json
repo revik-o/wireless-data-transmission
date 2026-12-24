@@ -42,7 +42,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-23, FU-93",
+  "protocolRevision": "2026-12-24, FU-97",
   "schema": "phoneMessage.schema.json",
   "vectorSet": "controlMessages"
 }

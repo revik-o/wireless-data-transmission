@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An unknown sender whose user chose Trust this device gets four streams",
-  "protocolRevision": "2026-12-23, FU-93",
+  "protocolRevision": "2026-12-24, FU-97",
   "role": "receiver",
   "steps": [
     {

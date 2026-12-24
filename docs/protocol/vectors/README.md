@@ -23,7 +23,7 @@ This list is complete for protocol version 1 as of WP-1.1 (2026-12-22); WP-1.1b 
 | `text/` | 30 | Text from peers as the applications show it (10.1) | generated (WP-1.2l): `peer-text.json` |
 | `export/` | none | Trust export files (WP-7.4, PAIRING.md section 5) | pending WP-7.4 |
 
-Section 11 item 31 has no vector file: it is covered by session-layer tests of each implementation.
+Section 11 items 31 and 32 have no vector file: they are covered by session-layer tests of each implementation.
 
 ## Message vector format
 

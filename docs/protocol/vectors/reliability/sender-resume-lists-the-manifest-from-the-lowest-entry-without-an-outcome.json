@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The receiver reports entry 0 completed: after the last resumeState page the sender lists its manifest from the lowest entry index without an outcome, which is 1, not from 0",
-  "protocolRevision": "2026-12-23, FU-93",
+  "protocolRevision": "2026-12-24, FU-97",
   "role": "sender",
   "steps": [
     {

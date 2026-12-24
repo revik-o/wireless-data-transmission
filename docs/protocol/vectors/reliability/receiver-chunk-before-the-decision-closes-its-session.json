@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A chunk on the control session before the decision is refused by the driver, which ends the session: the machine gets sessionClosed and no chunkStarted, and the accepted decision then sends no message and starts the retention time",
-  "protocolRevision": "2026-12-23, FU-93",
+  "protocolRevision": "2026-12-24, FU-97",
   "role": "receiver",
   "steps": [
     {

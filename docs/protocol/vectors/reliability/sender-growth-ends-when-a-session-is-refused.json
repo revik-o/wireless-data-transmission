@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A transferData session that the receiver refuses ends growth until the next reconnect: the growth window timer is cancelled and the stream stays closed",
-  "protocolRevision": "2026-12-23, FU-93",
+  "protocolRevision": "2026-12-24, FU-97",
   "role": "sender",
   "steps": [
     {

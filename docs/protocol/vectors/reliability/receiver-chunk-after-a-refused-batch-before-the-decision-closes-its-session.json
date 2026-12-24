@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A manifest batch before the decision is answered with unexpectedMessage and lists nothing, so the driver refuses the chunk behind it and ends the session; after the accepted decision and the repeated offer the same batch lists its entries for the first time",
-  "protocolRevision": "2026-12-23, FU-93",
+  "protocolRevision": "2026-12-24, FU-97",
   "role": "receiver",
   "steps": [
     {

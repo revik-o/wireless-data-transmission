@@ -32,7 +32,7 @@ When visibility is Everyone, an unknown device may send without pairing first. T
 
 ## 3. Screen copy (English source)
 
-Placeholders in braces are filled at runtime and never translated: `{deviceName}`, `{thisDeviceName}`, `{operatingSystem}`, `{ipAddress}`, `{remainingTime}`, `{fingerprint}` (the display form of PROTOCOL.md section 2, `SHA-256 4F:A2:91:0C:7E:13:B8:55`). `{deviceName}` comes from the other device: it is shown as plain text with control and bidirectional formatting characters replaced (PROTOCOL.md section 10).
+Placeholders in braces are filled at runtime and never translated: `{deviceName}`, `{thisDeviceName}`, `{operatingSystem}`, `{ipAddress}`, `{remainingTime}`, `{fingerprint}` (the display form of PROTOCOL.md section 2, `SHA-256 4F:A2:91:0C:7E:13:B8:55`). `{deviceName}` comes from the other device: it is shown as plain text after the single-line cleaning of PROTOCOL.md 10.1.
 
 ### 3.1 Show code
 

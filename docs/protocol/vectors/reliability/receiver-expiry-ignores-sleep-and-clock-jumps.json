@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A sleep of a day and a jump of the monotonic and wall clocks consume no retention time: the uptime clock decides, and the transfer expires 15 minutes of uptime after the session was lost",
-  "protocolRevision": "2026-12-23, FU-93",
+  "protocolRevision": "2026-12-24, FU-97",
   "role": "receiver",
   "steps": [
     {

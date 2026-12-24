@@ -903,7 +903,7 @@
   "dataGenerator": "offsetFold",
   "dataGeneratorDescription": "byte at file offset o is the exclusive or of the eight bytes of o as a 64-bit unsigned integer",
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-23, FU-93",
+  "protocolRevision": "2026-12-24, FU-97",
   "rule": "PROTOCOL.md 7.3 step 9: an entry without an outcome and with a verified chunk loses its progress when its .wdtpart file does not exist, is shorter than the end of its last verified chunk, or its last verified chunk has another BLAKE3 digest than the journal recorded; no other chunk is read",
   "vectorSet": "resumeJournalDigests"
 }
