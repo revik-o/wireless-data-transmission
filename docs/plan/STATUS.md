@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.4a4 part 1 (running), then part 2, then push all D-84 commits together (NOT before, CI would be red), then WP-1.3j (lane B, brief written), then FU-103; one agent at a time (OR-5)
+- Next ready: WP-1.4a4 part 2 (running), code review, security review over parts 1 and 2, then push all D-84 commits together (NOT before), then WP-1.3j (lane B, brief written), then FU-103; one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-1.4a4 part 1 fix pass (N1, N3, pins; uncommitted in `android/core/`), B the count pin 423 in `desktop/crates/wdt-protocol/tests/message_vectors.rs`, E done (17 shared cases, uncommitted in `tools/vector-generator/` and `docs/protocol/vectors/`); one security review after part 2; docs none
+- In progress by lane: A WP-1.4a4 part 2 (wdt-android-engineer, uncommitted in `android/core/protocol/` and `android/core/conformance/`; part 1 committed locally), B none, E none, docs none; one security review over both parts before the push
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)

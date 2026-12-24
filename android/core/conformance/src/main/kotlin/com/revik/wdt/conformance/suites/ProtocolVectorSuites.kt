@@ -9,5 +9,7 @@ object ProtocolVectorSuites {
             PairingVectorSuite.run() +
             ControlMessageVectorSuite.run() +
             FirstRecordVectorSuite.report() +
-            DiscoveryVectorSuite.run()
+            DiscoveryVectorSuite.run() +
+            ResumeReportVectorSuite.report() +
+            PathRulesVectorSuite.report()
 }

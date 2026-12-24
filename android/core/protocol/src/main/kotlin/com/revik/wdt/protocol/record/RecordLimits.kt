@@ -35,8 +35,8 @@ internal object RecordLimits {
     }
 
     private fun checkPosition(record: Record.ChunkRecord) {
-        checkLimit(record.entryIndex in 0 until ProtocolLimits.MAXIMUM_ENTRIES_PER_TRANSFER)
-        checkLimit(record.chunkIndex in 0 until ProtocolLimits.MAXIMUM_CHUNKS_PER_ENTRY)
+        checkLimit(record.entryIndex in 0..ProtocolLimits.MAXIMUM_ENTRY_INDEX)
+        checkLimit(record.chunkIndex in 0..ProtocolLimits.MAXIMUM_CHUNK_INDEX)
     }
 
     private fun checkLimit(isMet: Boolean) = checkProtocol(isMet, ProtocolFailure.PROTOCOL_VIOLATION)

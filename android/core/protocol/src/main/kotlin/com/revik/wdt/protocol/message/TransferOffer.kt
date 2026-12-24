@@ -33,7 +33,7 @@ class TransferOffer private constructor(
             ClipboardContentKind.FILES -> {
                 fitsClipboard(
                     ProtocolLimits.MAXIMUM_CLIPBOARD_FILES_BYTES,
-                    0L..ProtocolLimits.MAXIMUM_CLIPBOARD_FILES_ENTRIES,
+                    content.itemCount..ProtocolLimits.MAXIMUM_CLIPBOARD_FILES_ENTRIES,
                 )
             }
         }

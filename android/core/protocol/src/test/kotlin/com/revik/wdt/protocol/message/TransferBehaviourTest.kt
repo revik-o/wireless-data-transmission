@@ -71,7 +71,13 @@ class TransferBehaviourTest {
 
         paths.forEach { path ->
             val batch = valid(manifest(listOf(entry(0))).replace(""""p"""", """"$path"""")) as ManifestBatch
-            assertEquals(path, batch.entries.single().relativePath)
+            assertEquals(
+                path,
+                batch.entries
+                    .single()
+                    .relativePath
+                    .uncheckedTextForDisplay(),
+            )
         }
     }
 

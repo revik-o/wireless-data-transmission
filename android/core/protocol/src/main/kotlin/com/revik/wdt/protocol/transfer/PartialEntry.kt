@@ -38,16 +38,14 @@ class PartialEntry private constructor(
     }
 
     companion object {
-        private const val MAXIMUM_CHUNK_INDEX = 4_294_967_295L
-
         fun builder() = Builder()
 
         internal fun read(members: MemberReader): PartialEntry {
             val restarts = 0L..ProtocolLimits.MAXIMUM_ENTRY_RESTARTS
             return builder()
-                .entryIndex(members.integer("entryIndex", 0L until ProtocolLimits.MAXIMUM_ENTRIES_PER_TRANSFER))
+                .entryIndex(members.integer("entryIndex"))
                 .restartCount(members.integer("restartCount", restarts).toInt())
-                .verifiedChunkIndexRanges(members.indexRanges("verifiedChunkIndexRanges", MAXIMUM_CHUNK_INDEX))
+                .verifiedChunkIndexRanges(members.indexRanges("verifiedChunkIndexRanges", 0..Int.MAX_VALUE))
                 .build()
         }
     }

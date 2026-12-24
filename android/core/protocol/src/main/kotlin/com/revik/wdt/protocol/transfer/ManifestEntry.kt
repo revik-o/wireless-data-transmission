@@ -9,7 +9,7 @@ import com.revik.wdt.protocol.record.ManifestEntryShape
 class ManifestEntry private constructor(
     val entryIndex: Long,
     val itemIndex: Long,
-    val relativePath: String,
+    val relativePath: UncheckedRelativePath,
     val shape: ManifestEntryShape,
     val modifiedAtEpochMilliseconds: Long,
 ) {
@@ -17,7 +17,7 @@ class ManifestEntry private constructor(
         MemberWriter()
             .integer("entryIndex", entryIndex)
             .integer("itemIndex", itemIndex)
-            .text("relativePath", relativePath)
+            .text("relativePath", relativePath.uncheckedTextForDisplay())
             .choice("entryKind", if (shape is ManifestEntryShape.File) EntryKind.FILE else EntryKind.DIRECTORY)
             .integer("sizeBytes", (shape as? ManifestEntryShape.File)?.sizeBytes ?: 0)
             .integer("modifiedAtEpochMilliseconds", modifiedAtEpochMilliseconds)
@@ -26,7 +26,7 @@ class ManifestEntry private constructor(
     class Builder {
         private var entryIndex: Long? = null
         private var itemIndex: Long? = null
-        private var relativePath: String? = null
+        private var relativePath: UncheckedRelativePath? = null
         private var shape: ManifestEntryShape? = null
         private var modifiedAtEpochMilliseconds: Long? = null
 
@@ -34,7 +34,7 @@ class ManifestEntry private constructor(
 
         fun itemIndex(itemIndex: Long) = apply { this.itemIndex = itemIndex }
 
-        fun relativePath(relativePath: String) = apply { this.relativePath = relativePath }
+        fun relativePath(relativePath: UncheckedRelativePath) = apply { this.relativePath = relativePath }
 
         fun shape(shape: ManifestEntryShape) = apply { this.shape = shape }
 
@@ -57,9 +57,9 @@ class ManifestEntry private constructor(
 
         internal fun read(members: MemberReader): ManifestEntry =
             builder()
-                .entryIndex(members.integer("entryIndex", 0L until ProtocolLimits.MAXIMUM_ENTRIES_PER_TRANSFER))
+                .entryIndex(members.integer("entryIndex", 0..ProtocolLimits.MAXIMUM_ENTRY_INDEX))
                 .itemIndex(members.integer("itemIndex", 0L until ProtocolLimits.MAXIMUM_OFFER_ITEMS))
-                .relativePath(members.text("relativePath"))
+                .relativePath(UncheckedRelativePath(members.text("relativePath")))
                 .shape(readShape(members))
                 .modifiedAtEpochMilliseconds(members.integer("modifiedAtEpochMilliseconds"))
                 .build()

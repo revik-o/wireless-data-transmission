@@ -70,7 +70,7 @@ private fun manifestEntryFields(entry: ManifestEntry): Map<String, Any?> {
     return present(
         "entryIndex" to entry.entryIndex,
         "itemIndex" to entry.itemIndex,
-        "relativePath" to entry.relativePath,
+        "relativePath" to entry.relativePath.uncheckedTextForDisplay(),
         "entryKind" to if (file == null) "directory" else "file",
         "sizeBytes" to (file?.sizeBytes ?: 0L),
         "modifiedAtEpochMilliseconds" to entry.modifiedAtEpochMilliseconds,

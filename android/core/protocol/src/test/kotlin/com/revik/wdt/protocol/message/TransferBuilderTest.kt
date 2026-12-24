@@ -11,6 +11,7 @@ import com.revik.wdt.protocol.transfer.OfferedContent
 import com.revik.wdt.protocol.transfer.PartialEntry
 import com.revik.wdt.protocol.transfer.PathComponent
 import com.revik.wdt.protocol.transfer.TransferDecisionKind
+import com.revik.wdt.protocol.transfer.UncheckedRelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -36,7 +37,7 @@ class TransferBuilderTest {
             .builder()
             .entryIndex(0)
             .itemIndex(0)
-            .relativePath("a")
+            .relativePath(UncheckedRelativePath("a"))
             .shape(ManifestEntryShape.Directory)
             .modifiedAtEpochMilliseconds(1)
             .build()
@@ -102,7 +103,7 @@ class TransferBuilderTest {
             ManifestEntry.Builder::build,
             "entryIndex" to { builder -> builder.entryIndex(0) },
             "itemIndex" to { builder -> builder.itemIndex(0) },
-            "relativePath" to { builder -> builder.relativePath("a") },
+            "relativePath" to { builder -> builder.relativePath(UncheckedRelativePath("a")) },
             "shape" to { builder -> builder.shape(ManifestEntryShape.Directory) },
             "modifiedAtEpochMilliseconds" to { builder -> builder.modifiedAtEpochMilliseconds(1) },
         )

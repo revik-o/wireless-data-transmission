@@ -26,3 +26,10 @@ Non-blocking:
 
 ## Shared cases after round 1 (wdt-test-engineer, 2026-12-24)
 17 new invalid cases (B1a to B1e and 12 from a full pass over list rules): resumeState 29 to 41, manifestBatch 16 to 19, chunkAcknowledgementBatch 15 to 16, entryCompletionBatch 17 to 18. No existing case changed. Rust and Kotlin pass all they decode; Rust pin 406 to 423. 45 planted first-only, last-only or far-past-the-limit defects, all caught.
+
+## Part 1, fix pass (2026-12-24): part 1 approved by code review
+- N1: `ResumeState.followsMessageRules()` is the one home, called by `read` and `checkPage`; same answers as before on 300,000 random hand-built pages. Worst page on the JVM 1.54 ms and 3.5 MB to 0.17 ms and 0.63 MB.
+- N3: two-thread test without a sleep; correct code 0 failures in 140 runs; the defect is caught on 2 and 16 cores, not on 1.
+- B1a to B1e each fail their shared case; planted defects 93 of 93 caught. The Rust pin is 423.
+- Orchestrator rerun: protocol 113 and conformance 41 tests, Rust workspace, static checks, checkLicenses, style gate and vector check: all pass.
+- For part 2: `indexRanges` only reads pairs now; each message applies `followsRangeListRules(maximum)` itself.

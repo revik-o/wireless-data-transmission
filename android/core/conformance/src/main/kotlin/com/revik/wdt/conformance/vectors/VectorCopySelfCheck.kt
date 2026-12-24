@@ -24,7 +24,10 @@ class VectorCopySelfCheck(
             VectorSet.forFolder(indexEntry.folderName)
                 ?: return listOf("${indexEntry.relativePath}: no loader for the folder ${indexEntry.folderName}")
         return try {
-            val document = vectorSet.loader.fromDocument(vectorSource.readVectorDocument(indexEntry.relativePath))
+            val document =
+                vectorSet
+                    .loaderFor(indexEntry.relativePath)
+                    .fromDocument(vectorSource.readVectorDocument(indexEntry.relativePath))
             listOfNotNull(
                 revisionProblem(indexEntry, document, expectedRevision),
                 caseCountProblem(indexEntry, document),

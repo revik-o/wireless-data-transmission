@@ -10,21 +10,20 @@ data class IndexRange(
     val last: Long,
 )
 
+internal fun List<IndexRange>.followsRangeListRules(maximumIndex: Long): Boolean =
+    all { range -> range.first >= 0 && range.first <= range.last && range.last <= maximumIndex } &&
+        zipWithNext().all { (previous, next) -> previous.last + 1 < next.first }
+
 internal fun MemberReader.indexRanges(
     name: String,
-    maximumIndex: Long,
-): List<IndexRange> {
-    val ranges =
-        array(name, 0..Int.MAX_VALUE).map { element ->
-            val bounds = (element as? JsonValue.JsonArray)?.elements ?: refuse()
-            refuseUnless(bounds.size == 2)
-            val (first, last) = bounds.map { bound -> (bound as? JsonValue.JsonInteger)?.number ?: refuse() }
-            refuseUnless(first <= last && last <= maximumIndex)
-            IndexRange(first, last)
-        }
-    refuseUnless(ranges.zipWithNext().all { (previous, next) -> previous.last + 1 < next.first })
-    return ranges
-}
+    count: IntRange,
+): List<IndexRange> =
+    array(name, count).map { element ->
+        val bounds = (element as? JsonValue.JsonArray)?.elements ?: refuse()
+        refuseUnless(bounds.size == 2)
+        val (first, last) = bounds.map { bound -> (bound as? JsonValue.JsonInteger)?.number ?: refuse() }
+        IndexRange(first, last)
+    }
 
 internal fun MemberWriter.indexRanges(
     name: String,

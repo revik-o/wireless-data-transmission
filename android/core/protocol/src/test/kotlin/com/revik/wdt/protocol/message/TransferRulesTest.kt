@@ -69,38 +69,48 @@ class TransferRulesTest {
     fun `holds the ranges of a resume state apart`() {
         assertValid(
             resume(completed = "[[0,0],[2,3]]", failed = "[[1,1],[4,9999999]]", count = 10_000_000),
-            resume(completed = "[[2,3]]", failed = "[[7,8]]", partial = partial(1) + "," + partial(4)),
-            resume(partial = partial(9_999_999, restarts = 3, ranges = "[[0,0],[2,4294967295]]")),
+            resume(completed = "[[2,3]]", failed = "[[7,8]]", partial = partial(1) + "," + partial(4), count = 9),
+            resume(
+                partial = partial(9_999_999, restarts = 3, ranges = "[[0,0],[2,1073741823]]"),
+                count = 10_000_000,
+            ),
+            resume(partial = partial(4, ranges = "[[0,0]]") + "," + partial(5) + "," + partial(9_999_999)),
         )
         assertMalformed(
             resume(count = 10_000_001),
             resume(completed = "[[3,2]]"),
-            resume(completed = "[[0,1],[4,5],[6,7]]"),
-            resume(failed = "[[5,6],[0,1]]"),
-            resume(completed = "[[0,10000000]]"),
+            resume(completed = "[[0,1],[4,5],[6,7]]", count = 8),
+            resume(failed = "[[5,6],[0,1]]", count = 7),
+            resume(completed = "[[0,10000000]]", count = 10_000_000),
             resume(completed = "[[1]]"),
             resume(completed = "[[1,2,3]]"),
             resume(completed = """[[1,"2"]]"""),
             resume(completed = """[["0",2]]"""),
             resume(completed = "[5]"),
-            resume(failed = "[[0,10000000]]"),
-            resume(completed = "[[0,1],[8,9]]", failed = "[[4,4],[9,9]]"),
-            resume(completed = "[[5,9]]", failed = "[[0,5]]"),
-            resume(completed = "[[2,3]]", partial = partial(8) + "," + partial(3)),
-            resume(completed = "[[0,0]]", failed = "[[4,6]]", partial = partial(4)),
+            resume(failed = "[[0,10000000]]", count = 10_000_000),
+            resume(completed = "[[0,1],[8,9]]", failed = "[[4,4],[9,9]]", count = 10),
+            resume(completed = "[[5,9]]", failed = "[[0,5]]", count = 10),
+            resume(completed = "[[2,3]]", partial = partial(1) + "," + partial(3)),
+            resume(completed = "[[0,0]]", failed = "[[4,6]]", partial = partial(4), count = 7),
+        )
+    }
+
+    @Test
+    fun `refuses a partial entry whose fields pass their limits`() {
+        assertMalformed(
             resume(partial = partial(10_000_000)),
             resume(partial = partial(1, restarts = 4)),
             resume(partial = partial(1, ranges = "[[0,1],[2,3]]")),
-            resume(partial = partial(1, ranges = "[[0,4294967296]]")),
+            resume(partial = partial(1, ranges = "[[0,1073741824]]")),
         )
     }
 
     @Test
     fun `puts no cap of its own on partial entries or ranges`() {
         assertValid(
-            resume(partial = List(501) { position -> partial(position) }.joinToString(",")),
-            resume(completed = separateRanges(33), partial = partial(100, ranges = separateRanges(33))),
-            resume(failed = separateRanges(33)),
+            resume(partial = List(501) { position -> partial(position) }.joinToString(","), count = 501),
+            resume(completed = separateRanges(33), partial = partial(100, ranges = separateRanges(33)), count = 101),
+            resume(failed = separateRanges(33), count = 65),
         )
     }
 

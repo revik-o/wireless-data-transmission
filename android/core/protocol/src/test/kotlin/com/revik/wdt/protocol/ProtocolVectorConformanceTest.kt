@@ -84,10 +84,10 @@ class ProtocolVectorConformanceTest {
             "messages/phoneAlertState.json" to 5,
             "messages/phoneAlertAcknowledgement.json" to 2,
             "messages/phoneMessage.json" to 8,
-            "messages/transferOffer.json" to 33,
-            "messages/transferDecision.json" to 11,
-            "messages/manifestBatch.json" to 16,
-            "messages/resumeState.json" to 14,
+            "messages/transferOffer.json" to 41,
+            "messages/transferDecision.json" to 12,
+            "messages/manifestBatch.json" to 19,
+            "messages/resumeState.json" to 41,
             "messages/transferPause.json" to 4,
             "messages/transferContinue.json" to 3,
             "messages/transferResumeRequest.json" to 2,
@@ -95,5 +95,7 @@ class ProtocolVectorConformanceTest {
             "messages/transferCompleted.json" to 4,
             "discovery/payloads.json" to 25,
             "discovery/datagrams.json" to 14,
+            "resume/report-checks.json" to 36,
+            "paths/rules.json" to 27,
         )
 }
