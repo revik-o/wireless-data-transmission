@@ -5,7 +5,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
 - Next ready: WP-1.4a3 (lane A, brief needed) after WP-1.4a2; FU-93 (architect) when the docs slot fits; one agent at a time (OR-5)
-- Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload; Q-67 (default applies)
+- Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
 - In progress by lane: A none, B WP-1.3i, E none, docs none
@@ -39,7 +39,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
   1. wdt-architect: done, committed locally, not pushed.
   2. WP-1.2l: approved, committed locally, not pushed.
   3. WP-1.4a2: code review approved, committed locally, not pushed.
-  4. WP-1.3i (lane B, wdt-rust-engineer), `implementing`. Uncommitted: `desktop/crates/wdt-protocol/`, `desktop/crates/wdt-session/`, `desktop/Cargo.{toml,lock}`.
+  4. WP-1.3i (lane B), `review round 1`, report in `reviews/WP-1.3i.md`. Also `desktop/fuzz/Cargo.lock`. Uncommitted: `desktop/crates/wdt-protocol/`, `desktop/crates/wdt-session/`, `desktop/Cargo.{toml,lock}`.
   Then code review of WP-1.3i, one security review of WP-1.3i plus S1 to S4 and S9 of WP-1.4a2, commit, push all, watch every workflow.
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
@@ -211,6 +211,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-24: owner answered Q-67 (yes, D-79 stands).
 - 2026-12-23: PROTOCOL revision WP-1.4a (D-81) finished on all sides: WP-1.2k vectors, WP-1.4a Kotlin records, JSON pass, intent, QR and addresses, WP-1.3h Rust. Pushed together.
 - 2026-12-23: WP-1.3d CI green. WP-1.4a stopped at the size cap; split into 1.4a (in review), 1.4a2 and 1.4a3.
 - 2026-12-23: WP-1.3d committed (65df1d4): fuzz targets for five decoders, exact lag point in wdt-eventstream, core limit at start. The non-dumpable flag was dropped because the desktop portal refuses such a process (D-79, Q-67). WP-1.4a delegated.
