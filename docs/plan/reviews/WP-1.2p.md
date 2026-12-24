@@ -129,3 +129,11 @@ Non-blocking:
 - E2 matches row `chunkStarted`; no E3 expectation was weakened.
 
 Orchestrator direction: wdt-architect answers N12 first; then the engineer fixes 1, 2 and N1 to N11, N2 included, in one pass.
+
+## wdt-architect, answer to N12 (2026-12-24): D-86 point 17
+
+The two rows disagreed. The disposition decides, not the outcome: a chunk discarded unacknowledged gives nothing at its result, for `chunkVerified` and `chunkFailed` alike, also when its entry has an outcome. A `discard` is unacknowledged when it is given while a storage pause is in force or the entry has a pending restart request, in every row, and stays so until the chunk's result, even if the pause lifts first. Any other `discard` is acknowledged later; a `write` chunk whose entry fails meanwhile still joins the batch.
+
+- Changed rows: receiver `chunkVerified` (last clause) and `chunkFailed` (new first sentence); also the output row `setChunkDisposition`, 7 item 6, 11 item 12, 13. No existing sequence changes.
+- New sequence (receiver): entry 0 has two chunks and a failed outcome; a storage pause starts through entry 1. `chunkStarted` (0,0) on stream 0 and (0,1) on stream 1: `discard` each. `chunkFailed` (0,0) `digestMismatch` in the pause: no output. Lift. `chunkVerified` (0,1): no output. (0,0) again: `discard`; `chunkVerified`: `startTimer` `acknowledgementBatch0` (250); timer: `chunkAcknowledgementBatch` with (0,0) only, plus its `chunkAcknowledged` trace.
+- `failed_input` in `tests/field_chunk_checks.py` ignores the disposition and must use it as `verified_input` does.
