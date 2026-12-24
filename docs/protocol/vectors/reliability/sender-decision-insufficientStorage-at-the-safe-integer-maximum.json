@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An offer of 2^53 - 1 bytes is answered with requiredBytes 2^53 - 1: the transfer fails with insufficientStorage, without a message",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "role": "sender",
   "steps": [
     {

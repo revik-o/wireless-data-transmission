@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Two restarts are still being committed when the pages are built: entry 0 is reported with count 1 and no chunk range, and entry 1, whose count before is 0, is not listed",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "role": "receiver",
   "steps": [
     {

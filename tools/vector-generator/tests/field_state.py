@@ -25,7 +25,7 @@ class SequenceState:
         self.streams, self.closed, self.control_session = {}, set(), None
         self.paths, self.sizes, self.kinds, self.restarts, self.restart_requests, self.outcomes = {}, {}, {}, {}, {}, {}
         self.listed = {}
-        self.pauses = {"sender": set(), "receiver": set()}
+        self.pauses = {"sender": [], "receiver": []}
         self.consumed, self.complete, self.decision, self.offer = 0, False, None, None
         self.created = set()
 
@@ -89,7 +89,7 @@ class SequenceState:
         if kind in ("offerSent", "offerReceived"):
             self.offer = record["offer"]
         if kind == "pauseChanged":
-            self.pauses[record["pausedBy"]] = set(record["reasons"])
+            self.pauses[record["pausedBy"]] = list(record["reasons"])
         if kind == "retentionConsumed":
             self.consumed = record["retentionMilliseconds"]
 
@@ -100,7 +100,7 @@ class SequenceState:
         return min(CHUNK_BYTES, self.sizes[entry_index] - chunk_index * CHUNK_BYTES)
 
     def storage_paused(self):
-        return bool(self.pauses["receiver"] & STORAGE_REASONS)
+        return any(reason in STORAGE_REASONS for reason in self.pauses["receiver"])
 
 
 def outputs_of(outputs, kind):
@@ -121,6 +121,11 @@ def traces_of(outputs, event):
 
 def chunks_of_ranges(acknowledgements):
     return sorted((entry["entryIndex"], chunk) for entry in acknowledgements for first, last in entry["chunkIndexRanges"] for chunk in range(first, last + 1))
+
+
+def is_named(chunk, acknowledgements):
+    entry_index, chunk_index = chunk
+    return any(entry["entryIndex"] == entry_index and first <= chunk_index <= last for entry in acknowledgements for first, last in entry["chunkIndexRanges"])
 
 
 class FieldCheck:

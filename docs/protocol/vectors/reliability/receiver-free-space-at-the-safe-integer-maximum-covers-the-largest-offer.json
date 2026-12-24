@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "requiredBytes of an offer of 2^53 - 1 bytes stops at 2^53 - 1, so a device that reports that much is not judged insufficient",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "role": "receiver",
   "steps": [
     {

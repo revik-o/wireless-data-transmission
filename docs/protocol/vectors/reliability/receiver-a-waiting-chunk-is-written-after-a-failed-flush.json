@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A chunk that waits for a batch whose flush fails is rejected with the batch and then gets write: the same offset is written again by the new copy",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "role": "receiver",
   "steps": [
     {

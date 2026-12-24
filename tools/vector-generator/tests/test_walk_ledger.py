@@ -17,11 +17,11 @@ SESSIONS = {"control-1": 0, "data-1": 1}
 
 
 def pause_input(time):
-    return {"kind": "controlMessageReceived", "message": {"type": "transferPause"}, "monotonicMilliseconds": time, "sessionIdentifier": "control-1"}
+    return {"kind": "controlMessageReceived", "message": {"type": "transferPause", "reason": "userRequested"}, "monotonicMilliseconds": time, "sessionIdentifier": "control-1"}
 
 
 def acknowledgement_input(time, session="control-1"):
-    return {"kind": "controlMessageReceived", "message": {"type": "chunkAcknowledgementBatch"}, "monotonicMilliseconds": time, "sessionIdentifier": session}
+    return {"kind": "controlMessageReceived", "message": {"type": "chunkAcknowledgementBatch", "acknowledgements": [{"entryIndex": 0, "chunkIndexRanges": [[0, 0]]}]}, "monotonicMilliseconds": time, "sessionIdentifier": session}
 
 
 def progress_input(time, stream=1):

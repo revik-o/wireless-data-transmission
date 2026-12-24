@@ -1,4 +1,4 @@
-from tests.field_state import CONTROL_STREAM_INDEX, FieldCheck, chunks_of_ranges, messages_of, outputs_of, records_of, traces_of
+from tests.field_state import CONTROL_STREAM_INDEX, FieldCheck, chunks_of_ranges, is_named, messages_of, outputs_of, records_of, traces_of
 
 BATCH_TIMER = "acknowledgementBatch"
 BATCH_FULL_BYTES = 16777216
@@ -59,7 +59,7 @@ class SenderChunkChecks(FieldCheck):
     def receive(self, message, session):
         if message["type"] == "chunkAcknowledgementBatch":
             open_chunks = self.unacknowledged.get(session, {})
-            fresh = [chunk for chunk in chunks_of_ranges(message["acknowledgements"]) if chunk in open_chunks and chunk not in self.acknowledged]
+            fresh = sorted(chunk for chunk in open_chunks if is_named(chunk, message["acknowledgements"]) and chunk not in self.acknowledged)
             traces = [(*chunk, self.state.streams[session], open_chunks.pop(chunk)) for chunk in fresh]
             self.acknowledged.update(fresh)
             self.expected = fresh, traces

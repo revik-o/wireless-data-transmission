@@ -243,15 +243,15 @@
   "sourceLines": [
    "| none | `started` without records | `commitJournal` [`offerSent`], `startTimer` `timedWindow`, `openSession` 0 → `connecting` |",
    "| none | `started` with records | Memory comes from the records. A clipboard transfer (`clipboardContentKind` other than `none`) without `cancelRequested` first gets `commitJournal` [`cancelRequested` `superseded`] (7.11 step 9). Then `startTimer` `timedWindow`, `openSession` 0 → `connecting` |",
-   "| `connecting`, `waitingForDevice` | `sessionOpened` 0 | `cancelTimer` `reconnect` and `timedWindow`; `startTimer` `sessionStable` (60,000); `emitTrace` `reconnectSucceeded` unless this is the machine's first control session. Then: with a pending cancel, `sendControlMessage` `transferCancel` → `cancelling`; without a decision, `sendControlMessage` the offer, `emitTrace` `offerSent` → `offering`; after `accepted`, the receiver's pause reasons are cleared, because the receiver sends them again before its first page (7.3 step 6), the pending entry ends are dropped, and the sender sends `sendControlMessage` `entryRestart` for each pending restart, then `transferResumeRequest`, then `transferPause` with `userRequested` when its own pause is in force → `resuming` |",
+   "| `connecting`, `waitingForDevice` | `sessionOpened` 0 | `cancelTimer` `reconnect`, and `timedWindow` unless a cancel is pending; `startTimer` `sessionStable` (60,000); `emitTrace` `reconnectSucceeded` unless this is the machine's first control session. Then: with a pending cancel, `sendControlMessage` `transferCancel` → `cancelling`; without a decision, `sendControlMessage` the offer, `emitTrace` `offerSent` → `offering`; after `accepted`, the receiver's pause reasons are cleared, because the receiver sends them again before its first page (7.3 step 6), the pending entry ends are dropped, and the sender sends `sendControlMessage` `entryRestart` for each pending restart, then `transferResumeRequest`, then `transferPause` with `userRequested` when its own pause is in force → `resuming` |",
    "| `connecting` | `connectFailed` for stream 0 | `emitTrace` `sessionClosed` (`streamIndex` 0 with the input's fields), `scheduleReconnect` |",
    "| `connecting` | `timerFired` `reconnect` | `openSession` 0 |",
-   "| `connecting` | `timerFired` `timedWindow` | With a pending cancel: `endTransfer(cancelled, its reason)` (7.5 step 6). Otherwise `cancelTimer` `reconnect` → `waitingForDevice` |",
+   "| `connecting`, `cancelling` | `timerFired` `timedWindow` | With a pending cancel, which `cancelling` always has: `endTransfer(cancelled, its reason)` without a message, because no answer came (7.5 step 6). Otherwise `cancelTimer` `reconnect` → `waitingForDevice` |",
    "| `connecting` | `networkChanged`, `userCommand` `retry` | `emitTrace` `networkChanged` (for that input only); when no connect attempt runs, `cancelTimer` `reconnect`, `openSession` 0 |",
    "| `connecting` | `userCommand` `cancel` | `commitJournal` [`cancelRequested`]; the cancel is sent when a control session opens |",
    "| `waitingForDevice` | `peerSeen`, `networkChanged`, `userCommand` `retry` | `emitTrace` `networkChanged` (for that input only); `attempt` = 0 and `base` = 1,000; `startTimer` `timedWindow`; `openSession` 0 when no attempt runs → `connecting` |",
    "| `waitingForDevice` | `connectFailed` for stream 0 | `emitTrace` `sessionClosed` |",
-   "| `waitingForDevice` | `userCommand` `cancel` | `endTransfer(cancelled, its reason)` without a message: the receiver expires the transfer (7.5 step 9) |",
+   "| `waitingForDevice` | `userCommand` `cancel` | `endTransfer(cancelled, its reason)` without a message: the receiver ends the transfer by itself (7.3 step 5, 7.5 step 9) |",
    "| `connecting`, `offering`, before a decision | `userCommand` `pause`, `userCommand` `continue` | No output: a pause exists only after `accepted`, and the UI offers it only then |",
    "| `connecting`, `resuming`, `sending`, `paused`, `cancelling`, `waitingForDevice`, after `accepted` | `userCommand` `pause` | When the own pause is not in force: `sendControlMessage` `transferPause` `userRequested` when a control session is open; `commitJournal` [`pauseChanged`]; `emitTrace` `transferPaused` (`sender`, `userRequested`). From `sending`: `cancelTimer` `growthWindow`, `closeIdleStreams` → `paused` |",
    "| the same | `userCommand` `continue` | When the own pause is in force: `sendControlMessage` `transferContinue` when a control session is open; `commitJournal` [`pauseChanged`]; `emitTrace` `transferContinued` (`sender`). In `paused` with no pause left: `startStreams` → `sending` |",
@@ -261,14 +261,14 @@
    "| `offering`, `resuming`, `sending`, `paused` | `transferCancel` from the receiver | `endTransfer(cancelled, its reason)` without a message |",
    "| `offering`, `resuming`, `sending`, `paused`, `cancelling` | `malformedMessageReceived` | `endTransfer(failed, malformedMessage, transfer error malformedMessage)` |",
    "| `offering`, `resuming`, `sending`, `paused`, `cancelling` | `sessionClosed` of the control session | `emitTrace` `sessionClosed`, `loseSessions` with backoff → `connecting` |",
-   "| `offering`, `resuming`, `sending`, `paused` | `userCommand` `cancel` | `commitJournal` [`cancelRequested`], `sendControlMessage` `transferCancel`, for each `transferData` session `closeSession` (`abort`, `superseded`) and `cancelTimer` `streamProgress` n, its chunks forgotten → `cancelling` |",
+   "| `offering`, `resuming`, `sending`, `paused` | `userCommand` `cancel` | `commitJournal` [`cancelRequested`], `sendControlMessage` `transferCancel`, for each `transferData` session `closeSession` (`abort`, `superseded`) and `cancelTimer` `streamProgress` n, its chunks forgotten; then `startTimer` `timedWindow` (`monotonic`, `timedWindowMilliseconds`) → `cancelling` |",
    "| `connecting`, `offering`, `resuming`, `cancelling`, `waitingForDevice` | `sessionOpened` or `connectFailed` for stream 1 to 3 | The late answer to an `openSession`: the stream no longer waits for one. `sessionOpened`: `closeSession` (`abort`, `superseded`). `connectFailed`: no output |",
    "| any with a control session | `timerFired` `sessionStable` | `attempt` = 0, `base` = 1,000; no output |",
    "| `resuming`, `sending`, `paused` | `transferPause` or `transferContinue` from the receiver past the pause message rate (section 8) | `endTransfer(failed, limitExceeded, transfer error limitExceeded)`. Every such message in these states counts; the other rows for the two messages apply only within the rate |",
    "| `resuming` | `transferPause` from the receiver | `commitJournal` [`pauseChanged`], `emitTrace` `transferPaused` (`receiver`, its reason) |",
    "| `resuming` | `transferContinue` from the receiver | When a receiver pause is in force: `commitJournal` [`pauseChanged`], `emitTrace` `transferContinued` (`receiver`); the state stays `resuming`. A receiver in `resuming` can pause and continue before its last page; without this row the sender would wait in `paused` for a continue already sent |",
    "| `resuming` | `resumeState`, not the last page | Kept; no output |",
-   "| `resuming` | `resumeState`, last page | `emitTrace` `transferResumed`; the re-send queue is emptied; `commitJournal` [`entryRestartConfirmed`, one per pending restart that the report confirms (7.13 step 2)] when there is one. The entries with an outcome are now those that the report lists as completed or failed and those with `entryOutcomeReceived` in the sender's journal; an `entryUnavailable` sent before no longer counts. The acknowledged set becomes exactly the chunks that the report lists as verified in entries with the sender's own restart count (7.3 step 10): a chunk that the sender had acknowledged but the report leaves out (7.3 step 9, 7.6 step 4) is no longer acknowledged and counts as never started, like every other chunk of a listed entry without an outcome that the report does not list. `hashChunk` for the first 4 reported chunks, in entries without an outcome, whose digest the sender has not journaled (the row `chunkHashed` asks for the others); `computeEntryDigest` for each entry without an outcome whose chunks are all acknowledged and have a journaled digest; `listManifestEntries` from the lowest entry index without an outcome. Then, unless a pause is in force, `startStreams` → `sending`; otherwise → `paused` |",
+   "| `resuming` | `resumeState`, last page | `emitTrace` `transferResumed`; the re-send queue is emptied, and no chunk is held for a read retry any more; `commitJournal` [`entryRestartConfirmed`, one per pending restart that the report confirms (7.13 step 2)] when there is one. The entries with an outcome are now those that the report lists as completed or failed and those with `entryOutcomeReceived` in the sender's journal; an `entryUnavailable` sent before no longer counts. The acknowledged set becomes exactly the chunks that the report lists as verified in entries with the sender's own restart count (7.3 step 10): a chunk that the sender had acknowledged but the report leaves out (7.3 step 9, 7.6 step 4) is no longer acknowledged and counts as never started, like every other chunk of a listed entry without an outcome that the report does not list. `hashChunk` for the first 4 reported chunks, in entries without an outcome, whose digest the sender has not journaled (the row `chunkHashed` asks for the others); `computeEntryDigest` for each entry without an outcome whose chunks are all acknowledged and have a journaled digest; `listManifestEntries` from the lowest entry index without an outcome. Then, unless a pause is in force, `startStreams` → `sending`; otherwise → `paused` |",
    "| `sending`, `paused` | `manifestEntriesListed` | Ignored without an outstanding request, or when its first entry is not the requested index (a result of a request from before a reconnect). When the file sizes of the transfer would pass 2^53 - 1 (7 item 3): `endTransfer(failed, limitExceeded, transfer error limitExceeded)`. Otherwise `commitJournal` [`manifestEntriesListed`]; for each `manifestBatch` that the entries at or above the receiver's `manifestEntryCount` make (split at the control JSON limit; `manifestComplete` true on the last one when `listingComplete`), `sendControlMessage` it and `emitTrace` `manifestBatchSent`; `schedule` |",
    "| `sending`, `paused` | `sessionOpened` for stream n of 1 to 3 | `startTimer` `streamProgress` n (30,000); the growth window is discarded (7.10 step 1); `schedule` |",
    "| `sending`, `paused` | `connectFailed` for stream n of 1 to 3 | `emitTrace` `sessionClosed`. With `refused`: the stream stays closed, and growth ends until the next reconnect (7.10 step 5): `cancelTimer` `growthWindow`. Otherwise `startTimer` `streamReconnect` n with the stream's backoff |",
@@ -276,11 +276,11 @@
    "| `sending` | `timerFired` `streamReconnect` n | `openSession` n |",
    "| `paused` | `timerFired` `streamReconnect` n | No output: no stream opens during a pause; `startStreams` reopens streams when the last pause lifts |",
    "| `sending`, `paused` | `dataWritten` | Counted for the growth window; no output |",
-   "| `sending`, `paused` | `chunkSent` | `emitTrace` `chunkSent`; the chunk is unacknowledged with its digest; `schedule`; in `paused`, `closeIdleStreams` |",
-   "| `sending`, `paused`, `cancelling` | `chunkAcknowledgementBatch` on stream n | `emitTrace` `chunkAcknowledged` for each chunk named for the first time, then `commitJournal` [`chunksAcknowledged`] with them; for n of 1 to 3, the stream's stalls in a row go back to 0 and `startTimer` `streamProgress` n (30,000); `computeEntryDigest` for each entry without an outcome whose chunks are now all acknowledged; `schedule`; in `paused`, `closeIdleStreams`; in `sending`, the close of a retired session that is now idle (`growthStep`). Stream 0 has no progress timer: 7.4 step 5 is about data streams, the session timeouts of section 8 find a control session that stops, and closing it for slowness would cost a reconnect |",
-   "| `sending`, `paused` | `chunkRejection` | `emitTrace` `chunkRejected`; the chunk leaves the window for the re-send queue; `schedule` |",
+   "| `sending`, `paused` | `chunkSent` | `emitTrace` `chunkSent`; the chunk is unacknowledged with its digest, or joins the re-send queue when the continue of a storage pause came while it was in progress; `schedule`; in `paused`, `closeIdleStreams` |",
+   "| `sending`, `paused`, `cancelling` | `chunkAcknowledgementBatch` on stream n | Only the named chunks that are unacknowledged on stream n count (\"Names in messages\"); without one, nothing. `emitTrace` `chunkAcknowledged` for each of them, then `commitJournal` [`chunksAcknowledged`] with them; for n of 1 to 3, the stream's stalls in a row go back to 0 and `startTimer` `streamProgress` n (30,000); `computeEntryDigest` for each entry without an outcome whose chunks are now all acknowledged; `schedule`; in `paused`, `closeIdleStreams`; in `sending`, the close of a retired session that is now idle (`growthStep`). Stream 0 has no progress timer: 7.4 step 5 is about data streams, the session timeouts of section 8 find a control session that stops, and closing it for slowness would cost a reconnect |",
+   "| `sending`, `paused` | `chunkRejection` | For a chunk that is not unacknowledged on the stream of the message, nothing. Otherwise `emitTrace` `chunkRejected`; the chunk leaves the window for the re-send queue; `schedule` |",
    "| `sending`, `paused` | `chunkReadFailed` | The stream is free. For a done entry, only `schedule` follows (a late result). Otherwise `sourceChanged`: `restartEntry`. `sourceDeleted`: `entryUnavailable`. `sourceUnreadable`: the entry's read retries + 1; for retries 1 to 3, `startTimer` `sourceReadRetry` with the entry index (1,000, 3,000 and 6,000 ms) and the chunk is held; after the third, `entryUnavailable(entry, sourceUnreadable)`. Then `schedule` |",
-   "| `sending`, `paused` | `timerFired` `sourceReadRetry` | The held chunk joins the re-send queue; `schedule` |",
+   "| `sending`, `paused` | `timerFired` `sourceReadRetry` | Every chunk held for the entry joins the re-send queue, because the entry has one timer for all of them; without one, nothing; `schedule` |",
    "| `sending`, `paused` | `chunkHashed` | Ignored for a chunk whose `hashChunk` is not outstanding (a result of a request from before a reconnect). For a done entry, the result gives nothing itself (a late result). Otherwise with a digest: `commitJournal` [`chunksAcknowledged`] with it; `computeEntryDigest` when the entry now has every digest. With a reason: as `chunkReadFailed`. Then, also after a late result and unless the control session ended, `hashChunk` for the next reported chunk, in an entry that is not done, whose digest the sender has not journaled |",
    "| `sending`, `paused` | `entryDigestComputed` | Skipped when the entry has an outcome by then (the receiver failed it). Otherwise the entry joins the pending entry ends; with 64 pending, `sendEntryEnds`; otherwise `startTimer` `entryBatch` (250) unless it runs |",
    "| `sending`, `paused` | `timerFired` `entryBatch` | `sendEntryEnds` |",
@@ -289,7 +289,7 @@
    "| `sending`, `paused` | `sourceInspected` | With sizes: `restartEntry` with the request's reason. With a reason: `entryUnavailable` with it |",
    "| `sending` | `transferPause` from the receiver | `commitJournal` [`pauseChanged`], `emitTrace` `transferPaused` (`receiver`, its reason), `cancelTimer` `growthWindow`, `closeIdleStreams` → `paused` |",
    "| `paused` | `transferPause` from the receiver | `commitJournal` [`pauseChanged`], `emitTrace` `transferPaused` (`receiver`, its reason), `closeIdleStreams` |",
-   "| `paused` | `transferContinue` from the receiver | When a receiver pause is in force: `commitJournal` [`pauseChanged`], `emitTrace` `transferContinued` (`receiver`); with no pause left, `startStreams` → `sending` |",
+   "| `paused` | `transferContinue` from the receiver | When a receiver pause is in force: `commitJournal` [`pauseChanged`], `emitTrace` `transferContinued` (`receiver`); when `insufficientStorage` or `storageUnavailable` was among its reasons, the unacknowledged chunks of every open stream, stream 0 included, join the re-send queue, because the receiver discarded them and never acknowledges them (7.12 step 3); with no pause left, `startStreams` → `sending` |",
    "| `offering`, `resuming`, `sending`, `paused`, `cancelling` | `transferCompleted` | `endTransfer(completed)` without a message: also the answer to a repeated offer or a resume of a transfer that the receiver completed (7.3 step 8) |",
    "| `cancelling` | `transferCancel` | `endTransfer(cancelled, its reason)` without a message |",
    "| `sending` | `timerFired` `growthWindow` | `growthStep` |",
@@ -357,37 +357,51 @@
      "sessionOpened.control"
     ],
     "actions": [
-     "cancelTimer:reconnect",
-     "cancelTimer:timedWindow",
-     "startTimer:sessionStable",
-     "emitTrace:reconnectSucceeded?"
+     "cancelTimer:reconnect"
     ],
     "branches": [
      {
       "guard": "with a pending cancel",
       "actions": [
+       "startTimer:sessionStable",
+       "emitTrace:reconnectSucceeded?",
        "sendControlMessage:transferCancel"
       ],
-      "next": "cancelling"
+      "next": "cancelling",
+      "checks": {
+       "pendingCancel": "yes"
+      }
      },
      {
       "guard": "without a decision",
       "actions": [
+       "cancelTimer:timedWindow",
+       "startTimer:sessionStable",
+       "emitTrace:reconnectSucceeded?",
        "sendControlMessage:transferOffer",
        "emitTrace:offerSent"
       ],
-      "next": "offering"
+      "next": "offering",
+      "checks": {
+       "pendingCancel": "no"
+      }
      },
      {
       "guard": "after accepted",
       "actions": [
+       "cancelTimer:timedWindow",
+       "startTimer:sessionStable",
+       "emitTrace:reconnectSucceeded?",
        "memory:clearReceiverPause",
        "memory:dropPendingEntryEnds",
        "sendControlMessage:entryRestart*",
        "sendControlMessage:transferResumeRequest",
        "sendControlMessage:transferPause?"
       ],
-      "next": "resuming"
+      "next": "resuming",
+      "checks": {
+       "pendingCancel": "no"
+      }
      }
     ]
    },
@@ -421,7 +435,8 @@
    {
     "sourceRow": 6,
     "states": [
-     "connecting"
+     "connecting",
+     "cancelling"
     ],
     "inputs": [
      "timerFired.timedWindow"
@@ -432,14 +447,20 @@
       "actions": [
        "endTransfer:cancelled"
       ],
-      "next": "cancelled"
+      "next": "cancelled",
+      "checks": {
+       "pendingCancel": "yes"
+      }
      },
      {
       "guard": "otherwise",
       "actions": [
        "cancelTimer:reconnect"
       ],
-      "next": "waitingForDevice"
+      "next": "waitingForDevice",
+      "checks": {
+       "pendingCancel": "no"
+      }
      }
     ]
    },
@@ -551,7 +572,7 @@
      "endTransfer:cancelled"
     ],
     "next": "cancelled",
-    "note": "without a message: the receiver expires the transfer (7.5 step 9)"
+    "note": "without a message: the receiver ends the transfer by itself (7.3 step 5, 7.5 step 9)"
    },
    {
     "sourceRow": 12,
@@ -764,7 +785,8 @@
     "actions": [
      "commitJournal:cancelRequested",
      "sendControlMessage:transferCancel",
-     "closeEach:abort/superseded"
+     "closeEach:abort/superseded",
+     "startTimer:timedWindow"
     ],
     "next": "cancelling"
    },
@@ -899,6 +921,7 @@
     "actions": [
      "emitTrace:transferResumed",
      "memory:emptyResendQueue",
+     "memory:releaseHeldChunks",
      "commitJournal:entryRestartConfirmed?",
      "memory:acknowledgedSetFromReport",
      "hashChunk?",
@@ -1066,6 +1089,7 @@
     ],
     "actions": [
      "emitTrace:chunkSent",
+     "memory:resendAfterStoragePause",
      "schedule",
      "closeIdleStreams?"
     ],
@@ -1082,16 +1106,32 @@
     "inputs": [
      "chunkAcknowledgementBatch"
     ],
-    "actions": [
-     "emitTrace:chunkAcknowledged*",
-     "commitJournal:chunksAcknowledged",
-     "startTimer:streamProgress?",
-     "computeEntryDigest*",
-     "schedule",
-     "closeIdleStreams?",
-     "closeEach:graceful/completed"
-    ],
-    "next": "same"
+    "branches": [
+     {
+      "guard": "a named chunk is unacknowledged on the stream of the message",
+      "actions": [
+       "emitTrace:chunkAcknowledged*",
+       "commitJournal:chunksAcknowledged",
+       "startTimer:streamProgress?",
+       "computeEntryDigest*",
+       "schedule",
+       "closeIdleStreams?",
+       "closeEach:graceful/completed"
+      ],
+      "next": "same",
+      "checks": {
+       "named": "some"
+      }
+     },
+     {
+      "guard": "no named chunk is unacknowledged on the stream of the message",
+      "actions": [],
+      "next": "same",
+      "checks": {
+       "named": "none"
+      }
+     }
+    ]
    },
    {
     "sourceRow": 38,
@@ -1102,11 +1142,27 @@
     "inputs": [
      "chunkRejection"
     ],
-    "actions": [
-     "emitTrace:chunkRejected",
-     "schedule"
-    ],
-    "next": "same"
+    "branches": [
+     {
+      "guard": "the chunk is unacknowledged on the stream of the message",
+      "actions": [
+       "emitTrace:chunkRejected",
+       "schedule"
+      ],
+      "next": "same",
+      "checks": {
+       "named": "some"
+      }
+     },
+     {
+      "guard": "the chunk is not unacknowledged on the stream of the message",
+      "actions": [],
+      "next": "same",
+      "checks": {
+       "named": "none"
+      }
+     }
+    ]
    },
    {
     "sourceRow": 39,
@@ -1310,13 +1366,29 @@
     "inputs": [
      "entryCompletionBatch"
     ],
-    "actions": [
-     "commitJournal:entryOutcomeReceived",
-     "emitTrace:entryCompleted*",
-     "emitTrace:entryFailed*",
-     "schedule"
-    ],
-    "next": "same"
+    "branches": [
+     {
+      "guard": "some entry of the batch counts",
+      "actions": [
+       "commitJournal:entryOutcomeReceived",
+       "emitTrace:entryCompleted*",
+       "emitTrace:entryFailed*",
+       "schedule"
+      ],
+      "next": "same",
+      "checks": {
+       "counted": "some"
+      }
+     },
+     {
+      "guard": "no entry of the batch counts",
+      "actions": [],
+      "next": "same",
+      "checks": {
+       "counted": "none"
+      }
+     }
+    ]
    },
    {
     "sourceRow": 45,
@@ -1333,19 +1405,36 @@
       "actions": [
        "inspectSource"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "counted": "some"
+      }
      },
      {
       "guard": "the entry has 3 restarts already",
       "actions": [
        "entryUnavailable"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "counted": "some"
+      }
      },
      {
       "guard": "a lower count: stale",
       "actions": [],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "counted": "some"
+      }
+     },
+     {
+      "guard": "the receiver was not told of the entry",
+      "actions": [],
+      "next": "same",
+      "checks": {
+       "counted": "none"
+      }
      }
     ]
    },
@@ -1426,6 +1515,7 @@
       "actions": [
        "commitJournal:pauseChanged",
        "emitTrace:transferContinued",
+       "memory:resendDiscardedChunks",
        "startStreams"
       ],
       "next": "sending"
@@ -1434,7 +1524,8 @@
       "guard": "a receiver pause is in force and another pause remains",
       "actions": [
        "commitJournal:pauseChanged",
-       "emitTrace:transferContinued"
+       "emitTrace:transferContinued",
+       "memory:resendDiscardedChunks"
       ],
       "next": "same"
      },
@@ -1825,7 +1916,6 @@
      "userCommand.cancel",
      "userCommand.retry",
      "timerFired.reconnect",
-     "timerFired.timedWindow",
      "timerFired.streamReconnect",
      "timerFired.entryBatch",
      "timerFired.growthWindow",
@@ -2069,10 +2159,10 @@
    "| `waitingForSender` | `transferOffer` again | The sender's pause reasons are cleared: a sender that repeats its offer has no decision, so it has no pause. `sendControlMessage` the stored decision; then `sendControlMessage` `transferPause` with the newest own reason when an own pause is in force, because a pause that started without a session was never sent. → `paused` when a pause of either side is in force, otherwise `receiving` |",
    "| `waitingForSender` | `entryRestart` on the newly bound session, before its `transferResumeRequest` | With a count above the entry's: when the new `sizeBytes` in place of the entry's would make the size sum pass 2^53 - 1 (7 item 3), `endTransfer(failed, limitExceeded, transfer error limitExceeded)`; otherwise `deletePartFiles` with the entry, `commitJournal` [`entryRestartApplied`], `emitTrace` `entryRestarted`; a pending request for the entry ends. Otherwise nothing (7.13 step 3) |",
    "| `waitingForSender` | `transferResumeRequest` | The sender's pause reasons are cleared, because the sender sends them again after this request (7.3 step 6); `checkPartialEntries` with every entry without an outcome that has a verified chunk, unless a check is outstanding → `resuming` |",
-   "| `waitingForSender` | `timerFired` `retention` | `endTransfer(failed, transferExpired)` |",
+   "| `waitingForSender` | `timerFired` `retention` | Manifest complete and every entry with a committed outcome: `endTransfer(completed, transferCompleted)`, also with completions pending. No control session is open, so no message goes out; a sender that comes back gets `transferCompleted` from the outcome record (7.3 step 8). Otherwise `endTransfer(failed, transferExpired)` (7.3 step 5) |",
    "| `waitingForSender` | `timerFired` `retentionPersist` | `commitJournal` [`retentionConsumed`] with the total up to the input; `startTimer` `retentionPersist` (60,000) |",
    "| any but terminal and `ending` | `stopping` | While retention time runs: `commitJournal` [`retentionConsumed`] with the total up to the input |",
-   "| `resuming` | `partialEntriesChecked` | `forgetLostEntries`; when `storageUnavailable` is in force and the latest `storageStateChanged` said available, `commitJournal` [`pauseChanged`] without it; the pending completion batch is dropped and `cancelTimer` `entryBatch`, because the pages report those outcomes; `sendControlMessage` `transferPause` with the newest own reason when an own pause is in force; the `resumeState` pages (7.3 step 9); `emitTrace` `transferResumed`; `sendControlMessage` `entryRestartRequest` for each pending request; `finishIfComplete`. → `paused` when a pause of either side is in force, otherwise `receiving` |",
+   "| `resuming` | `partialEntriesChecked` | `forgetLostEntries`; when `storageUnavailable` is in force and the latest `storageStateChanged` said available, `commitJournal` [`pauseChanged`] without it; the pending completion batch is dropped and `cancelTimer` `entryBatch`, because the pages report those outcomes; `sendControlMessage` `transferPause` with the newest own reason when an own pause is in force; the `resumeState` pages (7.3 step 9); `emitTrace` `transferResumed`; `sendControlMessage` `entryRestartRequest` for each pending request; in the first of these steps after `started` with records, the work that the stopped process owed: `createEntry` for each directory without an outcome, then `computeEntryDigest` for each entry without an outcome and without a pending request whose chunks are all verified and whose end is recorded, because the sender sends nothing more that would start either; `finishIfComplete`. → `paused` when a pause of either side is in force, otherwise `receiving` |",
    "| `receiving`, `paused` | `sessionOpened` for stream n of 1 to 3 | n at or above the agreed maximum: `sendControlMessage` `error` `limitExceeded` without `transferIdentifier`, `closeSession` (`graceful`, `refused`) (7.3 step 11). Otherwise an older session of stream n gets `closeSession` (`abort`, `superseded`) and `closeBatch` n |",
    "| `deciding`, `waitingForSender`, `resuming` | `sessionOpened` for stream 1 to 3 | `closeSession` (`abort`, `superseded`) |",
    "| `waitingForSender`, `resuming` | `chunkStarted` | `closeSession` (`abort`, `protocolViolation`) for its session: no chunk comes before the last `resumeState` page. It is the control session, because in these states a data session is closed as soon as it opens. Then `loseControl` → `waitingForSender`. The entry is listed in the journal; for any other entry, and always in `deciding`, the driver has refused the record already, and the machine gets `sessionClosed` instead (section 5) |",
@@ -2505,10 +2595,28 @@
     "inputs": [
      "timerFired.retention"
     ],
-    "actions": [
-     "endTransfer:failed"
-    ],
-    "next": "ending"
+    "branches": [
+     {
+      "guard": "the manifest is complete and every entry has a committed outcome",
+      "actions": [
+       "endTransfer:completed"
+      ],
+      "next": "ending",
+      "checks": {
+       "owedExchange": "only"
+      }
+     },
+     {
+      "guard": "the manifest is incomplete or an entry has no committed outcome",
+      "actions": [
+       "endTransfer:failed"
+      ],
+      "next": "ending",
+      "checks": {
+       "owedExchange": "more"
+      }
+     }
+    ]
    },
    {
     "sourceRow": 18,
@@ -2567,6 +2675,8 @@
      "sendControlMessage:resumeState+",
      "emitTrace:transferResumed",
      "sendControlMessage:entryRestartRequest*",
+     "createEntry*",
+     "computeEntryDigest*",
      "finishIfComplete"
     ],
     "branches": [
@@ -2992,7 +3102,10 @@
       "actions": [
        "endTransfer:failed"
       ],
-      "next": "ending"
+      "next": "ending",
+      "checks": {
+       "counted": "some"
+      }
      },
      {
       "guard": "otherwise",
@@ -3001,7 +3114,18 @@
        "emitTrace:entryEnded*",
        "computeEntryDigest*"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "counted": "some"
+      }
+     },
+     {
+      "guard": "no entry of the batch counts",
+      "actions": [],
+      "next": "same",
+      "checks": {
+       "counted": "none"
+      }
      }
     ]
    },
@@ -3118,7 +3242,8 @@
       "actions": [],
       "next": "same",
       "checks": {
-       "outcome": "has"
+       "outcome": "has",
+       "counted": "some"
       }
      },
      {
@@ -3129,7 +3254,17 @@
       ],
       "next": "same",
       "checks": {
-       "outcome": "none"
+       "outcome": "none",
+       "counted": "some"
+      }
+     },
+     {
+      "guard": "the entry is not listed",
+      "actions": [],
+      "next": "same",
+      "checks": {
+       "outcome": "none",
+       "counted": "none"
       }
      }
     ]

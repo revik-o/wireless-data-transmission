@@ -135,6 +135,7 @@ MANIFEST_BATCH = [
 CHUNK_ACKNOWLEDGEMENT = [
     ("chunkAcknowledgementBatch", [
         spec("one range"),
+        spec("two elements for one entry", {"acknowledgements": [chunk_range_entry(0, [[0, 0]]), chunk_range_entry(0, [[5, 5]])]}),
         spec("32 entries with 32 ranges each", {"acknowledgements": [chunk_range_entry(position, [[2 * step, 2 * step] for step in range(32)]) for position in range(32)]}),
         spec("one entry with 32 ranges", {"acknowledgements": [chunk_range_entry(0, [[2 * step, 2 * step] for step in range(32)])]}),
         spec("one entry with 33 ranges", {"acknowledgements": [chunk_range_entry(0, [[2 * step, 2 * step] for step in range(33)])]}, INVALID),
@@ -166,6 +167,7 @@ CHUNK_REJECTION = [
 ENTRY_END = [
     ("entryEndBatch", [
         spec("zero-byte file with chunkCount 1", {"entries": [ZERO_BYTE_ENTRY]}),
+        spec("two elements for one entry", {"entries": [entry_end(0, 0, 1), entry_end(0, 1, 1)]}),
         spec("64 entries", {"entries": [entry_end(position, 0, 1) for position in range(64)]}),
         spec("exactly one chunk of 8 MiB", {"entries": [entry_end(0, CHUNK, 1)]}),
         spec("8 MiB plus 1 byte in two chunks", {"entries": [entry_end(0, CHUNK + 1, 2)]}),
@@ -181,6 +183,8 @@ ENTRY_COMPLETION = [
     ("entryCompletionBatch", [
         spec("verified"),
         spec("verified with savedRelativePath", {"entries": [{"entryIndex": 0, "outcome": "verified", "savedRelativePath": "photo (1).jpg"}]}),
+        spec("a savedRelativePath of ' ../a ', which is only shown, kept as sent", {"entries": [{"entryIndex": 0, "outcome": "verified", "savedRelativePath": " ../a "}]}),
+        spec("two elements for one entry", {"entries": [{"entryIndex": 0, "outcome": "verified"}, {"entryIndex": 0, "outcome": "failed", "errorCode": "sourceDeleted"}]}),
         *[
             spec(f"failed with {code}", {"entries": [{"entryIndex": 0, "outcome": "failed", "errorCode": code}]})
             for code in ("fileTooLargeForDestination", "pathRejected", "digestMismatch", "entryDigestMismatch", "sourceChanged", "sourceDeleted", "sourceUnreadable", "permissionDenied", "internalError")
@@ -199,6 +203,8 @@ ENTRY_RESTART = [
     ("entryRestart", [
         spec("sourceChanged count 1"),
         spec("entryDigestMismatch count 3", {"reason": "entryDigestMismatch", "restartCount": 3}),
+        spec("sizeBytes 0", {"sizeBytes": 0}),
+        spec("sizeBytes 2^53 - 1", {"sizeBytes": SAFE_MAXIMUM}),
         spec("count 0", {"restartCount": 0}, INVALID),
         spec("count 4", {"restartCount": 4}, INVALID),
         spec("reason partialDataLost", {"reason": "partialDataLost"}, INVALID),

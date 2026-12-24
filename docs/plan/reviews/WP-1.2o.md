@@ -123,3 +123,7 @@ From reading and arithmetic; nothing was run. Pacing bounds B1 during a pause, w
 - FU-106 gets more likely past 500 entries (a digest place can be free while the directory still waits for `createEntry`). WP-1.2p stays a hard gate.
 - For the engine briefs (WP-1.6, WP-1.7): keep held paths as UTF-8 bytes, and read the path of an entry in work from the journal only when its work starts.
 - Past 16,384 the failure is permanent, not resumable: partial files are deleted, published files stay. Accepted as a remote case until P1's sender rule.
+
+## Last change after approval, confirmed by the orchestrator (OR-5 rule 3)
+
+`ledger_listing.py`: a listing stays open while a chunk is held for a read retry, proven by `test_a_listing_stays_open_while_its_chunks_are_held_for_a_read_retry`; the vectors README names the new limits and places. No vector JSON changed. Orchestrator rerun: `--check` up to date, 352 generator tests pass, style gate clean. The count pins are changed by wdt-test-engineer in lane E instead of the two lane engineers (six numbers, one pass).

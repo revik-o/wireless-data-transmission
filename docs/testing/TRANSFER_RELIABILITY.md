@@ -193,7 +193,7 @@ Provisional copy; the designer finalizes it (DESIGN_INVENTORY.md gaps).
 | Network isolates devices | "This network does not let devices talk to each other. Use a hotspot or another network." | Run network test |
 | Windows Public network | "Windows blocks incoming transfers on Public networks." | Open network settings, Allow WDT |
 | Repeated verification failure | "photo.jpg failed verification three times. The storage may be failing." | Copy diagnostics |
-| Partial data expired | "The other device discarded the unfinished transfer after 24 hours. Send it again." | Send again |
+| Partial data expired | "The other device discarded the unfinished transfer after 15 minutes. Send it again." | Send again |
 
 ## 8. Service levels
 

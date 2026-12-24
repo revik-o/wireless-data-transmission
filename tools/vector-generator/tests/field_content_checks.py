@@ -140,10 +140,18 @@ class DecisionChecks(FieldCheck):
             self.report.require("decision trace", (self.state.decision or step_input["message"])["decision"], trace["decision"])
 
 
+def first_by_entry(elements):
+    first = {}
+    for element in elements:
+        first.setdefault(element["entryIndex"], element)
+    return first
+
+
 class EntryChecks(FieldCheck):
     def start(self, step_input):
         records = step_input.get("records", [])
         self.digests = {record["entryIndex"]: record["entryDigest"] for record in records if record["kind"] == "entryEndRecorded"}
+        self.ended = {}
 
     def before_outputs(self, step_input, outputs):
         if step_input["kind"] == "entryDigestComputed":
@@ -151,9 +159,11 @@ class EntryChecks(FieldCheck):
 
     def after(self, step_input, outputs):
         message = step_input.get("message", {})
-        ended = {entry["entryIndex"]: entry for entry in message.get("entries", [])} if message.get("type") == "entryEndBatch" else {}
+        arrived = first_by_entry(message["entries"]) if message.get("type") == "entryEndBatch" else {}
         for record in records_of(outputs, "entryEndRecorded"):
-            self.report.require("entryEndRecorded record", members(ended[record["entryIndex"]], END_MEMBERS), members(record, END_MEMBERS))
+            if record["entryIndex"] in arrived:
+                self.ended[record["entryIndex"]] = arrived[record["entryIndex"]]
+            self.report.require("entryEndRecorded record", members(self.ended[record["entryIndex"]], END_MEMBERS), members(record, END_MEMBERS))
         for output in messages_of(outputs, "entryEndBatch"):
             for entry in output["message"]["entries"]:
                 expected = (self.state.sizes[entry["entryIndex"]], self.state.chunk_count(entry["entryIndex"]), self.digests[entry["entryIndex"]])
@@ -189,7 +199,7 @@ class EntryChecks(FieldCheck):
             self.report.require("entryRestarted trace count", self.state.restarts.get(entry, 0), trace["restartCount"])
 
     def check_outcomes(self, step_input, outputs, message):
-        completions = {entry["entryIndex"]: entry for entry in message.get("entries", [])} if message.get("type") == "entryCompletionBatch" else {}
+        completions = first_by_entry(message["entries"]) if message.get("type") == "entryCompletionBatch" else {}
         for record in records_of(outputs, "entryOutcomeReceived"):
             self.report.require("entryOutcomeReceived record", members(completions[record["entryIndex"]], ("outcome", "errorCode")), members(record, ("outcome", "errorCode")))
         for record in records_of(outputs, "entryOutcomeRecorded"):
@@ -211,40 +221,49 @@ class EntryChecks(FieldCheck):
             self.report.require("entryCompletionBatch savedRelativePath", record.get("savedRelativePath"), entry.get("savedRelativePath"))
 
 
+def with_reason(reasons, reason):
+    return reasons if reason in reasons else [*reasons, reason]
+
+
+def without_reason(reasons, reason):
+    return [other for other in reasons if other != reason]
+
+
 class PauseChecks(FieldCheck):
     def before_outputs(self, step_input, outputs):
-        self.before = {side: set(reasons) for side, reasons in self.state.pauses.items()}
+        self.before = {side: list(reasons) for side, reasons in self.state.pauses.items()}
 
     def change_of(self, step_input, side):
         kind, message = step_input["kind"], step_input.get("message", {})
         current = self.before[side]
         if message.get("type") == "transferPause":
-            return current | {message["reason"]}
+            return with_reason(current, message["reason"])
         if message.get("type") == "transferContinue":
-            return set()
+            return []
         if kind == "userCommand":
-            return current | {"userRequested"} if step_input["command"] == "pause" else current - {"userRequested"}
+            return with_reason(current, "userRequested") if step_input["command"] == "pause" else without_reason(current, "userRequested")
         if kind == "freeSpaceChecked":
-            return current - {"insufficientStorage"}
+            return without_reason(current, "insufficientStorage")
         if kind == "partialEntriesChecked":
-            return current - {"storageUnavailable"}
+            return without_reason(current, "storageUnavailable")
         if step_input.get("result") in ("insufficientStorage", "storageUnavailable"):
-            return current | {step_input["result"]}
+            return with_reason(current, step_input["result"])
         if step_input.get("reason") in ("insufficientStorage", "storageUnavailable"):
-            return current | {step_input["reason"]}
-        return current | {"storageUnavailable"}
+            return with_reason(current, step_input["reason"])
+        return with_reason(current, "storageUnavailable")
 
     def after(self, step_input, outputs):
         for record in records_of(outputs, "pauseChanged"):
             side = record["pausedBy"]
-            self.report.require(f"pauseChanged reasons of the {side}", sorted(self.change_of(step_input, side)), sorted(record["reasons"]))
+            self.report.require(f"pauseChanged reasons of the {side}", self.change_of(step_input, side), record["reasons"])
         for trace in traces_of(outputs, "transferPaused"):
             self.report.require("transferPaused trace", True, trace["reason"] in self.state.pauses[trace["pausedBy"]])
         for trace in traces_of(outputs, "transferContinued"):
-            self.report.require("transferContinued trace", True, bool(self.before[trace["pausedBy"]] - self.state.pauses[trace["pausedBy"]]))
+            side = trace["pausedBy"]
+            self.report.require("transferContinued trace", True, any(reason not in self.state.pauses[side] for reason in self.before[side]))
         for output in messages_of(outputs, "transferPause"):
             own = self.state.pauses[self.state.role_name]
-            self.report.require("transferPause reason in force", True, output["message"]["reason"] in own)
+            self.report.require("transferPause newest own reason", own[-1:], [output["message"]["reason"]])
 
 
 class CompletionTraceChecks(FieldCheck):

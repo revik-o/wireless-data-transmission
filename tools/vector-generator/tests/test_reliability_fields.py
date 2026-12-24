@@ -113,6 +113,16 @@ class ReliabilityFieldTest(unittest.TestCase):
 
         self.assertTrue(any("acknowledgement of the batch" in problem for problem in field_problems(changed)))
 
+    def test_a_swapped_order_of_pause_reasons_is_noticed(self):
+        for identifier, occurrence in (("receiver-start-with-three-own-pause-reasons-keeps-their-order", 0), ("sender-repeated-pause-reason-keeps-its-place", 2)):
+            with self.subTest(identifier):
+                changed = copy.copy(builder_of(identifier))
+                changed.steps = copy.deepcopy(changed.steps)
+                records = [record for step in changed.steps for output in step["expectedOutputs"] for record in output.get("records", []) if record["kind"] == "pauseChanged"]
+                records[occurrence]["reasons"].reverse()
+
+                self.assertTrue(any("pauseChanged reasons" in problem for problem in field_problems(changed)))
+
     def test_a_wrong_disposition_is_noticed(self):
         self.assert_noticed("receiver-durability-order", "setChunkDisposition", other_disposition, "disposition")
 

@@ -1,5 +1,6 @@
 from reliability_builder import CONTROL, close_session, ended, plain, record, send, start_timer, trace
 from reliability_messages import error_message, pause, simple
+from reliability_receiver_cases import committed
 from reliability_receiver_edge_cases import fails_with
 from reliability_receiver_flow_cases import ready_with_two_entries, settle
 from reliability_sender_flow_cases import restarted_sender, stored_records
@@ -35,6 +36,7 @@ def receiver_message(builder, number, after):
         builder.message(pause(), "paused", [builder.commit(record("pauseChanged", pausedBy="sender", reasons=["userRequested"])), trace("transferPaused", pausedBy="sender", reason="userRequested")], after=after)
     else:
         builder.message(simple("transferContinue"), "receiving", [builder.commit(record("pauseChanged", pausedBy="sender", reasons=[])), trace("transferContinued", pausedBy="sender")], after=after)
+    committed(builder, builder.commits, "paused" if number % 2 else "receiving", after=0)
 
 
 def receiver_failure(builder, number, after):

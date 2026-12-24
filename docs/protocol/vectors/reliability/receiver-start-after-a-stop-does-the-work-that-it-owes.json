@@ -1,0 +1,432 @@
+{
+  "configuration": {
+    "automaticAccept": true,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "pairing",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "A receiver that stopped with a directory without an outcome and a verified, ended but unpublished entry creates the directory and computes the digest after its first report, because the sender sends nothing more for either",
+  "protocolRevision": "2026-12-24, FU-103",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 900000,
+          "kind": "startTimer",
+          "timerName": "retention"
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "records": [
+          {
+            "kind": "offerReceived",
+            "offer": {
+              "clipboardContentKind": "none",
+              "itemCount": 2,
+              "items": [
+                {
+                  "displayName": "a.jpg",
+                  "itemIndex": 0,
+                  "itemKind": "file",
+                  "sizeBytes": 2048
+                },
+                {
+                  "displayName": "b.jpg",
+                  "itemIndex": 1,
+                  "itemKind": "file",
+                  "sizeBytes": 4096
+                }
+              ],
+              "manifestStreaming": false,
+              "sentAtEpochMilliseconds": 1766400000000,
+              "title": "Holiday photos",
+              "totalEntryCountEstimate": 2,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferOffer"
+            }
+          },
+          {
+            "decision": {
+              "decision": "accepted",
+              "maximumParallelStreams": 4,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "kind": "decisionSent"
+          },
+          {
+            "entries": [
+              {
+                "entryIndex": 0,
+                "entryKind": "directory",
+                "itemIndex": 0,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "folder",
+                "sizeBytes": 0
+              },
+              {
+                "entryIndex": 1,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "b.jpg",
+                "sizeBytes": 4096
+              }
+            ],
+            "kind": "manifestEntriesReceived",
+            "manifestComplete": true
+          },
+          {
+            "chunks": [
+              {
+                "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                "chunkIndex": 0,
+                "entryIndex": 1
+              }
+            ],
+            "kind": "chunksVerified"
+          },
+          {
+            "chunkCount": 1,
+            "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+            "entryIndex": 1,
+            "kind": "entryEndRecorded",
+            "sizeBytes": 4096
+          }
+        ],
+        "uptimeMilliseconds": 2000000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "cancelTimer",
+          "timerName": "retention"
+        },
+        {
+          "kind": "cancelTimer",
+          "timerName": "retentionPersist"
+        },
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 1000
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1002,
+        "sessionIdentifier": "control-1",
+        "streamIndex": 0,
+        "uptimeMilliseconds": 2001000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1003,
+        "result": "committed",
+        "uptimeMilliseconds": 2001001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "entryIndexes": [
+            1
+          ],
+          "kind": "checkPartialEntries"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferResumeRequest"
+        },
+        "monotonicMilliseconds": 1004,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 2001002
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "completedEntryIndexRanges": [],
+            "failedEntryIndexRanges": [],
+            "manifestEntryCount": 2,
+            "partialEntries": [
+              {
+                "entryIndex": 1,
+                "restartCount": 0,
+                "verifiedChunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "resumeStateComplete": true,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "resumeState"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "event": "transferResumed",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "entryIndex": 0,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 1,
+          "kind": "computeEntryDigest"
+        }
+      ],
+      "input": {
+        "kind": "partialEntriesChecked",
+        "lostEntryIndexes": [],
+        "monotonicMilliseconds": 1005,
+        "uptimeMilliseconds": 2001003
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 2,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entryIndex": 0,
+              "kind": "entryOutcomeRecorded",
+              "outcome": "verified",
+              "savedRelativePath": "folder"
+            }
+          ]
+        },
+        {
+          "entryIndex": 0,
+          "event": "entryCompleted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "entryIndex": 0,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1006,
+        "result": "created",
+        "savedRelativePath": "folder",
+        "uptimeMilliseconds": 2001004
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 250,
+          "kind": "startTimer",
+          "timerName": "entryBatch"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 2,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1007,
+        "result": "committed",
+        "uptimeMilliseconds": 2001005
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "entryIndex": 1,
+          "kind": "publishEntry"
+        }
+      ],
+      "input": {
+        "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "entryIndex": 1,
+        "kind": "entryDigestComputed",
+        "monotonicMilliseconds": 1008,
+        "uptimeMilliseconds": 2001006
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 3,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entryIndex": 1,
+              "kind": "entryOutcomeRecorded",
+              "outcome": "verified",
+              "savedRelativePath": "b.jpg"
+            }
+          ]
+        },
+        {
+          "entryIndex": 1,
+          "event": "entryCompleted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "entryIndex": 1,
+        "kind": "entryPublished",
+        "monotonicMilliseconds": 1009,
+        "savedRelativePath": "b.jpg",
+        "uptimeMilliseconds": 2001007
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 3,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1010,
+        "result": "committed",
+        "uptimeMilliseconds": 2001008
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "entries": [
+              {
+                "entryIndex": 0,
+                "outcome": "verified"
+              },
+              {
+                "entryIndex": 1,
+                "outcome": "verified"
+              }
+            ],
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "entryCompletionBatch"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "commitIdentifier": 4,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": "accepted",
+              "kind": "transferEnded",
+              "outcome": "completed"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 1257,
+        "timerName": "entryBatch",
+        "uptimeMilliseconds": 2001255
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "failedEntryCount": 0,
+            "receivedBytes": 4096,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "transferCompleted",
+            "verifiedEntryCount": 2
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "event": "transferCompleted",
+          "failedEntryCount": 0,
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "verifiedEntryCount": 2
+        },
+        {
+          "kind": "transferEnded",
+          "outcome": "completed"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 4,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1258,
+        "result": "committed",
+        "uptimeMilliseconds": 2001256
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:2",
+    "receiver:12",
+    "receiver:16",
+    "receiver:20",
+    "receiver:25",
+    "receiver:29",
+    "receiver:32",
+    "receiver:33",
+    "receiver:34"
+  ],
+  "vectorSet": "reliability"
+}

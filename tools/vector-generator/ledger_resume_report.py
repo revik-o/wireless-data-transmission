@@ -22,6 +22,7 @@ class ResumeReport(LedgerPart):
         self.journaled = set()
         self.control_sessions = set()
         self.reported_entry_count = 0
+        self.verified = []
         self.forget_session()
 
     def forget_session(self):
@@ -45,6 +46,9 @@ class ResumeReport(LedgerPart):
             self.forget_session()
         if kind == "controlMessageReceived" and step_input["message"]["type"] == "resumeState" and state_before == "resuming":
             self.receive_page(step_input["message"])
+
+    def told_of(self, entry_index):
+        return entry_index < self.reported_entry_count or entry_index in self.announced
 
     def required(self, step_input, state):
         if self.role_name != "sender" or step_input["kind"] != "chunkHashed" or state not in ("sending", "paused"):
@@ -71,6 +75,7 @@ class ResumeReport(LedgerPart):
         verified = sorted(chunk for partial in current for chunk in chunks_of(partial["entryIndex"], partial["verifiedChunkIndexRanges"]))
         counts = {partial["entryIndex"]: partial["restartCount"] for partial in partials}
         confirmed = sorted((index, count) for index, count in self.pending.items() if index in reported_done or counts.get(index, -1) >= count)
+        self.verified = verified
         unjournaled = [chunk for chunk in verified if chunk not in self.journaled]
         self.queue = unjournaled[MAXIMUM_OUTSTANDING_HASHES:]
         complete = [index for index in sorted(self.entries) if index not in done and self.is_complete(index, set(verified) & self.journaled)]

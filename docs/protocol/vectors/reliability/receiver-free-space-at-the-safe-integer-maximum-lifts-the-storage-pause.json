@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "bytesStillToAllocate of 2^53 - 1 plus the reserve counts as 2^53 - 1, so that much free space lifts the pause",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "role": "receiver",
   "steps": [
     {

@@ -13,8 +13,8 @@ def receiver_builder(identifier, title, **configuration):
     return SequenceBuilder(identifier, "receiver", title, {**RECEIVER_CONFIGURATION, **configuration})
 
 
-def committed(builder, commit_identifier, state, outputs=()):
-    return builder.step("journalCommitted", state, [trace("journalCommitted", chunkCount=0), *outputs], commitIdentifier=commit_identifier, result="committed")
+def committed(builder, commit_identifier, state, outputs=(), **step_options):
+    return builder.step("journalCommitted", state, [trace("journalCommitted", chunkCount=0), *outputs], commitIdentifier=commit_identifier, result="committed", **step_options)
 
 
 def retention_started(remaining_milliseconds=900000):

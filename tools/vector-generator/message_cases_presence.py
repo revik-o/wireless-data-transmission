@@ -1,5 +1,7 @@
-from message_bases import MISSING
+from json_text import compact_text
+from message_bases import MISSING, variant
 from message_case_spec import INVALID, spec, uuid_with
+from protocol_constants import CONTROL_JSON_MAXIMUM_BYTES, SAFE_INTEGER_MAXIMUM
 
 FILES_ITEM = {
     "contentKind": "files",
@@ -14,6 +16,15 @@ def files_item(**members):
     return {**FILES_ITEM, **members}
 
 
+def sized_file_item(size_bytes):
+    return files_item(fileItems=[{"displayName": "report.pdf", "itemKind": "file", "sizeBytes": size_bytes}])
+
+
+def text_that_fills_a_control_message():
+    bytes_around_the_text = len(compact_text(variant("clipboardItem", {"text": ""})).encode("utf-8"))
+    return "t" * (CONTROL_JSON_MAXIMUM_BYTES - bytes_around_the_text)
+
+
 def listed_items(count):
     return [{"displayName": f"item{position}", "itemKind": "file", "sizeBytes": 1} for position in range(count)]
 
@@ -24,6 +35,11 @@ CLIPBOARD_ITEM = [
         spec("link", {"contentKind": "link", "text": "https://example.org/page"}),
         spec("files with 1 item", FILES_ITEM),
         spec("files with 20 items", files_item(fileItemCount=20, fileItems=listed_items(20))),
+        spec("file item with sizeBytes 0", sized_file_item(0)),
+        spec("file item with sizeBytes 2^53 - 1", sized_file_item(SAFE_INTEGER_MAXIMUM)),
+        spec("createdAtEpochMilliseconds 0", {"createdAtEpochMilliseconds": 0}),
+        spec("text with a space at each end, kept as sent", {"text": " a "}),
+        spec("body of exactly 65,518 bytes", {"text": text_that_fills_a_control_message()}),
         spec("files with a folder without size", files_item(fileItems=[{"displayName": "Pictures", "itemKind": "folder"}])),
         spec("text with fileItemCount", {"fileItemCount": 1}, INVALID),
         spec("files without fileItems", files_item(fileItems=MISSING), INVALID),

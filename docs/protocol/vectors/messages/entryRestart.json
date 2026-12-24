@@ -11,6 +11,16 @@
       "name": "entryDigestMismatch count 3"
     },
     {
+      "expected": "valid",
+      "json": "{\"type\":\"entryRestart\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"sourceChanged\",\"restartCount\":1,\"sizeBytes\":0,\"modifiedAtEpochMilliseconds\":1766400000000}",
+      "name": "sizeBytes 0"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"entryRestart\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"sourceChanged\",\"restartCount\":1,\"sizeBytes\":9007199254740991,\"modifiedAtEpochMilliseconds\":1766400000000}",
+      "name": "sizeBytes 2^53 - 1"
+    },
+    {
       "expected": "malformedMessage",
       "json": "{\"type\":\"entryRestart\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"reason\":\"sourceChanged\",\"restartCount\":0,\"sizeBytes\":4096,\"modifiedAtEpochMilliseconds\":1766400000000}",
       "name": "count 0"
@@ -32,7 +42,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "schema": "entryRestart.schema.json",
   "vectorSet": "controlMessages"
 }

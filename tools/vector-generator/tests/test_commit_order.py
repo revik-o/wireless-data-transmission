@@ -26,8 +26,8 @@ def pause(*reasons):
 
 
 class Driver:
-    def __init__(self):
-        self.ledger = CommitOrder("receiver")
+    def __init__(self, role_name="receiver"):
+        self.ledger = CommitOrder(role_name)
         self.commits = 0
 
     def issue(self, *records):
@@ -61,18 +61,31 @@ class CommitOrderTest(unittest.TestCase):
     def test_an_entry_commit_does_not_pass_an_open_entry_commit(self):
         self.driver.issue(LISTING, OUTCOME)
 
-        self.assert_refused("passes the open commit 1", 2)
+        self.assert_refused("that of commit 1", 2)
 
     def test_a_commit_without_an_entry_record_does_not_pass_an_open_entry_commit(self):
         self.driver.issue(LISTING, CONSUMED)
 
-        self.assert_refused("passes the open commit 1", 2)
+        self.assert_refused("that of commit 1", 2)
 
-    def test_answers_do_not_go_back(self):
+    def test_a_commit_without_an_entry_record_is_not_passed_either(self):
         self.driver.issue(CONSUMED, CONSUMED)
-        self.driver.answer(2)
 
-        self.assert_refused("in the order of issue", 1)
+        self.assert_refused("that of commit 1", 2)
+
+    def test_a_sender_commit_does_not_pass_an_open_one(self):
+        self.driver = Driver("sender")
+        self.driver.issue(CONSUMED, CONSUMED)
+
+        self.assert_refused("that of commit 1", 2)
+
+    def test_the_end_of_a_transfer_drops_the_held_commits(self):
+        self.driver.issue(LISTING, OUTCOME)
+        self.driver.answer(1, "insufficientStorage")
+        self.driver.issue(pause("insufficientStorage"), {"kind": "transferEnded", "outcome": "cancelled"})
+        self.driver.answer(3)
+
+        self.assert_refused("gets no answer", 2)
 
     def test_a_chunk_commit_behind_a_failed_entry_commit_has_its_result(self):
         self.driver.issue(LISTING, CHUNKS)
@@ -83,14 +96,16 @@ class CommitOrderTest(unittest.TestCase):
     def test_a_chunk_commit_issued_behind_a_failed_entry_commit_has_its_result(self):
         self.fail_the_listing()
         self.driver.issue(CHUNKS)
+        self.driver.answer(2)
 
         self.assert_refused("ends with that storage result", 3)
 
     def test_an_entry_commit_is_held_until_the_failed_one_is_repeated(self):
         self.fail_the_listing()
         self.driver.issue(OUTCOME)
+        self.driver.answer(2)
 
-        self.assert_refused("have not been committed again", 3)
+        self.assert_refused("have been committed again", 3)
 
     def test_a_commit_without_an_entry_record_never_waits(self):
         self.driver.issue(LISTING, OUTCOME)
@@ -104,7 +119,10 @@ class CommitOrderTest(unittest.TestCase):
         self.driver.answer(1, "insufficientStorage")
         self.driver.issue(pause("insufficientStorage"), pause(), LISTING)
 
-        self.assert_refused("which is written first", 2)
+        self.driver.answer(3)
+        self.driver.answer(4)
+
+        self.assert_refused("that of commit 5", 2)
         self.driver.answer(5)
         self.driver.answer(2)
 
@@ -112,7 +130,7 @@ class CommitOrderTest(unittest.TestCase):
         self.driver.issue(LISTING, OUTCOME)
         self.driver.answer(1, "failed")
 
-        self.assert_refused("it is never written", 2)
+        self.assert_refused("gets no answer", 2)
 
     def test_the_transfer_still_ends_after_a_failed_entry_commit(self):
         self.driver.issue(LISTING, OUTCOME)
@@ -198,7 +216,7 @@ class CommitOrderSequenceTest(unittest.TestCase):
         builder = builder_of(RESTART_PAST_LIMIT)
         del builder.steps[positions_of(builder, "journalCommitted")[1]]
 
-        self.assert_refused(builder, "passes the open commit 2")
+        self.assert_refused(builder, "that of commit 2")
 
     def test_a_late_failure_of_a_data_stream_schedules_no_second_backoff(self):
         builder = builder_of(LATE_OPEN_FAILURE)

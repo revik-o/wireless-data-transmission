@@ -2,6 +2,7 @@ from tests.field_state import FieldCheck
 
 BACKOFF_FIRST_BASE = 1000
 BACKOFF_LAST_BASE = 30000
+NO_JITTER_PERMILLE = 200
 FIXED_DELAYS = {"sessionStable": 60000, "entryBatch": 250, "growthWindow": 4000, "freeSpaceCheck": 10000, "retentionPersist": 60000}
 INDEXED_DELAYS = {"acknowledgementBatch": 250, "streamProgress": 30000}
 READ_RETRY_DELAYS = (1000, 3000, 6000)
@@ -10,7 +11,8 @@ BACKOFF_RESETTING_INPUTS = ("peerSeen", "networkChanged", "userCommand")
 
 
 def backoff_delay(base, step_input):
-    return base * (800 + step_input["jitterPermille"]) // 1000
+    jitter_permille = NO_JITTER_PERMILLE if step_input["kind"] == "sourceInspected" else step_input["jitterPermille"]
+    return base * (800 + jitter_permille) // 1000
 
 
 class CounterChecks(FieldCheck):

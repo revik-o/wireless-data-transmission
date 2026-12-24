@@ -13,6 +13,7 @@ def resumed_control_session(identifier, title):
     builder = restarted_receiver(identifier, title, stored_records())
     consumed = builder.commit(record("retentionConsumed", retentionMilliseconds=CONSUMED_BEFORE_THE_SESSION))
     builder.step("sessionOpened", "waitingForSender", [cancel_timer("retention"), cancel_timer("retentionPersist"), consumed], sessionIdentifier=CONTROL, streamIndex=0, uptimeMilliseconds=FIRST_RUN_UPTIME + CONSUMED_BEFORE_THE_SESSION)
+    committed(builder, builder.commits, "waitingForSender")
     return builder
 
 
@@ -24,7 +25,7 @@ def early_chunk_then_expiry(builder):
 
 
 def expiry(builder):
-    persist_retention(builder, PERSISTS_BEFORE_EXPIRY, CONSUMED_BEFORE_THE_SESSION)
+    persist_retention(builder, PERSISTS_BEFORE_EXPIRY, CONSUMED_BEFORE_THE_SESSION, answered=True)
     final = builder.commit(record("transferEnded", outcome="failed", errorCode="transferExpired", decision="accepted"))
     builder.step("timerFired", "ending", [plain("deletePartFiles", allWithoutOutcome=True), final], timerName="retention")
     committed(builder, final["commitIdentifier"], "failed", [trace("transferFailed", errorCode="transferExpired"), ended("failed", "transferExpired")])

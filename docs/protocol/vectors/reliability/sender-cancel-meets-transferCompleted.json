@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A sender cancel that meets transferCompleted ends completed",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "role": "sender",
   "steps": [
     {
@@ -338,6 +338,12 @@
         {
           "kind": "cancelTimer",
           "timerName": "streamProgress1"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 900000,
+          "kind": "startTimer",
+          "timerName": "timedWindow"
         }
       ],
       "input": {

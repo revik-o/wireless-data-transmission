@@ -16,6 +16,7 @@ class StreamGrowth(LedgerPart):
         self.acknowledged_at = {}
         self.stalls = {}
         self.out_of_use = set()
+        self.retired = set()
         self.open_streams = set()
         self.waiting = set()
         self.window_bytes = 0
@@ -101,6 +102,7 @@ class StreamGrowth(LedgerPart):
             self.settle_due = False
         if outcome == "rejected":
             self.out_of_use.add(self.trial)
+            self.retired.add(self.trial)
             self.trial = None
         if outcome in ("opens", "atMaximum"):
             self.rate, self.trial = self.window_bytes, None

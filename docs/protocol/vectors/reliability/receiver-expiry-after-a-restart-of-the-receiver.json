@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The receiver was killed, force-stopped, updated or rebooted with 5 minutes of retention time consumed: it expires 10 more minutes of retention time after the start",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "role": "receiver",
   "steps": [
     {
@@ -127,6 +127,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 61001,
+        "result": "committed",
+        "uptimeMilliseconds": 2060000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 2,
           "kind": "commitJournal",
           "records": [
@@ -147,6 +164,23 @@
         "kind": "timerFired",
         "monotonicMilliseconds": 121001,
         "timerName": "retentionPersist",
+        "uptimeMilliseconds": 2120000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 2,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 121001,
+        "result": "committed",
         "uptimeMilliseconds": 2120000
       }
     },
@@ -179,6 +213,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 3,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 181001,
+        "result": "committed",
+        "uptimeMilliseconds": 2180000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 4,
           "kind": "commitJournal",
           "records": [
@@ -199,6 +250,23 @@
         "kind": "timerFired",
         "monotonicMilliseconds": 241001,
         "timerName": "retentionPersist",
+        "uptimeMilliseconds": 2240000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 4,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 241001,
+        "result": "committed",
         "uptimeMilliseconds": 2240000
       }
     },
@@ -231,6 +299,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 5,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 301001,
+        "result": "committed",
+        "uptimeMilliseconds": 2300000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 6,
           "kind": "commitJournal",
           "records": [
@@ -251,6 +336,23 @@
         "kind": "timerFired",
         "monotonicMilliseconds": 361001,
         "timerName": "retentionPersist",
+        "uptimeMilliseconds": 2360000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 6,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 361001,
+        "result": "committed",
         "uptimeMilliseconds": 2360000
       }
     },
@@ -283,6 +385,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 7,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 421001,
+        "result": "committed",
+        "uptimeMilliseconds": 2420000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 8,
           "kind": "commitJournal",
           "records": [
@@ -303,6 +422,23 @@
         "kind": "timerFired",
         "monotonicMilliseconds": 481001,
         "timerName": "retentionPersist",
+        "uptimeMilliseconds": 2480000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 8,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 481001,
+        "result": "committed",
         "uptimeMilliseconds": 2480000
       }
     },
@@ -335,6 +471,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 9,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 541001,
+        "result": "committed",
+        "uptimeMilliseconds": 2540000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 10,
           "kind": "commitJournal",
           "records": [
@@ -355,6 +508,23 @@
         "kind": "timerFired",
         "monotonicMilliseconds": 601001,
         "timerName": "retentionPersist",
+        "uptimeMilliseconds": 2600000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 10,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 601001,
+        "result": "committed",
         "uptimeMilliseconds": 2600000
       }
     },

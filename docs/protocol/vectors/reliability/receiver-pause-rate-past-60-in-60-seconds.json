@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The 61st transferPause or transferContinue less than 60,000 ms after the first fails the transfer with limitExceeded and the same error",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "role": "receiver",
   "steps": [
     {
@@ -303,6 +303,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 4,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1008,
+        "result": "committed",
+        "uptimeMilliseconds": 501008
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 5,
           "kind": "commitJournal",
           "records": [
@@ -328,6 +345,23 @@
         },
         "monotonicMilliseconds": 1009,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501009
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 5,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1009,
+        "result": "committed",
         "uptimeMilliseconds": 501009
       }
     },
@@ -369,6 +403,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 6,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1010,
+        "result": "committed",
+        "uptimeMilliseconds": 501010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 7,
           "kind": "commitJournal",
           "records": [
@@ -394,6 +445,23 @@
         },
         "monotonicMilliseconds": 1011,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501011
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 7,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1011,
+        "result": "committed",
         "uptimeMilliseconds": 501011
       }
     },
@@ -435,6 +503,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 8,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1012,
+        "result": "committed",
+        "uptimeMilliseconds": 501012
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 9,
           "kind": "commitJournal",
           "records": [
@@ -460,6 +545,23 @@
         },
         "monotonicMilliseconds": 1013,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501013
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 9,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1013,
+        "result": "committed",
         "uptimeMilliseconds": 501013
       }
     },
@@ -501,6 +603,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 10,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1014,
+        "result": "committed",
+        "uptimeMilliseconds": 501014
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 11,
           "kind": "commitJournal",
           "records": [
@@ -526,6 +645,23 @@
         },
         "monotonicMilliseconds": 1015,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501015
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 11,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1015,
+        "result": "committed",
         "uptimeMilliseconds": 501015
       }
     },
@@ -567,6 +703,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 12,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1016,
+        "result": "committed",
+        "uptimeMilliseconds": 501016
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 13,
           "kind": "commitJournal",
           "records": [
@@ -592,6 +745,23 @@
         },
         "monotonicMilliseconds": 1017,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501017
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 13,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1017,
+        "result": "committed",
         "uptimeMilliseconds": 501017
       }
     },
@@ -633,6 +803,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 14,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1018,
+        "result": "committed",
+        "uptimeMilliseconds": 501018
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 15,
           "kind": "commitJournal",
           "records": [
@@ -658,6 +845,23 @@
         },
         "monotonicMilliseconds": 1019,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501019
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 15,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1019,
+        "result": "committed",
         "uptimeMilliseconds": 501019
       }
     },
@@ -699,6 +903,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 16,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1020,
+        "result": "committed",
+        "uptimeMilliseconds": 501020
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 17,
           "kind": "commitJournal",
           "records": [
@@ -724,6 +945,23 @@
         },
         "monotonicMilliseconds": 1021,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501021
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 17,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1021,
+        "result": "committed",
         "uptimeMilliseconds": 501021
       }
     },
@@ -765,6 +1003,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 18,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1022,
+        "result": "committed",
+        "uptimeMilliseconds": 501022
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 19,
           "kind": "commitJournal",
           "records": [
@@ -790,6 +1045,23 @@
         },
         "monotonicMilliseconds": 1023,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501023
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 19,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1023,
+        "result": "committed",
         "uptimeMilliseconds": 501023
       }
     },
@@ -831,6 +1103,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 20,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1024,
+        "result": "committed",
+        "uptimeMilliseconds": 501024
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 21,
           "kind": "commitJournal",
           "records": [
@@ -856,6 +1145,23 @@
         },
         "monotonicMilliseconds": 1025,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501025
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 21,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1025,
+        "result": "committed",
         "uptimeMilliseconds": 501025
       }
     },
@@ -897,6 +1203,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 22,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1026,
+        "result": "committed",
+        "uptimeMilliseconds": 501026
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 23,
           "kind": "commitJournal",
           "records": [
@@ -922,6 +1245,23 @@
         },
         "monotonicMilliseconds": 1027,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501027
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 23,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1027,
+        "result": "committed",
         "uptimeMilliseconds": 501027
       }
     },
@@ -963,6 +1303,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 24,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1028,
+        "result": "committed",
+        "uptimeMilliseconds": 501028
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 25,
           "kind": "commitJournal",
           "records": [
@@ -988,6 +1345,23 @@
         },
         "monotonicMilliseconds": 1029,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501029
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 25,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1029,
+        "result": "committed",
         "uptimeMilliseconds": 501029
       }
     },
@@ -1029,6 +1403,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 26,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1030,
+        "result": "committed",
+        "uptimeMilliseconds": 501030
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 27,
           "kind": "commitJournal",
           "records": [
@@ -1054,6 +1445,23 @@
         },
         "monotonicMilliseconds": 1031,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501031
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 27,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1031,
+        "result": "committed",
         "uptimeMilliseconds": 501031
       }
     },
@@ -1095,6 +1503,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 28,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1032,
+        "result": "committed",
+        "uptimeMilliseconds": 501032
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 29,
           "kind": "commitJournal",
           "records": [
@@ -1120,6 +1545,23 @@
         },
         "monotonicMilliseconds": 1033,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501033
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 29,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1033,
+        "result": "committed",
         "uptimeMilliseconds": 501033
       }
     },
@@ -1161,6 +1603,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 30,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1034,
+        "result": "committed",
+        "uptimeMilliseconds": 501034
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 31,
           "kind": "commitJournal",
           "records": [
@@ -1186,6 +1645,23 @@
         },
         "monotonicMilliseconds": 1035,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501035
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 31,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1035,
+        "result": "committed",
         "uptimeMilliseconds": 501035
       }
     },
@@ -1227,6 +1703,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 32,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1036,
+        "result": "committed",
+        "uptimeMilliseconds": 501036
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 33,
           "kind": "commitJournal",
           "records": [
@@ -1252,6 +1745,23 @@
         },
         "monotonicMilliseconds": 1037,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501037
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 33,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1037,
+        "result": "committed",
         "uptimeMilliseconds": 501037
       }
     },
@@ -1293,6 +1803,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 34,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1038,
+        "result": "committed",
+        "uptimeMilliseconds": 501038
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 35,
           "kind": "commitJournal",
           "records": [
@@ -1318,6 +1845,23 @@
         },
         "monotonicMilliseconds": 1039,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501039
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 35,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1039,
+        "result": "committed",
         "uptimeMilliseconds": 501039
       }
     },
@@ -1359,6 +1903,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 36,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1040,
+        "result": "committed",
+        "uptimeMilliseconds": 501040
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 37,
           "kind": "commitJournal",
           "records": [
@@ -1384,6 +1945,23 @@
         },
         "monotonicMilliseconds": 1041,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501041
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 37,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1041,
+        "result": "committed",
         "uptimeMilliseconds": 501041
       }
     },
@@ -1425,6 +2003,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 38,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1042,
+        "result": "committed",
+        "uptimeMilliseconds": 501042
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 39,
           "kind": "commitJournal",
           "records": [
@@ -1450,6 +2045,23 @@
         },
         "monotonicMilliseconds": 1043,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501043
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 39,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1043,
+        "result": "committed",
         "uptimeMilliseconds": 501043
       }
     },
@@ -1491,6 +2103,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 40,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1044,
+        "result": "committed",
+        "uptimeMilliseconds": 501044
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 41,
           "kind": "commitJournal",
           "records": [
@@ -1516,6 +2145,23 @@
         },
         "monotonicMilliseconds": 1045,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501045
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 41,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1045,
+        "result": "committed",
         "uptimeMilliseconds": 501045
       }
     },
@@ -1557,6 +2203,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 42,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1046,
+        "result": "committed",
+        "uptimeMilliseconds": 501046
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 43,
           "kind": "commitJournal",
           "records": [
@@ -1582,6 +2245,23 @@
         },
         "monotonicMilliseconds": 1047,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501047
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 43,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1047,
+        "result": "committed",
         "uptimeMilliseconds": 501047
       }
     },
@@ -1623,6 +2303,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 44,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1048,
+        "result": "committed",
+        "uptimeMilliseconds": 501048
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 45,
           "kind": "commitJournal",
           "records": [
@@ -1648,6 +2345,23 @@
         },
         "monotonicMilliseconds": 1049,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501049
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 45,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1049,
+        "result": "committed",
         "uptimeMilliseconds": 501049
       }
     },
@@ -1689,6 +2403,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 46,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1050,
+        "result": "committed",
+        "uptimeMilliseconds": 501050
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 47,
           "kind": "commitJournal",
           "records": [
@@ -1714,6 +2445,23 @@
         },
         "monotonicMilliseconds": 1051,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501051
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 47,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1051,
+        "result": "committed",
         "uptimeMilliseconds": 501051
       }
     },
@@ -1755,6 +2503,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 48,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1052,
+        "result": "committed",
+        "uptimeMilliseconds": 501052
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 49,
           "kind": "commitJournal",
           "records": [
@@ -1780,6 +2545,23 @@
         },
         "monotonicMilliseconds": 1053,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501053
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 49,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1053,
+        "result": "committed",
         "uptimeMilliseconds": 501053
       }
     },
@@ -1821,6 +2603,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 50,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1054,
+        "result": "committed",
+        "uptimeMilliseconds": 501054
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 51,
           "kind": "commitJournal",
           "records": [
@@ -1846,6 +2645,23 @@
         },
         "monotonicMilliseconds": 1055,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501055
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 51,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1055,
+        "result": "committed",
         "uptimeMilliseconds": 501055
       }
     },
@@ -1887,6 +2703,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 52,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1056,
+        "result": "committed",
+        "uptimeMilliseconds": 501056
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 53,
           "kind": "commitJournal",
           "records": [
@@ -1912,6 +2745,23 @@
         },
         "monotonicMilliseconds": 1057,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501057
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 53,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1057,
+        "result": "committed",
         "uptimeMilliseconds": 501057
       }
     },
@@ -1953,6 +2803,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 54,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1058,
+        "result": "committed",
+        "uptimeMilliseconds": 501058
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 55,
           "kind": "commitJournal",
           "records": [
@@ -1978,6 +2845,23 @@
         },
         "monotonicMilliseconds": 1059,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501059
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 55,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1059,
+        "result": "committed",
         "uptimeMilliseconds": 501059
       }
     },
@@ -2019,6 +2903,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 56,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1060,
+        "result": "committed",
+        "uptimeMilliseconds": 501060
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 57,
           "kind": "commitJournal",
           "records": [
@@ -2044,6 +2945,23 @@
         },
         "monotonicMilliseconds": 1061,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501061
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 57,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1061,
+        "result": "committed",
         "uptimeMilliseconds": 501061
       }
     },
@@ -2085,6 +3003,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 58,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1062,
+        "result": "committed",
+        "uptimeMilliseconds": 501062
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 59,
           "kind": "commitJournal",
           "records": [
@@ -2110,6 +3045,23 @@
         },
         "monotonicMilliseconds": 1063,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501063
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 59,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1063,
+        "result": "committed",
         "uptimeMilliseconds": 501063
       }
     },
@@ -2151,6 +3103,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 60,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1064,
+        "result": "committed",
+        "uptimeMilliseconds": 501064
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 61,
           "kind": "commitJournal",
           "records": [
@@ -2176,6 +3145,23 @@
         },
         "monotonicMilliseconds": 1065,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501065
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 61,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1065,
+        "result": "committed",
         "uptimeMilliseconds": 501065
       }
     },
@@ -2217,6 +3203,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 62,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1066,
+        "result": "committed",
+        "uptimeMilliseconds": 501066
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "commitIdentifier": 63,
           "kind": "commitJournal",
           "records": [
@@ -2242,6 +3245,23 @@
         },
         "monotonicMilliseconds": 1067,
         "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501067
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 63,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1067,
+        "result": "committed",
         "uptimeMilliseconds": 501067
       }
     },

@@ -20,10 +20,13 @@ from reliability_report_receiver_cases import report_receiver_builders
 from reliability_done_entry_cases import done_entry_builders
 from reliability_late_answer_cases import late_answer_builders
 from reliability_commit_order_cases import commit_order_builders
+from reliability_wait_sender_cases import wait_sender_builders
+from reliability_wait_receiver_cases import wait_receiver_builders
+from reliability_retention_end_cases import retention_end_builders
 
 
 def all_builders():
-    return [*sender_builders(), *sender_flow_builders(), *sender_restart_builders(), *sender_edge_builders(), *receiver_builders(), *receiver_flow_builders(), *receiver_lifecycle_builders(), *receiver_edge_builders(), *window_builders(), *growth_builders(), *rate_builders(), *moved_builders(), *retention_builders(), *amended_builders(), *write_builders(), *receiver_own_close_builders(), *report_builders(), *report_receiver_builders(), *done_entry_builders(), *late_answer_builders(), *commit_order_builders()]
+    return [*sender_builders(), *sender_flow_builders(), *sender_restart_builders(), *sender_edge_builders(), *receiver_builders(), *receiver_flow_builders(), *receiver_lifecycle_builders(), *receiver_edge_builders(), *window_builders(), *growth_builders(), *rate_builders(), *moved_builders(), *retention_builders(), *amended_builders(), *write_builders(), *receiver_own_close_builders(), *report_builders(), *report_receiver_builders(), *done_entry_builders(), *late_answer_builders(), *commit_order_builders(), *wait_sender_builders(), *wait_receiver_builders(), *retention_end_builders()]
 
 
 def build_reliability(library, tables):

@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A commit that is not committed fails the transfer with internalError and the same error",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "role": "sender",
   "steps": [
     {
@@ -311,6 +311,22 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1006,
+        "result": "committed"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "kind": "sendControlMessage",
           "message": {
             "code": "internalError",
@@ -357,7 +373,7 @@
       "input": {
         "commitIdentifier": 2,
         "kind": "journalCommitted",
-        "monotonicMilliseconds": 1006,
+        "monotonicMilliseconds": 1007,
         "result": "failed"
       }
     }
@@ -368,6 +384,7 @@
     "sender:15",
     "sender:29",
     "sender:30",
+    "sender:54",
     "sender:55"
   ],
   "vectorSet": "reliability"

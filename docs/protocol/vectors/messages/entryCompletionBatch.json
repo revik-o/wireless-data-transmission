@@ -12,6 +12,16 @@
     },
     {
       "expected": "valid",
+      "json": "{\"type\":\"entryCompletionBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entries\":[{\"entryIndex\":0,\"outcome\":\"verified\",\"savedRelativePath\":\" ../a \"}]}",
+      "name": "a savedRelativePath of ' ../a ', which is only shown, kept as sent"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"entryCompletionBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entries\":[{\"entryIndex\":0,\"outcome\":\"verified\"},{\"entryIndex\":0,\"outcome\":\"failed\",\"errorCode\":\"sourceDeleted\"}]}",
+      "name": "two elements for one entry"
+    },
+    {
+      "expected": "valid",
       "json": "{\"type\":\"entryCompletionBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entries\":[{\"entryIndex\":0,\"outcome\":\"failed\",\"errorCode\":\"fileTooLargeForDestination\"}]}",
       "name": "failed with fileTooLargeForDestination"
     },
@@ -92,7 +102,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "schema": "entryCompletionBatch.schema.json",
   "vectorSet": "controlMessages"
 }

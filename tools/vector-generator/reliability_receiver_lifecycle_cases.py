@@ -22,9 +22,11 @@ def restarted_receiver(identifier, title, records, **configuration):
     return builder
 
 
-def persist_retention(builder, count, consumed_before=0):
+def persist_retention(builder, count, consumed_before=0, answered=False):
     for number in range(1, count + 1):
         builder.step("timerFired", "waitingForSender", [builder.commit(record("retentionConsumed", retentionMilliseconds=consumed_before + 60000 * number)), start_timer("retentionPersist", 60000, "uptime")], timerName="retentionPersist")
+        if answered:
+            committed(builder, builder.commits, "waitingForSender", after=0)
 
 
 def retention_cases():

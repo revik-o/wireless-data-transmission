@@ -63,17 +63,17 @@ def refused_decisions():
 
 def cancel_cases():
     answered = sending_with_chunks_started("sender-cancel-with-a-session-and-crossing-answer", "A sender cancel waits for the receiver's transferCancel, which is also the crossing case: both end cancelled")
-    answered.step("userCommand", "cancelling", [answered.commit(record("cancelRequested", reason="userRequested")), send(cancel()), close_session(DATA_ONE), cancel_timer("streamProgress1")], command="cancel", reason="userRequested")
+    answered.step("userCommand", "cancelling", [answered.commit(record("cancelRequested", reason="userRequested")), send(cancel()), close_session(DATA_ONE), cancel_timer("streamProgress1"), start_timer("timedWindow", 900000)], command="cancel", reason="userRequested")
     answered.message(cancel(), "cancelled", [answered.commit(record("transferEnded", outcome="cancelled", reason="userRequested")), close_session(CONTROL, "graceful", "completed"), trace("transferCancelled", reason="userRequested"), ended("cancelled", reason="userRequested")])
     meets = sending_with_chunks_started("sender-cancel-meets-transferCompleted", "A sender cancel that meets transferCompleted ends completed")
-    meets.step("userCommand", "cancelling", [meets.commit(record("cancelRequested", reason="userRequested")), send(cancel()), close_session(DATA_ONE), cancel_timer("streamProgress1")], command="cancel", reason="userRequested")
+    meets.step("userCommand", "cancelling", [meets.commit(record("cancelRequested", reason="userRequested")), send(cancel()), close_session(DATA_ONE), cancel_timer("streamProgress1"), start_timer("timedWindow", 900000)], command="cancel", reason="userRequested")
     meets.message(completed_message(), "completed", [meets.commit(record("transferEnded", outcome="completed")), close_session(CONTROL, "graceful", "completed"), trace("transferCompleted", verifiedEntryCount=2, failedEntryCount=0), ended("completed")])
     by_receiver = sending_with_chunks_started("sender-receiver-cancels-first", "A transferCancel from the receiver ends the transfer as cancelled without an answer")
     by_receiver.message(cancel(), "cancelled", [by_receiver.commit(record("transferEnded", outcome="cancelled", reason="userRequested")), close_session(CONTROL, "graceful", "completed"), close_session(DATA_ONE, "graceful", "completed"), trace("transferCancelled", reason="userRequested"), ended("cancelled", reason="userRequested")], via="from the receiver")
     offline = sender_builder("sender-cancel-without-a-session-then-connects", "A cancel without a session is sent first when a control session opens")
     offline.step("started", "connecting", [offline.commit(record("offerSent", offer=OFFER)), start_timer("timedWindow", 900000), open_session(0)], records=[], offer=OFFER, via="without")
     offline.step("userCommand", "connecting", [offline.commit(record("cancelRequested", reason="userRequested"))], command="cancel", reason="userRequested")
-    offline.step("sessionOpened", "cancelling", [cancel_timer("timedWindow"), start_timer("sessionStable", 60000), send(cancel())], sessionIdentifier=CONTROL, streamIndex=0, via="pending cancel")
+    offline.step("sessionOpened", "cancelling", [start_timer("sessionStable", 60000), send(cancel())], sessionIdentifier=CONTROL, streamIndex=0, via="pending cancel")
     offline.message(cancel(), "cancelled", [offline.commit(record("transferEnded", outcome="cancelled", reason="userRequested")), close_session(CONTROL, "graceful", "completed"), trace("transferCancelled", reason="userRequested"), ended("cancelled", reason="userRequested")])
     unanswered = sender_builder("sender-cancel-never-reaches-the-receiver", "A cancel that no session carries within the timed window ends cancelled on the sender")
     unanswered.step("started", "connecting", [unanswered.commit(record("offerSent", offer=OFFER)), start_timer("timedWindow", 900000), open_session(0)], records=[], offer=OFFER, via="without")
@@ -110,7 +110,7 @@ def pause_cases():
     storage.step("chunkSent", "sending", [trace("chunkSent", entryIndex=0, chunkIndex=0, streamIndex=0, byteCount=2048)], sessionIdentifier=CONTROL, **chunk(0, 0), chunkLength=2048)
     storage.step("chunkSent", "sending", [trace("chunkSent", entryIndex=1, chunkIndex=0, streamIndex=1, byteCount=4096)], sessionIdentifier=DATA_ONE, **chunk(1, 0), chunkLength=4096)
     storage.message(pause("insufficientStorage"), "paused", [storage.commit(record("pauseChanged", pausedBy="receiver", reasons=["insufficientStorage"])), trace("transferPaused", pausedBy="receiver", reason="insufficientStorage"), close_session(DATA_ONE, "graceful", "completed"), cancel_timer("streamProgress1")])
-    storage.message(simple("transferContinue"), "sending", [storage.commit(record("pauseChanged", pausedBy="receiver", reasons=[])), trace("transferContinued", pausedBy="receiver"), open_session(1), plain("startChunk", sessionIdentifier=CONTROL, entryIndex=1, chunkIndex=0)], via="no pause is left")
+    storage.message(simple("transferContinue"), "sending", [storage.commit(record("pauseChanged", pausedBy="receiver", reasons=[])), trace("transferContinued", pausedBy="receiver"), open_session(1), plain("startChunk", sessionIdentifier=CONTROL, entryIndex=0, chunkIndex=0)], via="no pause is left")
     return [first, second, storage]
 
 
@@ -163,7 +163,7 @@ def error_cases():
     failed = sending_with_chunks_started("sender-error-from-the-receiver-fails-the-transfer", "An error with the transfer's identifier ends the transfer as failed with its code")
     failed.message(error_message("limitExceeded"), "failed", [failed.commit(record("transferEnded", outcome="failed", errorCode="limitExceeded")), close_session(CONTROL, "graceful", "completed"), close_session(DATA_ONE, "graceful", "completed"), trace("transferFailed", errorCode="limitExceeded"), ended("failed", "limitExceeded")], via="otherwise")
     unknown = sending_with_chunks_started("sender-cancel-answered-with-transferNotFound", "An error transferNotFound while cancelling ends the transfer as cancelled")
-    unknown.step("userCommand", "cancelling", [unknown.commit(record("cancelRequested", reason="userRequested")), send(cancel()), close_session(DATA_ONE), cancel_timer("streamProgress1")], command="cancel", reason="userRequested")
+    unknown.step("userCommand", "cancelling", [unknown.commit(record("cancelRequested", reason="userRequested")), send(cancel()), close_session(DATA_ONE), cancel_timer("streamProgress1"), start_timer("timedWindow", 900000)], command="cancel", reason="userRequested")
     unknown.message(error_message("transferNotFound"), "cancelled", [unknown.commit(record("transferEnded", outcome="cancelled")), close_session(CONTROL, "graceful", "completed"), trace("transferCancelled"), ended("cancelled")], via="cancelled")
     malformed = sending_with_chunks_started("sender-malformed-message-fails-the-transfer", "A malformed message that names the transfer fails it with malformedMessage and the same error")
     malformed.step("malformedMessageReceived", "failed", [send(error_message("malformedMessage")), malformed.commit(record("transferEnded", outcome="failed", errorCode="malformedMessage")), close_session(CONTROL, "graceful", "completed"), close_session(DATA_ONE, "graceful", "completed"), trace("transferFailed", errorCode="malformedMessage"), ended("failed", "malformedMessage")], sessionIdentifier=CONTROL)

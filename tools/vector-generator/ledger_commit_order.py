@@ -4,6 +4,7 @@ ENTRY_RECORDS = ("manifestEntriesReceived", "chunksVerified", "entryProgressLost
 CHUNK_RECORD = "chunksVerified"
 STORAGE_RESULTS = ("insufficientStorage", "storageUnavailable")
 PAUSE_RECORD = "pauseChanged"
+END_RECORD = "transferEnded"
 
 
 def about_an_entry(records):
@@ -21,14 +22,13 @@ class CommitOrder(LedgerPart):
 
     def clear(self):
         self.commits = {}
-        self.queue = []
+        self.unanswered = []
         self.doomed = {}
         self.held = set()
+        self.dropped = set()
         self.failed = None
         self.failure = None
         self.repeat = None
-        self.highest = 0
-        self.lost_journal = False
         self.to_repeat = []
         self.reasons = []
 
@@ -37,7 +37,7 @@ class CommitOrder(LedgerPart):
             self.clear()
             for record in step_input["records"]:
                 self.reasons = self.reasons_after(record)
-        if step_input["kind"] == "journalCommitted" and self.role_name == "receiver":
+        if step_input["kind"] == "journalCommitted":
             self.answer(step_input["commitIdentifier"], step_input["result"])
 
     def reasons_after(self, record):
@@ -49,44 +49,44 @@ class CommitOrder(LedgerPart):
         records = self.commits.get(identifier)
         if records is None:
             return
-        if identifier < self.highest and identifier not in self.held:
-            raise LedgerViolation(f"commit {identifier} is answered after commit {self.highest}: the driver writes commits in the order of issue (PROTOCOL.md 7.14 rule 1)")
-        self.highest = max(self.highest, identifier)
-        passed = [other for other in self.queue if other < identifier and other not in self.held]
-        if passed and not self.lost_journal:
-            raise LedgerViolation(f"commit {identifier} passes the open commit {passed[0]} about an entry")
-        if about_an_entry(records):
+        if identifier in self.dropped:
+            raise LedgerViolation(f"commit {identifier} about an entry is dropped, because the journal failed or transferEnded was issued, and gets no answer (PROTOCOL.md 7.14 rule 1)")
+        if identifier in self.held:
+            raise LedgerViolation(f"commit {identifier} about an entry is held back until the failed commits about an entry have been committed again (PROTOCOL.md 7.14 rule 1)")
+        next_identifier = next((other for other in self.unanswered if other not in self.held), None)
+        if identifier != next_identifier:
+            raise LedgerViolation(f"commit {identifier} is answered and the next answer in the order of issue is that of commit {next_identifier} (PROTOCOL.md 7.14 rule 1)")
+        self.unanswered.remove(identifier)
+        if self.role_name == "receiver" and about_an_entry(records):
             self.answer_about_an_entry(identifier, records, result)
 
     def answer_about_an_entry(self, identifier, records, result):
-        if self.lost_journal:
-            raise LedgerViolation(f"commit {identifier} about an entry is answered behind a commit about an entry that failed: it is never written")
         if identifier in self.doomed:
             if result != self.doomed.pop(identifier):
                 raise LedgerViolation(f"the chunk commit {identifier} behind a failed commit about an entry ends with that storage result, not {result}")
-            self.queue.remove(identifier)
             return
-        if self.failed is not None and self.repeat is None:
-            raise LedgerViolation(f"commit {identifier} about an entry passes a failed commit about an entry whose records have not been committed again")
-        if identifier != self.queue[0]:
-            raise LedgerViolation(f"commit {identifier} about an entry is answered before commit {self.queue[0]} about an entry, which is written first")
-        self.queue.pop(0)
-        if result == "failed" and not chunks_only(records):
-            self.lost_journal = True
         if identifier == self.repeat:
             self.failed, self.repeat = None, None
-        if result in STORAGE_RESULTS and not chunks_only(records):
+        if chunks_only(records):
+            return
+        if result == "failed":
+            self.drop({other for other in self.unanswered if about_an_entry(self.commits[other])})
+        if result in STORAGE_RESULTS:
             self.stop_behind(records, result)
 
     def stop_behind(self, records, result):
         self.failed, self.failure = records, result
         self.to_repeat.append((result, records))
-        self.held = set(self.queue)
-        self.doomed = {identifier: result for identifier in self.queue if chunks_only(self.commits[identifier])}
+        behind = [identifier for identifier in self.unanswered if about_an_entry(self.commits[identifier])]
+        self.doomed = {identifier: result for identifier in behind if chunks_only(self.commits[identifier])}
+        self.held = {identifier for identifier in behind if identifier not in self.doomed}
+
+    def drop(self, identifiers):
+        self.dropped |= identifiers
+        self.held -= identifiers
+        self.unanswered = [identifier for identifier in self.unanswered if identifier not in identifiers]
 
     def observe_outputs(self, step_input, outputs, required):
-        if self.role_name != "receiver":
-            return
         lifted, repeated = set(), []
         for output in outputs:
             if output["kind"] != "commitJournal":
@@ -100,6 +100,10 @@ class CommitOrder(LedgerPart):
             if lifted and not removed:
                 repeated.append(records)
             self.issue(output["commitIdentifier"], records)
+        if self.role_name == "receiver":
+            self.check_repeated(lifted, repeated)
+
+    def check_repeated(self, lifted, repeated):
         expected = [records for reason, records in self.to_repeat if reason in lifted]
         self.to_repeat = [(reason, records) for reason, records in self.to_repeat if reason not in lifted]
         if repeated != expected:
@@ -107,14 +111,22 @@ class CommitOrder(LedgerPart):
 
     def issue(self, identifier, records):
         self.commits[identifier] = records
-        if not about_an_entry(records):
+        if any(record["kind"] == END_RECORD for record in records):
+            self.drop(set(self.held))
+        if self.role_name == "receiver" and self.failed is not None and records == self.failed:
+            self.repeat_failed(identifier)
             return
-        if self.failed is not None and records == self.failed:
-            self.repeat = identifier
-            self.queue.insert(0, identifier)
+        self.unanswered.append(identifier)
+        if self.role_name != "receiver" or not about_an_entry(records) or self.failed is None or self.repeat is not None:
             return
-        self.queue.append(identifier)
-        if self.failed is not None and self.repeat is None:
+        if chunks_only(records):
+            self.doomed[identifier] = self.failure
+        else:
             self.held.add(identifier)
-            if chunks_only(records):
-                self.doomed[identifier] = self.failure
+
+    def repeat_failed(self, identifier):
+        self.repeat = identifier
+        waiting = [other for other in self.unanswered if other in self.held]
+        self.unanswered = [other for other in self.unanswered if other not in self.held]
+        self.unanswered += [identifier, *waiting]
+        self.held = set()

@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A cancel without a session is sent first when a control session opens",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "role": "sender",
   "steps": [
     {
@@ -109,10 +109,6 @@
     },
     {
       "expectedOutputs": [
-        {
-          "kind": "cancelTimer",
-          "timerName": "timedWindow"
-        },
         {
           "clock": "monotonic",
           "delayMilliseconds": 60000,

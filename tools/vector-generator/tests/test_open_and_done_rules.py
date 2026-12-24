@@ -96,7 +96,7 @@ class OpenAndDoneRuleTest(unittest.TestCase):
         repeated = builder.commit(outcome_record(0, "sourceDeleted"))
         builder.steps.append({**step, "expectedOutputs": [repeated, trace("entryFailed", entryIndex=0, errorCode="sourceDeleted")]})
 
-        self.assert_refused(builder, "journals the outcomes")
+        self.assert_refused(builder, r"input entryCompletionBatch, via None: 0 table branches fit the outputs \[\('commitJournal', 'entryOutcomeReceived'\), \('emitTrace', 'entryFailed'\)\]")
 
     def test_a_repeated_entry_unavailable_changes_nothing_on_the_receiver(self):
         builder = builder_of(UNAVAILABLE_AGAIN)

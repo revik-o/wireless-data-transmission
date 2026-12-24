@@ -1,6 +1,7 @@
 from message_bases import DIGEST
 from reliability_builder import CONTROL, cancel_timer, close_session, ended, open_session, plain, record, send, start_timer, trace
 from reliability_messages import OFFER, acknowledgement, completion, error_message, pause, resume_page, simple
+from reliability_receiver_cases import committed
 from reliability_sender_cases import DATA_ONE, chunk, connect_and_offer, sender_builder
 from reliability_sender_flow_cases import reconnect_after_accept, restarted_sender, sending_with_chunks_started, stored_records
 
@@ -72,6 +73,8 @@ def timers_and_streams():
     builder.message(acknowledgement((0, [(0, 0)])), "sending", [trace("chunkAcknowledged", entryIndex=0, chunkIndex=0, streamIndex=0, byteCount=2048), builder.commit(record("chunksAcknowledged", chunks=[chunk(0, 0)])), plain("computeEntryDigest", entryIndex=0)])
     builder.step("timerFired", "sending", [], timerName="sessionStable")
     builder.step("timerFired", "sending", [close_session(DATA_ONE), open_session(1), plain("startChunk", sessionIdentifier=CONTROL, entryIndex=1, chunkIndex=0)], timerName="streamProgress1", via="another stream")
+    for commit_identifier in range(1, builder.commits):
+        committed(builder, commit_identifier, "sending")
     builder.step("journalCommitted", "sending", [trace("journalCommitted", chunkCount=1)], commitIdentifier=builder.commits, result="committed")
     builder.step("networkChanged", "sending", [trace("networkChanged")])
     return [builder]
@@ -79,6 +82,7 @@ def timers_and_streams():
 
 def commit_failure():
     builder = sending_with_chunks_started("sender-journal-commit-failure-fails-the-transfer", "A commit that is not committed fails the transfer with internalError and the same error")
+    committed(builder, 1, "sending")
     builder.step("journalCommitted", "failed", [send(error_message("internalError")), builder.commit(record("transferEnded", outcome="failed", errorCode="internalError")), close_session(CONTROL, "graceful", "completed"), close_session(DATA_ONE, "graceful", "completed"), trace("transferFailed", errorCode="internalError"), ended("failed", "internalError")], commitIdentifier=2, result="failed")
     return [builder]
 

@@ -100,13 +100,13 @@ def size_limit():
 def clipboard_cases():
     restarted = sender_builder("sender-clipboard-restart-cancels-with-superseded", "A sender that restarts with an unfinished clipboard transfer sends transferCancel superseded when it reaches the receiver again")
     restarted.step("started", "connecting", [restarted.commit(record("cancelRequested", reason="superseded")), start_timer("timedWindow", 900000), open_session(0)], records=[record("offerSent", offer=IMAGE_OFFER), record("decisionReceived", decision=decision("accepted", 1))], via="clipboard")
-    restarted.step("sessionOpened", "cancelling", [cancel_timer("timedWindow"), start_timer("sessionStable", 60000), send(cancel("superseded"))], sessionIdentifier=CONTROL, streamIndex=0, via="pending cancel")
+    restarted.step("sessionOpened", "cancelling", [start_timer("sessionStable", 60000), send(cancel("superseded"))], sessionIdentifier=CONTROL, streamIndex=0, via="pending cancel")
     restarted.message(cancel("superseded"), "cancelled", [restarted.commit(record("transferEnded", outcome="cancelled", reason="superseded")), close_session(CONTROL, "graceful", "completed"), trace("transferCancelled", reason="superseded"), ended("cancelled", reason="superseded")])
     disabled = sender_builder("sender-clipboard-sync-turned-off", "Clipboard sync turned off during a clipboard transfer cancels it with clipboardSyncDisabled", maximumParallelStreams=1)
     connect_and_offer(disabled, IMAGE_OFFER)
     accepted = decision("accepted", 1)
     disabled.message(accepted, "sending", [disabled.commit(record("decisionReceived", decision=accepted)), trace("decisionReceived", decision="accepted"), plain("listManifestEntries", fromEntryIndex=0)])
-    disabled.step("userCommand", "cancelling", [disabled.commit(record("cancelRequested", reason="clipboardSyncDisabled")), send(cancel("clipboardSyncDisabled"))], command="cancel", reason="clipboardSyncDisabled")
+    disabled.step("userCommand", "cancelling", [disabled.commit(record("cancelRequested", reason="clipboardSyncDisabled")), send(cancel("clipboardSyncDisabled")), start_timer("timedWindow", 900000)], command="cancel", reason="clipboardSyncDisabled")
     disabled.message(cancel("clipboardSyncDisabled"), "cancelled", [disabled.commit(record("transferEnded", outcome="cancelled", reason="clipboardSyncDisabled")), close_session(CONTROL, "graceful", "completed"), trace("transferCancelled", reason="clipboardSyncDisabled"), ended("cancelled", reason="clipboardSyncDisabled")])
     return [restarted, disabled]
 

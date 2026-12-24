@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The entry is published while the check of a resume runs and the check reports it lost: it has its outcome, so nothing is deleted or forgotten, and with the outcome commit open the report lists it as partial",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "role": "receiver",
   "steps": [
     {

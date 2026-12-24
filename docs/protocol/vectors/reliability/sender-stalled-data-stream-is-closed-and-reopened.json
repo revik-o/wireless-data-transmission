@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A data stream without an acknowledgement for 30 seconds while another stream progresses is closed and opened again; its chunks go to the re-send queue",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "role": "sender",
   "steps": [
     {
@@ -434,6 +434,54 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 61005,
+        "result": "committed"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 2,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 61006,
+        "result": "committed"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 3,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 61007,
+        "result": "committed"
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "chunkCount": 1,
           "event": "journalCommitted",
           "kind": "emitTrace",
@@ -443,7 +491,7 @@
       "input": {
         "commitIdentifier": 4,
         "kind": "journalCommitted",
-        "monotonicMilliseconds": 61005,
+        "monotonicMilliseconds": 61008,
         "result": "committed"
       }
     },
@@ -456,7 +504,7 @@
       ],
       "input": {
         "kind": "networkChanged",
-        "monotonicMilliseconds": 61006
+        "monotonicMilliseconds": 61009
       }
     }
   ],

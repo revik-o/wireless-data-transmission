@@ -37,7 +37,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-100",
+  "protocolRevision": "2026-12-24, FU-103",
   "rule": "A transport frame is a 2-byte length and that many bytes of ciphertext, 17 to 65,535 (PROTOCOL.md section 5). A shorter frame is protocolViolation before decryption.",
   "vectorSet": "transportFrames"
 }

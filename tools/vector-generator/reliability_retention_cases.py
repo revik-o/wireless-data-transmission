@@ -39,6 +39,7 @@ def timer_due(builder, name):
 def tick_persist(builder):
     consumed = builder.consumed_before + timer_due(builder, "retentionPersist") - builder.retention_start
     builder.step("timerFired", "waitingForSender", [builder.commit(record("retentionConsumed", retentionMilliseconds=consumed)), start_timer("retentionPersist", PERSIST_MILLISECONDS, "uptime")], timerName="retentionPersist")
+    committed(builder, builder.commits, "waitingForSender", after=0)
 
 
 def check_space(builder):
@@ -102,6 +103,7 @@ def storage_full():
     builder = ready_with_two_entries("receiver-expiry-with-the-disk-full", "A full disk pauses the transfer and the session is lost: the free-space check runs every 10 seconds while retention time runs, and the transfer expires after 15 minutes")
     builder.step("chunkStarted", "receiving", [plain("setChunkDisposition", sessionIdentifier=CONTROL, entryIndex=0, chunkIndex=0, disposition="write")], sessionIdentifier=CONTROL, entryIndex=0, chunkIndex=0)
     builder.step("chunkFailed", "paused", [builder.commit(record("pauseChanged", pausedBy="receiver", reasons=["insufficientStorage"])), send(pause("insufficientStorage")), trace("transferPaused", pausedBy="receiver", reason="insufficientStorage"), start_timer("freeSpaceCheck", CHECK_MILLISECONDS)], sessionIdentifier=CONTROL, entryIndex=0, chunkIndex=0, reason="insufficientStorage", via="insufficientStorage or storageUnavailable")
+    committed(builder, builder.commits, "paused")
     lose_the_session(builder)
     run_until_expiry(builder)
     return [builder]
