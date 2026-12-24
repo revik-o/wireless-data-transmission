@@ -5,7 +5,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
 - Next ready: WP-1.2p (decision first, then vectors; BLOCKS WP-1.6 and WP-1.7), then WP-1.3j (lane B, brief written, D-83), WP-1.4b (crypto, brief needed) and WP-1.4c (session); one agent at a time (OR-5)
-- Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload; Q-69 (free space reserve, default: keep 128 MiB)
+- Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
 - In progress by lane: E WP-1.2p (wdt-test-engineer), A none, B none, docs none
@@ -34,8 +34,8 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-1.2o e71f78b, count pins 4c2b203: done, pushed, CI green on all seven workflows that ran for 4c2b203 (Supply chain was not among them).
-- WP-1.2p, wdt-test-engineer, fixing round 1: findings 1, 2 and N1 to N11 and the architect's answer to N12 (`reviews/WP-1.2p.md`) in one pass. Then a narrow confirmation by wdt-code-reviewer and wdt-security-reviewer (also the departures on S2 and S3, the new limits and D-86 point 17). Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`. D-86 is committed locally, NOT pushed. After approval one push of all local commits since 4c2b203, watch every workflow.
-- Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 open (free space reserve), default applies.
+- WP-1.2p, code review round 2 (wdt-code-reviewer: fixes, the new checks of mandatory outputs, two corrected older sequences), then wdt-security-reviewer (also the departures on S2 and S3, the new limits and D-86 point 17). Findings and reports in `reviews/WP-1.2p.md`. Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`. D-86 is committed locally, NOT pushed. After approval one push of all local commits since 4c2b203, watch every workflow.
+- Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
 - PROTOCOL revision "2026-12-23, FU-93" (D-82), one agent at a time, pushed together because CI stays red until the vectors match:

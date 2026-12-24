@@ -137,3 +137,17 @@ The two rows disagreed. The disposition decides, not the outcome: a chunk discar
 - Changed rows: receiver `chunkVerified` (last clause) and `chunkFailed` (new first sentence); also the output row `setChunkDisposition`, 7 item 6, 11 item 12, 13. No existing sequence changes.
 - New sequence (receiver): entry 0 has two chunks and a failed outcome; a storage pause starts through entry 1. `chunkStarted` (0,0) on stream 0 and (0,1) on stream 1: `discard` each. `chunkFailed` (0,0) `digestMismatch` in the pause: no output. Lift. `chunkVerified` (0,1): no output. (0,0) again: `discard`; `chunkVerified`: `startTimer` `acknowledgementBatch0` (250); timer: `chunkAcknowledgementBatch` with (0,0) only, plus its `chunkAcknowledged` trace.
 - `failed_input` in `tests/field_chunk_checks.py` ignores the disposition and must use it as `verified_input` does.
+
+## Engineer round 2 summary (wdt-test-engineer, 2026-12-24)
+
+- Findings 1, 2 and N1 to N12 addressed, each with planted defects; four new sequences (three for directories, one for N12), 30 new in total.
+- Optional actions: before, 1,399 deletions of one output were accepted by the walk and the field checks over the committed sequences; now 0 for any one output, any two, or any consecutive run. Paths that no sequence takes stay untested and are named in the vectors README.
+- Two committed sequences refused by the new checks, both wrong since before this package:
+  - F1. `sender-network-change-and-commands-before-a-decision` traced `reconnectSucceeded` on the first control session; removed.
+  - F2. `receiver-retention-expires-at-15-minutes`: commit 1 (a `retentionConsumed`) was answered with `transferFailed` and `transferEnded`; now the end commit is.
+- Other changed sequences: finding 1; `receiver-failed-chunks-of-entries-with-an-outcome-are-acknowledged` (N6, steps added); N5; `failedEntryCount` 1 in a sender report sequence (N8); N7.
+- `ledger_receiver_answers.py` split by concern; shared constants in `ledger_vocabulary.py`.
+- Rust 672, Kotlin 130 and 40 pass; no count pin changed.
+- Size: about 3,430 added lines in 80 files under `tools/vector-generator/`, far over the 1,500 line rule. The growth is the check of mandatory outputs that the orchestrator asked for.
+
+Orchestrator rerun: `--check` up to date, 374 generator tests pass, style gate clean (78 files), changed paths inside the scope.
