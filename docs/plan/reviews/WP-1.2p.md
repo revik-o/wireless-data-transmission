@@ -171,3 +171,11 @@ Non-blocking:
 - R8. Structure is maintainable. One duplication hides errors: batches are modelled in `ledger_chunk_batches.py`, `ledger_batch_members.py` and `reliability_durability.py`, and the first two disagree on emptied batches. Merge later.
 
 Orchestrator direction: wdt-architect clarifies R3 and says what the text gives for the emptied batch of R5; then the engineer fixes R1 to R7. R8 becomes FU-110.
+
+## wdt-architect, answer to R3 and R5 (2026-12-24): D-86 point 18
+
+No row changed; no existing sequence affected (script over the 121 receiver files); `--check` passes on the working tree.
+
+- R3 (`closeBatch`): the batch's session is the one on which its chunks came, never a later session of stream n. The acknowledgement, `chunkRejection` and their traces go out only while it is open; otherwise `journalCommitted` only. `computeEntryDigest` still follows when due. No endless wait: the sender puts the chunks back when that session closes and sends them again.
+- R5, a batch with no chunk left ("Starting over"). Open: `closeBatch` gives nothing, no `cancelTimer`; a later `timerFired` gives nothing. Being flushed: nothing after `flushed` or `writeFailed`. Being committed: the `journalCommitted` trace on `committed`, nothing on `failed`. A storage result always gives `addPause`.
+- R5, other chunks left: they go on as before, with `cancelTimer`, and with `flushFiles` or the commit only when written ones are left. No acknowledgement, because the session is closed by the end of that step.

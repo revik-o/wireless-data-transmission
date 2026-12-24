@@ -34,7 +34,7 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-1.2o e71f78b, count pins 4c2b203: done, pushed, CI green on all seven workflows that ran for 4c2b203 (Supply chain was not among them).
-- WP-1.2p, code review round 2 REQUEST_CHANGES (`reviews/WP-1.2p.md`, R1 to R8): wdt-architect clarifies R3 and the emptied batch of R5, then wdt-test-engineer fixes R1 to R7, then round 3 (narrow, the last before the three-round rule applies) and wdt-security-reviewer (also the departures on S2 and S3, the new limits and D-86 point 17). Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`. D-86 is committed locally, NOT pushed. After approval one push of all local commits since 4c2b203, watch every workflow.
+- WP-1.2p, wdt-test-engineer, fixing round 2: R1 to R7 and the architect's answer to R3 and R5 (`reviews/WP-1.2p.md`). Then round 3 (narrow, the last before the three-round rule applies) and wdt-security-reviewer (also the departures on S2 and S3, the new limits, D-86 points 17 and 18). Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`. D-86 is committed locally, NOT pushed. After approval one push of all local commits since 4c2b203, watch every workflow.
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
