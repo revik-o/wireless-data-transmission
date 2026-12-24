@@ -49,3 +49,8 @@ D-84 closes S1, S2, S5, S6 and Q1 to Q3 of WP-1.4a3. Hostile pages verified: rep
 - N1 measured in release on the worst page (65,504 bytes): decoding 4.71 ms to 0.49 ms, check 4.25 ms to 100 ns. New comparison against the old one: 1,000,000 random pairs and 119,797,314 lookups, 0 differences.
 - `check_page` no longer reruns the message rules and relies on a decoded page.
 - Planted defects 71 of 71 caught. 671 workspace tests (repeated unit tests removed), clippy, fmt, cargo deny, fuzz build and 62 s, style gate pass; rerun by the orchestrator except fuzzing.
+
+## wdt-code-reviewer (opus), round 2: REQUEST_CHANGES (one test case, B3; no further review, show it failing)
+WP-1.2n is correct: all 19 expected values right, each invalid case breaks one rule. N1 is correct: own oracle on 400,000 reports, no difference; worst decode 0.8 to 1.1 ms (was 4.5 ms). All 13 earlier survivors fail now; 57 of 59 in total. N5, N7, N8 done.
+- B3 (blocking) `resume_state.rs:55-56`: `list.ranges().last()` to `first()`, or `range.last()` to `range.first()`, passes every test. `[[0,0],[2,5]]` with `manifestEntryCount` 5 is then accepted. Add it as completed and as failed ranges, as shared cases.
+- Undecoded page (non-blocking, not reachable from the network today): `check_page` accepts a hand-built page that breaks the rules of its own message. Put `page.check_cross_field_rules()` back at the start of `check_page`, with its removed test; 3.9 microseconds on the worst page. Orchestrator: accepted, this replaces "the rules do not run twice" of Amendment 1.
