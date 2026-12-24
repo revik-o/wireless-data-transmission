@@ -36,7 +36,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.2o e71f78b, count pins 4c2b203: done, pushed, CI green on all seven workflows that ran for 4c2b203 (Supply chain was not among them).
 - WP-1.2p 6035f50: done, pushed, CI green on all six workflows that ran for it (Android, Android emulator, Conformance vectors, Desktop Linux, Desktop Windows, Style gate).
 - WP-1.2q eee05cf: done, pushed, CI green on all six workflows that ran for it.
-- WP-1.3j, wdt-rust-engineer, implementing (brief `work-packages/WP-1.3j.md`, written before D-84 to D-87; sections 4 and 5 of PROTOCOL.md are unchanged since). Uncommitted: `desktop/crates/wdt-session/`, `desktop/crates/wdt-protocol/`. Next: verify the report, wdt-code-reviewer, wdt-security-reviewer.
+- WP-1.3j, review round 1 (wdt-code-reviewer, then wdt-security-reviewer; engineer report in `reviews/WP-1.3j.md`). Uncommitted: `desktop/crates/wdt-session/`, `desktop/crates/wdt-protocol/src/protocol_timeouts.rs`.
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
