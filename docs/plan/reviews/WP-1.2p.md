@@ -179,3 +179,11 @@ No row changed; no existing sequence affected (script over the 121 receiver file
 - R3 (`closeBatch`): the batch's session is the one on which its chunks came, never a later session of stream n. The acknowledgement, `chunkRejection` and their traces go out only while it is open; otherwise `journalCommitted` only. `computeEntryDigest` still follows when due. No endless wait: the sender puts the chunks back when that session closes and sends them again.
 - R5, a batch with no chunk left ("Starting over"). Open: `closeBatch` gives nothing, no `cancelTimer`; a later `timerFired` gives nothing. Being flushed: nothing after `flushed` or `writeFailed`. Being committed: the `journalCommitted` trace on `committed`, nothing on `failed`. A storage result always gives `addPause`.
 - R5, other chunks left: they go on as before, with `cancelTimer`, and with `flushFiles` or the commit only when written ones are left. No acknowledgement, because the session is closed by the end of that step.
+
+## Engineer round 3 summary (wdt-test-engineer, 2026-12-24)
+
+- R1: one predicate, `is_ignored_by_the_state` in `transition_walker.py`; new sequence `receiver-cancel-with-a-batch-commit-open-ignores-its-answer`. R2 to R6 fixed; R7: new sequence `receiver-start-with-an-offer-and-no-decision-asks-again`. 32 new sequences in total.
+- 38 correct variants that the walk and the field checks must accept (`tests/accepted_variants.py`), the reviewer's among them; 10 wrong versions refused.
+- Further checks found too strict and fixed: identical branches of one row counted as ambiguous; a repeated sender pause or continue had no fitting row; `cancelTimer` demanded for an emptied batch.
+- Known gaps, named in the README: without `via`, five other outputs still pass when deleted (two `chunkRejection`, `cancelRequested`, two retry or reconnect timers); a storage result of a batch flush or commit without `addPause` is accepted.
+- No existing expected output changed this round. Rust 672, Kotlin 130 and 40 pass; count pins untouched.
