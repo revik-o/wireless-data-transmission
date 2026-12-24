@@ -33,7 +33,7 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-1.2o, security round 1 REQUEST_CHANGES: wdt-architect fixes B1 only (text in PROTOCOL.md 7.14 rule 5, section 8, D-85; no vector change). Then a narrow recheck by wdt-security-reviewer, count pins in Rust and Kotlin (listed in `reviews/WP-1.2o.md`), one push of all local commits since a2152f4. Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`, `docs/testing/TRANSFER_RELIABILITY.md`. Do not push before the pins are in.
+- WP-1.2o, security round 2 (narrow): wdt-security-reviewer rechecks the architect's B1 text (pacing, 500 places; differs from the proposed rule). Then a small wdt-test-engineer fix (`ledger_listing.py` read-retry condition, vectors README line 225), count pins in Rust and Kotlin (listed in `reviews/WP-1.2o.md`), one push of all local commits since a2152f4. Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`, `docs/testing/TRANSFER_RELIABILITY.md`. Do not push before the pins are in.
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
 - PROTOCOL revision "2026-12-23, FU-93" (D-82), one agent at a time, pushed together because CI stays red until the vectors match:

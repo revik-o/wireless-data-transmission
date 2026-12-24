@@ -98,3 +98,16 @@ Non-blocking, before WP-1.6 and WP-1.7 (there before D-85, except S3 in part). N
 No finding: timers, window, restarts and storage looks are bounded; no failed or unlisted entry is shown as received by the receiver; cancel goes no further than the first case of 7.5 step 9; silence on unknown names hides and reveals nothing; the generator is safe.
 
 Orchestrator direction: only B1 is fixed in this package. FU-106 and S1 to S7 change rows, records and vectors, so they become one decision and WP-1.2p after the push, before WP-1.6 and WP-1.7.
+
+## wdt-architect, answer to B1 (2026-12-24): pacing instead of counting
+
+The proposed counting rule would end honest transfers (a folder of thousands of rejected files) and does not bound a restart. New rule (7.14 rule 5, section 8 "Entries in work"): `createEntry` has 500 places and `computeEntryDigest` 500. An entry holds its place while that output, or the `publishEntry` after a digest, is unanswered or due again after a storage pause, and then until its outcome, if it has one, is committed. Others wait in the journal and get free places in ascending `entryIndex` at the end of each step. Pacing never ends a transfer. A chunk whose entry waits is released when a storage pause begins or the entry gets an outcome.
+
+- Limits: 4,096 unfinished manifest entries plus 16,384 other unfinished records.
+- Sender: a listing also stays open while a chunk is held for a read retry.
+- Honest sender: at most 2,512 of 4,096. The 16,384 is a rate argument, not a structural bound.
+- Memory, hostile sender: about 29 MiB, or 53 MiB with two-byte strings, above the 24 MiB legacy budget; recorded as accepted in D-85. Computed, not measured.
+- Engine tests in section 11 item 12, among them 4,097 stopped creations with all commits committed (stays `paused`, 500 `createEntry`, not `limitExceeded`).
+- No row, message, schema or expected output changed; `--check` up to date.
+- For the vector engineer: `ledger_listing.py` does not know the read-retry condition; vectors README line 225 names only the 4,096 limit.
+- For S2: an entry that fails while its creation is stopped keeps its place until the lift. For S7: outcome commits after a third `digestMismatch`, the index list of `checkPartialEntries`, the recorded ends of waiting entries.
