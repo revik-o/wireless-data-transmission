@@ -33,7 +33,7 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-1.2o e71f78b, count pins 4c2b203, pushed 2026-12-24, CI pending: check every workflow of 4c2b203 (loop step 11).
+- WP-1.2o e71f78b, count pins 4c2b203: done, pushed, CI green on all seven workflows that ran for 4c2b203 (Supply chain was not among them).
 - WP-1.2p, docs task, wdt-architect: one decision (D-86) with PROTOCOL.md text for FU-106 and for S1 to S7 and P1 to P3 of the security reviews in `reviews/WP-1.2o.md`; corrects the memory figure of D-85. No uncommitted paths besides `docs/protocol/PROTOCOL.md` and `docs/architecture/DECISIONS.md`. Then security review of the text, commit without a push until the vectors match, brief WP-1.2p (lane E, with FU-107).
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
