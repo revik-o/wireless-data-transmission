@@ -30,3 +30,10 @@ Plant one defect per rule and per compared field in a scratch copy under `~/.cac
 ## Acceptance
 
 `cd android && ./gradlew :core:protocol:test :core:conformance:test detektMain detektTest ktlintCheck animalsnifferMain checkLicenses`; `python3 tools/style-gate/style_gate.py check --changed --scope=android/core`. No emulator run (WP-1.4d). Report under 25 lines: CHANGED PATHS, changed lines, vector counts per file, defect result, commands with results, differences to Rust, specification questions, not done.
+
+## Amendment 1 (2026-12-24, after review round 1)
+
+- Fix B1, B2, N4, N5 and N6 of `docs/plan/reviews/WP-1.4a3.md`. N1 becomes S3: rename `isSenderTrusted` to `receiverTrustsOfferSender`.
+- N6: `fitsOffer` and `isWithinReceiverStreams` throw `ProtocolException` for a received message and `EncodingException` for a local one, as one check each with an explicit caller choice.
+- Not here: N2 and S2 (WP-1.4a4), N3 (FU-102), S1, S5, S6 and Q1 to Q3 (FU-100).
+- The size cap does not apply to this fix round. Every survivor of the code review (B2, N4) must fail a named test.

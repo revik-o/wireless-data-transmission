@@ -35,3 +35,22 @@ Non-blocking:
 - Q1 repeated or unordered `partialEntries`: strictly ascending, checked in decoding (7.3 step 9 orders them already).
 - Q2 decoding: the last completed or failed index is below `manifestEntryCount`, not applied to `partialEntries` (7.13 step 3). Separate check against the sender's manifest before any range is expanded: `manifestEntryCount` at most what was listed, chunk ranges below the entry's chunk count, a directory has none. Without it `[0,4294967295]` on a 1-byte file asks for 4.3 billion `hashChunk` outputs and the sender hangs. Across pages, in the engine: same `manifestEntryCount`, ascending elements, no empty page except the last.
 - Q3 no own rule; the check of Q2 covers it.
+
+## wdt-security-reviewer (opus), round 1: APPROVE (S1 to S3 before the first consumer)
+Decoder cost is fine: a full body allocates at most 2.4 MB valid, 3.8 MB malformed, about 2.4 ms. No overflow, no leak found.
+- S1 (failure verified): an offer with `totalBytesEstimate` above 2^53-1-128 MiB makes `requiredBytes` exceed the JSON maximum, so the receiver's own `insufficientStorage` decision throws `EncodingException`. Specification: cap `requiredBytes` at 2^53-1, plus a reliability vector; check Rust.
+- S2 (verified) `transfer/ManifestEntry.kt:12`: `relativePath` is a plain String beside a checked `displayName`; `File("/save", entry.relativePath)` leaves the folder. A type `UncheckedRelativePath` whose `toString` gives the length only and whose normal exit is a function giving `List<PathComponent>?` by 7.8; raw text only for encoding and for display after 10.1. Same for Rust.
+- S3 `message/TransferDecision.kt:13`: N1 rated higher: the hostile receiver sends this message, so `isTrustGranted` is a trap too; use `receiverTrustsOfferSender`. Engine rule: only the side that made the decision writes its trust store.
+- S4 (verified): a plain Long sum of `sizeBytes` is negative after 3 batches; the engine needs the checked sum of 7 item 3.
+- S5 (count verified): 168 entries of one batch imply 21,336 parent directories; no limit counts them. Specification: count created parents toward the entry limits.
+- S6 (verified): `files` with 10,000 items and `totalEntryCountEstimate` 1 passes `meetsClipboardRequirements`; require at least `itemCount` entries.
+- 7.8 "logged as hostile input": log the entry index, not the path.
+
+`resumeState`, for the architect: Q1 agreed. Q2 is incomplete:
+- `manifestEntryCount` above what was listed is a violation only once the listing is complete: the sender never waits for its commits (7.14), so an honest receiver can know more after a crash. Defer the check of unlisted entries until they are listed.
+- Decoding: a partial entry at or above `manifestEntryCount` has no chunk ranges.
+- `restartCount`: ranges with a lower count than the sender's are old content, never acknowledged; define a higher count (honest after a lost sender commit).
+- An entry whose outcome the sender has journaled keeps it in later reports.
+- Pages: ascending order holds across all three arrays together; each page is checked on arrival and stored outside memory, with a deadline for the last page.
+- `hashChunk` a few at a time (131,072 outputs for a valid 1 TiB file). A violation ends the transfer, not only the session.
+- Q3: also set the schema maximum of chunk indexes to 2^30-1.

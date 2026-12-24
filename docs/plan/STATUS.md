@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-1.4a3 (code review REQUEST_CHANGES, security review running on the same state, then one fix pass; `reviews/WP-1.4a3.md`, uncommitted in `android/core/protocol/` and `android/core/conformance/`), B none, E none, docs none
+- In progress by lane: A WP-1.4a3 (security APPROVE, code review REQUEST_CHANGES; `fixing round 1`, brief Amendment 1; `reviews/WP-1.4a3.md`, uncommitted in `android/core/protocol/` and `android/core/conformance/`), B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -148,7 +148,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | done | see log | lane A; split at the size cap; code review 3 rounds, security approve (opus); D-81 |
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework, 14 session, call and alert messages, discovery decoding, `connectionIntent` encoding | android | 1.4a | done | see log | code review 2 rounds (opus); about 2,550 lines, over the cap, accepted; D-82; FU-95 |
 | 1.4a3 | Kotlin `core/protocol` part 3: 9 offer, manifest, resume and transfer control messages | android | 1.4a2 | in-progress | | lane A; brief written; hard stop at 1,500 lines |
-| 1.4a4 | Kotlin `core/protocol` part 4: 9 chunk, entry and clipboard messages, full `messages/` vector suite | android | 1.4a3 | todo | | lane A; split from 1.4a3 for size; empties `typesNotYetDecoded` |
+| 1.4a4 | Kotlin `core/protocol` part 4: 9 chunk, entry and clipboard messages, full `messages/` vector suite | android | 1.4a3 | todo | | lane A; split from 1.4a3 for size; empties `typesNotYetDecoded`; also N2 and S2 (`UncheckedRelativePath`) of `reviews/WP-1.4a3.md` and FU-100 |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
 | 1.7 | Kotlin transfer engine | android | 1.4 | todo | | |
@@ -455,9 +455,9 @@ Newest first. One line per event: date, WP, what happened.
 - FU-90 (from WP-1.3d, D-80, small rust WP, before H2): build the main window with the dark theme set; check on a private session bus with a stub portal that never answers.
 - FU-89 (from WP-1.3d, rust): fuzz targets for the preamble, `FrameReader` and Noise handshake messages (all before authentication), then stream order, path rules and name mapping (TEST_STRATEGY 1.1).
 - FU-93 settled in D-82. Left for later WPs: WP-1.4c takes the 17 to 4,113 byte first frame, the refused result and blocked delivery (queue of 16); WP-1.5 the datagram parsing limit, sending to both group and broadcast address, and a cost measurement on API 19; WP-1.6 and WP-1.7 the driver order; before the first UI WP one text cleaning function per language and the 1,024 px photo rule; the clipboard WP a pixel limit for clipboard images. Docs batch: PAIRING.md:35, CLIPBOARD.md:52 and MESSAGES.md:46 name the old character set.
-- FU-100 (from WP-1.4a3 Q1 to Q3, BLOCKS WP-1.6): rules for `resumeState` (order of `partialEntries`, indexes below `manifestEntryCount`, check against the sender's manifest before a range is expanded, rules across pages). Architect decides, then vectors (lane E, with an `image` offer of 0 entries), Kotlin in WP-1.4a4, Rust in WP-1.3j.
+- FU-100 (from WP-1.4a3 Q1 to Q3, BLOCKS WP-1.6): rules for `resumeState` (order of `partialEntries`, indexes below `manifestEntryCount`, check against the sender's manifest before a range is expanded, rules across pages). Architect decides, then vectors (lane E, with an `image` offer of 0 entries), Kotlin in WP-1.4a4, Rust in WP-1.3j. Also S1 (`requiredBytes` above 2^53-1), S5 (parent directories count toward entry limits), S6 (`files` offer with fewer entries than items) and the security additions to Q2.
 - FU-101 (from WP-1.4a3 B1): Rust `transfer_offer.rs` accepts an `image` offer with 0 entries; add to WP-1.3j.
-- FU-102 (from WP-1.4a3 N3): the WP-1.6 and Android source briefs handle an unknown file size (-1) before a manifest entry is built.
+- FU-102 (from WP-1.4a3 N3): the WP-1.6 and Android source briefs handle an unknown file size (-1) before a manifest entry is built. The WP-1.6 brief also takes S3 (only the deciding side writes its trust store), S4 (checked sum of sizes) and logging a bad path by entry index.
 - FU-99: settled by D-83; Rust part is WP-1.3j (BLOCKS the first WP that opens presence sessions), Kotlin part goes into the WP-1.4c brief.
 - FU-98: settled by D-83 (PROTOCOL 4.3, ARCHITECTURE.md section 4). The WP-1.4c brief takes B1 and R2 to R5 of `reviews/WP-1.3i.md` as test cases; the WP-1.6 and WP-1.7 briefs cite ARCHITECTURE.md section 4 (trust store and consumer duties). Accepted default: after a removal the sender may reconnect for up to 15 minutes with a control session that carries only `transferCancel`; a change would need a new 7.14 row and vectors, cheapest before WP-1.6.
 - FU-97: settled by D-83; Rust part is WP-1.3j (BLOCKS WP-1.6), Kotlin part goes into the WP-1.4c brief (PROTOCOL section 5 "Closing a session", section 11 item 32; about 200 to 300 extra lines).
