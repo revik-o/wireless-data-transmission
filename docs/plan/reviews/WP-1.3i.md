@@ -55,3 +55,15 @@ Limits hold: 8 sessions per peer, 4 unknown; about 4.2 MB queued per session, 34
 - R2: after a writer failure reading goes on for at most 5 s; a blocked delivery still ends at once (section 11 item 31). R4: once a close is requested, writing gets 5 s in total, so queued records on a very slow link can be cut.
 - Planted defects 84 of 85 caught (survivor: `==` for `ct_eq`, timing only). Session tests 201 runs at 4 to 64 threads, 0 failures. Fuzz build, 22 unit tests, 60 s on two targets: 0 findings.
 - Orchestrator rerun: 651 workspace tests passed, 0 failed, 0 ignored; clippy, fmt, cargo deny, style gate clean.
+
+## wdt-code-reviewer (opus), round 2: APPROVE
+All 10 real gaps from round 1 now fail a test without hanging. Same flood: 10.003 s. Race stress 300 rounds, 0 records after the event, 0 out of order, 0 hangs. New planted defects 18 of 25 caught; survivors T1, T2 and five without real effect.
+
+Non-blocking; C1 and T1 to T4 are fixed before the commit:
+- C1 (verified) `initiator_handshake.rs:78,96`: outgoing sessions still have a window. A trusted peer removed after `connect()` starts but before message 2 gets a FullTrust presence session. Removed during the TCP connect: never seen, because `subscribe_revocations` runs only after the connect. Removed during the handshake: missed when the broadcast lags. Take the count for `ExpectedPeer::Fingerprint` and the subscription before connecting, or refuse an outgoing `presence` or `transferData` session when the standing is Unknown at message 2.
+- C2 `local_trust_view.rs:36`: duties of the trust store: the revocation count outlives the entry, never falls, rises in the same step as the removal and before the broadcast, and does not change when trust is raised. A count inside the entry would break it. (FU-98)
+- R4 is acceptable until FU-97: the 5 s cover the whole queue (about 4 MB), so links below about 7 Mbit/s are cut; at 2.4 Mbit/s 27 of 60 segments arrived and the last record, also a `duplicateSession` error, was lost. No verified data is lost. PROTOCOL section 8 knows only the 60 s write stall. (FU-97)
+- T1 `session_writer.rs:115`: restarting the 5 s for each record survives.
+- T2 `session_reader.rs:145`: `max_by_key` instead of `min_by_key` survives; no test has a writer failure and a closing deadline at once.
+- T3 `loopback_tests.rs:48`: `next_inbound` waits 300 s of real time in the TCP tests; use about 10 s.
+- T4 `session_reader.rs:88`: the deadline half of the check at the top of the loop is redundant.
