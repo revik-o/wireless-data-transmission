@@ -10,3 +10,30 @@
 - Workspace 699 tests pass; session tests 200 of 200 runs (237 each) with 1 to 64 threads; clippy, fmt, cargo deny, fuzz build and style gate clean.
 - O1: `close_gracefully` takes no error argument; only the session layer's own errors skip the queue, a consumer's `error` goes through `send_message` and waits for room. Default: keep, unless D-83 means consumer errors too.
 - O2: the text is silent on `abort()` after a revocation close began; it cuts the closing records. After the own end, `abort()` does not shorten the 5 s wait for the peer. Default: keep.
+
+Orchestrator rerun: 699 workspace tests pass, clippy, fmt and style gate clean, changed paths match the report.
+
+## wdt-code-reviewer (opus), round 1: REQUEST_CHANGES (one defect, one missing test; the design is sound)
+
+Run in a scratch copy: 237 session tests, 19 own defects (12 caught), probes with a paused clock and 300 multi-thread rounds. Handshake, listener and registry were only read. Paths under `desktop/crates/wdt-session/src/`.
+
+Blocking:
+
+1. `session_writer.rs:78`: a graceful close can hang forever. Scenario: the queue is full and a consumer holds a pinned `send_record` future. The peer takes one record, so tokio grants the free place to that future. The consumer then calls `close_gracefully()` without polling the future again, for example in another `select!` branch. `commands.recv().await` waits for the outstanding permit without a limit and without watching the close mode. Measured: both tasks and the socket are alive after 3,600 s, also after a later `abort()`. Breaks section 5 rule 3, the abort row and brief item 2. Fix, tried: send into the reserved room while holding the `CloseSignal` state borrow (`while_open(|| room.send(record))`, replacing lines 191-194 of `session_connection.rs`), and use `try_recv()` in `close_down`; then no send can succeed after the request and an empty queue is final. All 237 tests and the probes pass. Add the scenario as a test, with a later `abort()` as a second case.
+2. `close_signal.rs:68-71`, test at `closing_tests.rs:488`: the 4.3 condition "whose close was not requested before" is not proven. Making `is_transfer_cancel_due` always true survives all 237 tests, because the test waits 1 s, when the reader no longer watches trust. Fix: a test with `close_gracefully()` and then `remove_device()` in the same instant on a bound control session; only `untrustedPeer` may be written.
+
+Non-blocking:
+
+3. `session_connection.rs:79-109`, `close_signal.rs:73-78`: a session refused at registration loses its `limitExceeded` if the owner closes or drops it before the reader first runs (`Graceful(None)` is stored first, the later `Graceful(error)` has equal rank). Reproduced; breaks 4.7 and the graceful row. Suggested, not tried: request `Graceful(error)` in `start` when `refusal` is set. A `duplicateSession` followed at once by an owner close has the same shape (read only).
+4. `session_writer.rs:79-82`: the Graceful arm writes the revocation records itself, two paths for one rule. Request `CloseMode::revocation()` and continue the loop, as line 53 does; the engineer's first survivor should then become catchable.
+5. `close_signal.rs:25-29, 67-72`: `merge` overwrites whatever `is_transfer_cancel_due` the caller passes. Let callers pass a mode without the flag, keep the flag in `CloseState`.
+6. `session_writer.rs:79`: no test covers trust removed while the last record is being written with an empty queue; skipping the check survives.
+7. `record_withdrawal.rs:15-26`: a removal followed in the same instant by a replacing registration ends as `Superseded`, so `transferCancel` and `untrustedPeer` are not written. Older than this WP; a removed peer can hardly register.
+8. `local_trust_view.rs`: `TrustRevocation::applies_to` has no caller outside its tests.
+9. `session_reader.rs:158`, read only, older than this WP: if the writer task panics, the reader waits on while the peer keeps pinging. Sends are refused, and an owner close still ends it.
+
+- O1: the text supports the engineer; in 7.14 a consumer's `error` is a `sendControlMessage`, an ordinary queued record. For the WP-1.6 brief: `send_message` can wait up to the 60 s write stall, so the driver must not block its input loop on it, and a close during that wait refuses the message. One sentence in D-83 settles it (FU-112).
+- O2: keep. For WP-1.6: when a removal makes the driver abort its data sessions, their `untrustedPeer` may be cut; the control session still carries it.
+- The three survivors are equivalent; the replaced tests are justified and none is loosened.
+
+Orchestrator direction: the engineer fixes 1 to 6 and 8 in one pass; 7 is accepted and recorded here; 9 is fixed only if it is a few lines, otherwise it becomes a follow-up.
