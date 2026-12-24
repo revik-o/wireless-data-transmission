@@ -15,3 +15,29 @@
 - Open question for the architect: the order of `pauseChanged.reasons` with two reasons is not specified; the vectors assume the order of addition, oldest first.
 
 Orchestrator rerun: `--check` up to date, 346 generator tests pass, style gate clean, changed paths match the report. The Rust and Kotlin runs were not repeated.
+
+## wdt-code-reviewer (opus), round 1: REQUEST_CHANGES (walk rules and README only; every expected output is right)
+
+Read step by step against 7.14: 7 changed and 20 new sequences, the 11 message cases, all table rows. Exactly 20 old sequences changed; the 13 gained only `journalCommitted` steps.
+
+Blocking:
+
+1. `tools/vector-generator/ledger_sender_chunks.py:122`: `observe_read_failure` leaves the stream in `resend_when_sent`. If the chunk in progress at a storage continue then fails to read, the next chunk on that stream is wrongly queued again. In `sender-storage-pause-continue-resends-the-chunks-of-stream-0`, with step 8 as `chunkReadFailed` (2,0), the walk refuses the correct step 10 and demands (0,0) again. Row 36 covers only the chunk that was in progress. Discard the mark and add a test.
+2. `ledger_restart_backoff.py:25`: any `userCommand` except `cancel` in `waitingForDevice` resets the backoff, so `pause` and `continue` do too. Row 9 resets only on `peerSeen`, `networkChanged` and `retry`. It matters when a running connect attempt then opens the session.
+3. `ledger_open_waits.py:98`: a `wait` chunk is tracked only if its entry is already listed. Removing `setChunkDisposition` from `receiver-chunk-waits-for-an-unlisted-entry` step 6 passes the walk and the field checks. This is a row of the rule 6 table.
+4. "Names in messages" (N3) is modelled for chunks only.
+   - `ledger_done_entries.py:61` counts both elements for one entry in `entryCompletionBatch`; the text says the first counts. The walk accepts the wrong form and refuses the right one, and `tests/field_content_checks.py:196` takes the last element.
+   - `entryCompletionBatch` and `entryRestartRequest` for an entry the receiver was not told of, and `entryEndBatch` and `entryUnavailable` for an unlisted entry, must give nothing. The walk refuses that correct empty output.
+   - No sequence covers either point. Section 11 item 12 does not list them, but the brief asks for N3.
+5. `tools/vector-generator/README.md` is unchanged and stale: it lacks the checks `pendingCancel`, `named`, `owedExchange` and the 8 new ledger files. Vectors README line 207 lists the `schedule` choice as "Not checked" and "checked since WP-1.2o" in one sentence. (Read, not reproduced.)
+
+Non-blocking:
+
+- N1. Waits the walk misses and no README or report names. Planted and accepted: a missing `computeEntryDigest` in either role outside the first report; a lost data stream without `streamReconnect`. Asked for and never answered: `createEntry` 1 (step 11) in `receiver-resume-check-is-answered-while-a-commit-waits-for-its-repeat` and `receiver-transfer-end-drops-the-held-commits`; `openSession` 1 (step 18) in `sender-second-restart-that-the-receiver-asks-for-waits-for-the-backoff`. Rule 6 wants one answer each. Name these in the README, and preferably answer them.
+- N2. `ledger_open_waits.py` `check_repeated_work`: a `publishEntry` repeated at the lift of the wrong reason passes (`receiver-each-storage-reason-repeats-what-it-stopped` step 21, before the commit). Check both directions.
+- N3. `tests/wait_defects.py:90`: "the dropped commit is answered" fails because the state is terminal, not because the commit was dropped. Insert the answer in `ending` without output; the drop rule then refuses it.
+- N4. `bytesStillToAllocate` 6144 in `receiver-each-storage-reason-repeats-what-it-stopped` step 21 and `receiver-resume-check-is-answered-while-a-commit-waits-for-its-repeat` step 21: 7.6 step 3 gives at most 4096, because entry 0 is verified or has an outcome. Outputs do not change.
+- N5. `ledger_commit_order.py`: `open_commits` and `lost_journal` are unused. `SenderChunks` is about 230 lines, and `OpenWaits` mixes both roles with storage repeats; both are SRP suspects.
+- N6. `pauseChanged.reasons` order: the text does not settle it. Oldest first makes "newest own reason" the last element, also after a restart from records. Neither the walk nor the field checks notice a swap. The architect should add one sentence to 7.14, and the walk should check it.
+
+Orchestrator direction: N6 and the section 11 item 12 gap go to wdt-architect first; then the engineer fixes 1 to 5 and N1 to N6 in one pass.
