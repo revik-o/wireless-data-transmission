@@ -187,3 +187,22 @@ No row changed; no existing sequence affected (script over the 121 receiver file
 - Further checks found too strict and fixed: identical branches of one row counted as ambiguous; a repeated sender pause or continue had no fitting row; `cancelTimer` demanded for an emptied batch.
 - Known gaps, named in the README: without `via`, five other outputs still pass when deleted (two `chunkRejection`, `cancelRequested`, two retry or reconnect timers); a storage result of a batch flush or commit without `addPause` is accepted.
 - No existing expected output changed this round. Rust 672, Kotlin 130 and 40 pass; count pins untouched.
+
+## wdt-code-reviewer (opus), round 3: REQUEST_CHANGES (two small fixes in the generator and its tests; no committed expected value is wrong)
+
+R1 to R7 fixed; both new sequences derived from 7.14 and correct; 37 of 38 accepted variants agree with the rows; the 10 refused versions are really wrong; no older expected output changed; README gaps described correctly apart from B1. Checks run: `--check`, generator tests, style gate, 7,039 single-output deletions without `via` (0 accepted, 90-retry sequence excluded).
+
+Blocking:
+
+- C1. `transition_walker.py:56-57` takes any running `freeSpaceCheck` for the retry timer of `transferEnded`. 7.14 rows `ending`: "a timer left from an earlier storage pause gives nothing", and a cancel counts only while the commit waits for its retry. Scenario: a storage pause, then a user cancel, with the old timer still running and the commit unanswered. Correct but refused: a second cancel with no output; the old timer firing with no output. Wrong but accepted by the walk and `field_problems`: the second cancel ends the transfer before its commit is answered; the old timer commits `transferEnded` again. Fix: decide by "the latest `transferEnded` commit failed for storage and no newer one is open", for `userCommand` `cancel` and for `timerFired` `freeSpaceCheck`. Add the two correct cases as accepted variants and the two wrong ones as refused. Already so in round 2, missed then. No committed sequence has such an input.
+- C2. `tests/accepted_variants.py:329-336`, `storage_lift_under_the_user_pause`, expects the trace `transferContinued` while `userRequested` stays in force. `removePause` gives it only "when no own reason remains"; the committed `receiver-start-with-three-own-pause-reasons-keeps-their-order` step 6 is right. Fix: remove the trace from the variant.
+
+Non-blocking (FU-110):
+
+- C3. The walk and `field_problems` accept C2 with and without the trace. Refuse `transferContinued` while an own reason remains.
+- C4. `failed_read_during_a_pause` follows its row (no close), but `closeIdleStreams` says "after every input that can leave a stream idle". The architect aligns the wording.
+- C5. A `write` chunk verified after its entry failed: accepted with or without the `chunkVerified` trace, then a flush is demanded; the text does not say which applies. No committed sequence has this case.
+- C6. A session that opens in `ending`: the end is accepted with and without the final message on it.
+- C7. `receiver-restart-with-every-outcome-ends-completed.json`: the informative `tableRows` lost `receiver:0`; steps and outputs identical. No file lists that row now, and the README sentence "no other file changes" needs this exception.
+
+Three rounds without approval: the package is stopped and wdt-architect is asked whether the brief or a decision is wrong (orchestration loop, step 8).
