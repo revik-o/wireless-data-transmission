@@ -4,7 +4,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.4a3 (lane A, brief written) once CI for a3d9306 is green, then WP-1.4a4; FU-93, FU-97, FU-98 and FU-99 (architect) when the docs slot fits, before the WP-1.4c brief; one agent at a time (OR-5)
+- Next ready: WP-1.4a3 (lane A, brief written), then WP-1.4a4; FU-93, FU-97, FU-98 and FU-99 (architect) when the docs slot fits, before the WP-1.4c brief; one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
@@ -39,7 +39,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
   1. wdt-architect: done, committed locally, not pushed.
   2. WP-1.2l: approved, committed locally, not pushed.
   3. WP-1.4a2: code review approved, committed locally, not pushed.
-  4. WP-1.3i (lane B): approved by both reviewers, committed. Push of all D-82 commits follows; watch every workflow.
+  4. WP-1.3i (lane B): approved by both reviewers, pushed with all D-82 commits (a3d9306), CI green on all 8 workflows. Running: wdt-architect on FU-93, FU-97, FU-98, FU-99 (docs only); then WP-1.4a3.
   Then narrow confirmation by both reviewers, commit, push all, watch every workflow.
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
@@ -212,6 +212,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-24: WP-1.4a2 (d17ecef), WP-1.2l (9fdbbb5) and WP-1.3i (a3d9306) pushed, CI green on all 8 workflows.
 - 2026-12-24: owner answered Q-67 (yes, D-79 stands).
 - 2026-12-23: PROTOCOL revision WP-1.4a (D-81) finished on all sides: WP-1.2k vectors, WP-1.4a Kotlin records, JSON pass, intent, QR and addresses, WP-1.3h Rust. Pushed together.
 - 2026-12-23: WP-1.3d CI green. WP-1.4a stopped at the size cap; split into 1.4a (in review), 1.4a2 and 1.4a3.
