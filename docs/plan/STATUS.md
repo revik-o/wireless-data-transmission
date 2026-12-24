@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.2o (running), its review and the count pins in Rust and Kotlin, then push D-85 with them (NOT before, CI would be red), then WP-1.3j (lane B, brief written, D-83), WP-1.4b (crypto, brief needed) and WP-1.4c (session); one agent at a time (OR-5)
+- Next ready: WP-1.2p (decision first, then vectors; BLOCKS WP-1.6 and WP-1.7), then WP-1.3j (lane B, brief written, D-83), WP-1.4b (crypto, brief needed) and WP-1.4c (session); one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E WP-1.2o (wdt-test-engineer, uncommitted in `tools/vector-generator/`, `docs/protocol/vectors/`, one line in `docs/testing/TRANSFER_RELIABILITY.md`), A none, B none, docs none
+- In progress by lane: E none, A none, B none, docs WP-1.2p decision (wdt-architect)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -33,7 +33,8 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-1.2o, committed locally, not pushed. wdt-test-engineer (lane E) changes the count pins in `desktop/crates/wdt-protocol/tests/message_vectors.rs` and `android/core/protocol/src/test/kotlin/com/revik/wdt/protocol/ProtocolVectorConformanceTest.kt` (values in `reviews/WP-1.2o.md`), commit as `WP-1.2o: vector count pins`, then push all local commits since a2152f4 and watch every workflow. After that WP-1.2p (FU-106, FU-107), starting with the architect.
+- WP-1.2o e71f78b, count pins 4c2b203, pushed 2026-12-24, CI pending: check every workflow of 4c2b203 (loop step 11).
+- WP-1.2p, docs task, wdt-architect: one decision (D-86) with PROTOCOL.md text for FU-106 and for S1 to S7 and P1 to P3 of the security reviews in `reviews/WP-1.2o.md`; corrects the memory figure of D-85. No uncommitted paths besides `docs/protocol/PROTOCOL.md` and `docs/architecture/DECISIONS.md`. Then security review of the text, commit without a push until the vectors match, brief WP-1.2p (lane E, with FU-107).
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
 - PROTOCOL revision "2026-12-23, FU-93" (D-82), one agent at a time, pushed together because CI stays red until the vectors match:
@@ -152,7 +153,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework, 14 session, call and alert messages, discovery decoding, `connectionIntent` encoding | android | 1.4a | done | see log | code review 2 rounds (opus); about 2,550 lines, over the cap, accepted; D-82; FU-95 |
 | 1.2m | Conformance vectors for D-84 | tools | 1.4a3 | in-progress | | lane E; brief written |
 | 1.4a3 | Kotlin `core/protocol` part 3: 9 offer, manifest, resume and transfer control messages | android | 1.4a2 | done | see log | code review 1 round and proof (opus), security approved |
-| 1.2o | Conformance vectors for D-85: waits, order of commits in both roles | tools | 1.4a4 | in-progress | | lane E; brief written; BLOCKS WP-1.6 |
+| 1.2o | Conformance vectors for D-85: waits, order of commits in both roles | tools | 1.4a4 | done | e71f78b | lane E; brief written; BLOCKS WP-1.6 |
+| 1.2p | Protocol and vectors: directories without chunks, bounds on outstanding work, late results, counts in the outcome record (FU-106, FU-107, S1 to S7, P1 to P3) | architect, test | 1.2o | in-progress | | decision first; BLOCKS WP-1.6 and WP-1.7 |
 | 1.4a4 | Kotlin `core/protocol` part 4: D-84 on the existing types (part 1), then 9 chunk, entry and clipboard messages (part 2) | android | 1.4a3, 1.2n, 1.3k | done | | lane A; brief written, two parts of at most 1,500 lines; empties `typesNotYetDecoded` |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
@@ -473,6 +475,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-105 (from WP-1.4a4 X1): `StrictJsonParser.kt` checks ignored members without building objects for them; before H2, measured on API 19.
 - FU-106 (from WP-1.2o, architect and security review): WP-1.2p, BLOCKS WP-1.6 and WP-1.7. Directories have no chunks, end, digest, publish or restart; plus S1 to S7 and P1 to P3 of the security reviews in `reviews/WP-1.2o.md`. First one decision by wdt-architect with PROTOCOL.md text, then vectors together with FU-107.
 - FU-107 (from WP-1.2o review round 2, N7 and N8): two gaps of the reliability walk (restart count of sender row 45; `createEntry` repeated for an entry that nothing stopped). With the next vector WP.
+- FU-108: `:core:interop-tests` has one test, which only asks the JVM peer for its version and never starts wdt-cli, so a green interop run proves nothing yet. A real Kotlin to Rust test is needed with the first WP that has both sides (session, after WP-1.4c).
 - FU-102 (from WP-1.4a3 N3): the WP-1.6 and Android source briefs handle an unknown file size (-1) before a manifest entry is built. The WP-1.6 brief also takes S3 (only the deciding side writes its trust store), S4 (checked sum of sizes) and logging a bad path by entry index. The driver brief also needs a named test for the hold of 7.14 rule 1 (WP-1.2m N8). Drivers answer every `openSession` exactly once and read the journal only after all commits issued before (D-84). Receiver driver: one commit queue per transfer, which recognises a repeated commit by its equal records; named driver tests for a stop between a failed commit and its repeat, with a chunk, an outcome and an `entryProgressLost` behind it (D-84 point 13). Duties with an accepted resume page: N2 of `reviews/WP-1.3k.md`; the store takes only names mapped by 7.9 (N4). T3 (the state machine takes only an accepted page, one check per request). T4: the WP that writes the 7.9 mapping builds a path type of its own, and the destination store accepts only that type (Windows: `C:\\Windows\\x` is one valid component by 7.8). WP-1.7 also takes N2 and N5 of `reviews/WP-1.4a4.md`. Acknowledged ranges are intersected with the unacknowledged window, never expanded (N3 of WP-1.4a4 part 2).
 - FU-99: settled by D-83; Rust part is WP-1.3j (BLOCKS the first WP that opens presence sessions), Kotlin part goes into the WP-1.4c brief.
 - FU-98: settled by D-83 (PROTOCOL 4.3, ARCHITECTURE.md section 4). The WP-1.4c brief takes B1 and R2 to R5 of `reviews/WP-1.3i.md` as test cases; the WP-1.6 and WP-1.7 briefs cite ARCHITECTURE.md section 4 (trust store and consumer duties). Accepted default: after a removal the sender may reconnect for up to 15 minutes with a control session that carries only `transferCancel`; a change would need a new 7.14 row and vectors, cheapest before WP-1.6.
