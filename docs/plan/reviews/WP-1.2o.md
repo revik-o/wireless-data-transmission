@@ -58,3 +58,12 @@ The walk must accept `[]` for b and d and still demand the error in `offering` a
 ## Engineer round 2 summary (wdt-test-engineer, 2026-12-24)
 
 Findings 1 to 5 and N1 to N6 fixed; sequences a to f added, derived independently, no conflict with the architect. No existing output changed; steps with empty output added to three sequences (`entryCreated` step 12 twice, `connectFailed` step 22). 194 reliability sequences. `ledger_open_waits.py` split into sender waits, receiver waits, storage repeats and digest requests; `SenderChunks` split. Undoing each fix in a scratch copy (13 mutations) made a test fail every time. One older expectation changed: `test_a_second_outcome_of_one_entry_is_refused` is now refused by the table before the ledger. Rust and Kotlin fail only the count pins; pins unchanged from round 1. Interop not run.
+
+## wdt-code-reviewer (opus), round 2 (narrow): APPROVE
+
+Findings 1 to 5 and N1 to N6 confirmed by repeating the round 1 mutations; sequences a to f read step by step and correct; no existing expected output changed; the split lost no check. Checks run: style gate, `--check`, 351 generator tests. Not run: Rust, Kotlin, interop.
+
+Non-blocking, carried to FU-107:
+
+- N7. `transition_tables.json` sender row 45: an `entryRestartRequest` with the entry's own count and output `[]` is accepted when the step has no `via`, or `via` "stale". Compare the request's `restartCount` with the entry's own (lower, equal, limit). No shipped step is wrong.
+- N8. `ledger_storage_repeats.py` `check_repeated_work`: a `createEntry` for an entry that nothing stopped passes at a lift. Refuse it, or name it under "Not seen by the walk" in the vectors README.
