@@ -5,10 +5,10 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
 - Next ready: WP-1.2p (decision first, then vectors; BLOCKS WP-1.6 and WP-1.7), then WP-1.3j (lane B, brief written, D-83), WP-1.4b (crypto, brief needed) and WP-1.4c (session); one agent at a time (OR-5)
-- Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
+- Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload; Q-68 (memory limit on old Android, default: accept)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B none, docs WP-1.2p decision (wdt-architect)
+- In progress by lane: E none, A none, B none, docs WP-1.2p (D-86 text in security review)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -34,7 +34,7 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-1.2o e71f78b, count pins 4c2b203: done, pushed, CI green on all seven workflows that ran for 4c2b203 (Supply chain was not among them).
-- WP-1.2p, docs task, wdt-architect: one decision (D-86) with PROTOCOL.md text for FU-106 and for S1 to S7 and P1 to P3 of the security reviews in `reviews/WP-1.2o.md`; corrects the memory figure of D-85. No uncommitted paths besides `docs/protocol/PROTOCOL.md` and `docs/architecture/DECISIONS.md`. Then security review of the text, commit without a push until the vectors match, brief WP-1.2p (lane E, with FU-107).
+- WP-1.2p, security review round 1 of the D-86 text (wdt-security-reviewer); text committed locally, NOT pushed (the `--check` of the vectors fails until they follow). Architect report in `reviews/WP-1.2p.md`. Then fixes if any, brief WP-1.2p (lane E, wdt-test-engineer, with FU-107), reviews, one push. Q-68 open, default applies.
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
 - PROTOCOL revision "2026-12-23, FU-93" (D-82), one agent at a time, pushed together because CI stays red until the vectors match:
