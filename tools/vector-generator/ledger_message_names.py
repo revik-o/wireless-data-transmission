@@ -1,16 +1,9 @@
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import ACKNOWLEDGEMENT, ACKNOWLEDGEMENT_STATES, CONNECTED_STATES, REJECTION, RESTART_REQUEST, SENDER, SENDING_STATES, UNAVAILABLE
 
-SENDER = "sender"
-ACKNOWLEDGEMENT = "chunkAcknowledgementBatch"
-REJECTION = "chunkRejection"
 COMPLETION = "entryCompletionBatch"
-RESTART_REQUEST = "entryRestartRequest"
 ENTRY_ENDS = "entryEndBatch"
-UNAVAILABLE = "entryUnavailable"
-ACKNOWLEDGEMENT_STATES = ("sending", "paused", "cancelling")
-CHUNK_STATES = ("sending", "paused")
-RECEIVING_STATES = ("receiving", "paused")
-ENTRY_STATES = {COMPLETION: ("sender", ACKNOWLEDGEMENT_STATES), RESTART_REQUEST: ("sender", CHUNK_STATES), ENTRY_ENDS: ("receiver", RECEIVING_STATES), UNAVAILABLE: ("receiver", RECEIVING_STATES)}
+ENTRY_STATES = {COMPLETION: ("sender", ACKNOWLEDGEMENT_STATES), RESTART_REQUEST: ("sender", SENDING_STATES), ENTRY_ENDS: ("receiver", CONNECTED_STATES), UNAVAILABLE: ("receiver", CONNECTED_STATES)}
 END_MEMBERS = ("entryIndex", "sizeBytes", "chunkCount", "entryDigest")
 COMPLETION_TRACES = {"verified": "entryCompleted", "failed": "entryFailed"}
 
@@ -51,15 +44,27 @@ class MessageNames(LedgerPart):
             return entry_index in self.manifest.sizes and entry_index not in self.outcomes.recorded and entry_index not in self.owed.ends
         return entry_index in self.manifest.sizes
 
-    def counted_entries(self, step_input, state):
+    def elements_of(self, step_input, state):
         if step_input["kind"] != "controlMessageReceived":
             return None
         message = step_input["message"]
         role_name, states = ENTRY_STATES.get(message["type"], (None, ()))
         if role_name != self.role_name or state not in states:
             return None
-        elements = message["entries"] if "entries" in message else [message]
-        return [element for element in first_of_each_entry(elements) if self.counts(message["type"], element["entryIndex"])]
+        return message["entries"] if "entries" in message else [message]
+
+    def names_a_directory(self, step_input, state):
+        elements = self.elements_of(step_input, state)
+        if elements is None or step_input["message"]["type"] == COMPLETION:
+            return False
+        message_type = step_input["message"]["type"]
+        return any(self.manifest.kinds.get(element["entryIndex"]) == "directory" and (message_type != RESTART_REQUEST or self.report.told_of(element["entryIndex"])) for element in elements)
+
+    def counted_entries(self, step_input, state):
+        elements = self.elements_of(step_input, state)
+        if elements is None or self.names_a_directory(step_input, state):
+            return None
+        return [element for element in first_of_each_entry(elements) if self.counts(step_input["message"]["type"], element["entryIndex"])]
 
     def named_chunks(self, step_input, state):
         if self.role_name != SENDER or step_input["kind"] != "controlMessageReceived":
@@ -67,7 +72,7 @@ class MessageNames(LedgerPart):
         message, session = step_input["message"], step_input["sessionIdentifier"]
         if message["type"] == ACKNOWLEDGEMENT and state in ACKNOWLEDGEMENT_STATES:
             return self.chunks.named_by(message, session)
-        if message["type"] == REJECTION and state in CHUNK_STATES:
+        if message["type"] == REJECTION and state in SENDING_STATES:
             chunk = (message["entryIndex"], message["chunkIndex"])
             return [chunk] if chunk in self.chunks.unacknowledged_on(session) else []
         return None
@@ -77,6 +82,8 @@ class MessageNames(LedgerPart):
         for key, found in (("named", self.named_chunks(step_input, state)), ("counted", self.counted_entries(step_input, state))):
             if found is not None:
                 required[key] = "some" if found else "none"
+        if self.names_a_directory(step_input, state):
+            required["counted"] = "directory"
         return required
 
     def observe_input(self, step_input, state_before, sessions):

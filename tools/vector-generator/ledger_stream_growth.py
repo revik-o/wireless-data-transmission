@@ -1,12 +1,11 @@
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import GROWTH_TIMER, STREAM_RECONNECT_TIMER
 from transition_patterns import PROGRESS_TIMER, timer_family, timer_index
 
 STALL_MILLISECONDS = 30000
 STALLS_BEFORE_RETIRING = 3
 GROWTH_GAIN_PERCENT = 115
 PERCENT = 100
-GROWTH_TIMER = "growthWindow"
-RECONNECT_TIMER = "streamReconnect"
 
 
 class StreamGrowth(LedgerPart):
@@ -124,5 +123,5 @@ class StreamGrowth(LedgerPart):
             if not (step_input["kind"] == "timerFired" and step_input["timerName"] == GROWTH_TIMER):
                 self.rate, self.trial, self.settle_due = None, None, True
         if GROWTH_TIMER in running:
-            quiet = not self.waiting and not any(timer_family(name) == RECONNECT_TIMER for name in running)
+            quiet = not self.waiting and not any(timer_family(name) == STREAM_RECONNECT_TIMER for name in running)
             self.window_counts = self.window_counts and state_after == "sending" and quiet

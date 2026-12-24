@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The sender's pause is sent again after the resume request, and the transfer stays paused after the last resumeState page",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "sender",
   "steps": [
     {
@@ -613,14 +613,6 @@
           "event": "transferResumed",
           "kind": "emitTrace",
           "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
-        },
-        {
-          "entryIndex": 0,
-          "kind": "computeEntryDigest"
-        },
-        {
-          "entryIndex": 1,
-          "kind": "computeEntryDigest"
         },
         {
           "fromEntryIndex": 0,

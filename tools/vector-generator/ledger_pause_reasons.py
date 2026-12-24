@@ -1,11 +1,7 @@
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import CONTROL_STREAM_INDEX, PAUSE_RECORD, RECEIVER, SENDER, WAITING_STATE
 
-CONTROL_STREAM_INDEX = 0
-PAUSE_RECORD = "pauseChanged"
 PAUSE_MESSAGE = "transferPause"
-SENDER = "sender"
-RECEIVER = "receiver"
-WAITING_STATE = "waitingForSender"
 MESSAGES_THAT_CLEAR_THE_SENDER = ("transferOffer", "transferResumeRequest")
 
 

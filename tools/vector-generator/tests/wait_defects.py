@@ -78,10 +78,6 @@ def recording_the_second_outcome_too(outputs):
     return with_records(lambda records: [*records, second])([*outputs, trace("entryFailed", entryIndex=0, errorCode="sourceDeleted")])
 
 
-def inserting_before_the_last(added):
-    return lambda outputs: [*outputs[:-1], added, outputs[-1]]
-
-
 def with_pause_reason(reason):
     return lambda outputs: [{**output, "message": {**output["message"], "reason": reason}} if output.get("message", {}).get("type") == "transferPause" else output for output in outputs]
 
@@ -144,6 +140,6 @@ REVIEW_DEFECTS = [
     ("sender-hashes-a-chunk-that-the-receiver-verified", "no entry digest after the last hashed chunk", at("chunkHashed", without("computeEntryDigest")), r"no computeEntryDigest was asked for"),
     ("receiver-happy-path", "no entry digest after the entry end", at_message("entryEndBatch", without("computeEntryDigest")), r"entry 0 has every chunk and its end and no computeEntryDigest"),
     ("sender-data-stream-lost-and-reopened", "a lost data stream is never reopened", at("sessionClosed", without_the_timer("streamReconnect1")), r"the lost data stream 1 has no streamReconnect timer"),
-    ("receiver-each-storage-reason-repeats-what-it-stopped", "the stopped work is done again at the lift of the other reason", at("freeSpaceChecked", inserting_before_the_last(plain("publishEntry", entryIndex=0))), r"is done again while storageUnavailable is in force"),
+    ("receiver-each-storage-reason-repeats-what-it-stopped", "the stopped work is done again at the lift of the other reason", at("freeSpaceChecked", adding(plain("publishEntry", entryIndex=0))), r"is done again while storageUnavailable is in force"),
     ("receiver-chunk-waits-for-an-unlisted-entry", "the chunk of an entry that was unlisted keeps waiting", at("entryCreated", without("setChunkDisposition")), r"entryCreated leaves the chunks of \['data-1'\] waiting"),
 ]

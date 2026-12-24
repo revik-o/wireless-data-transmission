@@ -1,11 +1,7 @@
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import COMPLETION_TIMER, CONNECTED_STATES, OPEN_RECEIVER_STATES, RECEIVER, RESUMING_STATE, SPACE_REASON, TRANSFER_END_RECORD, UNAVAILABLE_REASON
 
-CONNECTED_STATES = ("receiving", "paused")
-STORAGE_PAUSE_STATES = ("waitingForSender", "resuming", "receiving", "paused")
-SPACE_REASON = "insufficientStorage"
-END_RECORD = "transferEnded"
-COMPLETION_TIMER = "entryBatch"
-ANSWERS = {"partialEntriesChecked": "checkPartialEntries", "freeSpaceChecked": "checkFreeSpace"}
+WAIT_ANSWERS = {"partialEntriesChecked": "checkPartialEntries", "freeSpaceChecked": "checkFreeSpace"}
 
 
 class ReceiverWaits(LedgerPart):
@@ -22,14 +18,20 @@ class ReceiverWaits(LedgerPart):
         self.unannounced = set()
         self.awaiting_creation = {}
         self.end_commit = None
+        self.storage_returned = False
 
     def observe_input(self, step_input, state_before, sessions):
         kind = step_input["kind"]
         if kind == "started":
             self.clear()
-        self.asked.discard(ANSWERS.get(kind))
+        self.asked.discard(WAIT_ANSWERS.get(kind))
+        self.storage_returned = self.is_a_storage_return(step_input, state_before)
         if kind == "journalCommitted" and step_input["commitIdentifier"] == self.end_commit:
             self.end_commit = None
+
+    def is_a_storage_return(self, step_input, state_before):
+        available = step_input["kind"] == "storageStateChanged" and step_input["available"]
+        return available and UNAVAILABLE_REASON in self.commits.reasons and state_before != RESUMING_STATE and "checkPartialEntries" not in self.asked
 
     def observe_outputs(self, step_input, outputs, required):
         self.check_created(step_input, outputs)
@@ -43,9 +45,9 @@ class ReceiverWaits(LedgerPart):
 
     def observe_output(self, output):
         kind = output["kind"]
-        if kind in ANSWERS.values():
+        if kind in WAIT_ANSWERS.values():
             self.asked.add(kind)
-        if kind == "commitJournal" and any(record["kind"] == END_RECORD for record in output["records"]):
+        if kind == "commitJournal" and any(record["kind"] == TRANSFER_END_RECORD for record in output["records"]):
             self.end_commit = output["commitIdentifier"]
         if kind == "setChunkDisposition" and output["disposition"] == "wait" and not self.batches.in_flight((output["entryIndex"], output["chunkIndex"])):
             self.awaiting_creation.setdefault(output["entryIndex"], set()).add(output["sessionIdentifier"])
@@ -69,7 +71,12 @@ class ReceiverWaits(LedgerPart):
             self.forget_session(step_input["sessionIdentifier"])
         if step_input["kind"] != "entryCreated":
             return
-        waiting = self.awaiting_creation.pop(step_input["entryIndex"], set())
+        entry_index = step_input["entryIndex"]
+        if any(output["kind"] == "createEntry" and output["entryIndex"] == entry_index for output in outputs):
+            if not self.awaiting_creation.get(entry_index):
+                raise LedgerViolation(f"createEntry of entry {entry_index} is written again and no chunk waits for it (PROTOCOL.md 7.14, one at a time)")
+            return
+        waiting = self.awaiting_creation.pop(entry_index, set())
         given = {output["sessionIdentifier"] for output in outputs if output["kind"] == "setChunkDisposition"}
         if not waiting <= given:
             raise LedgerViolation(f"entryCreated leaves the chunks of {sorted(waiting - given)} waiting (PROTOCOL.md 7.14 rule 6)")
@@ -79,13 +86,15 @@ class ReceiverWaits(LedgerPart):
             raise LedgerViolation(f"a wait stays open: {wait} (PROTOCOL.md 7.14 rule 6)")
 
     def end_step(self, step_input, outputs, state_after, running):
-        if self.role_name != "receiver":
+        if self.role_name != RECEIVER:
             return
-        if state_after == "resuming":
+        if self.storage_returned:
+            self.require("checkPartialEntries" in self.asked, "the storage is back without a checkPartialEntries")
+        if state_after == RESUMING_STATE:
             self.require("checkPartialEntries" in self.asked, "resuming without an unanswered checkPartialEntries")
         if state_after == "ending":
-            self.require(self.end_commit is not None or "freeSpaceCheck" in running, "ending without an open commit of transferEnded or its retry timer")
-        if state_after in STORAGE_PAUSE_STATES and SPACE_REASON in self.commits.reasons:
+            self.require(self.end_commit is not None or "outcomeRetry" in running, "ending without an open commit of transferEnded or its retry timer")
+        if state_after in OPEN_RECEIVER_STATES and SPACE_REASON in self.commits.reasons:
             self.require("freeSpaceCheck" in running or "checkFreeSpace" in self.asked, "a full storage without the free space check")
         if state_after in CONNECTED_STATES:
             self.check_connected(running)

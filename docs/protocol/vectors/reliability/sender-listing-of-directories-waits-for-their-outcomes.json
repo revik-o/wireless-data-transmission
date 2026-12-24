@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A directory has no chunk, so its listing stays open until it has an outcome: the third listing is asked for only when the first one has its outcomes (7.14 schedule (3))",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "sender",
   "steps": [
     {

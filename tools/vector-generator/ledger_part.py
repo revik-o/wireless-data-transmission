@@ -12,6 +12,9 @@ class LedgerPart:
     def observe_input(self, step_input, state_before, sessions):
         return None
 
+    def observe_ignored(self, step_input, state_before, sessions):
+        self.observe_input(step_input, state_before, sessions)
+
     def observe_timer(self, step_input, required):
         return None
 

@@ -1,5 +1,5 @@
 from message_bases import DIGEST
-from reliability_builder import CONTROL, ended, plain, record, send, start_timer, trace
+from reliability_builder import CONTROL, completed_record, ended, plain, record, send, start_timer, trace
 from reliability_messages import FIRST_ENTRY, SECOND_ENTRY, acknowledgement, completed_message, entry_ends, manifest_batch, pause, simple
 from reliability_receiver_cases import RESERVE_BYTES, accept_automatically, committed, receive_manifest, receiver_builder, verified_chunk
 
@@ -51,7 +51,7 @@ def happy_path():
     settle(builder, first, "receiving", [start_timer("entryBatch", 250)])
     second = publish_entry(builder, 1, 4096)
     settle(builder, second, "receiving")
-    final = builder.commit(record("transferEnded", outcome="completed", decision="accepted"))
+    final = builder.commit(completed_record(decision="accepted"))
     builder.step("timerFired", "ending", [send(simple("entryCompletionBatch", entries=[{"entryIndex": 0, "outcome": "verified"}, {"entryIndex": 1, "outcome": "verified"}])), final], timerName="entryBatch")
     settle(builder, final, "completed", [send(completed_message()), trace("transferCompleted", verifiedEntryCount=2, failedEntryCount=0), ended("completed")])
     return [builder]

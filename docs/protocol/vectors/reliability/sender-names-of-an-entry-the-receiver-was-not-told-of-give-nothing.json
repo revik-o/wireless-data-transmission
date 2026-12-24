@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An outcome and a restart request for an entry of the journal that is at the manifestEntryCount of the report, before its batch is sent, give nothing, and the entry is sent as usual after its batch (7.14, names in messages)",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "sender",
   "steps": [
     {
@@ -127,6 +127,17 @@
           "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
         },
         {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entryIndex": 0,
+              "kind": "entryOutcomeReceived",
+              "outcome": "verified"
+            }
+          ]
+        },
+        {
           "fromEntryIndex": 1,
           "kind": "listManifestEntries"
         },
@@ -207,7 +218,7 @@
     {
       "expectedOutputs": [
         {
-          "commitIdentifier": 1,
+          "commitIdentifier": 2,
           "kind": "commitJournal",
           "records": [
             {

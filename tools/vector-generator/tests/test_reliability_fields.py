@@ -9,14 +9,21 @@ from tests.field_state import Report, SequenceState
 from reliability_catalog import all_builders
 
 SHARED_CHECKS = (CounterChecks, TimerChecks, SessionAndTraceChecks, ManifestChecks, DecisionChecks, EntryChecks, PauseChecks, EndChecks)
+TERMINAL_STATES = ("completed", "cancelled", "failed")
 ROLE_CHECKS = {"sender": (SenderChunkChecks, CompletionTraceChecks), "receiver": (ReceiverChunkChecks, ResumeChecks)}
+
+
+def is_ignored_by_the_state(state_name, step_input, end_commits):
+    if state_name in TERMINAL_STATES:
+        return True
+    return state_name == "ending" and step_input["kind"] in ("journalCommitted", "filesFlushed") and step_input.get("commitIdentifier") not in end_commits
 
 
 def field_problems(builder):
     steps = json.loads(json.dumps(builder.steps))
     state, report = SequenceState(builder.role_name, builder.configuration), Report()
     checks = [check(state, report) for check in (*SHARED_CHECKS, *ROLE_CHECKS[builder.role_name])]
-    decision_input = None
+    decision_input, state_name, end_commits = None, None, set()
     for position, step in enumerate(steps):
         step_input, outputs = step["input"], step["expectedOutputs"]
         report.position = position
@@ -26,6 +33,13 @@ def field_problems(builder):
                 check.start(step_input)
         if state.is_stale(step_input):
             report.require("outputs of a stale input", [], [output for output in outputs if output["kind"] != "emitTrace"])
+            continue
+        ignored = is_ignored_by_the_state(state_name, step_input, end_commits)
+        state_name = step["state"]
+        end_commits |= {output["commitIdentifier"] for output in outputs if any(record["kind"] == "transferEnded" for record in output.get("records", []))}
+        if ignored:
+            report.require("outputs of an ignored input", [], outputs)
+            state.finish_step(step_input)
             continue
         state.apply_input(step_input)
         for check in checks:

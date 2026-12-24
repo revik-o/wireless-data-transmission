@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Two storage reasons are in force: the lift of insufficientStorage commits again what it stopped while storageUnavailable remains, and the lift of storageUnavailable publishes again what it stopped",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "receiver",
   "steps": [
     {

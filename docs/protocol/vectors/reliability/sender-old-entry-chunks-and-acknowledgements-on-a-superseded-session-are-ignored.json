@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Chunks and acknowledgements of the entry that arrive on a session that a restart closed are ignored, while the restart is pending, after the new control session opens and after the new data session opens",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "sender",
   "steps": [
     {

@@ -6,6 +6,7 @@ TRAILING_DIGITS = re.compile(r"\d+$")
 MEMORY_ACTION = "memory"
 GROUP = "group"
 BATCH_PROCEDURE = "closeBatch"
+PAUSE_TRAILS = ("addPause", "transferPause")
 BATCH_TIMER = "acknowledgementBatch"
 STREAM_SCOPE = "stream"
 PROGRESS_TIMER = "streamProgress"
@@ -14,10 +15,12 @@ GROUPED_PROCEDURES = ("rejectWrittenChunk",)
 
 
 class ExpansionContext:
-    def __init__(self, running, input_stream, closes):
+    def __init__(self, running, input_stream, closes, emptied_streams=(), paused_before=False):
         self.running = frozenset(running)
         self.input_stream = input_stream
         self.closes = list(closes)
+        self.emptied_streams = frozenset(emptied_streams)
+        self.paused_before = paused_before
 
 
 def timer_family(timer_name):
@@ -83,11 +86,17 @@ def combined_quantifier(outer, inner):
 def procedure_patterns(role, name, quantifier, context, bound, trail):
     inner_trail = (*trail, name)
     if name == BATCH_PROCEDURE and quantifier == "*":
+        if context.paused_before and set(PAUSE_TRAILS) & set(trail):
+            return []
         patterns = []
         for batch_name in running_names(context, BATCH_TIMER):
-            patterns += [expanded for item in role["procedures"][name] for expanded in expand_item(role, item, "", context, timer_index(batch_name), inner_trail)]
+            stream = timer_index(batch_name)
+            if stream not in context.emptied_streams:
+                patterns += [expanded for item in role["procedures"][name] for expanded in expand_item(role, item, "", context, stream, inner_trail)]
         return patterns
     inner_bound = context.input_stream if name == BATCH_PROCEDURE and bound is None else bound
+    if name == BATCH_PROCEDURE and inner_bound in context.emptied_streams:
+        return []
     grouped = name in GROUPED_PROCEDURES
     patterns = [expanded for item in role["procedures"][name] for expanded in expand_item(role, item, "*" if quantifier == "*" and not grouped else "", context, inner_bound, inner_trail)]
     if quantifier in ("?", "*") and grouped or quantifier == "?":
@@ -114,7 +123,8 @@ def expand_item(role, item, inherited, context, bound=None, trail=()):
 
 def branch_patterns(role, row, branch, context):
     actions = list(row.get("actions", [])) + (list(branch["actions"]) if "branches" in row else [])
-    return [pattern for action in actions for pattern in expand_item(role, action, "", context)]
+    trail = tuple(name for name in row["inputs"] if name in PAUSE_TRAILS)
+    return [pattern for action in actions for pattern in expand_item(role, action, "", context, None, trail)]
 
 
 def signature_matches(pattern, signature):

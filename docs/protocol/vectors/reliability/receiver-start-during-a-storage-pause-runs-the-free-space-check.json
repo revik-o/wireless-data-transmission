@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The receiver starts from records without the entry whose commit failed and with the storage pause: the free space check runs, the report has the lower count and nothing about that entry, and the pause lifts without a repeated commit",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "receiver",
   "steps": [
     {

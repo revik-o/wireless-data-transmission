@@ -1,7 +1,7 @@
 from message_bases import DIGEST, file_item, manifest_entry, variant
-from reliability_builder import CONTROL, DATA_SESSIONS, SECOND_DATA, cancel_timer, close_session, ended, plain, record, send, start_timer, trace
+from reliability_builder import CONTROL, DATA_SESSIONS, SECOND_DATA, cancel_timer, close_session, completed_record, ended, plain, record, send, start_timer, trace
 from reliability_messages import FIRST_ENTRY, OTHER_DIGEST, SECOND_ENTRY, cancel, decision, entry_ends, error_message, manifest_batch, pause, resume_page, simple
-from reliability_receiver_cases import OFFER_WITHOUT_TOTAL, accept_automatically, committed, receiver_builder
+from reliability_receiver_cases import OFFER_WITHOUT_TOTAL, accept_automatically, committed, receiver_builder, retention_started
 from reliability_receiver_cases import receive_manifest, verified_chunk
 from reliability_receiver_flow_cases import acknowledge_chunks, chunk_record, ready_with_two_entries, settle
 
@@ -10,6 +10,7 @@ MAXIMUM_SAFE_INTEGER = 2**53 - 1
 DATA_ONE = DATA_SESSIONS[1]
 IMAGE_OFFER = variant("transferOffer", {"clipboardContentKind": "image", "itemCount": 1, "items": [file_item(0, "image.png", 1000)], "totalBytesEstimate": 1000, "totalEntryCountEstimate": 1})
 ACCEPTED = decision("accepted", 4)
+SECOND_CONTROL = "control-2"
 
 
 def stored_records(offer=OFFER_WITHOUT_TOTAL, entries=(FIRST_ENTRY, SECOND_ENTRY), *more):
@@ -37,9 +38,9 @@ def retention_cases():
     before.message(simple("transferResumeRequest"), "resuming", [plain("checkPartialEntries", entryIndexes=[])])
     before.step("partialEntriesChecked", "receiving", [send(resume_page(count=2)), trace("transferResumed")], lostEntryIndexes=[], via="no pause")
     after = restarted_receiver("receiver-retention-expires-at-15-minutes", "Retention time of 15 minutes is used up: the transfer fails with transferExpired and its partial files are deleted", stored_records())
-    persist_retention(after, 15)
+    persist_retention(after, 15, answered=True)
     after.step("timerFired", "ending", [plain("deletePartFiles", allWithoutOutcome=True), after.commit(record("transferEnded", outcome="failed", errorCode="transferExpired", decision="accepted"))], timerName="retention", uptimeMilliseconds=FIRST_RUN_UPTIME + 900000)
-    committed(after, 1, "failed", [trace("transferFailed", errorCode="transferExpired"), ended("failed", "transferExpired")])
+    committed(after, after.commits, "failed", [trace("transferFailed", errorCode="transferExpired"), ended("failed", "transferExpired")])
     asleep = restarted_receiver("receiver-retention-does-not-run-with-a-session-or-asleep", "Retention time stops while a session is open and while the device sleeps, and counts again afterwards", stored_records())
     asleep.step("sessionOpened", "waitingForSender", [cancel_timer("retention"), cancel_timer("retentionPersist"), asleep.commit(record("retentionConsumed", retentionMilliseconds=5000))], sessionIdentifier=CONTROL, streamIndex=0, uptimeMilliseconds=FIRST_RUN_UPTIME + 5000)
     asleep.step("sessionClosed", "waitingForSender", [trace("sessionClosed", streamIndex=0, reason="peerClosed"), start_timer("retention", 895000, "uptime"), start_timer("retentionPersist", 60000, "uptime")], sessionIdentifier=CONTROL, reason="peerClosed", uptimeMilliseconds=FIRST_RUN_UPTIME + 3600000, via="in waitingForSender")
@@ -51,7 +52,7 @@ def retention_cases():
 def completed_before_the_commit():
     records = stored_records(OFFER_WITHOUT_TOTAL, (FIRST_ENTRY, SECOND_ENTRY), record("entryOutcomeRecorded", entryIndex=0, outcome="verified", savedRelativePath="a.jpg"), record("entryOutcomeRecorded", entryIndex=1, outcome="verified", savedRelativePath="b.jpg"))
     builder = receiver_builder("receiver-restart-with-every-outcome-ends-completed", "A receiver that starts with the manifest complete and every outcome committed but no transferEnded ends completed at once, and a later resume gets no output from the machine")
-    final = builder.commit(record("transferEnded", outcome="completed", decision="accepted"))
+    final = builder.commit(completed_record(decision="accepted"))
     builder.step("started", "ending", [final], records=records, via="every entry")
     settle(builder, final, "completed", [trace("transferCompleted", verifiedEntryCount=2, failedEntryCount=0), ended("completed")])
     builder.step("sessionOpened", "completed", [], sessionIdentifier=CONTROL, streamIndex=0)
@@ -94,12 +95,42 @@ def pause_cases():
     return [builder, other]
 
 
-def entry_digest_mismatch():
-    builder = ready_with_two_entries("receiver-entry-digest-mismatch-restart-then-failure", "The first entry digest mismatch asks for a restart, a second one fails the entry with entryDigestMismatch")
+def restart_on_a_new_session(builder, entry_index, reason):
+    builder.step("sessionClosed", "waitingForSender", [trace("sessionClosed", streamIndex=0, reason="peerClosed"), *retention_started()], sessionIdentifier=CONTROL, reason="peerClosed")
+    builder.step("sessionOpened", "waitingForSender", [cancel_timer("retention"), cancel_timer("retentionPersist"), builder.commit(record("retentionConsumed", retentionMilliseconds=1))], sessionIdentifier=SECOND_CONTROL, streamIndex=0)
+    committed(builder, builder.commits, "waitingForSender")
+    restart = simple("entryRestart", entryIndex=entry_index, reason=reason, restartCount=1, sizeBytes=2048)
+    builder.message(restart, "waitingForSender", [plain("deletePartFiles", entryIndexes=[entry_index]), builder.commit(record("entryRestartApplied", entryIndex=entry_index, restartCount=1, sizeBytes=2048, modifiedAtEpochMilliseconds=1766400000000, reason=reason)), trace("entryRestarted", entryIndex=entry_index, reason=reason, restartCount=1)], via="a count above", session=SECOND_CONTROL)
+    committed(builder, builder.commits, "waitingForSender")
+    builder.message(simple("transferResumeRequest"), "resuming", [plain("checkPartialEntries", entryIndexes=[])], session=SECOND_CONTROL)
+    page = resume_page(True, partial=[{"entryIndex": entry_index, "restartCount": 1, "verifiedChunkIndexRanges": []}])
+    builder.step("partialEntriesChecked", "receiving", [send(page, SECOND_CONTROL), trace("transferResumed")], lostEntryIndexes=[], via="no pause")
+
+
+def created_again_for_its_chunk(builder, session):
+    disposition = {"sessionIdentifier": session, "entryIndex": 0, "chunkIndex": 0}
+    builder.step("chunkStarted", "receiving", [plain("setChunkDisposition", disposition="wait", **disposition), plain("createEntry", entryIndex=0)], **disposition)
+    builder.step("entryCreated", "receiving", [plain("setChunkDisposition", disposition="write", **disposition)], entryIndex=0, result="created", via="a file")
+    builder.step("chunkVerified", "receiving", [trace("chunkVerified", entryIndex=0, chunkIndex=0, streamIndex=0, byteCount=2048), start_timer("acknowledgementBatch0", 250)], chunkLength=2048, chunkDigest=DIGEST, **disposition)
+
+
+def end_the_first_entry(builder, session):
+    acknowledge_chunks(builder, {0: 2048}, session=session)
     builder.message(entry_ends((0, 2048)), "receiving", [
-        builder.commit(record("entryEndRecorded", entryIndex=0, sizeBytes=2048, chunkCount=1, entryDigest=DIGEST)), trace("entryEnded", entryIndex=0)], via="otherwise")
+        builder.commit(record("entryEndRecorded", entryIndex=0, sizeBytes=2048, chunkCount=1, entryDigest=DIGEST)), trace("entryEnded", entryIndex=0), plain("computeEntryDigest", entryIndex=0)], via="otherwise", session=session)
+    committed(builder, builder.commits, "receiving")
+
+
+def entry_digest_mismatch():
+    builder = ready_with_two_entries("receiver-entry-digest-mismatch-restart-then-failure", "The first entry digest mismatch asks for a restart; after the restart and the new chunk a second one fails the entry with entryDigestMismatch")
+    verified_chunk(builder, 0)
+    end_the_first_entry(builder, CONTROL)
     request = builder.commit(record("entryRestartRequested", entryIndex=0, restartCount=0, reason="entryDigestMismatch"))
     builder.step("entryDigestComputed", "receiving", [request, send(simple("entryRestartRequest", entryIndex=0, reason="entryDigestMismatch", restartCount=0))], entryIndex=0, entryDigest=OTHER_DIGEST, via="the first time")
+    committed(builder, request["commitIdentifier"], "receiving")
+    restart_on_a_new_session(builder, 0, "entryDigestMismatch")
+    created_again_for_its_chunk(builder, SECOND_CONTROL)
+    end_the_first_entry(builder, SECOND_CONTROL)
     failure = builder.commit(record("entryOutcomeRecorded", entryIndex=0, outcome="failed", errorCode="entryDigestMismatch"))
     builder.step("entryDigestComputed", "receiving", [plain("deletePartFiles", entryIndexes=[0]), failure, trace("entryFailed", entryIndex=0, errorCode="entryDigestMismatch")], entryIndex=0, entryDigest=OTHER_DIGEST, via="again")
     return [builder]
@@ -233,5 +264,14 @@ def storage_returns_with_lost_progress():
     return [builder]
 
 
+def start_without_a_decision():
+    builder = receiver_builder("receiver-start-with-an-offer-and-no-decision-asks-again", "A receiver that stopped before its user decided asks again after the start, without journaling the offer again, and waits for the sender once the decision is committed", senderTrust="unknown", automaticAccept=False)
+    builder.step("started", "deciding", [plain("requestDecision")], records=[record("offerReceived", offer=OFFER_WITHOUT_TOTAL)], uptimeMilliseconds=FIRST_RUN_UPTIME, via="no decision yet")
+    accepted = decision("accepted", 1)
+    builder.step("decisionMade", "deciding", [builder.commit(record("decisionSent", decision=accepted))], decision="accepted", trustSender=False)
+    committed(builder, builder.commits, "waitingForSender", [trace("decisionSent", decision="accepted"), *retention_started()])
+    return [builder]
+
+
 def receiver_lifecycle_builders():
-    return [*retention_cases(), *completed_before_the_commit(), *cancel_cases(), *pause_cases(), *entry_digest_mismatch(), *restart_cases(), *clipboard_cases(), *manifest_races(), *storage_returns_with_lost_progress()]
+    return [*retention_cases(), *completed_before_the_commit(), *cancel_cases(), *pause_cases(), *entry_digest_mismatch(), *restart_cases(), *clipboard_cases(), *manifest_races(), *storage_returns_with_lost_progress(), *start_without_a_decision()]

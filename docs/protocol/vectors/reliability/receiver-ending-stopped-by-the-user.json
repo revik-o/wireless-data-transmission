@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The user stops the retries of the transferEnded commit: the outcome is announced as it was, not as a cancel",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "receiver",
   "steps": [
     {
@@ -20,8 +20,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -111,7 +114,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -126,7 +129,7 @@
       "expectedOutputs": [
         {
           "kind": "cancelTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         },
         {
           "event": "transferCompleted",

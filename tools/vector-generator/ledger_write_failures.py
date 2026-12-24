@@ -1,14 +1,16 @@
 from ledger_part import LedgerPart
+from ledger_vocabulary import CLEARING_RECORDS
 
 WRITE_FAILURES_BEFORE_PAUSE = 3
 BATCH_FAILURE_RESULTS = {"filesFlushed": "writeFailed", "journalCommitted": "failed"}
-CLEARING_RECORDS = ("entryOutcomeRecorded", "entryRestartApplied")
 
 
 class WriteFailures(LedgerPart):
-    def __init__(self, role_name, batches):
+    def __init__(self, role_name, batches, settled, discarded):
         self.role_name = role_name
+        self.discarded = discarded
         self.batches = batches
+        self.settled = settled
         self.failures = {}
         self.reasons = []
 
@@ -22,7 +24,8 @@ class WriteFailures(LedgerPart):
         return "third" if any(counts[chunk] >= WRITE_FAILURES_BEFORE_PAUSE for chunk in chunks) else "low"
 
     def failed_chunks(self, step_input):
-        if step_input["kind"] == "chunkFailed" and step_input["reason"] == "writeFailed":
+        written = step_input["kind"] == "chunkFailed" and step_input["reason"] == "writeFailed" and not self.discarded.is_unacknowledged(step_input)
+        if written and not self.settled.is_settled(step_input["entryIndex"]):
             return [(step_input["entryIndex"], step_input["chunkIndex"])]
         if step_input["kind"] in BATCH_FAILURE_RESULTS and step_input["result"] == BATCH_FAILURE_RESULTS[step_input["kind"]]:
             return self.batches.failure_chunks(step_input)

@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A stream holds at most 64 unacknowledged chunks: 64 one-byte files start, the 65th waits for an acknowledgement",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "sender",
   "steps": [
     {

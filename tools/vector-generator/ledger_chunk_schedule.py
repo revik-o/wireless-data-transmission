@@ -1,12 +1,11 @@
-from itertools import islice
-
 from chunk_geometry import chunk_count, chunk_length
+from itertools import islice
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import SENDING_STATE
 
 MAXIMUM_UNACKNOWLEDGED_BYTES = 32 * 1024 * 1024
 MAXIMUM_UNACKNOWLEDGED_CHUNKS = 64
 MAXIMUM_STREAMS = 4
-SENDING_STATE = "sending"
 
 
 class ChunkSchedule(LedgerPart):

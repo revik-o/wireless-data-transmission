@@ -1,7 +1,6 @@
 from ledger_done_entries import range_indexes
 from ledger_part import LedgerPart, LedgerViolation
-
-RESTART_RECORD = "entryRestartApplied"
+from ledger_vocabulary import RESTART_APPLIED_RECORD
 
 
 class CommittedRestarts(LedgerPart):
@@ -13,7 +12,7 @@ class CommittedRestarts(LedgerPart):
         kind = step_input["kind"]
         if kind == "started":
             self.open = {}
-            self.committed = {record["entryIndex"]: record["restartCount"] for record in step_input["records"] if record["kind"] == RESTART_RECORD}
+            self.committed = {record["entryIndex"]: record["restartCount"] for record in step_input["records"] if record["kind"] == RESTART_APPLIED_RECORD}
         if kind == "journalCommitted":
             restarts = self.open.pop(step_input["commitIdentifier"], {})
             if step_input["result"] == "committed":
@@ -24,7 +23,7 @@ class CommittedRestarts(LedgerPart):
             return
         for output in outputs:
             if output["kind"] == "commitJournal":
-                self.open[output["commitIdentifier"]] = {record["entryIndex"]: record["restartCount"] for record in output["records"] if record["kind"] == RESTART_RECORD}
+                self.open[output["commitIdentifier"]] = {record["entryIndex"]: record["restartCount"] for record in output["records"] if record["kind"] == RESTART_APPLIED_RECORD}
             if output["kind"] == "sendControlMessage" and output["message"]["type"] == "resumeState":
                 self.check_page(output["message"])
 

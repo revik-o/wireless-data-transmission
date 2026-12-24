@@ -1,15 +1,16 @@
 from chunk_geometry import chunk_count
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import OPEN_RECEIVER_STATES, RESUMING_STATE
 
-RESUMING_STATE = "resuming"
-RECEIVER_STATES = ("waitingForSender", "resuming", "receiving", "paused")
 SENDER_STATES = ("sending", "paused", "cancelling")
-RESTART_RECORDS = ("entryRestartApplied", "entryProgressLost", "entryRestarted")
+ALL_RESTART_RECORDS = ("entryRestartApplied", "entryProgressLost", "entryRestarted")
+OVERTAKEN_BY_LOST_PROGRESS = ("computeEntryDigest", "inspectSource")
 
 
 class DigestRequests(LedgerPart):
-    def __init__(self, role_name, manifest, batches, outcomes, owed, report, done):
+    def __init__(self, role_name, manifest, batches, outcomes, owed, report, done, work):
         self.role_name = role_name
+        self.work = work
         self.manifest = manifest
         self.batches = batches
         self.outcomes = outcomes
@@ -44,25 +45,35 @@ class DigestRequests(LedgerPart):
             self.owed_at_start = set()
         last_page = kind == "controlMessageReceived" and step_input["message"]["type"] == "resumeState" and step_input["message"]["resumeStateComplete"]
         if self.role_name == "sender" and last_page and state_before == RESUMING_STATE:
-            self.asked, self.acknowledged = set(), set(self.report.verified)
+            verified = set(self.report.verified)
+            for entry_index in {chunk[0] for chunk in self.acknowledged - verified if not self.done.is_done(chunk[0])}:
+                self.work.overtake(entry_index, OVERTAKEN_BY_LOST_PROGRESS)
+            self.asked, self.acknowledged = set(), verified
 
     def observe_outputs(self, step_input, outputs, required):
         for output in outputs:
             for record in output.get("records", []):
                 self.observe_record(record)
             if output["kind"] == "computeEntryDigest":
-                self.asked.add(output["entryIndex"])
+                self.ask(output["entryIndex"])
+
+    def ask(self, entry_index):
+        computed_already = self.role_name == "receiver" and entry_index in self.asked
+        if computed_already or not self.is_ready(entry_index):
+            raise LedgerViolation(f"computeEntryDigest of entry {entry_index} is not due (PROTOCOL.md 7.14, one at a time)")
+        self.asked.add(entry_index)
 
     def observe_record(self, record):
         if record["kind"] == "chunksAcknowledged":
             self.acknowledged |= {(chunk["entryIndex"], chunk["chunkIndex"]) for chunk in record["chunks"]}
-        if record["kind"] in RESTART_RECORDS:
+        if record["kind"] in ALL_RESTART_RECORDS:
             self.asked.discard(record["entryIndex"])
             self.acknowledged = {chunk for chunk in self.acknowledged if chunk[0] != record["entryIndex"]}
 
     def end_step(self, step_input, outputs, state_after, running):
-        if state_after not in (SENDER_STATES if self.role_name == "sender" else RECEIVER_STATES):
+        if state_after not in (SENDER_STATES if self.role_name == "sender" else OPEN_RECEIVER_STATES):
             return
         for entry_index in self.files():
-            if entry_index not in self.asked and entry_index not in self.owed_at_start and self.is_ready(entry_index):
+            waiting = entry_index in self.asked or entry_index in self.owed_at_start or self.work.is_unanswered("computeEntryDigest", entry_index)
+            if not waiting and self.is_ready(entry_index):
                 raise LedgerViolation(f"a wait stays open: entry {entry_index} has every chunk and its end and no computeEntryDigest was asked for (PROTOCOL.md 7.14 rule 6)")

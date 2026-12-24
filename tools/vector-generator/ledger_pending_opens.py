@@ -1,11 +1,10 @@
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import CONTROL_STREAM_INDEX, SENDING_STATE
 
-CONTROL_STREAM_INDEX = 0
 DATA_STREAM_INDEX = 1
 MINIMUM_STREAMS_FOR_A_DATA_STREAM = 2
 ANSWER_KINDS = ("sessionOpened", "connectFailed")
 SEEN_STATES = ("connecting", "waitingForDevice")
-SENDING_STATE = "sending"
 
 
 class PendingOpens(LedgerPart):

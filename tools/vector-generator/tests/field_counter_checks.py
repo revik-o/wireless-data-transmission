@@ -3,7 +3,7 @@ from tests.field_state import FieldCheck
 BACKOFF_FIRST_BASE = 1000
 BACKOFF_LAST_BASE = 30000
 NO_JITTER_PERMILLE = 200
-FIXED_DELAYS = {"sessionStable": 60000, "entryBatch": 250, "growthWindow": 4000, "freeSpaceCheck": 10000, "retentionPersist": 60000}
+FIXED_DELAYS = {"sessionStable": 60000, "entryBatch": 250, "growthWindow": 4000, "freeSpaceCheck": 10000, "outcomeRetry": 10000, "retentionPersist": 60000}
 INDEXED_DELAYS = {"acknowledgementBatch": 250, "streamProgress": 30000}
 READ_RETRY_DELAYS = (1000, 3000, 6000)
 UPTIME_TIMERS = ("retention", "retentionPersist")

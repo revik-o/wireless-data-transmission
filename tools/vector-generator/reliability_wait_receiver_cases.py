@@ -1,7 +1,7 @@
 import hashlib
 
 from message_bases import DIGEST, manifest_entry
-from reliability_builder import CONTROL, cancel_timer, ended, plain, record, send, start_timer, trace
+from reliability_builder import CONTROL, cancel_timer, completed_record, ended, plain, record, send, start_timer, trace
 from reliability_commit_order_cases import pause_record, paused_trace, publishing_the_first_entry
 from reliability_messages import FIRST_ENTRY, SECOND_ENTRY, cancel, completed_message, completion, entry_ends, manifest_batch, pause, resume_page, simple
 from reliability_receiver_cases import OFFER_WITHOUT_TOTAL, RESERVE_BYTES, accept_automatically, committed, receive_manifest, receiver_builder, retention_started, verified_chunk
@@ -43,7 +43,7 @@ def owed_work_after_a_stop():
     file_outcome = builder.commit(record("entryOutcomeRecorded", entryIndex=1, outcome="verified", savedRelativePath="b.jpg"))
     builder.step("entryPublished", "receiving", [file_outcome, trace("entryCompleted", entryIndex=1)], entryIndex=1, savedRelativePath="b.jpg", via="with a path")
     committed(builder, file_outcome["commitIdentifier"], "receiving")
-    final = builder.commit(record("transferEnded", outcome="completed", decision="accepted"))
+    final = builder.commit(completed_record(received_bytes=4096, decision="accepted"))
     builder.step("timerFired", "ending", [send(completion((0, "verified"), (1, "verified"))), final], timerName="entryBatch")
     committed(builder, final["commitIdentifier"], "completed", [send(completed_message(received_bytes=4096)), trace("transferCompleted", verifiedEntryCount=2, failedEntryCount=0), ended("completed")])
     return [builder]

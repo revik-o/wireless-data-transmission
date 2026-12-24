@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The receiver reports entry 0 completed: after the last resumeState page the sender lists its manifest from the lowest entry index without an outcome, which is 1, not from 0; entry 1 is at the report's manifestEntryCount, so its chunk waits for its batch",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "sender",
   "steps": [
     {
@@ -137,6 +137,17 @@
           "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
         },
         {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entryIndex": 0,
+              "kind": "entryOutcomeReceived",
+              "outcome": "verified"
+            }
+          ]
+        },
+        {
           "fromEntryIndex": 1,
           "kind": "listManifestEntries"
         },
@@ -168,7 +179,7 @@
     {
       "expectedOutputs": [
         {
-          "commitIdentifier": 1,
+          "commitIdentifier": 2,
           "kind": "commitJournal",
           "records": [
             {

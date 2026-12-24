@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A receiver that starts with the manifest complete and every outcome committed but no transferEnded ends completed at once, and a later resume gets no output from the machine",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "receiver",
   "steps": [
     {
@@ -20,8 +20,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -158,7 +161,6 @@
     }
   ],
   "tableRows": [
-    "receiver:0",
     "receiver:2",
     "receiver:29"
   ],

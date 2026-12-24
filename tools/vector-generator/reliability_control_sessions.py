@@ -1,12 +1,12 @@
+from ledger_vocabulary import CONTROL_STREAM_INDEX, RETENTION_TIMER
 from transition_walker import WalkViolation
 
-CONTROL_STREAM_INDEX = 0
-RETENTION_TIMER = "retention"
 STATES_WITH_A_CONTROL_SESSION = {
     "sender": ("offering", "resuming", "sending", "paused", "cancelling"),
     "receiver": ("resuming", "receiving", "paused"),
 }
 STATE_WITH_A_CONTROL_SESSION_OR_RETENTION = {"receiver": "waitingForSender"}
+STATES_WITHOUT_RETENTION_WHILE_OPEN = {"receiver": ("waitingForSender", "resuming", "receiving", "paused")}
 
 
 class ControlSessions:
@@ -25,6 +25,8 @@ class ControlSessions:
     def check_step(self, outputs, state, running_timers):
         self.open_sessions -= {output["sessionIdentifier"] for output in outputs if output["kind"] == "closeSession"}
         if self.open_sessions:
+            if state in STATES_WITHOUT_RETENTION_WHILE_OPEN.get(self.role_name, ()) and RETENTION_TIMER in running_timers:
+                raise WalkViolation(f"the retention time runs in {state} while a control session is open (PROTOCOL.md 7.14 stopRetention)")
             return
         if state in STATES_WITH_A_CONTROL_SESSION[self.role_name]:
             raise WalkViolation(f"the {self.role_name} has no open control session in {state} (PROTOCOL.md 7.14 rule 3)")

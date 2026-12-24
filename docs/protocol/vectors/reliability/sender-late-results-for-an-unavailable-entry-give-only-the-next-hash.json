@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An entry becomes unavailable while hashes and a chunk of it are under way: its waiting chunks are skipped, a late hash result gives only the next hashChunk, a late read failure only schedules, and the receiver's completion is still journaled",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "sender",
   "steps": [
     {

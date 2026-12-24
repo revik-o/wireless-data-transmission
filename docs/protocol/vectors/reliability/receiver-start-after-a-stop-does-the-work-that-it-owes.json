@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A receiver that stopped with a directory without an outcome and a verified, ended but unpublished entry creates the directory and computes the digest after its first report, because the sender sends nothing more for either",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "receiver",
   "steps": [
     {
@@ -364,8 +364,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 4096,
+              "verifiedEntryCount": 2
             }
           ]
         }

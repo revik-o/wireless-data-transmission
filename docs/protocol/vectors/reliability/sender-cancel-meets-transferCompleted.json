@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A sender cancel that meets transferCompleted ends completed",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "sender",
   "steps": [
     {
@@ -360,8 +360,11 @@
           "kind": "commitJournal",
           "records": [
             {
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         },

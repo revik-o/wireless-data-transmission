@@ -1,10 +1,9 @@
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import FREE_SPACE_TIMER, WAITING_STATE
 from protocol_constants import FREE_SPACE_RESERVE_BYTES, SAFE_INTEGER_MAXIMUM
 
 DECIDING_STATE = "deciding"
-PAUSE_STATES = ("waitingForSender", "resuming", "paused")
-WAITING_STATE = "waitingForSender"
-TIMER = "freeSpaceCheck"
+FREE_SPACE_CHECK_STATES = ("waitingForSender", "resuming", "paused")
 
 
 def with_reserve(byte_count):
@@ -21,9 +20,9 @@ class FreeSpace(LedgerPart):
         if self.role_name != "receiver" or step_input["kind"] != "started" or state_after != WAITING_STATE:
             return
         reasons = next((record["reasons"] for record in reversed(self.records) if record["kind"] == "pauseChanged" and record["pausedBy"] == "receiver"), [])
-        started = any(output["kind"] == "startTimer" and output["timerName"] == TIMER for output in outputs)
+        started = any(output["kind"] == "startTimer" and output["timerName"] == FREE_SPACE_TIMER for output in outputs)
         if started != ("insufficientStorage" in reasons):
-            raise LedgerViolation(f"a start with the pause reasons {reasons} {'starts' if started else 'does not start'} {TIMER}; it starts exactly with insufficientStorage in force")
+            raise LedgerViolation(f"a start with the pause reasons {reasons} {'starts' if started else 'does not start'} {FREE_SPACE_TIMER}; it starts exactly with insufficientStorage in force")
 
     def observe_input(self, step_input, state_before, sessions):
         if step_input["kind"] != "started":
@@ -37,7 +36,7 @@ class FreeSpace(LedgerPart):
             return {}
         if state == DECIDING_STATE:
             needed = with_reserve(self.offer["totalBytesEstimate"])
-        elif state in PAUSE_STATES:
+        elif state in FREE_SPACE_CHECK_STATES:
             needed = with_reserve(step_input["bytesStillToAllocate"])
         else:
             return {}

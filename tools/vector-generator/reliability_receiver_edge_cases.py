@@ -1,5 +1,5 @@
-from reliability_builder import CONTROL, DATA_SESSIONS, close_session, ended, plain, record, send, start_timer, cancel_timer, trace
-from reliability_messages import FIRST_ENTRY, SECOND_ENTRY, decision, error_message, manifest_batch, simple
+from reliability_builder import CONTROL, DATA_SESSIONS, close_session, completed_record, ended, plain, record, send, start_timer, cancel_timer, trace
+from reliability_messages import FIRST_ENTRY, SECOND_ENTRY, cancel, decision, error_message, manifest_batch, pause, simple
 from reliability_receiver_cases import OFFER_WITHOUT_TOTAL, committed, receiver_builder, retention_started
 from reliability_receiver_flow_cases import ready_with_two_entries, settle
 from reliability_receiver_lifecycle_cases import ACCEPTED, stored_records
@@ -90,20 +90,34 @@ def newest_session_wins():
 def ending_retries():
     records = stored_records(OFFER_WITHOUT_TOTAL, (FIRST_ENTRY, SECOND_ENTRY), record("entryOutcomeRecorded", entryIndex=0, outcome="verified", savedRelativePath="a.jpg"), record("entryOutcomeRecorded", entryIndex=1, outcome="verified", savedRelativePath="b.jpg"))
     retries = receiver_builder("receiver-ending-retries-the-commit-90-times", "A transferEnded commit that keeps failing for storage is retried every 10 seconds, 90 times, then the outcome is announced although it was not recorded", senderTrust="pairing")
-    commit_output = retries.commit(record("transferEnded", outcome="completed", decision="accepted"))
+    commit_output = retries.commit(completed_record(decision="accepted"))
     retries.step("started", "ending", [commit_output], records=records, via="every entry")
     for failed_retries in range(RETRY_LIMIT):
-        retries.step("journalCommitted", "ending", [start_timer("freeSpaceCheck", 10000)], commitIdentifier=commit_output["commitIdentifier"], result="insufficientStorage", via="fewer than 90")
-        commit_output = retries.commit(record("transferEnded", outcome="completed", decision="accepted"))
-        retries.step("timerFired", "ending", [commit_output], timerName="freeSpaceCheck")
+        retries.step("journalCommitted", "ending", [start_timer("outcomeRetry", 10000)], commitIdentifier=commit_output["commitIdentifier"], result="insufficientStorage", via="fewer than 90")
+        commit_output = retries.commit(completed_record(decision="accepted"))
+        retries.step("timerFired", "ending", [commit_output], timerName="outcomeRetry")
     retries.step("journalCommitted", "completed", [trace("transferCompleted", verifiedEntryCount=2, failedEntryCount=0), ended("completed")], commitIdentifier=commit_output["commitIdentifier"], result="storageUnavailable", via="after the 90th")
     stopped = receiver_builder("receiver-ending-stopped-by-the-user", "The user stops the retries of the transferEnded commit: the outcome is announced as it was, not as a cancel", senderTrust="pairing")
-    commit_output = stopped.commit(record("transferEnded", outcome="completed", decision="accepted"))
+    commit_output = stopped.commit(completed_record(decision="accepted"))
     stopped.step("started", "ending", [commit_output], records=records, via="every entry")
-    stopped.step("journalCommitted", "ending", [start_timer("freeSpaceCheck", 10000)], commitIdentifier=commit_output["commitIdentifier"], result="storageUnavailable", via="fewer than 90")
-    stopped.step("userCommand", "completed", [cancel_timer("freeSpaceCheck"), trace("transferCompleted", verifiedEntryCount=2, failedEntryCount=0), ended("completed")], command="cancel", reason="userRequested")
+    stopped.step("journalCommitted", "ending", [start_timer("outcomeRetry", 10000)], commitIdentifier=commit_output["commitIdentifier"], result="storageUnavailable", via="fewer than 90")
+    stopped.step("userCommand", "completed", [cancel_timer("outcomeRetry"), trace("transferCompleted", verifiedEntryCount=2, failedEntryCount=0), ended("completed")], command="cancel", reason="userRequested")
     return [retries, stopped]
 
 
+def cancel_after_a_storage_pause():
+    builder = ready_with_two_entries("receiver-cancel-after-a-storage-pause-ignores-a-second-cancel-and-the-old-check", "A user cancel during a storage pause: a second cancel and the free space check of that pause give nothing while the transferEnded commit is unanswered, and the cancel is announced after it")
+    builder.step("chunkStarted", "receiving", [plain("setChunkDisposition", sessionIdentifier=CONTROL, entryIndex=0, chunkIndex=0, disposition="write")], sessionIdentifier=CONTROL, entryIndex=0, chunkIndex=0)
+    paused = builder.commit(record("pauseChanged", pausedBy="receiver", reasons=["insufficientStorage"]))
+    builder.step("chunkFailed", "paused", [paused, send(pause("insufficientStorage")), trace("transferPaused", pausedBy="receiver", reason="insufficientStorage"), start_timer("freeSpaceCheck", 10000)], sessionIdentifier=CONTROL, entryIndex=0, chunkIndex=0, reason="insufficientStorage", via="insufficientStorage or")
+    committed(builder, paused["commitIdentifier"], "paused")
+    final = builder.commit(record("transferEnded", outcome="cancelled", reason="userRequested", decision="accepted"))
+    builder.step("userCommand", "ending", [plain("deletePartFiles", allWithoutOutcome=True), final], command="cancel", reason="userRequested")
+    builder.step("userCommand", "ending", [], command="cancel", reason="userRequested")
+    builder.step("timerFired", "ending", [], timerName="freeSpaceCheck")
+    committed(builder, final["commitIdentifier"], "cancelled", [send(cancel()), trace("transferCancelled", reason="userRequested"), ended("cancelled", reason="userRequested")])
+    return builder
+
+
 def receiver_edge_builders():
-    return [*failing_messages(), *sessions_and_streams(), refused_record_before_any_batch(), refused_record_after_a_refused_batch(), *newest_session_wins(), *ending_retries()]
+    return [*failing_messages(), *sessions_and_streams(), refused_record_before_any_batch(), refused_record_after_a_refused_batch(), *newest_session_wins(), *ending_retries(), cancel_after_a_storage_pause()]

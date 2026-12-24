@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A listing that arrives during a pause asks for no further one, the continue asks for it, and in paused only the last resumeState page asks for a listing (7.14 schedule (3))",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "sender",
   "steps": [
     {

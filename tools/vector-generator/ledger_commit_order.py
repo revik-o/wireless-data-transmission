@@ -1,10 +1,8 @@
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import PAUSE_RECORD, STORAGE_RESULTS, TRANSFER_END_RECORD
 
 ENTRY_RECORDS = ("manifestEntriesReceived", "chunksVerified", "entryProgressLost", "entryRestartApplied", "entryRestartRequested", "entryEndRecorded", "entryOutcomeRecorded")
 CHUNK_RECORD = "chunksVerified"
-STORAGE_RESULTS = ("insufficientStorage", "storageUnavailable")
-PAUSE_RECORD = "pauseChanged"
-END_RECORD = "transferEnded"
 
 
 def about_an_entry(records):
@@ -111,7 +109,7 @@ class CommitOrder(LedgerPart):
 
     def issue(self, identifier, records):
         self.commits[identifier] = records
-        if any(record["kind"] == END_RECORD for record in records):
+        if any(record["kind"] == TRANSFER_END_RECORD for record in records):
             self.drop(set(self.held))
         if self.role_name == "receiver" and self.failed is not None and records == self.failed:
             self.repeat_failed(identifier)

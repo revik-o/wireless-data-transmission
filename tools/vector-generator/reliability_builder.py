@@ -41,6 +41,10 @@ def plain(kind, **fields):
     return {"kind": kind, **fields}
 
 
+def completed_record(verified=2, failed=0, received_bytes=6144, **fields):
+    return record("transferEnded", outcome="completed", verifiedEntryCount=verified, failedEntryCount=failed, receivedBytes=received_bytes, **fields)
+
+
 def ended(outcome, error_code=None, reason=None):
     return {"kind": "transferEnded", "outcome": outcome, **({"errorCode": error_code} if error_code else {}), **({"reason": reason} if reason else {})}
 

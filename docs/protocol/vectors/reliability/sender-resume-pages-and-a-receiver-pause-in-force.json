@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The sender waits for the last resumeState page; a receiver pause that arrives meanwhile keeps the transfer paused afterwards",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "sender",
   "steps": [
     {
@@ -273,6 +273,17 @@
           "event": "transferResumed",
           "kind": "emitTrace",
           "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "commitIdentifier": 4,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entryIndex": 1,
+              "kind": "entryOutcomeReceived",
+              "outcome": "verified"
+            }
+          ]
         },
         {
           "entryIndex": 0,

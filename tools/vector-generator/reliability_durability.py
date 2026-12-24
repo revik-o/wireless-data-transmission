@@ -1,16 +1,14 @@
+from ledger_outputs import acknowledged_chunks, journal_records
+from ledger_vocabulary import ACKNOWLEDGEMENT, OUTCOME_RECORDED
 from transition_walker import WalkViolation
 
 CHUNK_RECORDS = ("chunksVerified", "chunksAcknowledged")
-ACKNOWLEDGEMENT = "chunkAcknowledgementBatch"
 DROPPING_RECORDS = ("entryRestartApplied", "entryRestarted", "entryProgressLost")
+RECEIVED_CHUNK_INPUTS = ("chunkVerified", "chunkFailed")
 
 
 def record_chunks(records):
     return [(chunk["entryIndex"], chunk["chunkIndex"]) for record in records if record["kind"] in CHUNK_RECORDS for chunk in record["chunks"]]
-
-
-def acknowledged_chunks(message):
-    return {(entry["entryIndex"], index) for entry in message["acknowledgements"] for first, last in entry["chunkIndexRanges"] for index in range(first, last + 1)}
 
 
 class DurabilityLog:
@@ -19,8 +17,13 @@ class DurabilityLog:
         self.flushes = set()
         self.answered = set()
         self.settled = set()
+        self.finished = set()
+        self.without_commit = set()
 
     def check_step(self, step_input, outputs):
+        if step_input["kind"] == "started":
+            self.apply_stored_records(step_input["records"])
+        self.note_received_chunk(step_input, outputs)
         committed = self.committed_chunks(step_input)
         for output in outputs:
             if output["kind"] == "sendControlMessage" and output["message"]["type"] == ACKNOWLEDGEMENT:
@@ -28,6 +31,24 @@ class DurabilityLog:
             if output["kind"] == "emitTrace" and output["event"] == "journalCommitted" and committed is not None and output["chunkCount"] != len(committed):
                 raise WalkViolation(f"journalCommitted traces {output['chunkCount']} chunks but the commit recorded {len(committed)}")
         self.remember(outputs)
+
+    def apply_stored_records(self, records):
+        self.settled, self.finished, self.without_commit = set(), set(), set()
+        for record in records:
+            self.settled |= set(record_chunks([record]))
+            if record["kind"] in DROPPING_RECORDS:
+                self.forget_entries({record["entryIndex"]})
+            if record["kind"] == OUTCOME_RECORDED:
+                self.finished.add(record["entryIndex"])
+
+    def note_received_chunk(self, step_input, outputs):
+        kind = step_input["kind"]
+        if kind not in RECEIVED_CHUNK_INPUTS or "entryIndex" not in step_input:
+            return
+        finished = self.finished | {record["entryIndex"] for record in journal_records(outputs, OUTCOME_RECORDED)}
+        rejected = any(output["kind"] == "emitTrace" and output["event"] == "chunkRejected" for output in outputs)
+        if step_input["entryIndex"] in finished or (kind == "chunkFailed" and not rejected):
+            self.without_commit.add((step_input["entryIndex"], step_input["chunkIndex"]))
 
     def committed_chunks(self, step_input):
         kind = step_input["kind"]
@@ -48,7 +69,7 @@ class DurabilityLog:
         return chunks
 
     def check_acknowledgement(self, message):
-        if not acknowledged_chunks(message) <= self.settled:
+        if not acknowledged_chunks(message) <= self.settled | self.without_commit:
             raise WalkViolation("an acknowledgement is sent before the commit that recorded its chunks has been committed")
 
     def forget_entries(self, entry_indexes):
@@ -62,5 +83,6 @@ class DurabilityLog:
                 self.forget_entries({entry["entryIndex"] for entry in output["records"] if entry["kind"] in DROPPING_RECORDS})
             if output["kind"] == "commitJournal":
                 self.commits[output["commitIdentifier"]] = output["records"]
+                self.finished |= {entry["entryIndex"] for entry in output["records"] if entry["kind"] == OUTCOME_RECORDED}
             if output["kind"] == "flushFiles":
                 self.flushes.add(output["flushIdentifier"])

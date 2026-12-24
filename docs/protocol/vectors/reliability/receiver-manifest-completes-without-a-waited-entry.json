@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A manifest that completes without the entry that a data stream waits for: the step of the batch closes nothing, the driver ends that stream, and its sessionClosed closes its open batch, which is committed and never acknowledged, while the batch of another stream stays open",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "receiver",
   "steps": [
     {

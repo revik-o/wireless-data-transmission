@@ -1,0 +1,930 @@
+{
+  "configuration": {
+    "automaticAccept": true,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "pairing",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "An entryRestart for an entry with a committed outcome, for one whose outcome commit is open and for one whose publishEntry is unanswered changes nothing",
+  "protocolRevision": "2026-12-24, FU-106",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "offerReceived",
+              "offer": {
+                "clipboardContentKind": "none",
+                "itemCount": 2,
+                "items": [
+                  {
+                    "displayName": "a.jpg",
+                    "itemIndex": 0,
+                    "itemKind": "file",
+                    "sizeBytes": 2048
+                  },
+                  {
+                    "displayName": "b.jpg",
+                    "itemIndex": 1,
+                    "itemKind": "file",
+                    "sizeBytes": 4096
+                  }
+                ],
+                "manifestStreaming": false,
+                "sentAtEpochMilliseconds": 1766400000000,
+                "title": "Holiday photos",
+                "totalEntryCountEstimate": 2,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "type": "transferOffer"
+              }
+            }
+          ]
+        },
+        {
+          "event": "offerReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "commitIdentifier": 2,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "decision": {
+                "decision": "accepted",
+                "maximumParallelStreams": 4,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "trustSender": false,
+                "type": "transferDecision"
+              },
+              "kind": "decisionSent"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "offer": {
+          "clipboardContentKind": "none",
+          "itemCount": 2,
+          "items": [
+            {
+              "displayName": "a.jpg",
+              "itemIndex": 0,
+              "itemKind": "file",
+              "sizeBytes": 2048
+            },
+            {
+              "displayName": "b.jpg",
+              "itemIndex": 1,
+              "itemKind": "file",
+              "sizeBytes": 4096
+            }
+          ],
+          "manifestStreaming": false,
+          "sentAtEpochMilliseconds": 1766400000000,
+          "title": "Holiday photos",
+          "totalEntryCountEstimate": 2,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferOffer"
+        },
+        "records": [],
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1002,
+        "result": "committed",
+        "uptimeMilliseconds": 501002
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "decision": "accepted",
+            "maximumParallelStreams": 4,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "trustSender": false,
+            "type": "transferDecision"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "decision": "accepted",
+          "event": "decisionSent",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 2,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1003,
+        "result": "committed",
+        "uptimeMilliseconds": 501003
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 3,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entries": [
+                {
+                  "entryIndex": 0,
+                  "entryKind": "file",
+                  "itemIndex": 0,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "a.jpg",
+                  "sizeBytes": 2048
+                },
+                {
+                  "entryIndex": 1,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "b.jpg",
+                  "sizeBytes": 4096
+                },
+                {
+                  "entryIndex": 2,
+                  "entryKind": "file",
+                  "itemIndex": 2,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "c.jpg",
+                  "sizeBytes": 8192
+                }
+              ],
+              "kind": "manifestEntriesReceived",
+              "manifestComplete": true
+            }
+          ]
+        },
+        {
+          "batchEntryCount": 3,
+          "entryIndex": 0,
+          "event": "manifestBatchReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "entryIndex": 0,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 1,
+          "kind": "createEntry"
+        },
+        {
+          "entryIndex": 2,
+          "kind": "createEntry"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entries": [
+            {
+              "entryIndex": 0,
+              "entryKind": "file",
+              "itemIndex": 0,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "a.jpg",
+              "sizeBytes": 2048
+            },
+            {
+              "entryIndex": 1,
+              "entryKind": "file",
+              "itemIndex": 1,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "b.jpg",
+              "sizeBytes": 4096
+            },
+            {
+              "entryIndex": 2,
+              "entryKind": "file",
+              "itemIndex": 2,
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "relativePath": "c.jpg",
+              "sizeBytes": 8192
+            }
+          ],
+          "manifestComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "manifestBatch"
+        },
+        "monotonicMilliseconds": 1004,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501004
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 3,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1005,
+        "result": "committed",
+        "uptimeMilliseconds": 501005
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 0,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1006,
+        "result": "created",
+        "uptimeMilliseconds": 501006
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 1,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1007,
+        "result": "created",
+        "uptimeMilliseconds": 501007
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "entryIndex": 2,
+        "kind": "entryCreated",
+        "monotonicMilliseconds": 1008,
+        "result": "created",
+        "uptimeMilliseconds": 501008
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 0,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 0,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1009,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501009
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 2048,
+          "chunkIndex": 0,
+          "entryIndex": 0,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 250,
+          "kind": "startTimer",
+          "timerName": "acknowledgementBatch0"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 2048,
+        "entryIndex": 0,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1010,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501010
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 1,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 1,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1011,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501011
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 4096,
+          "chunkIndex": 0,
+          "entryIndex": 1,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 4096,
+        "entryIndex": 1,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1012,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501012
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "write",
+          "entryIndex": 2,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 2,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1013,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501013
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "byteCount": 8192,
+          "chunkIndex": 0,
+          "entryIndex": 2,
+          "event": "chunkVerified",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 8192,
+        "entryIndex": 2,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1014,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501014
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "entryIndexes": [
+            0,
+            1,
+            2
+          ],
+          "flushIdentifier": 1,
+          "kind": "flushFiles"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 1260,
+        "timerName": "acknowledgementBatch0",
+        "uptimeMilliseconds": 501260
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 4,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "chunks": [
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 0
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 1
+                },
+                {
+                  "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                  "chunkIndex": 0,
+                  "entryIndex": 2
+                }
+              ],
+              "kind": "chunksVerified"
+            }
+          ]
+        }
+      ],
+      "input": {
+        "flushIdentifier": 1,
+        "kind": "filesFlushed",
+        "monotonicMilliseconds": 1261,
+        "result": "flushed",
+        "uptimeMilliseconds": 501261
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 3,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "acknowledgements": [
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 0
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 1
+              },
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 2
+              }
+            ],
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "chunkAcknowledgementBatch"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "byteCount": 2048,
+          "chunkIndex": 0,
+          "entryIndex": 0,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 4096,
+          "chunkIndex": 0,
+          "entryIndex": 1,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "byteCount": 8192,
+          "chunkIndex": 0,
+          "entryIndex": 2,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 4,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1262,
+        "result": "committed",
+        "uptimeMilliseconds": 501262
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 5,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "chunkCount": 1,
+              "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+              "entryIndex": 0,
+              "kind": "entryEndRecorded",
+              "sizeBytes": 2048
+            },
+            {
+              "chunkCount": 1,
+              "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+              "entryIndex": 1,
+              "kind": "entryEndRecorded",
+              "sizeBytes": 4096
+            },
+            {
+              "chunkCount": 1,
+              "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+              "entryIndex": 2,
+              "kind": "entryEndRecorded",
+              "sizeBytes": 8192
+            }
+          ]
+        },
+        {
+          "entryIndex": 0,
+          "event": "entryEnded",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "entryIndex": 1,
+          "event": "entryEnded",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "entryIndex": 2,
+          "event": "entryEnded",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "entryIndex": 0,
+          "kind": "computeEntryDigest"
+        },
+        {
+          "entryIndex": 1,
+          "kind": "computeEntryDigest"
+        },
+        {
+          "entryIndex": 2,
+          "kind": "computeEntryDigest"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entries": [
+            {
+              "chunkCount": 1,
+              "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+              "entryIndex": 0,
+              "sizeBytes": 2048
+            },
+            {
+              "chunkCount": 1,
+              "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+              "entryIndex": 1,
+              "sizeBytes": 4096
+            },
+            {
+              "chunkCount": 1,
+              "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+              "entryIndex": 2,
+              "sizeBytes": 8192
+            }
+          ],
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "entryEndBatch"
+        },
+        "monotonicMilliseconds": 1263,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501263
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 5,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1264,
+        "result": "committed",
+        "uptimeMilliseconds": 501264
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "entryIndex": 0,
+          "kind": "publishEntry"
+        }
+      ],
+      "input": {
+        "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "entryIndex": 0,
+        "kind": "entryDigestComputed",
+        "monotonicMilliseconds": 1265,
+        "uptimeMilliseconds": 501265
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "entryIndex": 1,
+          "kind": "publishEntry"
+        }
+      ],
+      "input": {
+        "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "entryIndex": 1,
+        "kind": "entryDigestComputed",
+        "monotonicMilliseconds": 1266,
+        "uptimeMilliseconds": 501266
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "entryIndex": 2,
+          "kind": "publishEntry"
+        }
+      ],
+      "input": {
+        "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "entryIndex": 2,
+        "kind": "entryDigestComputed",
+        "monotonicMilliseconds": 1267,
+        "uptimeMilliseconds": 501267
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 6,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entryIndex": 0,
+              "kind": "entryOutcomeRecorded",
+              "outcome": "verified",
+              "savedRelativePath": "a.jpg"
+            }
+          ]
+        },
+        {
+          "entryIndex": 0,
+          "event": "entryCompleted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "entryIndex": 0,
+        "kind": "entryPublished",
+        "monotonicMilliseconds": 1268,
+        "savedRelativePath": "a.jpg",
+        "uptimeMilliseconds": 501268
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 250,
+          "kind": "startTimer",
+          "timerName": "entryBatch"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 6,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1269,
+        "result": "committed",
+        "uptimeMilliseconds": 501269
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 7,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entryIndex": 1,
+              "kind": "entryOutcomeRecorded",
+              "outcome": "verified",
+              "savedRelativePath": "b.jpg"
+            }
+          ]
+        },
+        {
+          "entryIndex": 1,
+          "event": "entryCompleted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "entryIndex": 1,
+        "kind": "entryPublished",
+        "monotonicMilliseconds": 1270,
+        "savedRelativePath": "b.jpg",
+        "uptimeMilliseconds": 501270
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "event": "sessionClosed",
+          "kind": "emitTrace",
+          "reason": "peerClosed",
+          "streamIndex": 0
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 900000,
+          "kind": "startTimer",
+          "timerName": "retention"
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "sessionClosed",
+        "monotonicMilliseconds": 1271,
+        "reason": "peerClosed",
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501271
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "cancelTimer",
+          "timerName": "retention"
+        },
+        {
+          "kind": "cancelTimer",
+          "timerName": "retentionPersist"
+        },
+        {
+          "commitIdentifier": 8,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 1
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1272,
+        "sessionIdentifier": "control-2",
+        "streamIndex": 0,
+        "uptimeMilliseconds": 501272
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entryIndex": 0,
+          "modifiedAtEpochMilliseconds": 1766400000000,
+          "reason": "sourceChanged",
+          "restartCount": 1,
+          "sizeBytes": 2048,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "entryRestart"
+        },
+        "monotonicMilliseconds": 1273,
+        "sessionIdentifier": "control-2",
+        "uptimeMilliseconds": 501273
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entryIndex": 1,
+          "modifiedAtEpochMilliseconds": 1766400000000,
+          "reason": "sourceChanged",
+          "restartCount": 1,
+          "sizeBytes": 4096,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "entryRestart"
+        },
+        "monotonicMilliseconds": 1274,
+        "sessionIdentifier": "control-2",
+        "uptimeMilliseconds": 501274
+      }
+    },
+    {
+      "expectedOutputs": [],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entryIndex": 2,
+          "modifiedAtEpochMilliseconds": 1766400000000,
+          "reason": "sourceChanged",
+          "restartCount": 1,
+          "sizeBytes": 8192,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "entryRestart"
+        },
+        "monotonicMilliseconds": 1275,
+        "sessionIdentifier": "control-2",
+        "uptimeMilliseconds": 501275
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:1",
+    "receiver:11",
+    "receiver:12",
+    "receiver:15",
+    "receiver:24",
+    "receiver:25",
+    "receiver:26",
+    "receiver:27",
+    "receiver:29",
+    "receiver:30",
+    "receiver:31",
+    "receiver:32",
+    "receiver:33"
+  ],
+  "vectorSet": "reliability"
+}

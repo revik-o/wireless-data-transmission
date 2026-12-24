@@ -1,5 +1,5 @@
 from message_bases import EPOCH_MILLISECONDS, file_item, variant
-from reliability_builder import CONTROL, cancel_timer, close_session, ended, open_session, plain, record, send, start_timer, trace
+from reliability_builder import CONTROL, cancel_timer, close_session, completed_record, ended, open_session, plain, record, send, start_timer, trace
 from reliability_messages import FIRST_ENTRY, OFFER, SECOND_ENTRY, cancel, completed_message, decision, error_message, insufficient_storage_decision, listed_entry, pause, resume_page, simple
 from reliability_sender_cases import DATA_ONE, accept_with_two_streams, chunk, connect_and_offer, list_two_entries, send_and_acknowledge_both, sender_builder
 
@@ -67,7 +67,7 @@ def cancel_cases():
     answered.message(cancel(), "cancelled", [answered.commit(record("transferEnded", outcome="cancelled", reason="userRequested")), close_session(CONTROL, "graceful", "completed"), trace("transferCancelled", reason="userRequested"), ended("cancelled", reason="userRequested")])
     meets = sending_with_chunks_started("sender-cancel-meets-transferCompleted", "A sender cancel that meets transferCompleted ends completed")
     meets.step("userCommand", "cancelling", [meets.commit(record("cancelRequested", reason="userRequested")), send(cancel()), close_session(DATA_ONE), cancel_timer("streamProgress1"), start_timer("timedWindow", 900000)], command="cancel", reason="userRequested")
-    meets.message(completed_message(), "completed", [meets.commit(record("transferEnded", outcome="completed")), close_session(CONTROL, "graceful", "completed"), trace("transferCompleted", verifiedEntryCount=2, failedEntryCount=0), ended("completed")])
+    meets.message(completed_message(), "completed", [meets.commit(completed_record()), close_session(CONTROL, "graceful", "completed"), trace("transferCompleted", verifiedEntryCount=2, failedEntryCount=0), ended("completed")])
     by_receiver = sending_with_chunks_started("sender-receiver-cancels-first", "A transferCancel from the receiver ends the transfer as cancelled without an answer")
     by_receiver.message(cancel(), "cancelled", [by_receiver.commit(record("transferEnded", outcome="cancelled", reason="userRequested")), close_session(CONTROL, "graceful", "completed"), close_session(DATA_ONE, "graceful", "completed"), trace("transferCancelled", reason="userRequested"), ended("cancelled", reason="userRequested")], via="from the receiver")
     offline = sender_builder("sender-cancel-without-a-session-then-connects", "A cancel without a session is sent first when a control session opens")
@@ -123,7 +123,7 @@ def pause_survives_reconnect():
     builder.steps[-1]["expectedOutputs"].append(send(pause()))
     builder.steps[-1]["state"] = "resuming"
     page = resume_page(True, partial=[{"entryIndex": 0, "restartCount": 0, "verifiedChunkIndexRanges": [[0, 0]]}, {"entryIndex": 1, "restartCount": 0, "verifiedChunkIndexRanges": [[0, 0]]}])
-    builder.message(page, "paused", [trace("transferResumed"), plain("computeEntryDigest", entryIndex=0), plain("computeEntryDigest", entryIndex=1), plain("listManifestEntries", fromEntryIndex=0)], via="a pause is in force")
+    builder.message(page, "paused", [trace("transferResumed"), plain("listManifestEntries", fromEntryIndex=0)], via="a pause is in force")
     return [builder]
 
 

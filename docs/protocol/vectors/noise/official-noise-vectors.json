@@ -88,7 +88,7 @@
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "notice": "Copied from the official Noise test vectors of noise-c (MIT) and cacophony (Unlicense) with their license notices. Each vector lists the keys, the prologue, the six messages and the handshake hash. Messages 1 to 3 are the handshake messages with their payloads, messages 4 to 6 are transport messages, each written with the cipher state of its sender (the responder sends message 4) and an empty associated data.",
   "protocolName": "Noise_XX_25519_ChaChaPoly_SHA256",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "sources": [
     {
       "fileSha256": "e826749cf90efda26be85410381f4b1f75552c61c7c0dcad7f9ffb4d639e4e45",

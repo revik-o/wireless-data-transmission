@@ -1,5 +1,5 @@
 from message_bases import DIGEST
-from reliability_builder import ended, plain, record, send, start_timer, trace
+from reliability_builder import completed_record, ended, plain, record, send, start_timer, trace
 from reliability_commit_order_cases import publishing_the_first_entry, verified_outcome
 from reliability_messages import completion, entry_ends, simple
 from reliability_receiver_cases import accept_automatically, committed, receive_manifest, receiver_builder, verified_chunk
@@ -28,9 +28,9 @@ def run_the_retention_time(builder):
     persist_retention(builder, PERSISTS_BEFORE_EXPIRY, answered=True)
 
 
-def completes(builder, verified, failed):
+def completes(builder, verified, failed, received_bytes):
     run_the_retention_time(builder)
-    final = builder.commit(record("transferEnded", outcome="completed", decision="accepted"))
+    final = builder.commit(completed_record(verified, failed, received_bytes, decision="accepted"))
     builder.step("timerFired", "ending", [final], timerName="retention", via="every entry")
     committed(builder, final["commitIdentifier"], "completed", [trace("transferCompleted", verifiedEntryCount=verified, failedEntryCount=failed), ended("completed")])
     return [builder]
@@ -46,7 +46,7 @@ def expires(builder):
 
 def all_verified():
     builder = ready_with_two_entries("receiver-retention-end-with-every-entry-verified-completes", "The sender stays away with only the end of the exchange missing: the end of the retention time completes the transfer without a message, also with completions pending (7.3 step 5)")
-    return completes(both_published(builder), 2, 0)
+    return completes(both_published(builder), 2, 0, 6144)
 
 
 def one_failed():
@@ -58,7 +58,7 @@ def one_failed():
     failure = builder.commit(record("entryOutcomeRecorded", entryIndex=1, outcome="failed", errorCode="sourceDeleted"))
     builder.message(simple("entryUnavailable", entryIndex=1, reason="sourceDeleted"), "receiving", [trace("entryUnavailable", entryIndex=1, reason="sourceDeleted"), plain("deletePartFiles", entryIndexes=[1]), failure, trace("entryFailed", entryIndex=1, errorCode="sourceDeleted")], via="otherwise")
     settle(builder, failure, "receiving")
-    return completes(builder, 1, 1)
+    return completes(builder, 1, 1, 2048)
 
 
 def manifest_incomplete():

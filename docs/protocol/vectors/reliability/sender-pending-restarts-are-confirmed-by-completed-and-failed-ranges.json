@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A completed range and a failed range each confirm the pending restart of their entry",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "sender",
   "steps": [
     {
@@ -196,6 +196,16 @@
               "entryIndex": 1,
               "kind": "entryRestartConfirmed",
               "restartCount": 1
+            },
+            {
+              "entryIndex": 0,
+              "kind": "entryOutcomeReceived",
+              "outcome": "verified"
+            },
+            {
+              "entryIndex": 1,
+              "kind": "entryOutcomeReceived",
+              "outcome": "failed"
             }
           ]
         },

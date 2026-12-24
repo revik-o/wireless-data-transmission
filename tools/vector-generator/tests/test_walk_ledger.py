@@ -124,6 +124,10 @@ def failed_input(chunk_index=0):
     return {"kind": "chunkFailed", "reason": "writeFailed", "entryIndex": 0, "chunkIndex": chunk_index, "monotonicMilliseconds": 1}
 
 
+def write_failure(count):
+    return {"writeCount": count, "entryState": "open", "failureReason": "writeFailed"}
+
+
 class WriteFailureTest(unittest.TestCase):
     def failing_ledger(self, failures):
         ledger = WalkLedger("receiver", {"maximumParallelStreams": 4})
@@ -132,33 +136,34 @@ class WriteFailureTest(unittest.TestCase):
         return ledger
 
     def test_the_third_write_failure_of_one_chunk_is_the_third(self):
-        self.assertEqual({"writeCount": "low"}, self.failing_ledger(1).required(failed_input(), "receiving"))
-        self.assertEqual({"writeCount": "third"}, self.failing_ledger(2).required(failed_input(), "receiving"))
+        self.assertEqual(write_failure("low"), self.failing_ledger(1).required(failed_input(), "receiving"))
+        self.assertEqual(write_failure("third"), self.failing_ledger(2).required(failed_input(), "receiving"))
 
     def test_the_count_is_per_chunk(self):
-        self.assertEqual({"writeCount": "low"}, self.failing_ledger(2).required(failed_input(1), "receiving"))
+        self.assertEqual(write_failure("low"), self.failing_ledger(2).required(failed_input(1), "receiving"))
 
     def test_a_verified_chunk_keeps_its_count(self):
         ledger = self.failing_ledger(2)
         ledger.batches.dispositions[("control-1", 0, 0)] = "write"
         ledger.observe_input({"kind": "chunkVerified", "entryIndex": 0, "chunkIndex": 0, "sessionIdentifier": "control-1", "monotonicMilliseconds": 2}, "receiving", SESSIONS)
 
-        self.assertEqual({"writeCount": "third"}, ledger.required(failed_input(), "receiving"))
+        self.assertEqual(write_failure("third"), ledger.required(failed_input(), "receiving"))
 
     def test_the_commit_of_its_verification_clears_the_count(self):
         ledger = self.failing_ledger(2)
         ledger.batches.committing[1] = [(0, 0)]
         ledger.observe_input({"kind": "journalCommitted", "commitIdentifier": 1, "result": "committed", "monotonicMilliseconds": 3}, "receiving", SESSIONS)
 
-        self.assertEqual({"writeCount": "low"}, ledger.required(failed_input(), "receiving"))
+        self.assertEqual(write_failure("low"), ledger.required(failed_input(), "receiving"))
 
     def test_an_entry_outcome_and_an_entry_restart_clear_the_counts_of_the_entry(self):
-        for kind in ("entryOutcomeRecorded", "entryRestartApplied"):
+        for kind, expected in (("entryOutcomeRecorded", {"entryState": "settled"}), ("entryRestartApplied", write_failure("low"))):
             with self.subTest(kind=kind):
                 ledger = self.failing_ledger(2)
                 ledger.observe_outputs({"kind": "chunkVerified", "monotonicMilliseconds": 2}, [{"kind": "commitJournal", "commitIdentifier": 1, "records": [{"kind": kind, "entryIndex": 0, "outcome": "failed", "restartCount": 1, "sizeBytes": 1}]}], {})
 
-                self.assertEqual({"writeCount": "low"}, ledger.required(failed_input(), "receiving"))
+                self.assertEqual({}, ledger.writes.failures)
+                self.assertEqual(expected, ledger.required(failed_input(), "receiving"))
 
     def test_a_lifted_receiver_pause_clears_the_counts_and_a_lifted_sender_pause_does_not(self):
         for paused_by, expected in (("receiver", "low"), ("sender", "third")):
@@ -167,17 +172,17 @@ class WriteFailureTest(unittest.TestCase):
                 ledger.writes.reasons = ["storageUnavailable"]
                 ledger.observe_outputs({"kind": "userCommand", "monotonicMilliseconds": 2}, [{"kind": "commitJournal", "commitIdentifier": 1, "records": [{"kind": "pauseChanged", "pausedBy": paused_by, "reasons": []}]}], {})
 
-                self.assertEqual({"writeCount": expected}, ledger.required(failed_input(), "receiving"))
+                self.assertEqual(write_failure(expected), ledger.required(failed_input(), "receiving"))
 
     def test_a_failed_flush_counts_each_chunk_of_its_batch(self):
         ledger = self.failing_ledger(2)
         ledger.batches.flushing[1] = [(0, 0), (1, 0)]
         flushed = {"kind": "filesFlushed", "flushIdentifier": 1, "result": "writeFailed", "monotonicMilliseconds": 3}
 
-        self.assertEqual({"writeCount": "third"}, ledger.required(flushed, "receiving"))
+        self.assertEqual({"writeCount": "third", "commitPause": "new"}, ledger.required(flushed, "receiving"))
         fresh = WalkLedger("receiver", {"maximumParallelStreams": 4})
         fresh.batches.flushing[1] = [(0, 0), (1, 0)]
-        self.assertEqual({"writeCount": "low"}, fresh.required(flushed, "receiving"))
+        self.assertEqual({"writeCount": "low", "commitPause": "new"}, fresh.required(flushed, "receiving"))
 
     def test_the_sender_has_no_write_failure_count(self):
         self.assertEqual({}, WalkLedger("sender", {"maximumParallelStreams": 4}).required(failed_input(), "sending"))

@@ -1,13 +1,12 @@
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import CONTROL_STREAM_INDEX, RESTARTED_RECORD
 
 FIRST_BASE_MILLISECONDS = 1000
 LAST_BASE_MILLISECONDS = 30000
-CONTROL_STREAM_INDEX = 0
 RECONNECT_TIMER = "reconnect"
 STABLE_TIMER = "sessionStable"
-RESTART_RECORD = "entryRestarted"
 REQUESTED_RESTART_INPUT = "sourceInspected"
-WAITING_STATE = "waitingForDevice"
+DEVICE_WAITING_STATE = "waitingForDevice"
 WAITING_RESET_INPUTS = ("peerSeen", "networkChanged")
 
 
@@ -23,7 +22,7 @@ class RestartBackoff(LedgerPart):
     def observe_input(self, step_input, state_before, sessions):
         kind = step_input["kind"]
         retried = kind == "userCommand" and step_input["command"] == "retry"
-        seen_while_waiting = state_before == WAITING_STATE and (kind in WAITING_RESET_INPUTS or retried)
+        seen_while_waiting = state_before == DEVICE_WAITING_STATE and (kind in WAITING_RESET_INPUTS or retried)
         stable = kind == "timerFired" and step_input["timerName"] == STABLE_TIMER
         if kind == "started" or seen_while_waiting or stable:
             self.reset()
@@ -31,7 +30,7 @@ class RestartBackoff(LedgerPart):
     def observe_outputs(self, step_input, outputs, required):
         if self.role_name != "sender":
             return
-        if any(record["kind"] == RESTART_RECORD for output in outputs if output["kind"] == "commitJournal" for record in output["records"]):
+        if any(record["kind"] == RESTARTED_RECORD for output in outputs if output["kind"] == "commitJournal" for record in output["records"]):
             self.check_reconnect(step_input, outputs)
         self.attempt += sum(1 for output in outputs if output["kind"] == "startTimer" and output["timerName"] == RECONNECT_TIMER)
 

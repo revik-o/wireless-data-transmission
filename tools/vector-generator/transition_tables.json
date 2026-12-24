@@ -34,6 +34,7 @@
   "streamProgress",
   "sourceReadRetry",
   "freeSpaceCheck",
+  "outcomeRetry",
   "retention",
   "retentionPersist"
  ],
@@ -268,7 +269,7 @@
    "| `resuming` | `transferPause` from the receiver | `commitJournal` [`pauseChanged`], `emitTrace` `transferPaused` (`receiver`, its reason) |",
    "| `resuming` | `transferContinue` from the receiver | When a receiver pause is in force: `commitJournal` [`pauseChanged`], `emitTrace` `transferContinued` (`receiver`); the state stays `resuming`. A receiver in `resuming` can pause and continue before its last page; without this row the sender would wait in `paused` for a continue already sent |",
    "| `resuming` | `resumeState`, not the last page | Kept; no output |",
-   "| `resuming` | `resumeState`, last page | `emitTrace` `transferResumed`; the re-send queue is emptied, and no chunk is held for a read retry any more; `commitJournal` [`entryRestartConfirmed`, one per pending restart that the report confirms (7.13 step 2)] when there is one. The entries with an outcome are now those that the report lists as completed or failed and those with `entryOutcomeReceived` in the sender's journal; an `entryUnavailable` sent before no longer counts. The acknowledged set becomes exactly the chunks that the report lists as verified in entries with the sender's own restart count (7.3 step 10): a chunk that the sender had acknowledged but the report leaves out (7.3 step 9, 7.6 step 4) is no longer acknowledged and counts as never started, like every other chunk of a listed entry without an outcome that the report does not list. `hashChunk` for the first 4 reported chunks, in entries without an outcome, whose digest the sender has not journaled (the row `chunkHashed` asks for the others); `computeEntryDigest` for each entry without an outcome whose chunks are all acknowledged and have a journaled digest; `listManifestEntries` from the lowest entry index without an outcome. Then, unless a pause is in force, `startStreams` → `sending`; otherwise → `paused` |",
+   "| `resuming` | `resumeState`, last page | `emitTrace` `transferResumed`; the re-send queue is emptied, and no chunk is held for a read retry any more; `commitJournal` [`entryRestartConfirmed`, one per pending restart that the report confirms (7.13 step 2), then `entryOutcomeReceived`, one per entry that the report lists as completed or failed and that has none in the journal] when there is any of the two; an `entryUnavailable` sent before no longer counts. The acknowledged set becomes exactly the chunks that the report lists as verified in entries with the sender's own restart count (7.3 step 10): a chunk that the sender had acknowledged but the report leaves out (7.3 step 9, 7.6 step 4) is no longer acknowledged and counts as never started, like every other chunk of a listed entry without an outcome that the report does not list. `hashChunk` for the first 4 reported chunks, in entries without an outcome, whose digest the sender has not journaled (the row `chunkHashed` asks for the others); `computeEntryDigest` for each file without an outcome whose chunks are all acknowledged and have a journaled digest (\"One at a time\"); `listManifestEntries` from the lowest entry index without an outcome. Then, unless a pause is in force, `startStreams` → `sending`; otherwise → `paused` |",
    "| `sending`, `paused` | `manifestEntriesListed` | Ignored without an outstanding request, or when its first entry is not the requested index (a result of a request from before a reconnect). When the file sizes of the transfer would pass 2^53 - 1 (7 item 3): `endTransfer(failed, limitExceeded, transfer error limitExceeded)`. Otherwise `commitJournal` [`manifestEntriesListed`]; for each `manifestBatch` that the entries at or above the receiver's `manifestEntryCount` make (split at the control JSON limit; `manifestComplete` true on the last one when `listingComplete`), `sendControlMessage` it and `emitTrace` `manifestBatchSent`; `schedule` |",
    "| `sending`, `paused` | `sessionOpened` for stream n of 1 to 3 | `startTimer` `streamProgress` n (30,000); the growth window is discarded (7.10 step 1); `schedule` |",
    "| `sending`, `paused` | `connectFailed` for stream n of 1 to 3 | `emitTrace` `sessionClosed`. With `refused`: the stream stays closed, and growth ends until the next reconnect (7.10 step 5): `cancelTimer` `growthWindow`. Otherwise `startTimer` `streamReconnect` n with the stream's backoff |",
@@ -282,11 +283,11 @@
    "| `sending`, `paused` | `chunkReadFailed` | The stream is free. For a done entry, only `schedule` follows (a late result). Otherwise `sourceChanged`: `restartEntry`. `sourceDeleted`: `entryUnavailable`. `sourceUnreadable`: the entry's read retries + 1; for retries 1 to 3, `startTimer` `sourceReadRetry` with the entry index (1,000, 3,000 and 6,000 ms) and the chunk is held; after the third, `entryUnavailable(entry, sourceUnreadable)`. Then `schedule` |",
    "| `sending`, `paused` | `timerFired` `sourceReadRetry` | Every chunk held for the entry joins the re-send queue, because the entry has one timer for all of them; without one, nothing; `schedule` |",
    "| `sending`, `paused` | `chunkHashed` | Ignored for a chunk whose `hashChunk` is not outstanding (a result of a request from before a reconnect). For a done entry, the result gives nothing itself (a late result). Otherwise with a digest: `commitJournal` [`chunksAcknowledged`] with it; `computeEntryDigest` when the entry now has every digest. With a reason: as `chunkReadFailed`. Then, also after a late result and unless the control session ended, `hashChunk` for the next reported chunk, in an entry that is not done, whose digest the sender has not journaled |",
-   "| `sending`, `paused` | `entryDigestComputed` | Skipped when the entry has an outcome by then (the receiver failed it). Otherwise the entry joins the pending entry ends; with 64 pending, `sendEntryEnds`; otherwise `startTimer` `entryBatch` (250) unless it runs |",
+   "| `sending`, `paused` | `entryDigestComputed` | For a done entry (the receiver failed it, or its `entryUnavailable` went out): nothing. An overtaken one counts for nothing (\"One at a time\"). Otherwise the entry joins the pending entry ends; with 64 pending, `sendEntryEnds`; otherwise `startTimer` `entryBatch` (250) unless it runs |",
    "| `sending`, `paused` | `timerFired` `entryBatch` | `sendEntryEnds` |",
    "| `sending`, `paused`, `cancelling` | `entryCompletionBatch` | For the entries without an outcome (a sent `entryUnavailable` is none): `commitJournal` [`entryOutcomeReceived`, one per entry], then `emitTrace` `entryCompleted` or `entryFailed` for each; their chunks leave every queue and window; `schedule` |",
-   "| `sending`, `paused` | `entryRestartRequest` | With the entry's own count: `inspectSource` (with 3 restarts already: `entryUnavailable(entry, sourceChanged)` instead). With a lower count: stale, nothing (7.13 step 5) |",
-   "| `sending`, `paused` | `sourceInspected` | With sizes: `restartEntry` with the request's reason. With a reason: `entryUnavailable` with it |",
+   "| `sending`, `paused` | `entryRestartRequest` | For a directory: `endTransfer(failed, malformedMessage, transfer error malformedMessage)` (7 item 8). For a done entry, or with a count other than the entry's own: nothing (7.13 step 5). With 3 restarts already: `entryUnavailable(entry, sourceChanged)`. Otherwise the request is kept, in place of an earlier one, until the entry is done or restarted, and `inspectSource` follows unless one for the entry is unanswered |",
+   "| `sending`, `paused` | `sourceInspected` | Without a kept request for the entry: nothing. An overtaken one counts for nothing (\"One at a time\"). With sizes: `restartEntry` with the kept request's reason. With a reason: `entryUnavailable` with it |",
    "| `sending` | `transferPause` from the receiver | `commitJournal` [`pauseChanged`], `emitTrace` `transferPaused` (`receiver`, its reason), `cancelTimer` `growthWindow`, `closeIdleStreams` → `paused` |",
    "| `paused` | `transferPause` from the receiver | `commitJournal` [`pauseChanged`], `emitTrace` `transferPaused` (`receiver`, its reason), `closeIdleStreams` |",
    "| `paused` | `transferContinue` from the receiver | When a receiver pause is in force: `commitJournal` [`pauseChanged`], `emitTrace` `transferContinued` (`receiver`); when `insufficientStorage` or `storageUnavailable` was among its reasons, the unacknowledged chunks of every open stream, stream 0 included, join the re-send queue, because the receiver discarded them and never acknowledges them (7.12 step 3); with no pause left, `startStreams` → `sending` |",
@@ -923,6 +924,7 @@
      "memory:emptyResendQueue",
      "memory:releaseHeldChunks",
      "commitJournal:entryRestartConfirmed?",
+     "commitJournal:entryOutcomeReceived?",
      "memory:acknowledgedSetFromReport",
      "hashChunk?",
      "hashChunk?",
@@ -1308,6 +1310,16 @@
        "hash": "outstanding",
        "entry": "open"
       }
+     },
+     {
+      "guard": "overtaken by a restart",
+      "actions": [
+       "hashChunk?"
+      ],
+      "next": "same",
+      "checks": {
+       "hash": "overtaken"
+      }
      }
     ]
    },
@@ -1322,23 +1334,42 @@
     ],
     "branches": [
      {
-      "guard": "the entry has an outcome by then",
+      "guard": "for a done entry",
       "actions": [],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "answer": "done"
+      }
+     },
+     {
+      "guard": "overtaken",
+      "actions": [
+       "computeEntryDigest?"
+      ],
+      "next": "same",
+      "checks": {
+       "answer": "overtaken"
+      }
      },
      {
       "guard": "64 entry ends are pending",
       "actions": [
        "sendEntryEnds"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "answer": "current"
+      }
      },
      {
       "guard": "fewer than 64 pending",
       "actions": [
        "startTimer:entryBatch?"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "answer": "current"
+      }
      }
     ]
    },
@@ -1401,13 +1432,22 @@
     ],
     "branches": [
      {
-      "guard": "the request's count equals the entry's own count",
+      "guard": "names a listed directory",
       "actions": [
-       "inspectSource"
+       "endTransfer:failed"
       ],
+      "next": "failed",
+      "checks": {
+       "counted": "directory"
+      }
+     },
+     {
+      "guard": "a done entry or another count: stale",
+      "actions": [],
       "next": "same",
       "checks": {
-       "counted": "some"
+       "counted": "some",
+       "request": "ignored"
       }
      },
      {
@@ -1417,15 +1457,28 @@
       ],
       "next": "same",
       "checks": {
-       "counted": "some"
+       "counted": "some",
+       "request": "limit"
       }
      },
      {
-      "guard": "a lower count: stale",
+      "guard": "an inspection of the entry is unanswered: the request is kept",
       "actions": [],
       "next": "same",
       "checks": {
-       "counted": "some"
+       "counted": "some",
+       "request": "inspecting"
+      }
+     },
+     {
+      "guard": "the request's count equals the entry's own count",
+      "actions": [
+       "inspectSource"
+      ],
+      "next": "same",
+      "checks": {
+       "counted": "some",
+       "request": "inspect"
       }
      },
      {
@@ -1449,6 +1502,24 @@
     ],
     "branches": [
      {
+      "guard": "without a kept request for the entry",
+      "actions": [],
+      "next": "same",
+      "checks": {
+       "inspection": "unkept"
+      }
+     },
+     {
+      "guard": "overtaken",
+      "actions": [
+       "inspectSource?"
+      ],
+      "next": "same",
+      "checks": {
+       "inspection": "overtaken"
+      }
+     },
+     {
       "guard": "with sizes",
       "actions": [
        "restartEntry"
@@ -1456,14 +1527,20 @@
       "next": [
        "connecting",
        "failed"
-      ]
+      ],
+      "checks": {
+       "inspection": "current"
+      }
      },
      {
       "guard": "with a reason",
       "actions": [
        "entryUnavailable"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "inspection": "current"
+      }
      }
     ]
    },
@@ -2022,6 +2099,7 @@
    "timerFired.acknowledgementBatch",
    "timerFired.entryBatch",
    "timerFired.freeSpaceCheck",
+   "timerFired.outcomeRetry",
    "timerFired.retention",
    "timerFired.retentionPersist",
    "sessionOpened.control",
@@ -2091,9 +2169,9 @@
     "commitJournal:pauseChanged",
     "sendControlMessage:transferContinue?",
     "emitTrace:transferContinued?",
+    "commitJournal*",
     "createEntry*",
-    "publishEntry*",
-    "commitJournal*"
+    "publishEntry*"
    ],
    "failEntry": [
     "deletePartFiles?",
@@ -2157,7 +2235,7 @@
    "| `waitingForSender` | `sessionOpened` 0 | `stopRetention` when it runs; an older control session gets `closeSession` (`abort`, `superseded`) |",
    "| `resuming`, `receiving`, `paused` | `sessionOpened` 0 | Newest wins (7.3 step 7): `closeSession` (`abort`, `superseded`) for each older session of the transfer, `closeBatch` for each stream → `waitingForSender`, without retention: a session is open |",
    "| `waitingForSender` | `transferOffer` again | The sender's pause reasons are cleared: a sender that repeats its offer has no decision, so it has no pause. `sendControlMessage` the stored decision; then `sendControlMessage` `transferPause` with the newest own reason when an own pause is in force, because a pause that started without a session was never sent. → `paused` when a pause of either side is in force, otherwise `receiving` |",
-   "| `waitingForSender` | `entryRestart` on the newly bound session, before its `transferResumeRequest` | With a count above the entry's: when the new `sizeBytes` in place of the entry's would make the size sum pass 2^53 - 1 (7 item 3), `endTransfer(failed, limitExceeded, transfer error limitExceeded)`; otherwise `deletePartFiles` with the entry, `commitJournal` [`entryRestartApplied`], `emitTrace` `entryRestarted`; a pending request for the entry ends. Otherwise nothing (7.13 step 3) |",
+   "| `waitingForSender` | `entryRestart` on the newly bound session, before its `transferResumeRequest` | For a listed directory: `endTransfer(failed, malformedMessage, transfer error malformedMessage)` (7 item 8). For an entry that has an outcome, its commit open or not, or whose `publishEntry` is unanswered: nothing. With a count above the entry's: when the new `sizeBytes` in place of the entry's would make the size sum pass 2^53 - 1 (7 item 3), `endTransfer(failed, limitExceeded, transfer error limitExceeded)`; otherwise `deletePartFiles` with the entry, `commitJournal` [`entryRestartApplied`], `emitTrace` `entryRestarted`; a pending request for the entry ends. Otherwise nothing (7.13 step 3) |",
    "| `waitingForSender` | `transferResumeRequest` | The sender's pause reasons are cleared, because the sender sends them again after this request (7.3 step 6); `checkPartialEntries` with every entry without an outcome that has a verified chunk, unless a check is outstanding → `resuming` |",
    "| `waitingForSender` | `timerFired` `retention` | Manifest complete and every entry with a committed outcome: `endTransfer(completed, transferCompleted)`, also with completions pending. No control session is open, so no message goes out; a sender that comes back gets `transferCompleted` from the outcome record (7.3 step 8). Otherwise `endTransfer(failed, transferExpired)` (7.3 step 5) |",
    "| `waitingForSender` | `timerFired` `retentionPersist` | `commitJournal` [`retentionConsumed`] with the total up to the input; `startTimer` `retentionPersist` (60,000) |",
@@ -2167,25 +2245,25 @@
    "| `deciding`, `waitingForSender`, `resuming` | `sessionOpened` for stream 1 to 3 | `closeSession` (`abort`, `superseded`) |",
    "| `waitingForSender`, `resuming` | `chunkStarted` | `closeSession` (`abort`, `protocolViolation`) for its session: no chunk comes before the last `resumeState` page. It is the control session, because in these states a data session is closed as soon as it opens. Then `loseControl` → `waitingForSender`. The entry is listed in the journal; for any other entry, and always in `deciding`, the driver has refused the record already, and the machine gets `sessionClosed` instead (section 5) |",
    "| `receiving`, `paused` | `manifestBatch` | First index above the next expected: `endTransfer(failed, malformedMessage, transfer error malformedMessage)`. Entries below the next expected are repeats and are dropped; the checks and outputs below concern the new entries only. A batch with no new entry and no new completion (`manifestComplete` false, or the manifest complete already): no output. File sizes past 2^53 - 1: `endTransfer(failed, limitExceeded, transfer error limitExceeded)`. A clipboard transfer past its offered totals or the limits of section 8: `endTransfer(cancelled, limitExceeded, transferCancel limitExceeded)` (7.11 step 6). Otherwise `commitJournal` [`manifestEntriesReceived`] with the new entries, `emitTrace` `manifestBatchReceived` (`entryIndex` of the first new entry, or the next expected index when no entry is new; `batchEntryCount` the number of new entries), `createEntry` for each new entry; then `finishIfComplete`. A chunk that waits for an entry that the complete manifest does not list is refused by the driver after this step: `sessionClosed` of its data stream follows (section 5) |",
-   "| `waitingForSender`, `resuming`, `receiving`, `paused` | `entryCreated` | `created`, directory: `commitJournal` [`entryOutcomeRecorded` verified with its `savedRelativePath`], `emitTrace` `entryCompleted`, and after the commit `addCompletion`. `created`, file: each chunk waiting for it gets `setChunkDisposition` as for `chunkStarted`. `pathRejected` or `fileTooLargeForDestination`: `failEntry` with it; waiting chunks get `discard`. `insufficientStorage` or `storageUnavailable`: `addPause` with it; waiting chunks get `discard` |",
-   "| `receiving`, `paused` | `chunkStarted` | `setChunkDisposition`, the first that applies: `discard`, unacknowledged, while a storage pause is in force or the entry has a pending restart request; `discard`, acknowledged later, when the entry has an outcome; `wait` when the entry is not listed (only on a data session while the manifest is incomplete: every other such record is refused by the driver and never gets here, section 5), or not created yet by this machine instance, in which case `createEntry` follows unless one is outstanding (`DestinationFileStore` opens a `.wdtpart` file that exists, so `createEntry` after a restart is safe); `wait` when the chunk has passed `chunkVerified` in a batch whose flush and commit have not finished, until that batch's result (`closeBatch`), so a second copy never writes over bytes that a flush is making durable under the first copy's digest; `compare` when the chunk's verification is committed; `write` |",
-   "| `receiving`, `paused` | `chunkVerified` | A `write` chunk: `emitTrace` `chunkVerified`; its digest failure count is cleared (its write failure count when its batch commits, 7 item 6); it joins stream n's open batch. A `compare` chunk, or a chunk of an entry with an outcome: it joins the batch. A chunk discarded unacknowledged: nothing. When the batch was empty: `startTimer` `acknowledgementBatch` n (250). When it now holds 16 MiB or more of chunk data, or 32 chunks: `closeBatch` n |",
-   "| `receiving`, `paused` | `chunkFailed` | `digestMismatch`: count + 1; at 1 and 2, `sendControlMessage` `chunkRejection` `digestMismatch` on its session and `emitTrace` `chunkRejected`; at 3, `failEntry(entry, digestMismatch)`, then the chunk joins its stream's open batch as a chunk of an entry with an outcome, with its length derived from the manifest (section 5), and the batch rules of `chunkVerified` follow: `startTimer` `acknowledgementBatch` n (250) when the batch was empty, `closeBatch` n when it now holds 16 MiB or more of chunk data, or 32 chunks. `writeFailed`: count + 1; at 1 and 2, as before with `writeFailed`; at 3, `addPause(storageUnavailable)` (7.6 step 5). `insufficientStorage`, `storageUnavailable`: `addPause` with it. `differsFromVerified`: `commitJournal` [`entryRestartRequested` `sourceChanged`], `sendControlMessage` `entryRestartRequest` (7.5 step 2) |",
-   "| `deciding`, `waitingForSender`, `resuming`, `receiving`, `paused`, `ending` | `filesFlushed`, `journalCommitted` | `flushed` or `committed`: the continuation of the procedure that issued it (`decide`, `closeBatch`, `failEntry`, publishing, `stopRetention`, `endTransfer`). Other results: in `ending`, `insufficientStorage` or `storageUnavailable` gives `startTimer` `freeSpaceCheck` (10,000) while fewer than 90 retries of this commit have failed (section 8), and the receiver announces nothing until a retry commits; after the 90th failed retry, and for `failed`, `endTransfer` completes as after `committed`, which announces an unrecorded outcome (7.5 step 9); for a batch, as `closeBatch` says; for any other commit in `waitingForSender`, `resuming`, `receiving` or `paused`, `insufficientStorage` or `storageUnavailable` gives `addPause` with it, the commit's records are committed again with a new `commitJournal` when that pause lifts, and its continuation waits for that commit (`pauseChanged` and `retentionConsumed` are not repeated: their next record has the newer value); every other case, `deciding` included, gives `endTransfer(failed, internalError, transfer error internalError)` |",
+   "| `waitingForSender`, `resuming`, `receiving`, `paused` | `entryCreated` | With a kept failure: `failEntry` with it; waiting chunks get `discard`. An overtaken one counts for nothing (\"One at a time\"). `created`, directory: `commitJournal` [`entryOutcomeRecorded` verified with its `savedRelativePath`], `emitTrace` `entryCompleted`, and after the commit `addCompletion`. `created`, file: each chunk waiting for it gets `setChunkDisposition` as for `chunkStarted`. `pathRejected` or `fileTooLargeForDestination`: `failEntry` with it; waiting chunks get `discard`. `insufficientStorage` or `storageUnavailable`: `addPause` with it; waiting chunks get `discard` |",
+   "| `receiving`, `paused` | `chunkStarted` | `setChunkDisposition`, the first that applies: `discard`, unacknowledged, while a storage pause is in force or the entry has a pending restart request; `discard`, acknowledged later, when the entry has an outcome; `compare` while its `publishEntry` is unanswered; `wait` when the entry is not listed (only on a data session while the manifest is incomplete: every other such record is refused by the driver and never gets here, section 5), or not created by this machine instance since the entry last started over, in which case `createEntry` follows unless one is outstanding (`DestinationFileStore` opens a `.wdtpart` file that exists, so `createEntry` after a restart is safe); `wait` when the chunk has passed `chunkVerified` in a batch whose flush and commit have not finished, until that batch's result (`closeBatch`), so a second copy never writes over bytes that a flush is making durable under the first copy's digest; `compare` when the chunk's verification is committed; `write` |",
+   "| `receiving`, `paused` | `chunkVerified` | A `write` chunk: `emitTrace` `chunkVerified`; its digest failure count is cleared (its write failure count when its batch commits, 7 item 6); it joins stream n's open batch. A `compare` chunk, or a chunk of an entry with an outcome: it joins the batch. A chunk discarded unacknowledged: nothing, also when its entry has an outcome. When the batch was empty: `startTimer` `acknowledgementBatch` n (250). When it now holds 16 MiB or more of chunk data, or 32 chunks: `closeBatch` n |",
+   "| `receiving`, `paused` | `chunkFailed` | A chunk discarded unacknowledged: nothing, also when its entry has an outcome. Otherwise, for an entry with an outcome or a kept failure, whatever the reason: the chunk joins its stream's open batch as after the third `digestMismatch`. `digestMismatch`: count + 1; at 1 and 2, `sendControlMessage` `chunkRejection` `digestMismatch` on its session and `emitTrace` `chunkRejected`; at 3, `failEntry(entry, digestMismatch)`, or the failure is kept (\"Entries that change while work runs\"), then the chunk joins its stream's open batch as a chunk of an entry with an outcome, with its length derived from the manifest (section 5), and the batch rules of `chunkVerified` follow: `startTimer` `acknowledgementBatch` n (250) when the batch was empty, `closeBatch` n when it now holds 16 MiB or more of chunk data, or 32 chunks. `writeFailed`: count + 1; at 1 and 2, as before with `writeFailed`; at 3, `addPause(storageUnavailable)` (7.6 step 5). `insufficientStorage`, `storageUnavailable`: `addPause` with it. `differsFromVerified`: `commitJournal` [`entryRestartRequested` `sourceChanged`], `sendControlMessage` `entryRestartRequest` (7.5 step 2) |",
+   "| `deciding`, `waitingForSender`, `resuming`, `receiving`, `paused`, `ending` | `filesFlushed`, `journalCommitted` | `flushed` or `committed`: the continuation of the procedure that issued it (`decide`, `closeBatch`, `failEntry`, publishing, `stopRetention`, `endTransfer`). Other results: in `ending`, `insufficientStorage` or `storageUnavailable` gives `startTimer` `outcomeRetry` (10,000) while fewer than 90 retries of this commit have failed (section 8), and the receiver announces nothing until a retry commits; after the 90th failed retry, and for `failed`, `endTransfer` completes as after `committed`, which announces an unrecorded outcome (7.5 step 9); for a batch, as `closeBatch` says; for any other commit in `waitingForSender`, `resuming`, `receiving` or `paused`, `insufficientStorage` or `storageUnavailable` gives `addPause` with it, the commit's records are committed again with a new `commitJournal` when that pause lifts, and its continuation waits for that commit (`pauseChanged` and `retentionConsumed` are not repeated: their next record has the newer value); every other case, `deciding` included, gives `endTransfer(failed, internalError, transfer error internalError)` |",
    "| `receiving`, `paused` | `timerFired` `acknowledgementBatch` n | `closeBatch` n |",
-   "| `receiving`, `paused` | `entryEndBatch` | For the entries without an outcome or a recorded end: a `sizeBytes` other than the manifest's, after restarts: `endTransfer(failed, malformedMessage, transfer error malformedMessage)`. Otherwise `commitJournal` [`entryEndRecorded`, one per entry], `emitTrace` `entryEnded` for each, and `computeEntryDigest` for those with all chunks verified |",
-   "| `waitingForSender`, `resuming`, `receiving`, `paused` | `entryDigestComputed` | Equal to the recorded end: `publishEntry`. Different, the first time for the entry: `commitJournal` [`entryRestartRequested` `entryDigestMismatch`], `sendControlMessage` `entryRestartRequest` (7.2 step 4). Different again: `failEntry(entry, entryDigestMismatch)` |",
-   "| `waitingForSender`, `resuming`, `receiving`, `paused` | `entryPublished` | With a path: `commitJournal` [`entryOutcomeRecorded` verified], `emitTrace` `entryCompleted`, and after the commit `addCompletion`. `insufficientStorage` or `storageUnavailable`: `addPause` with it; the entry is published again when the pause lifts. Another code: `failEntry` with it |",
+   "| `receiving`, `paused` | `entryEndBatch` | When it names a listed directory: `endTransfer(failed, malformedMessage, transfer error malformedMessage)` and nothing else (7 item 8). For the entries without an outcome or a recorded end: a `sizeBytes` other than the manifest's, after restarts: `endTransfer(failed, malformedMessage, transfer error malformedMessage)`. Otherwise `commitJournal` [`entryEndRecorded`, one per entry], `emitTrace` `entryEnded` for each, and `computeEntryDigest` for those for which it is due (\"One at a time\") |",
+   "| `waitingForSender`, `resuming`, `receiving`, `paused` | `entryDigestComputed` | Equal to the recorded end and not overtaken: `publishEntry`, also with a kept failure. Otherwise, with a kept failure: `failEntry` with it. An overtaken one counts for nothing (\"One at a time\"). Different, the first time for the entry: `commitJournal` [`entryRestartRequested` `entryDigestMismatch`], `sendControlMessage` `entryRestartRequest` (7.2 step 4). Different again: `failEntry(entry, entryDigestMismatch)` |",
+   "| `waitingForSender`, `resuming`, `receiving`, `paused` | `entryPublished` | With a path: `commitJournal` [`entryOutcomeRecorded` verified], `emitTrace` `entryCompleted`, and after the commit `addCompletion`. Otherwise, with a kept failure: `failEntry` with it. `insufficientStorage` or `storageUnavailable`: `addPause` with it; the entry is published again when the pause lifts. Another code: `failEntry` with it |",
    "| `receiving`, `paused` | `timerFired` `entryBatch` | `sendControlMessage` `entryCompletionBatch` with up to 64 pending entries; `startTimer` `entryBatch` (250) when more remain; `finishIfComplete` |",
-   "| `receiving`, `paused` | `entryUnavailable` | For an entry that has an outcome, its commit open or not: nothing (a repeat after a resume, or the message crossed the outcome). Otherwise `emitTrace` `entryUnavailable`, `failEntry` with its reason |",
+   "| `receiving`, `paused` | `entryUnavailable` | For a listed directory: `endTransfer(failed, malformedMessage, transfer error malformedMessage)` (7 item 8). For an entry that has an outcome, its commit open or not, or a kept failure: nothing (a repeat, or the message crossed the outcome). Otherwise `emitTrace` `entryUnavailable`; then `failEntry` with its reason, or, while a `createEntry`, `computeEntryDigest` or `publishEntry` of the entry is unanswered, the failure is kept (\"Entries that change while work runs\") |",
    "| `resuming`, `receiving`, `paused` | `transferPause` or `transferContinue` from the sender past the pause message rate (section 8) | `endTransfer(failed, limitExceeded, transfer error limitExceeded)`. Every such message in these states counts; the other rows for the two messages apply only within the rate |",
    "| `resuming`, `receiving`, `paused` | `transferPause` from the sender | `commitJournal` [`pauseChanged`], `emitTrace` `transferPaused` (`sender`, its reason); in `receiving` and `paused`, `closeBatch` for each stream when no pause was in force before, → `paused`; `resuming` keeps its state |",
    "| `resuming`, `paused` | `transferContinue` from the sender | When the sender's pause is in force: `commitJournal` [`pauseChanged`], `emitTrace` `transferContinued` (`sender`); in `paused` with no pause left → `receiving` |",
    "| `waitingForSender`, `resuming`, `receiving`, `paused` | `userCommand` `pause` | When the user's pause is not in force: `addPause(userRequested)`. Otherwise no output |",
    "| `waitingForSender`, `resuming`, `paused` | `userCommand` `continue` | When the user's pause is in force: `removePause(userRequested)`. Otherwise no output |",
    "| `waitingForSender`, `resuming`, `paused` | `timerFired` `freeSpaceCheck` | `checkFreeSpace` |",
-   "| `ending` | `timerFired` `freeSpaceCheck`, after a commit of `transferEnded` that failed for storage | `commitJournal` [`transferEnded`] again; a timer left from an earlier storage pause gives nothing |",
-   "| `ending` | `userCommand` `cancel` while a commit of `transferEnded` waits for its retry | `cancelTimer` `freeSpaceCheck`; `endTransfer` completes as after `committed`, with the outcome it was ending, not a cancel: the commit is what failed, not the transfer |",
+   "| `ending` | `timerFired` `outcomeRetry` | `commitJournal` [`transferEnded`] again |",
+   "| `ending` | `userCommand` `cancel` while `outcomeRetry` runs | `cancelTimer` `outcomeRetry`; `endTransfer` completes as after `committed`, with the outcome it was ending, not a cancel: the commit is what failed, not the transfer |",
    "| `waitingForSender`, `resuming`, `paused` | `freeSpaceChecked` | `emitTrace` `storageChecked`. When `availableBytes` is at least `bytesStillToAllocate` + 128 MiB, a sum that counts as at most 2^53 - 1: `removePause(insufficientStorage)`; otherwise `startTimer` `freeSpaceCheck` (10,000) |",
    "| `waitingForSender`, `resuming`, `receiving`, `paused` | `storageStateChanged` | The latest value is kept. `available` false: `addPause(storageUnavailable)`. True while `storageUnavailable` is in force, outside `resuming` (whose check serves it): `checkPartialEntries` with every entry without an outcome that has a verified chunk, unless a check is outstanding |",
    "| `waitingForSender`, `paused` | `partialEntriesChecked` after storage returned | No entry lost: `removePause(storageUnavailable)`. Otherwise `forgetLostEntries` and `commitJournal` [`pauseChanged`] without `storageUnavailable` and without `transferContinue`; in `paused` then `closeSession` (`abort`, `superseded`) for the control session and `loseControl`, so the sender resumes and `resumeState` reports the actual state (7.6 step 4) |",
@@ -2542,6 +2620,24 @@
     "guard": "on the newly bound session, before its transferResumeRequest",
     "branches": [
      {
+      "guard": "names a listed directory",
+      "actions": [
+       "endTransfer:failed"
+      ],
+      "next": "ending",
+      "checks": {
+       "entryRestart": "directory"
+      }
+     },
+     {
+      "guard": "an entry with an outcome or an unanswered publishEntry",
+      "actions": [],
+      "next": "same",
+      "checks": {
+       "entryRestart": "settled"
+      }
+     },
+     {
       "guard": "a count above the entry's, the new size passes the size sum limit",
       "actions": [
        "endTransfer:failed"
@@ -2835,6 +2931,27 @@
     ],
     "branches": [
      {
+      "guard": "with a kept failure",
+      "actions": [
+       "failEntry",
+       "setChunkDisposition*"
+      ],
+      "next": "same",
+      "checks": {
+       "creation": "kept"
+      }
+     },
+     {
+      "guard": "overtaken",
+      "actions": [
+       "createEntry?"
+      ],
+      "next": "same",
+      "checks": {
+       "creation": "overtaken"
+      }
+     },
+     {
       "guard": "created, a directory",
       "actions": [
        "commitJournal:entryOutcomeRecorded",
@@ -2844,14 +2961,20 @@
       "next": [
        "same",
        "ending"
-      ]
+      ],
+      "checks": {
+       "creation": "current"
+      }
      },
      {
       "guard": "created, a file",
       "actions": [
        "setChunkDisposition*"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "creation": "current"
+      }
      },
      {
       "guard": "pathRejected or fileTooLargeForDestination",
@@ -2859,7 +2982,10 @@
        "failEntry",
        "setChunkDisposition*"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "creation": "current"
+      }
      },
      {
       "guard": "insufficientStorage or storageUnavailable",
@@ -2870,7 +2996,20 @@
       "next": [
        "same",
        "paused"
-      ]
+      ],
+      "checks": {
+       "creation": "current"
+      }
+     },
+     {
+      "guard": "a storage result while its reason is in force",
+      "actions": [
+       "setChunkDisposition*"
+      ],
+      "next": "same",
+      "checks": {
+       "creation": "paused"
+      }
      }
     ]
    },
@@ -2916,22 +3055,50 @@
     ],
     "branches": [
      {
+      "guard": "a chunk discarded unacknowledged",
+      "actions": [],
+      "next": "same",
+      "checks": {
+       "entryState": "discarded"
+      }
+     },
+     {
+      "guard": "an entry with an outcome or a kept failure",
+      "actions": [
+       "memory:chunkJoinsBatch",
+       "startTimer:acknowledgementBatch?",
+       "closeBatch?"
+      ],
+      "next": "same",
+      "checks": {
+       "entryState": "settled"
+      }
+     },
+     {
       "guard": "digestMismatch, count 1 or 2",
       "actions": [
        "sendControlMessage:chunkRejection",
        "emitTrace:chunkRejected"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "entryState": "open",
+       "failureReason": "digestMismatch"
+      }
      },
      {
       "guard": "digestMismatch, count 3",
       "actions": [
-       "failEntry",
+       "failEntry?",
        "memory:chunkJoinsBatch",
        "startTimer:acknowledgementBatch?",
        "closeBatch?"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "entryState": "open",
+       "failureReason": "digestMismatch"
+      }
      },
      {
       "guard": "writeFailed, count 1 or 2",
@@ -2941,7 +3108,9 @@
       ],
       "next": "same",
       "checks": {
-       "writeCount": "low"
+       "writeCount": "low",
+       "entryState": "open",
+       "failureReason": "writeFailed"
       }
      },
      {
@@ -2954,7 +3123,9 @@
        "paused"
       ],
       "checks": {
-       "writeCount": "third"
+       "writeCount": "third",
+       "entryState": "open",
+       "failureReason": "writeFailed"
       }
      },
      {
@@ -2965,7 +3136,11 @@
       "next": [
        "same",
        "paused"
-      ]
+      ],
+      "checks": {
+       "entryState": "open",
+       "failureReason": "storageResult"
+      }
      },
      {
       "guard": "differsFromVerified",
@@ -2973,7 +3148,28 @@
        "commitJournal:entryRestartRequested",
        "sendControlMessage:entryRestartRequest"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "entryState": "open",
+       "failureReason": "differsFromVerified"
+      }
+     },
+     {
+      "guard": "a storage result while its reason is in force",
+      "actions": [],
+      "next": "same",
+      "checks": {
+       "entryState": "paused"
+      }
+     },
+     {
+      "guard": "writeFailed, count 3, while storageUnavailable is in force",
+      "actions": [],
+      "next": "same",
+      "checks": {
+       "entryState": "pausedWrite",
+       "writeCount": "third"
+      }
      }
     ]
    },
@@ -3016,7 +3212,7 @@
      {
       "guard": "in ending, insufficientStorage or storageUnavailable, fewer than 90 retries failed",
       "actions": [
-       "startTimer:freeSpaceCheck"
+       "startTimer:outcomeRetry"
       ],
       "next": "same"
      },
@@ -3039,12 +3235,14 @@
       ],
       "next": "same",
       "checks": {
+       "commit": "batch",
        "writeCount": "low"
       }
      },
      {
       "guard": "a batch, as closeBatch says, a chunk reaches its third write failure",
       "checks": {
+       "commit": "batch",
        "writeCount": "third"
       },
       "actions": [
@@ -3070,6 +3268,28 @@
        "endTransfer:failed"
       ],
       "next": "ending"
+     },
+     {
+      "guard": "a storage result of a commit or flush while its reason is in force",
+      "actions": [
+       "setChunkDisposition*"
+      ],
+      "next": "same",
+      "checks": {
+       "commitPause": "inForce"
+      }
+     },
+     {
+      "guard": "a third write failure of a batch while storageUnavailable is in force",
+      "actions": [
+       "setChunkDisposition*"
+      ],
+      "next": "same",
+      "checks": {
+       "commit": "batch",
+       "writeCount": "third",
+       "commitPause": "inForceWrite"
+      }
      }
     ]
    },
@@ -3097,6 +3317,16 @@
      "entryEndBatch"
     ],
     "branches": [
+     {
+      "guard": "names a listed directory",
+      "actions": [
+       "endTransfer:failed"
+      ],
+      "next": "ending",
+      "checks": {
+       "counted": "directory"
+      }
+     },
      {
       "guard": "a sizeBytes other than the manifest's, after restarts",
       "actions": [
@@ -3146,7 +3376,30 @@
       "actions": [
        "publishEntry"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "digest": "equal"
+      }
+     },
+     {
+      "guard": "not published, with a kept failure",
+      "actions": [
+       "failEntry"
+      ],
+      "next": "same",
+      "checks": {
+       "digest": "kept"
+      }
+     },
+     {
+      "guard": "overtaken",
+      "actions": [
+       "computeEntryDigest?"
+      ],
+      "next": "same",
+      "checks": {
+       "digest": "overtaken"
+      }
      },
      {
       "guard": "different, the first time for the entry",
@@ -3154,14 +3407,20 @@
        "commitJournal:entryRestartRequested",
        "sendControlMessage:entryRestartRequest"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "digest": "different"
+      }
      },
      {
       "guard": "different again",
       "actions": [
        "failEntry"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "digest": "differentAgain"
+      }
      }
     ]
    },
@@ -3187,7 +3446,20 @@
       "next": [
        "same",
        "ending"
-      ]
+      ],
+      "checks": {
+       "publication": "path"
+      }
+     },
+     {
+      "guard": "without a path, with a kept failure",
+      "actions": [
+       "failEntry"
+      ],
+      "next": "same",
+      "checks": {
+       "publication": "kept"
+      }
      },
      {
       "guard": "insufficientStorage or storageUnavailable",
@@ -3197,14 +3469,28 @@
       "next": [
        "same",
        "paused"
-      ]
+      ],
+      "checks": {
+       "publication": "error"
+      }
+     },
+     {
+      "guard": "a storage result while its reason is in force",
+      "actions": [],
+      "next": "same",
+      "checks": {
+       "publication": "paused"
+      }
      },
      {
       "guard": "another code",
       "actions": [
        "failEntry"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "publication": "error"
+      }
      }
     ]
    },
@@ -3238,7 +3524,17 @@
     ],
     "branches": [
      {
-      "guard": "the entry has an outcome, its commit open or not",
+      "guard": "names a listed directory",
+      "actions": [
+       "endTransfer:failed"
+      ],
+      "next": "ending",
+      "checks": {
+       "counted": "directory"
+      }
+     },
+     {
+      "guard": "the entry has an outcome, its commit open or not, or a kept failure",
       "actions": [],
       "next": "same",
       "checks": {
@@ -3259,11 +3555,21 @@
       }
      },
      {
+      "guard": "file work of the entry is unanswered: the failure is kept",
+      "actions": [
+       "emitTrace:entryUnavailable"
+      ],
+      "next": "same",
+      "checks": {
+       "outcome": "working",
+       "counted": "some"
+      }
+     },
+     {
       "guard": "the entry is not listed",
       "actions": [],
       "next": "same",
       "checks": {
-       "outcome": "none",
        "counted": "none"
       }
      }
@@ -3426,9 +3732,8 @@
      "ending"
     ],
     "inputs": [
-     "timerFired.freeSpaceCheck"
+     "timerFired.outcomeRetry"
     ],
-    "guard": "after a commit of transferEnded that failed for storage",
     "actions": [
      "commitJournal:transferEnded"
     ],
@@ -3442,9 +3747,9 @@
     "inputs": [
      "userCommand.cancel"
     ],
-    "guard": "while a commit of transferEnded waits for its retry",
+    "guard": "while outcomeRetry runs",
     "actions": [
-     "cancelTimer:freeSpaceCheck",
+     "cancelTimer:outcomeRetry",
      "continueIssuer"
     ],
     "next": [
@@ -3709,6 +4014,7 @@
      "timerFired.acknowledgementBatch",
      "timerFired.entryBatch",
      "timerFired.freeSpaceCheck",
+     "timerFired.outcomeRetry",
      "timerFired.retention",
      "timerFired.retentionPersist",
      "sessionClosed.data",
@@ -3731,6 +4037,7 @@
      "decisionMade",
      "timerFired.acknowledgementBatch",
      "timerFired.entryBatch",
+     "timerFired.outcomeRetry",
      "sessionClosed.data",
      "chunkVerified",
      "chunkFailed",
@@ -3750,6 +4057,7 @@
      "decisionMade",
      "timerFired.acknowledgementBatch",
      "timerFired.entryBatch",
+     "timerFired.outcomeRetry",
      "timerFired.retention",
      "timerFired.retentionPersist",
      "sessionClosed.data",
@@ -3770,6 +4078,7 @@
      "userCommand.continue",
      "decisionMade",
      "timerFired.freeSpaceCheck",
+     "timerFired.outcomeRetry",
      "timerFired.retention",
      "timerFired.retentionPersist",
      "freeSpaceChecked",
@@ -3783,6 +4092,7 @@
     ],
     "inputs": [
      "decisionMade",
+     "timerFired.outcomeRetry",
      "timerFired.retention",
      "timerFired.retentionPersist"
     ],
@@ -3799,6 +4109,7 @@
      "decisionMade",
      "timerFired.acknowledgementBatch",
      "timerFired.entryBatch",
+     "timerFired.freeSpaceCheck",
      "timerFired.retention",
      "timerFired.retentionPersist",
      "sessionOpened.control",

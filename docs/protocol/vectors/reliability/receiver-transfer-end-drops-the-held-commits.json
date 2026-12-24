@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A cancel while an outcome commit is held behind a failed manifest commit: the transferEnded commit does not wait, and the held commit is dropped and gets no answer (7.14 rule 1)",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "receiver",
   "steps": [
     {

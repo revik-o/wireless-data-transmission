@@ -1,9 +1,7 @@
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import CONTROL_STREAM_INDEX, OUTCOME_RECEIVED, UNAVAILABLE
 
-CONTROL_STREAM_INDEX = 0
 DONE_RANGES = ("completedEntryIndexRanges", "failedEntryIndexRanges")
-OUTCOME_RECORD = "entryOutcomeReceived"
-UNAVAILABLE = "entryUnavailable"
 
 
 def range_indexes(page):
@@ -40,7 +38,7 @@ class DoneEntries(LedgerPart):
         kind, session = step_input["kind"], step_input.get("sessionIdentifier")
         if kind == "started":
             self.clear()
-            self.journaled = {record["entryIndex"] for record in step_input["records"] if record["kind"] == OUTCOME_RECORD}
+            self.journaled = {record["entryIndex"] for record in step_input["records"] if record["kind"] == OUTCOME_RECEIVED}
         if kind == "sessionOpened" and step_input["streamIndex"] == CONTROL_STREAM_INDEX:
             self.pending = set()
             self.control_sessions.add(session)
@@ -59,7 +57,7 @@ class DoneEntries(LedgerPart):
         if self.role_name != "sender":
             return
         records = [record for output in outputs if output["kind"] == "commitJournal" for record in output["records"]]
-        recorded = [record["entryIndex"] for record in records if record["kind"] == OUTCOME_RECORD]
+        recorded = [record["entryIndex"] for record in records if record["kind"] == OUTCOME_RECEIVED]
         self.journaled |= set(recorded)
         self.unavailable |= {record["entryIndex"] for record in records if record["kind"] == "entryUnavailableSent"}
         self.unavailable |= {output["message"]["entryIndex"] for output in outputs if output["kind"] == "sendControlMessage" and output["message"]["type"] == UNAVAILABLE}

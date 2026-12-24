@@ -1,16 +1,15 @@
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import OUTCOME_ARRAYS, OUTCOME_RECORDED, RESTART_APPLIED_RECORD, UNAVAILABLE
 from resume_reference import merged_ranges
 
-OUTCOME_RECORD = "entryOutcomeRecorded"
-OUTCOME_ARRAYS = (("completedEntryIndexRanges", "verified"), ("failedEntryIndexRanges", "failed"))
-UNAVAILABLE = "entryUnavailable"
 PROGRESS_LOST_RECORD = "entryProgressLost"
 RETURN_STATES = ("waitingForSender", "paused")
 CHECK_STATES = ("resuming", *RETURN_STATES)
 
 
 class CommittedOutcomes(LedgerPart):
-    def __init__(self, role_name, batches, restarts):
+    def __init__(self, role_name, batches, restarts, work):
+        self.work = work
         self.role_name = role_name
         self.batches = batches
         self.restarts = restarts
@@ -20,9 +19,11 @@ class CommittedOutcomes(LedgerPart):
         self.recorded, self.committed, self.open = set(), {}, {}
         self.pages = []
         self.lost = None
+        self.started_over = set()
 
     def lost_without_outcome(self, step_input):
-        return [index for index in step_input["lostEntryIndexes"] if index not in self.recorded]
+        lost = [index for index in step_input["lostEntryIndexes"] if index not in self.recorded and index not in self.started_over]
+        return [index for index in lost if not self.work.is_unanswered("publishEntry", index)]
 
     def required(self, step_input, state):
         if self.role_name == "receiver" and step_input["kind"] == "partialEntriesChecked" and state in RETURN_STATES:
@@ -37,7 +38,7 @@ class CommittedOutcomes(LedgerPart):
         self.lost = self.lost_without_outcome(step_input) if kind == "partialEntriesChecked" and state_before in CHECK_STATES else None
         if kind == "started":
             self.clear()
-            self.committed = {record["entryIndex"]: record["outcome"] for record in step_input["records"] if record["kind"] == OUTCOME_RECORD}
+            self.committed = {record["entryIndex"]: record["outcome"] for record in step_input["records"] if record["kind"] == OUTCOME_RECORDED}
             self.recorded = set(self.committed)
         if kind == "journalCommitted":
             outcomes = self.open.pop(step_input["commitIdentifier"], {})
@@ -51,8 +52,11 @@ class CommittedOutcomes(LedgerPart):
         if self.lost is not None and given != self.lost:
             raise LedgerViolation(f"entryProgressLost names the entries {given} and the lost entries without an outcome are {self.lost}")
         for output in outputs:
+            if output["kind"] == "checkPartialEntries":
+                self.started_over = set()
             if output["kind"] == "commitJournal":
-                outcomes = {record["entryIndex"]: record["outcome"] for record in output["records"] if record["kind"] == OUTCOME_RECORD}
+                self.started_over |= {record["entryIndex"] for record in output["records"] if record["kind"] == RESTART_APPLIED_RECORD}
+                outcomes = {record["entryIndex"]: record["outcome"] for record in output["records"] if record["kind"] == OUTCOME_RECORDED}
                 self.open[output["commitIdentifier"]] = outcomes
                 self.recorded |= set(outcomes)
             if output["kind"] == "sendControlMessage" and output["message"]["type"] == "resumeState":

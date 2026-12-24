@@ -126,6 +126,6 @@
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "keyHex": "ba259c68d9ab9f23a7faf5eb5922e5be1b8b125f79a7d360c4afdb1ee7bf4b9b",
   "nonceLayout": "4 zero bytes, then the counter as 64-bit little-endian",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "vectorSet": "transportNonces"
 }

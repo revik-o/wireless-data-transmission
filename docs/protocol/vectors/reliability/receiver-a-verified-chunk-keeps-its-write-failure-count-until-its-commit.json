@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Verification does not clear the write failure count of a chunk, only the commit of its verification does: two failed writes and then a verified chunk whose flush fails are three failures and pause with storageUnavailable",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "receiver",
   "steps": [
     {

@@ -1,10 +1,12 @@
 from chunk_geometry import chunk_count
 from ledger_done_entries import range_indexes
+from ledger_outputs import sent
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import CONTROL_STREAM_INDEX, OUTCOME_ARRAYS, OUTCOME_RECEIVED
 from report_check_reference import broken_rules
 
-CONTROL_STREAM_INDEX = 0
 MAXIMUM_OUTSTANDING_HASHES = 4
+CONFIRMED_RECORD = "entryRestartConfirmed"
 
 
 def chunks_of(entry_index, ranges):
@@ -12,9 +14,10 @@ def chunks_of(entry_index, ranges):
 
 
 class ResumeReport(LedgerPart):
-    def __init__(self, role_name, done):
+    def __init__(self, role_name, done, work):
         self.role_name = role_name
         self.done = done
+        self.work = work
         self.clear()
 
     def clear(self):
@@ -23,6 +26,7 @@ class ResumeReport(LedgerPart):
         self.control_sessions = set()
         self.reported_entry_count = 0
         self.verified = []
+        self.restarts_to_send = None
         self.forget_session()
 
     def forget_session(self):
@@ -35,6 +39,7 @@ class ResumeReport(LedgerPart):
             return
         kind, session = step_input["kind"], step_input.get("sessionIdentifier")
         self.expected = None
+        self.restarts_to_send = None
         if kind == "started":
             self.clear()
             for record in step_input["records"]:
@@ -42,6 +47,7 @@ class ResumeReport(LedgerPart):
         if kind == "sessionOpened" and step_input["streamIndex"] == CONTROL_STREAM_INDEX:
             self.forget_session()
             self.control_sessions.add(session)
+            self.restarts_to_send = sorted(self.pending)
         if kind == "sessionClosed" and session in self.control_sessions:
             self.forget_session()
         if kind == "controlMessageReceived" and step_input["message"]["type"] == "resumeState" and state_before == "resuming":
@@ -53,10 +59,18 @@ class ResumeReport(LedgerPart):
     def required(self, step_input, state):
         if self.role_name != "sender" or step_input["kind"] != "chunkHashed" or state not in ("sending", "paused"):
             return {}
-        chunk = step_input["entryIndex"], step_input["chunkIndex"]
-        if chunk not in self.outstanding:
+        if (step_input["entryIndex"], step_input["chunkIndex"]) not in self.outstanding:
             return {"hash": "notOutstanding"}
+        if self.work.is_overtaken(step_input):
+            return {"hash": "overtaken"}
         return {"hash": "outstanding", "entry": self.done.state_of(step_input["entryIndex"])}
+
+    def is_current_hash(self, step_input):
+        return (step_input["entryIndex"], step_input["chunkIndex"]) in self.outstanding and not self.work.is_overtaken(step_input)
+
+    def outcomes_to_journal(self):
+        listed = {index: outcome for page in reversed(self.pages) for name, outcome in OUTCOME_ARRAYS for first, last in page[name] for index in range(first, last + 1)}
+        return [(index, listed[index], None) for index in sorted(listed) if index not in self.done.journaled]
 
     def receive_page(self, message):
         journal = [self.entries[index] | {"restartCount": self.restarts.get(index, 0)} for index in sorted(self.entries)]
@@ -77,12 +91,16 @@ class ResumeReport(LedgerPart):
         confirmed = sorted((index, count) for index, count in self.pending.items() if index in reported_done or counts.get(index, -1) >= count)
         self.verified = verified
         unjournaled = [chunk for chunk in verified if chunk not in self.journaled]
-        self.queue = unjournaled[MAXIMUM_OUTSTANDING_HASHES:]
-        complete = [index for index in sorted(self.entries) if index not in done and self.is_complete(index, set(verified) & self.journaled)]
+        unanswered = [chunk for chunk in unjournaled if self.work.is_unanswered("hashChunk", *chunk)]
+        fresh = [chunk for chunk in unjournaled if chunk not in unanswered]
+        asked = fresh[:max(0, MAXIMUM_OUTSTANDING_HASHES - len(unanswered))]
+        self.queue, self.outstanding = fresh[len(asked):], set(unanswered)
+        complete = [index for index in sorted(self.entries) if index not in done and self.is_complete(index, set(verified) & self.journaled) and not self.work.is_unanswered("computeEntryDigest", index)]
         self.reported_entry_count = self.pages[-1]["manifestEntryCount"]
         lowest = next((index for index in range(len(self.entries)) if index not in done), len(self.entries))
+        outcomes = self.outcomes_to_journal()
         self.pages = []
-        self.expected = {"hashChunk": unjournaled[:MAXIMUM_OUTSTANDING_HASHES], "computeEntryDigest": complete, "entryRestartConfirmed": confirmed, "listManifestEntries": [lowest]}
+        self.expected = {"hashChunk": asked, "computeEntryDigest": complete, CONFIRMED_RECORD: confirmed, OUTCOME_RECEIVED: outcomes, "listManifestEntries": [lowest]}
 
     def is_complete(self, entry_index, chunks):
         entry = self.entries[entry_index]
@@ -104,6 +122,13 @@ class ResumeReport(LedgerPart):
         if kind == "entryRestartConfirmed":
             self.pending.pop(record["entryIndex"], None)
 
+    def check_resent_restarts(self, outputs):
+        if self.restarts_to_send is None or not sent(outputs, "transferResumeRequest"):
+            return
+        repeated = [message["entryIndex"] for message in sent(outputs, "entryRestart")]
+        if repeated != self.restarts_to_send:
+            raise LedgerViolation(f"the resume sends entryRestart for the entries {repeated} and the pending restarts are {self.restarts_to_send} (PROTOCOL.md 7.13 step 2)")
+
     def next_hash(self):
         while self.queue:
             chunk = self.queue.pop(0)
@@ -119,6 +144,7 @@ class ResumeReport(LedgerPart):
             self.apply_record(record)
         closes_control = any(output["kind"] == "closeSession" and output["sessionIdentifier"] in self.control_sessions for output in outputs)
         self.check_hashes(step_input, outputs, required, closes_control)
+        self.check_resent_restarts(outputs)
         if self.expected is not None:
             self.check_report_outputs(outputs, records)
         for output in outputs:
@@ -132,6 +158,10 @@ class ResumeReport(LedgerPart):
         if step_input["kind"] == "chunkHashed" and required.get("hash") == "outstanding":
             self.outstanding.discard((step_input["entryIndex"], step_input["chunkIndex"]))
             expected = [] if closes_control else self.next_hash()
+        elif step_input["kind"] == "chunkHashed" and required.get("hash") == "overtaken":
+            chunk = step_input["entryIndex"], step_input["chunkIndex"]
+            expected = [] if self.done.is_done(chunk[0]) or chunk in self.journaled else [chunk]
+            self.outstanding.discard(chunk)
         elif step_input["kind"] == "chunkHashed" and outputs:
             raise LedgerViolation("a chunkHashed whose hashChunk is not outstanding is ignored")
         if asked != expected:
@@ -139,9 +169,14 @@ class ResumeReport(LedgerPart):
         self.outstanding |= set(asked)
 
     def check_report_outputs(self, outputs, records):
+        kinds = [record["kind"] for record in records]
+        commits = sum(1 for output in outputs if output["kind"] == "commitJournal")
+        if commits != (1 if records else 0) or kinds != sorted(kinds, key=lambda kind: kind == OUTCOME_RECEIVED):
+            raise LedgerViolation(f"the last resumeState page writes {commits} commits with {kinds}, and it writes one with the confirmations before the outcomes")
         actual = {
             "computeEntryDigest": [output["entryIndex"] for output in outputs if output["kind"] == "computeEntryDigest"],
-            "entryRestartConfirmed": [(record["entryIndex"], record["restartCount"]) for record in records if record["kind"] == "entryRestartConfirmed"],
+            CONFIRMED_RECORD: [(record["entryIndex"], record["restartCount"]) for record in records if record["kind"] == CONFIRMED_RECORD],
+            OUTCOME_RECEIVED: [(record["entryIndex"], record["outcome"], record.get("errorCode")) for record in records if record["kind"] == OUTCOME_RECEIVED],
             "listManifestEntries": [output["fromEntryIndex"] for output in outputs if output["kind"] == "listManifestEntries"],
         }
         for name, value in actual.items():

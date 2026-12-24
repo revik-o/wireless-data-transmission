@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Of two elements of an entryEndBatch for one entry that differ in entryDigest the first counts: one end is recorded and the entry is checked against its digest (7.14, names in messages)",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "receiver",
   "steps": [
     {

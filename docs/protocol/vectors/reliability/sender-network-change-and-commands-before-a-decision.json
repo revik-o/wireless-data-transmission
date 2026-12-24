@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A network change reconnects at once; a pause or continue before a decision does nothing",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "sender",
   "steps": [
     {
@@ -156,11 +156,6 @@
           "delayMilliseconds": 60000,
           "kind": "startTimer",
           "timerName": "sessionStable"
-        },
-        {
-          "event": "reconnectSucceeded",
-          "kind": "emitTrace",
-          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
         },
         {
           "kind": "sendControlMessage",

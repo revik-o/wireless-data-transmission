@@ -1,5 +1,5 @@
 from message_bases import manifest_entry
-from reliability_builder import CONTROL, cancel_timer, close_session, ended, open_session, plain, record, send, start_timer, trace
+from reliability_builder import CONTROL, cancel_timer, close_session, completed_record, ended, open_session, plain, record, send, start_timer, trace
 from reliability_messages import FIRST_ENTRY, SECOND_ENTRY, acknowledgement, cancel, completed_message, completion, decision, listed_entry, manifest_batch, pause, resume_page, simple
 from reliability_sender_cases import DATA_ONE, accept_with_two_streams, chunk, connect_and_offer, sender_builder
 from reliability_sender_flow_cases import reconnect_after_accept, restarted_sender, sending_all_acknowledged, sending_with_chunks_started, stored_records
@@ -115,7 +115,7 @@ def report_after_requested_restart(builder, restart_count):
     reconnect_after_accept(builder, [send(restart_message(1, restart_count))], first_session=False)
     partial = [{"entryIndex": 0, "restartCount": 0, "verifiedChunkIndexRanges": [[0, 0]]}, {"entryIndex": 1, "restartCount": restart_count, "verifiedChunkIndexRanges": []}]
     builder.message(resume_page(True, partial=partial), "sending", [
-        trace("transferResumed"), builder.commit(record("entryRestartConfirmed", entryIndex=1, restartCount=restart_count)), plain("computeEntryDigest", entryIndex=0),
+        trace("transferResumed"), builder.commit(record("entryRestartConfirmed", entryIndex=1, restartCount=restart_count)),
         plain("listManifestEntries", fromEntryIndex=0), open_session(1), start_chunk(CONTROL, 1)], via="no pause")
 
 
@@ -174,7 +174,7 @@ def completed_answers_the_resume_request():
     lost_control_session(builder)
     reconnect_timer(builder)
     reconnect_after_accept(builder, first_session=False)
-    builder.message(completed_message(), "completed", [builder.commit(record("transferEnded", outcome="completed")), close_session(CONTROL, "graceful", "completed"), trace("transferCompleted", verifiedEntryCount=2, failedEntryCount=0), ended("completed")])
+    builder.message(completed_message(), "completed", [builder.commit(completed_record()), close_session(CONTROL, "graceful", "completed"), trace("transferCompleted", verifiedEntryCount=2, failedEntryCount=0), ended("completed")])
     return [builder]
 
 
@@ -195,7 +195,7 @@ def two_elements_for_one_entry():
 def names_the_receiver_was_not_told_of():
     builder = restarted_sender("sender-names-of-an-entry-the-receiver-was-not-told-of-give-nothing", "An outcome and a restart request for an entry of the journal that is at the manifestEntryCount of the report, before its batch is sent, give nothing, and the entry is sent as usual after its batch (7.14, names in messages)", stored_records())
     reconnect_after_accept(builder)
-    builder.message(resume_page(True, completed=[(0, 0)], count=1), "sending", [trace("transferResumed"), plain("listManifestEntries", fromEntryIndex=1), open_session(1)], via="no pause")
+    builder.message(resume_page(True, completed=[(0, 0)], count=1), "sending", [trace("transferResumed"), builder.commit(record("entryOutcomeReceived", entryIndex=0, outcome="verified")), plain("listManifestEntries", fromEntryIndex=1), open_session(1)], via="no pause")
     builder.step("sessionOpened", "sending", [start_timer("streamProgress1", 30000)], sessionIdentifier=DATA_ONE, streamIndex=1)
     builder.message(completion((1, "verified")), "sending", [], via="no entry of the batch counts")
     builder.message(simple("entryRestartRequest", entryIndex=1, reason="sourceChanged", restartCount=0), "sending", [], via="was not told")

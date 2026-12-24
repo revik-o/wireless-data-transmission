@@ -105,7 +105,8 @@ def restarts_confirmed_by_ranges():
     records = stored([FIRST_ENTRY, SECOND_ENTRY, THIRD_ENTRY], restart_record(0, 1), restart_record(1, 1))
     builder = resumed_sender("sender-pending-restarts-are-confirmed-by-completed-and-failed-ranges", "A completed range and a failed range each confirm the pending restart of their entry", records, [send(restart_message(0, 1)), send(restart_message(1, 1))])
     builder.message(resume_page(True, completed=[(0, 0)], failed=[(1, 1)], count=3), "sending", [
-        trace("transferResumed"), builder.commit(record("entryRestartConfirmed", entryIndex=0, restartCount=1), record("entryRestartConfirmed", entryIndex=1, restartCount=1)),
+        trace("transferResumed"),
+        builder.commit(record("entryRestartConfirmed", entryIndex=0, restartCount=1), record("entryRestartConfirmed", entryIndex=1, restartCount=1), record("entryOutcomeReceived", entryIndex=0, outcome="verified"), record("entryOutcomeReceived", entryIndex=1, outcome="failed")),
         list_from(2), open_session(1), start_chunk(2, 0)], via="no pause")
     return [builder]
 

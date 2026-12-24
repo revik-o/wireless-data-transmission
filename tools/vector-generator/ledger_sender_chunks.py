@@ -1,15 +1,8 @@
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import ACKNOWLEDGEMENT, ACKNOWLEDGEMENT_STATES, CONTROL_STREAM_INDEX, REJECTION, RETRY_TIMER, SENDING_STATES, STORAGE_RESULTS, UNREADABLE
 
-CONTROL_STREAM_INDEX = 0
-STORAGE_REASONS = ("insufficientStorage", "storageUnavailable")
-CHUNK_STATES = ("sending", "paused")
-ACKNOWLEDGEMENT_STATES = ("sending", "paused", "cancelling")
-PAUSE_STATES = ("resuming", "sending", "paused")
-UNREADABLE = "sourceUnreadable"
+SENDER_PAUSE_STATES = ("resuming", "sending", "paused")
 READ_RESULT_KINDS = ("chunkReadFailed", "chunkHashed")
-RETRY_TIMER = "sourceReadRetry"
-ACKNOWLEDGEMENT = "chunkAcknowledgementBatch"
-REJECTION = "chunkRejection"
 
 
 def is_named(chunk, ranges_by_entry):
@@ -92,7 +85,7 @@ class SenderChunks(LedgerPart):
         return stream, chunk, resend
 
     def observe_sent(self, step_input, state_before):
-        if state_before not in CHUNK_STATES:
+        if state_before not in SENDING_STATES:
             return
         stream, chunk, resend = self.finish_in_progress(step_input)
         if resend:
@@ -101,7 +94,7 @@ class SenderChunks(LedgerPart):
             self.unacknowledged.setdefault(stream, {})[chunk] = step_input["chunkLength"]
 
     def observe_read_failure(self, step_input, state_before):
-        if state_before in CHUNK_STATES:
+        if state_before in SENDING_STATES:
             self.finish_in_progress(step_input)
 
     def observe_message(self, step_input, state_before):
@@ -110,17 +103,17 @@ class SenderChunks(LedgerPart):
         if kind == ACKNOWLEDGEMENT and state_before in ACKNOWLEDGEMENT_STATES:
             for chunk in self.named_by(message, session):
                 del self.unacknowledged[self.stream_of(session)][chunk]
-        if kind == REJECTION and state_before in CHUNK_STATES:
+        if kind == REJECTION and state_before in SENDING_STATES:
             chunk = (message["entryIndex"], message["chunkIndex"])
             if self.unacknowledged_on(session).pop(chunk, None) is not None:
                 self.queue.add(chunk)
-        if kind == "transferContinue" and state_before in PAUSE_STATES:
+        if kind == "transferContinue" and state_before in SENDER_PAUSE_STATES:
             self.observe_continue()
         if kind == "resumeState" and state_before == "resuming" and message["resumeStateComplete"]:
             self.observe_report()
 
     def observe_continue(self):
-        if not set(self.pause_reasons.of("receiver")) & set(STORAGE_REASONS):
+        if not set(self.pause_reasons.of("receiver")) & set(STORAGE_RESULTS):
             return
         for stream, chunks in list(self.unacknowledged.items()):
             self.queue |= set(chunks)
@@ -133,7 +126,7 @@ class SenderChunks(LedgerPart):
 
     def observe_retry_timer(self, step_input, state_before):
         name = step_input["timerName"]
-        if name.startswith(RETRY_TIMER) and state_before in CHUNK_STATES:
+        if name.startswith(RETRY_TIMER) and state_before in SENDING_STATES:
             self.queue |= self.held.pop(int(name[len(RETRY_TIMER):]), set())
 
     def observe_record(self, record):

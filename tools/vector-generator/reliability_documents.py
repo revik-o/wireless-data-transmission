@@ -4,7 +4,7 @@ from message_bases import EPOCH_MILLISECONDS
 from reliability_control_sessions import ControlSessions
 from reliability_durability import DurabilityLog
 from reliability_timers import RunningTimers
-from transition_walker import WalkViolation, walk_step
+from transition_walker import WalkViolation, is_ignored_by_the_state, walk_step
 from walk_ledger import LedgerViolation, WalkLedger
 from vector_mismatch import require_same
 
@@ -35,11 +35,17 @@ def trace_problems(library, output):
     return [] if result == VALID else [f"trace {output['event']} is {result}"]
 
 
+def commits_that_end_the_transfer(outputs):
+    commits = [output for output in outputs if output["kind"] == "commitJournal"]
+    return {commit["commitIdentifier"] for commit in commits if any(record["kind"] == "transferEnded" for record in commit["records"])}
+
+
 def walk_sequence(library, tables, builder):
     role = tables[builder.role_name]
     state, sessions, rows, steps, timers, durability = role["initialState"], {}, set(), [], RunningTimers(), DurabilityLog()
     ledger = WalkLedger(builder.role_name, builder.configuration)
     control_sessions = ControlSessions(builder.role_name)
+    end_commits = set()
     for position, step in enumerate(builder.steps):
         label = f"{builder.identifier} step {position}"
         problems = message_problems(library, step["input"], label)
@@ -51,13 +57,18 @@ def walk_sequence(library, tables, builder):
             timers.apply_input(step["input"])
             control_sessions.apply_input(step["input"])
             ledger.check_input(step["input"])
-            required, stale = ledger.required(step["input"], state), ledger.is_stale(step["input"])
+            stale = ledger.is_stale(step["input"])
+            ignored = stale or is_ignored_by_the_state(role, state, step["input"], sessions, end_commits, timers.running, ledger.own_pause_reasons())
+            required = {} if ignored else ledger.required(step["input"], state)
             state_before = state
-            state = walk_step(builder.role_name, role, state, step["input"], step["expectedOutputs"], step["state"], step["via"], sessions, rows, timers.running, required, stale)
+            state = walk_step(builder.role_name, role, state, step["input"], step["expectedOutputs"], step["state"], step["via"], sessions, rows, timers.running, required, stale, ignored, ledger.emptied_streams(step["expectedOutputs"]), ledger.is_paused())
+            end_commits |= commits_that_end_the_transfer(step["expectedOutputs"])
             timers.apply_outputs(step["input"], step["expectedOutputs"], state)
             durability.check_step(step["input"], step["expectedOutputs"])
             control_sessions.check_step(step["expectedOutputs"], state, timers.running)
-            if not stale:
+            if ignored and not stale:
+                ledger.observe_ignored(step["input"], state_before, sessions)
+            if not ignored:
                 ledger.observe_input(step["input"], state_before, sessions)
                 if step["input"]["kind"] == "timerFired":
                     ledger.observe_timer(step["input"], required)

@@ -240,3 +240,15 @@ Three receiver rows, the timer list, the state `ending`, 11 item 12 and 13. In t
 - Engineer: the four listed items done, nothing else; both planted defects of the new sequence refused; Rust 672, Kotlin 130 and 40 pass.
 - Orchestrator rerun: `--check` up to date, 377 generator tests pass, style gate clean (85 files); against the saved baseline only the listed files differ, and only the timer name in the two existing sequences.
 - Reviewer: all 108 quoted rows match PROTOCOL.md; the four C1 cases behave as they should, also with both timers running; the new sequence matches 7.14; nothing outside the list changed. Nothing new for FU-110.
+
+## wdt-security-reviewer (opus), final review (338d664..29a5662 and the vectors): APPROVE
+
+Run: `--check`; the sender window model with 768 and 200 (worst case 967); a scan of all 124 receiver sequences (all 76 acknowledged chunks are committed or belong to an entry with an outcome; all 24 publishes have a committed chunk; no `createEntry` during a publish). Read: the text changes, `RECEIVING_FILES.md`, six new sequences. No engine or file store exists, so crash behaviour is judged from the text.
+
+No blocking finding. S1 to S4, the limits, D-86 points 17 to 20 and the card swap hold; both departures are safe. The vectors demand the secure behaviour for B1, B2 and directories. Follow-ups before WP-1.6 and WP-1.7 (FU-111), all in PROTOCOL.md:
+
+- F1, 7.6 steps 6 and 7: a staged entry has two notes, the staging file and the `.wdtpart` copy. At a start "all but the newest" deletes the staging file, and the begun copy is deleted too, so a complete file is sent again. Rule: a copy's note never counts as the entry's newest file; the staging file stays until the outcome is committed. Test: kill during the copy.
+- F2, 7.6 step 6, destination without a move: the "begun" note does not survive a power loss, so a truncated file can stay under the final name; the list of what nobody can guarantee omits this. Rule: flush this one note before the copy starts.
+- F3, line 765: "made since the start and gone" also covers files that the store deleted or moved itself, so an entry that started over could be named lost again at each check. Rule: the store leaves out files that it deleted or moved itself.
+- F4, 7.6 step 1, older than this package, low: an unknown device that offers 2^53 - 1 bytes gets the exact free space in `availableBytes` before any user action, and section 10 does not mention it. Decide: a coarse value for unknown senders (changes decision vectors), or accepted and recorded.
+- F5, line 786: "an entry whose file was deleted counts as flushed" must mean only a delete by the store itself. A file removed by something else gives `storageUnavailable`, never `flushed`.

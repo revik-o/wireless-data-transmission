@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A committed failed outcome counts: the end of the retention time completes the transfer with one failed entry",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "receiver",
   "steps": [
     {
@@ -1287,8 +1287,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 1,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 2048,
+              "verifiedEntryCount": 1
             }
           ]
         }

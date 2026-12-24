@@ -1,7 +1,7 @@
 from chunk_geometry import chunk_count
 from ledger_part import LedgerPart, LedgerViolation
+from ledger_vocabulary import CONTROL_STREAM_INDEX
 
-CONTROL_STREAM_INDEX = 0
 LISTING_RECORD = "manifestEntriesReceived"
 REFUSAL_REASON = "protocolViolation"
 CHUNK_RESULT_KINDS = ("chunkVerified", "chunkFailed")

@@ -6,6 +6,7 @@ FREE_SPACE_MARGIN_BYTES = 134217728
 TERMINAL_TRACES = {"completed": "transferCompleted", "cancelled": "transferCancelled", "failed": "transferFailed"}
 RESTART_MEMBERS = ("entryIndex", "restartCount", "sizeBytes", "modifiedAtEpochMilliseconds", "reason")
 END_MEMBERS = ("entryIndex", "sizeBytes", "chunkCount", "entryDigest")
+REPORTED_RANGES = (("completedEntryIndexRanges", "verified"), ("failedEntryIndexRanges", "failed"))
 
 
 def members(value, names):
@@ -152,6 +153,7 @@ class EntryChecks(FieldCheck):
         records = step_input.get("records", [])
         self.digests = {record["entryIndex"]: record["entryDigest"] for record in records if record["kind"] == "entryEndRecorded"}
         self.ended = {}
+        self.listed_outcomes = {}
 
     def before_outputs(self, step_input, outputs):
         if step_input["kind"] == "entryDigestComputed":
@@ -200,6 +202,9 @@ class EntryChecks(FieldCheck):
 
     def check_outcomes(self, step_input, outputs, message):
         completions = first_by_entry(message["entries"]) if message.get("type") == "entryCompletionBatch" else {}
+        if message.get("type") == "resumeState":
+            self.list_outcomes(message)
+            completions = self.listed_outcomes
         for record in records_of(outputs, "entryOutcomeReceived"):
             self.report.require("entryOutcomeReceived record", members(completions[record["entryIndex"]], ("outcome", "errorCode")), members(record, ("outcome", "errorCode")))
         for record in records_of(outputs, "entryOutcomeRecorded"):
@@ -212,6 +217,11 @@ class EntryChecks(FieldCheck):
             outcome = self.state.outcomes.get(trace["entryIndex"], {})
             self.report.require("entry outcome trace", (outcome.get("outcome"), outcome.get("errorCode")), ("verified" if trace["event"] == "entryCompleted" else "failed", trace.get("errorCode")))
 
+
+    def list_outcomes(self, message):
+        for name, outcome in REPORTED_RANGES:
+            for first, last in message[name]:
+                self.listed_outcomes.update({index: {"outcome": outcome} for index in range(first, last + 1)})
 
     def check_completion(self, entry):
         record = self.state.outcomes[entry["entryIndex"]]

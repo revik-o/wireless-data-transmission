@@ -1,5 +1,5 @@
 from message_bases import DIGEST
-from reliability_builder import CONTROL, DATA_SESSIONS, SequenceBuilder, cancel_timer, close_session, ended, open_session, plain, record, send, start_timer, trace
+from reliability_builder import CONTROL, DATA_SESSIONS, SequenceBuilder, cancel_timer, close_session, completed_record, ended, open_session, plain, record, send, start_timer, trace
 from reliability_messages import FIRST_ENTRY, OFFER, SECOND_ENTRY, acknowledgement, completed_message, completion, decision, entry_ends, listed_entry, manifest_batch
 
 SENDER_CONFIGURATION = {"maximumParallelStreams": 4, "timedWindowMilliseconds": 900000}
@@ -65,7 +65,7 @@ def happy_path():
         builder.commit(record("entryOutcomeReceived", entryIndex=0, outcome="verified"), record("entryOutcomeReceived", entryIndex=1, outcome="verified")),
         trace("entryCompleted", entryIndex=0), trace("entryCompleted", entryIndex=1)])
     builder.message(completed_message(), "completed", [
-        builder.commit(record("transferEnded", outcome="completed")), close_session(CONTROL, "graceful", "completed"), close_session(DATA_ONE, "graceful", "completed"),
+        builder.commit(completed_record()), close_session(CONTROL, "graceful", "completed"), close_session(DATA_ONE, "graceful", "completed"),
         trace("transferCompleted", verifiedEntryCount=2, failedEntryCount=0), ended("completed")])
     return [builder]
 

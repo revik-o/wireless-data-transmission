@@ -70,7 +70,7 @@ def manifest_listed_from_the_lowest_open_entry():
     builder = restarted_sender("sender-resume-lists-the-manifest-from-the-lowest-entry-without-an-outcome", "The receiver reports entry 0 completed: after the last resumeState page the sender lists its manifest from the lowest entry index without an outcome, which is 1, not from 0; entry 1 is at the report's manifestEntryCount, so its chunk waits for its batch", stored_records(*acknowledged))
     reconnect_after_accept(builder)
     page = resume_page(True, completed=[(0, 0)], count=1)
-    builder.message(page, "sending", [trace("transferResumed"), plain("listManifestEntries", fromEntryIndex=1), plain("openSession", streamIndex=1)], via="no pause")
+    builder.message(page, "sending", [trace("transferResumed"), builder.commit(record("entryOutcomeReceived", entryIndex=0, outcome="verified")), plain("listManifestEntries", fromEntryIndex=1), plain("openSession", streamIndex=1)], via="no pause")
     builder.step("manifestEntriesListed", "sending", [
         builder.commit(record("manifestEntriesListed", entries=[listed_entry(SECOND_ENTRY)], listingComplete=True)), send(manifest_batch([SECOND_ENTRY])), trace("manifestBatchSent", entryIndex=1, batchEntryCount=1),
         plain("startChunk", sessionIdentifier=CONTROL, entryIndex=1, chunkIndex=0)], entries=[listed_entry(SECOND_ENTRY)], listingComplete=True, via="otherwise")

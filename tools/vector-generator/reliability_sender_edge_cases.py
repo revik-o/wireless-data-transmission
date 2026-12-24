@@ -15,7 +15,7 @@ def network_and_commands():
     builder.step("connectFailed", "connecting", [trace("sessionClosed", streamIndex=0, reason="unreachable"), start_timer("reconnect", 800), trace("reconnectScheduled", attempt=1, delayMilliseconds=800)], streamIndex=0, reason="unreachable", jitterPermille=0)
     builder.step("networkChanged", "connecting", [trace("networkChanged"), cancel_timer("reconnect"), open_session(0)], via="no connect attempt")
     builder.step("userCommand", "connecting", [], command="pause", via="before a decision")
-    builder.step("sessionOpened", "offering", [cancel_timer("timedWindow"), start_timer("sessionStable", 60000), trace("reconnectSucceeded"), send(OFFER), trace("offerSent")], sessionIdentifier=CONTROL, streamIndex=0, via="without a decision")
+    builder.step("sessionOpened", "offering", [cancel_timer("timedWindow"), start_timer("sessionStable", 60000), send(OFFER), trace("offerSent")], sessionIdentifier=CONTROL, streamIndex=0, via="without a decision")
     builder.step("userCommand", "offering", [], command="continue", via="before a decision")
     builder.step("timerFired", "offering", [], timerName="sessionStable")
     builder.step("networkChanged", "offering", [trace("networkChanged")])
@@ -46,7 +46,7 @@ def paged_resume_with_receiver_pause():
     builder.message(simple("transferContinue"), "resuming", [builder.commit(record("pauseChanged", pausedBy="receiver", reasons=[])), trace("transferContinued", pausedBy="receiver")], via="a receiver pause is in force")
     builder.message(simple("transferContinue"), "resuming", [], via="no receiver pause")
     builder.message(pause("userRequested"), "resuming", [builder.commit(record("pauseChanged", pausedBy="receiver", reasons=["userRequested"])), trace("transferPaused", pausedBy="receiver", reason="userRequested")])
-    builder.message(resume_page(True, completed=[(1, 1)]), "paused", [trace("transferResumed"), plain("computeEntryDigest", entryIndex=0), plain("listManifestEntries", fromEntryIndex=0)], via="a pause is in force")
+    builder.message(resume_page(True, completed=[(1, 1)]), "paused", [trace("transferResumed"), builder.commit(record("entryOutcomeReceived", entryIndex=1, outcome="verified")), plain("computeEntryDigest", entryIndex=0), plain("listManifestEntries", fromEntryIndex=0)], via="a pause is in force")
     return [builder]
 
 

@@ -1,0 +1,435 @@
+{
+  "configuration": {
+    "automaticAccept": true,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "pairing",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "After a start a chunk of a verified and ended entry is compared while publishEntry is unanswered and discarded while the outcome commit is open; neither asks for createEntry, and both are acknowledged",
+  "protocolRevision": "2026-12-24, FU-106",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 900000,
+          "kind": "startTimer",
+          "timerName": "retention"
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "records": [
+          {
+            "kind": "offerReceived",
+            "offer": {
+              "clipboardContentKind": "none",
+              "itemCount": 2,
+              "items": [
+                {
+                  "displayName": "a.jpg",
+                  "itemIndex": 0,
+                  "itemKind": "file",
+                  "sizeBytes": 2048
+                },
+                {
+                  "displayName": "b.jpg",
+                  "itemIndex": 1,
+                  "itemKind": "file",
+                  "sizeBytes": 4096
+                }
+              ],
+              "manifestStreaming": false,
+              "sentAtEpochMilliseconds": 1766400000000,
+              "title": "Holiday photos",
+              "totalEntryCountEstimate": 2,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferOffer"
+            }
+          },
+          {
+            "decision": {
+              "decision": "accepted",
+              "maximumParallelStreams": 4,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "kind": "decisionSent"
+          },
+          {
+            "entries": [
+              {
+                "entryIndex": 0,
+                "entryKind": "file",
+                "itemIndex": 0,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "a.jpg",
+                "sizeBytes": 2048
+              },
+              {
+                "entryIndex": 1,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "b.jpg",
+                "sizeBytes": 4096
+              }
+            ],
+            "kind": "manifestEntriesReceived",
+            "manifestComplete": true
+          },
+          {
+            "chunks": [
+              {
+                "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                "chunkIndex": 0,
+                "entryIndex": 0
+              }
+            ],
+            "kind": "chunksVerified"
+          },
+          {
+            "chunkCount": 1,
+            "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+            "entryIndex": 0,
+            "kind": "entryEndRecorded",
+            "sizeBytes": 2048
+          }
+        ],
+        "uptimeMilliseconds": 2000000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "cancelTimer",
+          "timerName": "retention"
+        },
+        {
+          "kind": "cancelTimer",
+          "timerName": "retentionPersist"
+        },
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 1
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1002,
+        "sessionIdentifier": "control-2",
+        "streamIndex": 0,
+        "uptimeMilliseconds": 2000001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1003,
+        "result": "committed",
+        "uptimeMilliseconds": 2000002
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "entryIndexes": [
+            0
+          ],
+          "kind": "checkPartialEntries"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferResumeRequest"
+        },
+        "monotonicMilliseconds": 1004,
+        "sessionIdentifier": "control-2",
+        "uptimeMilliseconds": 2000003
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "completedEntryIndexRanges": [],
+            "failedEntryIndexRanges": [],
+            "manifestEntryCount": 2,
+            "partialEntries": [
+              {
+                "entryIndex": 0,
+                "restartCount": 0,
+                "verifiedChunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "resumeStateComplete": true,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "resumeState"
+          },
+          "sessionIdentifier": "control-2"
+        },
+        {
+          "event": "transferResumed",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "entryIndex": 0,
+          "kind": "computeEntryDigest"
+        }
+      ],
+      "input": {
+        "kind": "partialEntriesChecked",
+        "lostEntryIndexes": [],
+        "monotonicMilliseconds": 1005,
+        "uptimeMilliseconds": 2000004
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "entryIndex": 0,
+          "kind": "publishEntry"
+        }
+      ],
+      "input": {
+        "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "entryIndex": 0,
+        "kind": "entryDigestComputed",
+        "monotonicMilliseconds": 1006,
+        "uptimeMilliseconds": 2000005
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "compare",
+          "entryIndex": 0,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-2"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 0,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1007,
+        "sessionIdentifier": "control-2",
+        "uptimeMilliseconds": 2000006
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 250,
+          "kind": "startTimer",
+          "timerName": "acknowledgementBatch0"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 2048,
+        "entryIndex": 0,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1008,
+        "sessionIdentifier": "control-2",
+        "uptimeMilliseconds": 2000007
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "acknowledgements": [
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 0
+              }
+            ],
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "chunkAcknowledgementBatch"
+          },
+          "sessionIdentifier": "control-2"
+        },
+        {
+          "byteCount": 2048,
+          "chunkIndex": 0,
+          "entryIndex": 0,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 1258,
+        "timerName": "acknowledgementBatch0",
+        "uptimeMilliseconds": 2000257
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 2,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entryIndex": 0,
+              "kind": "entryOutcomeRecorded",
+              "outcome": "verified",
+              "savedRelativePath": "a.jpg"
+            }
+          ]
+        },
+        {
+          "entryIndex": 0,
+          "event": "entryCompleted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "entryIndex": 0,
+        "kind": "entryPublished",
+        "monotonicMilliseconds": 1259,
+        "savedRelativePath": "a.jpg",
+        "uptimeMilliseconds": 2000258
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkIndex": 0,
+          "disposition": "discard",
+          "entryIndex": 0,
+          "kind": "setChunkDisposition",
+          "sessionIdentifier": "control-2"
+        }
+      ],
+      "input": {
+        "chunkIndex": 0,
+        "entryIndex": 0,
+        "kind": "chunkStarted",
+        "monotonicMilliseconds": 1260,
+        "sessionIdentifier": "control-2",
+        "uptimeMilliseconds": 2000259
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 250,
+          "kind": "startTimer",
+          "timerName": "acknowledgementBatch0"
+        }
+      ],
+      "input": {
+        "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+        "chunkIndex": 0,
+        "chunkLength": 2048,
+        "entryIndex": 0,
+        "kind": "chunkVerified",
+        "monotonicMilliseconds": 1261,
+        "sessionIdentifier": "control-2",
+        "uptimeMilliseconds": 2000260
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "acknowledgements": [
+              {
+                "chunkIndexRanges": [
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "entryIndex": 0
+              }
+            ],
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "chunkAcknowledgementBatch"
+          },
+          "sessionIdentifier": "control-2"
+        },
+        {
+          "byteCount": 2048,
+          "chunkIndex": 0,
+          "entryIndex": 0,
+          "event": "chunkAcknowledged",
+          "kind": "emitTrace",
+          "streamIndex": 0,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 1511,
+        "timerName": "acknowledgementBatch0",
+        "uptimeMilliseconds": 2000510
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:2",
+    "receiver:12",
+    "receiver:16",
+    "receiver:20",
+    "receiver:26",
+    "receiver:27",
+    "receiver:29",
+    "receiver:30",
+    "receiver:32",
+    "receiver:33"
+  ],
+  "vectorSet": "reliability"
+}

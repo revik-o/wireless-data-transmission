@@ -4,6 +4,7 @@ BATCH_TIMER = "acknowledgementBatch"
 BATCH_FULL_BYTES = 16777216
 BATCH_FULL_CHUNKS = 32
 DIGEST_FAILURE = "digestMismatch"
+MISMATCHES_BEFORE_FAILURE = 3
 MAXIMUM_OUTSTANDING_HASHES = 4
 
 
@@ -26,7 +27,8 @@ class SenderChunkChecks(FieldCheck):
         self.digests = {chunk_of(chunk): chunk["chunkDigest"] for record in records for chunk in record["chunks"]}
         self.acknowledged = {chunk_of(chunk) for record in records for chunk in record["chunks"]}
         self.reported, self.expected = set(), None
-        self.outstanding = set()
+        self.journaled = set(self.acknowledged)
+        self.outstanding, self.unanswered, self.overtaken = set(), set(), set()
         self.reported_done, self.listed_done, self.unavailable = set(), set(), set()
 
     def is_done(self, entry_index):
@@ -44,8 +46,10 @@ class SenderChunkChecks(FieldCheck):
         if kind == "chunkReadFailed":
             self.in_progress.pop(session, None)
         if kind == "chunkHashed":
-            asked = chunk_of(step_input) in self.outstanding and not self.is_done(step_input["entryIndex"])
+            asked = chunk_of(step_input) in self.outstanding - self.overtaken and not self.is_done(step_input["entryIndex"])
             self.outstanding.discard(chunk_of(step_input))
+            self.unanswered.discard(chunk_of(step_input))
+            self.overtaken.discard(chunk_of(step_input))
             if "chunkDigest" in step_input:
                 if asked:
                     self.digests[chunk_of(step_input)] = step_input["chunkDigest"]
@@ -70,6 +74,7 @@ class SenderChunkChecks(FieldCheck):
             current = [partial for partial in message["partialEntries"] if partial["restartCount"] == self.state.restarts.get(partial["entryIndex"], 0) and partial["entryIndex"] not in self.listed_done | set(self.state.outcomes)]
             self.reported |= {(partial["entryIndex"], chunk) for partial in current for first, last in partial["verifiedChunkIndexRanges"] for chunk in range(first, last + 1)}
             if message["resumeStateComplete"]:
+                self.outstanding |= {chunk for chunk in self.unanswered & self.reported if chunk not in self.journaled}
                 self.acknowledged, self.reported = self.reported, set()
                 self.reported_done, self.listed_done, self.unavailable = self.listed_done, set(), set()
 
@@ -84,17 +89,22 @@ class SenderChunkChecks(FieldCheck):
         if output["kind"] == "closeSession":
             self.forget_session(output["sessionIdentifier"])
         for record in output.get("records", []):
+            if record["kind"] == "chunksAcknowledged":
+                self.journaled |= {chunk_of(chunk) for chunk in record["chunks"]}
             if record["kind"] == "entryUnavailableSent":
                 self.unavailable.add(record["entryIndex"])
             if record["kind"] == "entryRestarted":
+                self.journaled = {chunk for chunk in self.journaled if chunk[0] != record["entryIndex"]}
+                self.overtaken |= {chunk for chunk in self.unanswered if chunk[0] == record["entryIndex"]}
                 self.acknowledged = {chunk for chunk in self.acknowledged if chunk[0] != record["entryIndex"]}
                 for chunks in self.unacknowledged.values():
                     for chunk in [chunk for chunk in chunks if chunk[0] == record["entryIndex"]]:
                         del chunks[chunk]
         if output["kind"] == "hashChunk":
             chunk = chunk_of(output)
-            self.report.require(f"hashChunk of {chunk} that is outstanding or journaled", False, chunk in self.outstanding or chunk in self.digests)
+            self.report.require(f"hashChunk of {chunk} that is unanswered or journaled", False, chunk in self.unanswered or chunk in self.journaled)
             self.outstanding.add(chunk)
+            self.unanswered.add(chunk)
             self.report.require("outstanding hashChunk at most 4", True, len(self.outstanding) <= MAXIMUM_OUTSTANDING_HASHES)
         if output["kind"] == "startChunk":
             chunk, session = chunk_of(output), output["sessionIdentifier"]
@@ -113,18 +123,32 @@ class SenderChunkChecks(FieldCheck):
             self.report.require("chunkAcknowledged traces", traces, acknowledged_traces(outputs))
 
 
+class FieldBatch(dict):
+    session = None
+
+
 class ReceiverChunkChecks(FieldCheck):
     def start(self, step_input):
         self.open_batches, self.flushing, self.committing = {}, {}, {}
         self.dispositions, self.waiting = {}, []
-        records = [record for record in step_input.get("records", []) if record["kind"] == "chunksVerified"]
-        self.verified = {chunk_of(chunk): chunk["chunkDigest"] for record in records for chunk in record["chunks"]}
+        self.publishing, self.mismatches = set(), {}
+        self.verified = {}
+        for record in step_input.get("records", []):
+            self.apply_stored_record(record)
         self.expected_disposition = None
+
+    def apply_stored_record(self, record):
+        if record["kind"] == "chunksVerified":
+            self.verified.update({chunk_of(chunk): chunk["chunkDigest"] for chunk in record["chunks"]})
+        if record["kind"] in ("entryRestartApplied", "entryProgressLost"):
+            self.verified = {chunk: digest for chunk, digest in self.verified.items() if chunk[0] != record["entryIndex"]}
 
     def disposition_of(self, chunk):
         entry = chunk[0]
         if self.state.storage_paused() or entry in self.state.restart_requests or entry in self.state.outcomes:
             return "discard"
+        if entry in self.publishing:
+            return "compare"
         if entry not in self.state.sizes or entry not in self.state.created:
             return "wait"
         if any(batch[chunk][1] is not None for _, batch in [*self.flushing.values(), *self.committing.values()] if chunk in batch):
@@ -134,6 +158,8 @@ class ReceiverChunkChecks(FieldCheck):
     def before_outputs(self, step_input, outputs):
         kind, session = step_input["kind"], step_input.get("sessionIdentifier")
         self.expected_disposition = None
+        if kind == "entryPublished":
+            self.publishing.discard(step_input["entryIndex"])
         refused = any(output["sessionIdentifier"] == session and output["reason"] == "protocolViolation" for output in outputs_of(outputs, "closeSession"))
         if kind == "chunkStarted" and not refused:
             self.expected_disposition = (session, chunk_of(step_input), self.disposition_of(chunk_of(step_input)))
@@ -148,20 +174,27 @@ class ReceiverChunkChecks(FieldCheck):
 
     def verified_input(self, step_input, outputs):
         chunk, session = chunk_of(step_input), step_input["sessionIdentifier"]
-        disposition, acknowledged = self.dispositions.pop((session, chunk))
+        disposition, unacknowledged = self.dispositions.pop((session, chunk))
+        self.mismatches.pop(chunk, None)
         self.report.require("chunkVerified chunkLength of the input", self.state.chunk_bytes(*chunk), step_input["chunkLength"])
         self.report.require("chunkVerified trace", disposition == "write", bool(traces_of(outputs, "chunkVerified")))
-        if disposition != "discard" or acknowledged:
-            self.join(self.state.streams[session], chunk, step_input["chunkLength"], step_input["chunkDigest"] if disposition == "write" else None, outputs)
+        if not unacknowledged:
+            self.join(session, chunk, step_input["chunkLength"], step_input["chunkDigest"] if disposition == "write" else None, outputs)
 
     def failed_input(self, step_input, outputs):
         chunk, session = chunk_of(step_input), step_input["sessionIdentifier"]
-        self.dispositions.pop((session, chunk), None)
-        if any(record["entryIndex"] == chunk[0] and record.get("errorCode") == DIGEST_FAILURE for record in records_of(outputs, "entryOutcomeRecorded")):
-            self.join(self.state.streams[session], chunk, self.state.chunk_bytes(*chunk), None, outputs)
+        _, unacknowledged = self.dispositions.pop((session, chunk), (None, False))
+        if unacknowledged:
+            return
+        if step_input["reason"] == DIGEST_FAILURE:
+            self.mismatches[chunk] = self.mismatches.get(chunk, 0) + 1
+        if chunk[0] in self.state.outcomes or step_input["reason"] == DIGEST_FAILURE and self.mismatches[chunk] >= MISMATCHES_BEFORE_FAILURE:
+            self.join(session, chunk, self.state.chunk_bytes(*chunk), None, outputs)
 
-    def join(self, stream_index, chunk, length, digest, outputs):
-        batch = self.open_batches.setdefault(stream_index, {})
+    def join(self, session, chunk, length, digest, outputs):
+        stream_index = self.state.streams[session]
+        batch = self.open_batches.setdefault(stream_index, FieldBatch())
+        batch.session = batch.session if batch else session
         timer = f"{BATCH_TIMER}{stream_index}"
         self.report.require(f"start of {timer}", not batch, any(output.get("timerName") == timer and output["kind"] == "startTimer" for output in outputs))
         batch[chunk] = length, digest
@@ -173,9 +206,15 @@ class ReceiverChunkChecks(FieldCheck):
     def output(self, step_input, output):
         if output["kind"] == "setChunkDisposition":
             self.check_disposition(step_input, output)
+        if output["kind"] == "publishEntry":
+            self.publishing.add(output["entryIndex"])
         for record in output.get("records", []):
             if record["kind"] in ("entryRestartApplied", "entryProgressLost"):
-                self.verified = {chunk: digest for chunk, digest in self.verified.items() if chunk[0] != record["entryIndex"]}
+                self.apply_stored_record(record)
+                self.mismatches = {chunk: count for chunk, count in self.mismatches.items() if chunk[0] != record["entryIndex"]}
+                for _, batch in [*self.flushing.values(), *self.committing.values(), *((None, batch) for batch in self.open_batches.values())]:
+                    for chunk in [chunk for chunk in batch if chunk[0] == record["entryIndex"]]:
+                        del batch[chunk]
 
     def check_disposition(self, step_input, output):
         chunk, session = chunk_of(output), output["sessionIdentifier"]
@@ -189,7 +228,8 @@ class ReceiverChunkChecks(FieldCheck):
         self.waiting = [key for key in self.waiting if key != (session, chunk)]
         if output["disposition"] == "wait":
             self.waiting.append((session, chunk))
-        self.dispositions[(session, chunk)] = output["disposition"], chunk[0] in self.state.outcomes and not self.state.storage_paused()
+        kept_back = self.state.storage_paused() or chunk[0] in self.state.restart_requests
+        self.dispositions[(session, chunk)] = output["disposition"], output["disposition"] == "discard" and kept_back
 
     def late_disposition(self, step_input, chunk):
         if step_input["kind"] == "entryCreated":
@@ -203,7 +243,7 @@ class ReceiverChunkChecks(FieldCheck):
         closing += [int(output["timerName"][len(BATCH_TIMER):]) for output in outputs_of(outputs, "cancelTimer") if output["timerName"].startswith(BATCH_TIMER)]
         flushes = outputs_of(outputs, "flushFiles")
         for stream_index in closing:
-            batch = self.open_batches.pop(stream_index, {})
+            batch = self.open_batches.pop(stream_index, FieldBatch())
             written = sorted(chunk for chunk, (_, digest) in batch.items() if digest is not None)
             if not written:
                 self.check_acknowledgement(stream_index, batch, outputs)
@@ -236,12 +276,10 @@ class ReceiverChunkChecks(FieldCheck):
             return
         stream_index, batch = flushed
         written = [(*chunk, "writeFailed") for chunk, (_, digest) in sorted(batch.items()) if digest is not None]
-        open_stream = any(stream == stream_index and session not in self.state.closed for session, stream in self.state.streams.items())
         paused = bool(records_of(outputs, "pauseChanged"))
-        self.report.require("chunkRejection chunks of the failed flush", written if open_stream and not paused else [], rejected)
-        sessions = [session for session, stream in self.state.streams.items() if stream == stream_index and session not in self.state.closed]
+        self.report.require("chunkRejection chunks of the failed flush", written if self.is_open(batch) and not paused else [], rejected)
         for output in messages_of(outputs, "chunkRejection"):
-            self.report.require("chunkRejection sessionIdentifier", sessions[-1], output["sessionIdentifier"])
+            self.report.require("chunkRejection sessionIdentifier", batch.session, output["sessionIdentifier"])
         traces = [(trace["entryIndex"], trace["chunkIndex"], trace["reason"], trace["streamIndex"]) for trace in traces_of(outputs, "chunkRejected")]
         self.report.require("chunkRejected traces of the failed flush", [(*chunk, stream_index) for chunk in rejected], sorted(traces))
 
@@ -254,10 +292,12 @@ class ReceiverChunkChecks(FieldCheck):
         self.verified.update({chunk: digest for chunk, (_, digest) in batch.items() if digest is not None})
         self.check_acknowledgement(stream_index, batch, outputs)
 
+    def is_open(self, batch):
+        return batch.session in self.state.streams and batch.session not in self.state.closed
+
     def check_acknowledgement(self, stream_index, batch, outputs):
-        sessions = [session for session, stream in self.state.streams.items() if stream == stream_index and session not in self.state.closed]
         sent = [(output["sessionIdentifier"], chunks_of_ranges(output["message"]["acknowledgements"])) for output in messages_of(outputs, "chunkAcknowledgementBatch")]
         chunks = sorted(batch)
-        self.report.require("acknowledgement of the batch", [(sessions[-1], chunks)] if sessions and chunks else [], sent)
-        traces = [(*chunk, stream_index, batch[chunk][0]) for chunk in chunks] if sessions else []
+        self.report.require("acknowledgement of the batch", [(batch.session, chunks)] if self.is_open(batch) and chunks else [], sent)
+        traces = [(*chunk, stream_index, batch[chunk][0]) for chunk in chunks] if self.is_open(batch) else []
         self.report.require("chunkAcknowledged traces", traces, acknowledged_traces(outputs))

@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A transferEnded commit that keeps failing for storage is retried every 10 seconds, 90 times, then the outcome is announced although it was not recorded",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "role": "receiver",
   "steps": [
     {
@@ -20,8 +20,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -111,7 +114,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -130,8 +133,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -139,7 +145,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 11002,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 511002
       }
     },
@@ -149,7 +155,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -168,8 +174,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -177,7 +186,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 21003,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 521003
       }
     },
@@ -187,7 +196,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -206,8 +215,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -215,7 +227,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 31004,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 531004
       }
     },
@@ -225,7 +237,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -244,8 +256,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -253,7 +268,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 41005,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 541005
       }
     },
@@ -263,7 +278,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -282,8 +297,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -291,7 +309,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 51006,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 551006
       }
     },
@@ -301,7 +319,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -320,8 +338,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -329,7 +350,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 61007,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 561007
       }
     },
@@ -339,7 +360,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -358,8 +379,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -367,7 +391,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 71008,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 571008
       }
     },
@@ -377,7 +401,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -396,8 +420,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -405,7 +432,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 81009,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 581009
       }
     },
@@ -415,7 +442,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -434,8 +461,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -443,7 +473,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 91010,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 591010
       }
     },
@@ -453,7 +483,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -472,8 +502,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -481,7 +514,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 101011,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 601011
       }
     },
@@ -491,7 +524,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -510,8 +543,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -519,7 +555,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 111012,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 611012
       }
     },
@@ -529,7 +565,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -548,8 +584,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -557,7 +596,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 121013,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 621013
       }
     },
@@ -567,7 +606,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -586,8 +625,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -595,7 +637,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 131014,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 631014
       }
     },
@@ -605,7 +647,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -624,8 +666,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -633,7 +678,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 141015,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 641015
       }
     },
@@ -643,7 +688,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -662,8 +707,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -671,7 +719,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 151016,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 651016
       }
     },
@@ -681,7 +729,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -700,8 +748,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -709,7 +760,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 161017,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 661017
       }
     },
@@ -719,7 +770,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -738,8 +789,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -747,7 +801,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 171018,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 671018
       }
     },
@@ -757,7 +811,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -776,8 +830,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -785,7 +842,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 181019,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 681019
       }
     },
@@ -795,7 +852,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -814,8 +871,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -823,7 +883,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 191020,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 691020
       }
     },
@@ -833,7 +893,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -852,8 +912,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -861,7 +924,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 201021,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 701021
       }
     },
@@ -871,7 +934,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -890,8 +953,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -899,7 +965,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 211022,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 711022
       }
     },
@@ -909,7 +975,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -928,8 +994,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -937,7 +1006,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 221023,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 721023
       }
     },
@@ -947,7 +1016,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -966,8 +1035,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -975,7 +1047,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 231024,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 731024
       }
     },
@@ -985,7 +1057,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1004,8 +1076,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1013,7 +1088,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 241025,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 741025
       }
     },
@@ -1023,7 +1098,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1042,8 +1117,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1051,7 +1129,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 251026,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 751026
       }
     },
@@ -1061,7 +1139,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1080,8 +1158,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1089,7 +1170,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 261027,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 761027
       }
     },
@@ -1099,7 +1180,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1118,8 +1199,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1127,7 +1211,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 271028,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 771028
       }
     },
@@ -1137,7 +1221,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1156,8 +1240,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1165,7 +1252,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 281029,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 781029
       }
     },
@@ -1175,7 +1262,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1194,8 +1281,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1203,7 +1293,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 291030,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 791030
       }
     },
@@ -1213,7 +1303,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1232,8 +1322,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1241,7 +1334,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 301031,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 801031
       }
     },
@@ -1251,7 +1344,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1270,8 +1363,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1279,7 +1375,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 311032,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 811032
       }
     },
@@ -1289,7 +1385,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1308,8 +1404,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1317,7 +1416,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 321033,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 821033
       }
     },
@@ -1327,7 +1426,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1346,8 +1445,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1355,7 +1457,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 331034,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 831034
       }
     },
@@ -1365,7 +1467,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1384,8 +1486,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1393,7 +1498,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 341035,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 841035
       }
     },
@@ -1403,7 +1508,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1422,8 +1527,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1431,7 +1539,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 351036,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 851036
       }
     },
@@ -1441,7 +1549,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1460,8 +1568,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1469,7 +1580,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 361037,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 861037
       }
     },
@@ -1479,7 +1590,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1498,8 +1609,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1507,7 +1621,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 371038,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 871038
       }
     },
@@ -1517,7 +1631,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1536,8 +1650,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1545,7 +1662,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 381039,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 881039
       }
     },
@@ -1555,7 +1672,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1574,8 +1691,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1583,7 +1703,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 391040,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 891040
       }
     },
@@ -1593,7 +1713,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1612,8 +1732,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1621,7 +1744,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 401041,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 901041
       }
     },
@@ -1631,7 +1754,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1650,8 +1773,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1659,7 +1785,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 411042,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 911042
       }
     },
@@ -1669,7 +1795,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1688,8 +1814,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1697,7 +1826,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 421043,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 921043
       }
     },
@@ -1707,7 +1836,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1726,8 +1855,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1735,7 +1867,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 431044,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 931044
       }
     },
@@ -1745,7 +1877,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1764,8 +1896,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1773,7 +1908,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 441045,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 941045
       }
     },
@@ -1783,7 +1918,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1802,8 +1937,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1811,7 +1949,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 451046,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 951046
       }
     },
@@ -1821,7 +1959,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1840,8 +1978,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1849,7 +1990,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 461047,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 961047
       }
     },
@@ -1859,7 +2000,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1878,8 +2019,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1887,7 +2031,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 471048,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 971048
       }
     },
@@ -1897,7 +2041,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1916,8 +2060,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1925,7 +2072,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 481049,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 981049
       }
     },
@@ -1935,7 +2082,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1954,8 +2101,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -1963,7 +2113,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 491050,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 991050
       }
     },
@@ -1973,7 +2123,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -1992,8 +2142,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2001,7 +2154,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 501051,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1001051
       }
     },
@@ -2011,7 +2164,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2030,8 +2183,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2039,7 +2195,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 511052,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1011052
       }
     },
@@ -2049,7 +2205,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2068,8 +2224,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2077,7 +2236,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 521053,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1021053
       }
     },
@@ -2087,7 +2246,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2106,8 +2265,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2115,7 +2277,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 531054,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1031054
       }
     },
@@ -2125,7 +2287,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2144,8 +2306,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2153,7 +2318,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 541055,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1041055
       }
     },
@@ -2163,7 +2328,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2182,8 +2347,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2191,7 +2359,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 551056,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1051056
       }
     },
@@ -2201,7 +2369,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2220,8 +2388,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2229,7 +2400,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 561057,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1061057
       }
     },
@@ -2239,7 +2410,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2258,8 +2429,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2267,7 +2441,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 571058,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1071058
       }
     },
@@ -2277,7 +2451,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2296,8 +2470,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2305,7 +2482,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 581059,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1081059
       }
     },
@@ -2315,7 +2492,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2334,8 +2511,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2343,7 +2523,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 591060,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1091060
       }
     },
@@ -2353,7 +2533,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2372,8 +2552,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2381,7 +2564,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 601061,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1101061
       }
     },
@@ -2391,7 +2574,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2410,8 +2593,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2419,7 +2605,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 611062,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1111062
       }
     },
@@ -2429,7 +2615,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2448,8 +2634,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2457,7 +2646,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 621063,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1121063
       }
     },
@@ -2467,7 +2656,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2486,8 +2675,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2495,7 +2687,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 631064,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1131064
       }
     },
@@ -2505,7 +2697,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2524,8 +2716,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2533,7 +2728,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 641065,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1141065
       }
     },
@@ -2543,7 +2738,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2562,8 +2757,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2571,7 +2769,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 651066,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1151066
       }
     },
@@ -2581,7 +2779,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2600,8 +2798,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2609,7 +2810,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 661067,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1161067
       }
     },
@@ -2619,7 +2820,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2638,8 +2839,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2647,7 +2851,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 671068,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1171068
       }
     },
@@ -2657,7 +2861,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2676,8 +2880,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2685,7 +2892,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 681069,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1181069
       }
     },
@@ -2695,7 +2902,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2714,8 +2921,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2723,7 +2933,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 691070,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1191070
       }
     },
@@ -2733,7 +2943,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2752,8 +2962,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2761,7 +2974,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 701071,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1201071
       }
     },
@@ -2771,7 +2984,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2790,8 +3003,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2799,7 +3015,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 711072,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1211072
       }
     },
@@ -2809,7 +3025,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2828,8 +3044,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2837,7 +3056,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 721073,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1221073
       }
     },
@@ -2847,7 +3066,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2866,8 +3085,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2875,7 +3097,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 731074,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1231074
       }
     },
@@ -2885,7 +3107,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2904,8 +3126,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2913,7 +3138,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 741075,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1241075
       }
     },
@@ -2923,7 +3148,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2942,8 +3167,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2951,7 +3179,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 751076,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1251076
       }
     },
@@ -2961,7 +3189,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -2980,8 +3208,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -2989,7 +3220,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 761077,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1261077
       }
     },
@@ -2999,7 +3230,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3018,8 +3249,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3027,7 +3261,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 771078,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1271078
       }
     },
@@ -3037,7 +3271,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3056,8 +3290,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3065,7 +3302,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 781079,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1281079
       }
     },
@@ -3075,7 +3312,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3094,8 +3331,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3103,7 +3343,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 791080,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1291080
       }
     },
@@ -3113,7 +3353,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3132,8 +3372,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3141,7 +3384,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 801081,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1301081
       }
     },
@@ -3151,7 +3394,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3170,8 +3413,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3179,7 +3425,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 811082,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1311082
       }
     },
@@ -3189,7 +3435,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3208,8 +3454,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3217,7 +3466,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 821083,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1321083
       }
     },
@@ -3227,7 +3476,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3246,8 +3495,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3255,7 +3507,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 831084,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1331084
       }
     },
@@ -3265,7 +3517,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3284,8 +3536,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3293,7 +3548,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 841085,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1341085
       }
     },
@@ -3303,7 +3558,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3322,8 +3577,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3331,7 +3589,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 851086,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1351086
       }
     },
@@ -3341,7 +3599,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3360,8 +3618,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3369,7 +3630,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 861087,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1361087
       }
     },
@@ -3379,7 +3640,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3398,8 +3659,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3407,7 +3671,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 871088,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1371088
       }
     },
@@ -3417,7 +3681,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3436,8 +3700,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3445,7 +3712,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 881089,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1381089
       }
     },
@@ -3455,7 +3722,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3474,8 +3741,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3483,7 +3753,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 891090,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1391090
       }
     },
@@ -3493,7 +3763,7 @@
           "clock": "monotonic",
           "delayMilliseconds": 10000,
           "kind": "startTimer",
-          "timerName": "freeSpaceCheck"
+          "timerName": "outcomeRetry"
         }
       ],
       "input": {
@@ -3512,8 +3782,11 @@
           "records": [
             {
               "decision": "accepted",
+              "failedEntryCount": 0,
               "kind": "transferEnded",
-              "outcome": "completed"
+              "outcome": "completed",
+              "receivedBytes": 6144,
+              "verifiedEntryCount": 2
             }
           ]
         }
@@ -3521,7 +3794,7 @@
       "input": {
         "kind": "timerFired",
         "monotonicMilliseconds": 901091,
-        "timerName": "freeSpaceCheck",
+        "timerName": "outcomeRetry",
         "uptimeMilliseconds": 1401091
       }
     },

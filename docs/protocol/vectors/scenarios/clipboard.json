@@ -2037,7 +2037,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-103",
+  "protocolRevision": "2026-12-24, FU-106",
   "scenarioSet": "clipboard",
   "vectorSet": "scenarios"
 }

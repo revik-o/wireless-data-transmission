@@ -1,11 +1,6 @@
 from chunk_geometry import chunk_count
 from ledger_part import LedgerPart, LedgerViolation
-
-END_RECORD = "entryEndRecorded"
-REQUEST_RECORD = "entryRestartRequested"
-APPLIED_RECORD = "entryRestartApplied"
-OUTCOME_RECORD = "entryOutcomeRecorded"
-RESUMING_STATE = "resuming"
+from ledger_vocabulary import ENTRY_END_RECORD, OUTCOME_RECORDED, REQUEST_RECORD, RESTART_APPLIED_RECORD, RESUMING_STATE
 
 
 class OwedWork(LedgerPart):
@@ -23,13 +18,13 @@ class OwedWork(LedgerPart):
 
     def observe_records(self, records):
         for record in records:
-            if record["kind"] == END_RECORD:
+            if record["kind"] == ENTRY_END_RECORD:
                 self.ends.add(record["entryIndex"])
             if record["kind"] == REQUEST_RECORD:
                 self.requests[record["entryIndex"]] = record["restartCount"]
-            if record["kind"] == OUTCOME_RECORD:
+            if record["kind"] == OUTCOME_RECORDED:
                 self.requests.pop(record["entryIndex"], None)
-            if record["kind"] == APPLIED_RECORD:
+            if record["kind"] == RESTART_APPLIED_RECORD:
                 self.ends.discard(record["entryIndex"])
                 if record["restartCount"] > self.requests.get(record["entryIndex"], record["restartCount"]):
                     del self.requests[record["entryIndex"]]

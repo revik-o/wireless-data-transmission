@@ -12,8 +12,14 @@ SIX_CHUNK_ENTRY = manifest_entry(0, 0, "six.bin", "file", 6 * CHUNK_BYTES)
 LONG_FIRST_ENTRY = manifest_entry(0, 0, "two.bin", "file", 2 * CHUNK_BYTES)
 
 
+def offered_item(entry):
+    if entry["entryKind"] == "file":
+        return file_item(entry["itemIndex"], entry["relativePath"], entry["sizeBytes"])
+    return {"itemIndex": entry["itemIndex"], "displayName": entry["relativePath"], "itemKind": "folder"}
+
+
 def offer_of(entries):
-    items = [file_item(entry["itemIndex"], entry["relativePath"], entry["sizeBytes"]) for entry in entries]
+    items = [offered_item(entry) for entry in entries]
     return variant("transferOffer", {"itemCount": len(items), "items": items, "totalBytesEstimate": sum(entry["sizeBytes"] for entry in entries), "totalEntryCountEstimate": len(entries)})
 
 

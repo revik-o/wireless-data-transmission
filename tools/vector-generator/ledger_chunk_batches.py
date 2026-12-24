@@ -18,6 +18,10 @@ class ChunkBatches(LedgerPart):
         self.batch_result = None
         self.stream = None
 
+    def required(self, step_input, state):
+        failed = step_input["kind"] == "journalCommitted" and step_input["result"] != "committed"
+        return {"commit": "other"} if failed and step_input["commitIdentifier"] not in self.committing else {}
+
     def failure_chunks(self, step_input):
         if step_input["kind"] == "filesFlushed":
             return self.flushing.get(step_input["flushIdentifier"], [])
@@ -33,6 +37,9 @@ class ChunkBatches(LedgerPart):
 
     def forget_entry(self, entry_index):
         self.committed = {chunk for chunk in self.committed if chunk[0] != entry_index}
+        for batches in (self.open_batches, self.flushing):
+            for batch in batches.values():
+                batch[:] = [chunk for chunk in batch if chunk[0] != entry_index]
 
     def observe_input(self, step_input, state_before, sessions):
         kind = step_input["kind"]
@@ -62,7 +69,12 @@ class ChunkBatches(LedgerPart):
 
     def reset(self, records):
         self.dispositions, self.open_batches, self.flushing, self.committing, self.waiting = {}, {}, {}, {}, {}
-        self.committed = {(item["entryIndex"], item["chunkIndex"]) for entry in records if entry["kind"] == "chunksVerified" for item in entry["chunks"]}
+        self.committed = set()
+        for entry in records:
+            if entry["kind"] == "chunksVerified":
+                self.committed |= {(item["entryIndex"], item["chunkIndex"]) for item in entry["chunks"]}
+            if entry["kind"] in ("entryRestartApplied", "entryProgressLost"):
+                self.forget_entry(entry["entryIndex"])
 
     def observe_outputs(self, step_input, outputs, required):
         given = sorted((output["sessionIdentifier"], output["entryIndex"], output["chunkIndex"], output["disposition"]) for output in outputs if output["kind"] == "setChunkDisposition")
@@ -76,9 +88,17 @@ class ChunkBatches(LedgerPart):
             raise LedgerViolation(f"the step closes the batches with written chunks of the streams {written} and needs one flushFiles for each, not {len(flushes)}")
         for flush, stream in zip(flushes, written):
             self.flushing[flush["flushIdentifier"]] = self.open_batches.pop(stream)
+        if step_input["kind"] == "filesFlushed" and step_input["result"] == "flushed":
+            self.check_recorded_chunks(step_input, [record for output in outputs if output["kind"] == "commitJournal" for record in output["records"]])
         for output in outputs:
             if output["kind"] == "commitJournal":
                 self.observe_commit(step_input, output)
+
+    def check_recorded_chunks(self, step_input, records):
+        written = self.flushing.get(step_input["flushIdentifier"], [])
+        recorded = [(item["entryIndex"], item["chunkIndex"]) for record in records if record["kind"] == "chunksVerified" for item in record["chunks"]]
+        if sorted(recorded) != sorted(written):
+            raise LedgerViolation(f"chunksVerified records the chunks {recorded} and the written chunks still in the batch are {written} (PROTOCOL.md 7.14, starting over)")
 
     def observe_commit(self, step_input, output):
         for entry in output["records"]:
