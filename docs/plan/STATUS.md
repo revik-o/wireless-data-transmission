@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-1.4a3 (`review round 1`, report in `reviews/WP-1.4a3.md`, uncommitted in `android/core/protocol/` and `android/core/conformance/`), B none, E none, docs none
+- In progress by lane: A WP-1.4a3 (code review REQUEST_CHANGES, security review running on the same state, then one fix pass; `reviews/WP-1.4a3.md`, uncommitted in `android/core/protocol/` and `android/core/conformance/`), B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -455,6 +455,9 @@ Newest first. One line per event: date, WP, what happened.
 - FU-90 (from WP-1.3d, D-80, small rust WP, before H2): build the main window with the dark theme set; check on a private session bus with a stub portal that never answers.
 - FU-89 (from WP-1.3d, rust): fuzz targets for the preamble, `FrameReader` and Noise handshake messages (all before authentication), then stream order, path rules and name mapping (TEST_STRATEGY 1.1).
 - FU-93 settled in D-82. Left for later WPs: WP-1.4c takes the 17 to 4,113 byte first frame, the refused result and blocked delivery (queue of 16); WP-1.5 the datagram parsing limit, sending to both group and broadcast address, and a cost measurement on API 19; WP-1.6 and WP-1.7 the driver order; before the first UI WP one text cleaning function per language and the 1,024 px photo rule; the clipboard WP a pixel limit for clipboard images. Docs batch: PAIRING.md:35, CLIPBOARD.md:52 and MESSAGES.md:46 name the old character set.
+- FU-100 (from WP-1.4a3 Q1 to Q3, BLOCKS WP-1.6): rules for `resumeState` (order of `partialEntries`, indexes below `manifestEntryCount`, check against the sender's manifest before a range is expanded, rules across pages). Architect decides, then vectors (lane E, with an `image` offer of 0 entries), Kotlin in WP-1.4a4, Rust in WP-1.3j.
+- FU-101 (from WP-1.4a3 B1): Rust `transfer_offer.rs` accepts an `image` offer with 0 entries; add to WP-1.3j.
+- FU-102 (from WP-1.4a3 N3): the WP-1.6 and Android source briefs handle an unknown file size (-1) before a manifest entry is built.
 - FU-99: settled by D-83; Rust part is WP-1.3j (BLOCKS the first WP that opens presence sessions), Kotlin part goes into the WP-1.4c brief.
 - FU-98: settled by D-83 (PROTOCOL 4.3, ARCHITECTURE.md section 4). The WP-1.4c brief takes B1 and R2 to R5 of `reviews/WP-1.3i.md` as test cases; the WP-1.6 and WP-1.7 briefs cite ARCHITECTURE.md section 4 (trust store and consumer duties). Accepted default: after a removal the sender may reconnect for up to 15 minutes with a control session that carries only `transferCancel`; a change would need a new 7.14 row and vectors, cheapest before WP-1.6.
 - FU-97: settled by D-83; Rust part is WP-1.3j (BLOCKS WP-1.6), Kotlin part goes into the WP-1.4c brief (PROTOCOL section 5 "Closing a session", section 11 item 32; about 200 to 300 extra lines).
