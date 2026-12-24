@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B none, docs none (CI of WP-1.2p pending)
+- In progress by lane: E none, A none, B none, docs FU-111 (wdt-architect); CI of WP-1.2p pending
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -34,7 +34,8 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-1.2o e71f78b, count pins 4c2b203: done, pushed, CI green on all seven workflows that ran for 4c2b203 (Supply chain was not among them).
-- WP-1.2p, both reviewers approved, committed as "WP-1.2p: conformance vectors for D-86" and pushed with all local commits since 4c2b203; CI pending: check every workflow of that push (loop step 11). Then FU-111 (wdt-architect, before WP-1.6 and WP-1.7) and WP-1.3j (lane B, brief written).
+- WP-1.2p 6035f50, pushed 2026-12-24 with all D-86 commits, CI pending: check every workflow of 6035f50 (loop step 11).
+- FU-111, docs task, wdt-architect: F1, F2, F3, F5 (store contract) and the decision F4 from the final security review in `reviews/WP-1.2p.md`. Paths: `docs/protocol/PROTOCOL.md`, `docs/architecture/DECISIONS.md`. A new revision string needs regenerated vectors in the same push. Next after it: WP-1.3j (lane B).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
@@ -155,7 +156,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2m | Conformance vectors for D-84 | tools | 1.4a3 | in-progress | | lane E; brief written |
 | 1.4a3 | Kotlin `core/protocol` part 3: 9 offer, manifest, resume and transfer control messages | android | 1.4a2 | done | see log | code review 1 round and proof (opus), security approved |
 | 1.2o | Conformance vectors for D-85: waits, order of commits in both roles | tools | 1.4a4 | done | e71f78b | lane E; brief written; BLOCKS WP-1.6 |
-| 1.2p | Protocol and vectors: directories without chunks, bounds on outstanding work, late results, counts in the outcome record (FU-106, FU-107, S1 to S7, P1 to P3) | architect, test | 1.2o | done | see log | D-86; code review 3 rounds plus a frozen final round after the architect's verdict, security 2 rounds on the text plus a final review (opus); about 4,200 generator lines |
+| 1.2p | Protocol and vectors: directories without chunks, bounds on outstanding work, late results, counts in the outcome record (FU-106, FU-107, S1 to S7, P1 to P3) | architect, test | 1.2o | done | 6035f50 | D-86; code review 3 rounds plus a frozen final round after the architect's verdict, security 2 rounds on the text plus a final review (opus); about 4,200 generator lines |
 | 1.4a4 | Kotlin `core/protocol` part 4: D-84 on the existing types (part 1), then 9 chunk, entry and clipboard messages (part 2) | android | 1.4a3, 1.2n, 1.3k | done | | lane A; brief written, two parts of at most 1,500 lines; empties `typesNotYetDecoded` |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
