@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E five shared cases B1a to B1e of `reviews/WP-1.4a4.md` (wdt-test-engineer, uncommitted in `tools/vector-generator/` and `docs/protocol/vectors/`); then A WP-1.4a4 part 1 fix pass (N1, N3, pins; uncommitted in `android/core/`), then the Rust count pin in `desktop/crates/wdt-protocol/tests/message_vectors.rs`; one security review after part 2; docs none
+- In progress by lane: A WP-1.4a4 part 1 fix pass (N1, N3, pins; uncommitted in `android/core/`), B the count pin 423 in `desktop/crates/wdt-protocol/tests/message_vectors.rs`, E done (17 shared cases, uncommitted in `tools/vector-generator/` and `docs/protocol/vectors/`); one security review after part 2; docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)

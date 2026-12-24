@@ -23,3 +23,6 @@ Non-blocking:
 - N3 `ResumeReportCheck.kt:20`: a separate read and write instead of `compareAndSet` passes every test: add a two-thread test.
 - N4 `UncheckedRelativePath` correct; `File(entry.relativePath)` does not compile.
 - N5 `StorageSpaceCheck.kt:22`: a negative amount throws; the engine checks a failed free-space reading or an overflowed sum first. (WP-1.7)
+
+## Shared cases after round 1 (wdt-test-engineer, 2026-12-24)
+17 new invalid cases (B1a to B1e and 12 from a full pass over list rules): resumeState 29 to 41, manifestBatch 16 to 19, chunkAcknowledgementBatch 15 to 16, entryCompletionBatch 17 to 18. No existing case changed. Rust and Kotlin pass all they decode; Rust pin 406 to 423. 45 planted first-only, last-only or far-past-the-limit defects, all caught.
