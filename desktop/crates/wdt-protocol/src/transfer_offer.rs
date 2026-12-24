@@ -39,18 +39,18 @@ impl CrossFieldRules for TransferOffer {
 
 impl TransferOffer {
     pub fn meets_clipboard_requirements(&self) -> bool {
-        let (maximum_bytes, maximum_entries) = match self.clipboard_content_kind {
+        let (maximum_bytes, allowed_entries) = match self.clipboard_content_kind {
             ClipboardContentKind::NoClipboardContent => return true,
-            ClipboardContentKind::Image => (ProtocolLimits::CLIPBOARD_IMAGE_MAXIMUM_BYTES, 1),
+            ClipboardContentKind::Image => (ProtocolLimits::CLIPBOARD_IMAGE_MAXIMUM_BYTES, 1..=1),
             ClipboardContentKind::Files => (
                 ProtocolLimits::CLIPBOARD_FILES_MAXIMUM_BYTES,
-                ProtocolLimits::CLIPBOARD_FILES_MAXIMUM_ENTRIES,
+                self.item_count.get()..=ProtocolLimits::CLIPBOARD_FILES_MAXIMUM_ENTRIES,
             ),
         };
         let is_single_file = self.items.len() == 1 && self.items[0].item_kind == ItemKind::File;
         let within_limits = matches!(
             (self.total_bytes_estimate, self.total_entry_count_estimate),
-            (Some(bytes), Some(entries)) if bytes.get() <= maximum_bytes && entries.get() <= maximum_entries
+            (Some(bytes), Some(entries)) if bytes.get() <= maximum_bytes && allowed_entries.contains(&entries.get())
         );
         !self.manifest_streaming
             && within_limits

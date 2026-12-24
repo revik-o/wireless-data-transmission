@@ -1,4 +1,8 @@
 #[cfg(test)]
+#[path = "support/hex_bytes.rs"]
+mod hex_bytes;
+
+#[cfg(test)]
 #[path = "support/vector_loader.rs"]
 mod vector_loader;
 
@@ -10,7 +14,8 @@ mod vector_mismatches;
 mod discovery_and_qr_vectors {
     use std::net::Ipv4Addr;
 
-    use crate::vector_loader::{hex_to_bytes, read_cases, text_of};
+    use crate::hex_bytes::hex_to_bytes;
+    use crate::vector_loader::{read_cases, text_of};
     use crate::vector_mismatches::VectorMismatches;
     use serde_json::{Value, json};
     use wdt_protocol::{

@@ -8,7 +8,7 @@ use crate::{EntryIndex, IndexRangeList, ProtocolLimits};
 pub struct ChunkAcknowledgement {
     pub entry_index: EntryIndex,
     pub chunk_index_ranges: IndexRangeList<
-        { ProtocolLimits::MAXIMUM_ENCODED_CHUNK_INDEX },
+        { ProtocolLimits::MAXIMUM_CHUNK_INDEX },
         1,
         { ProtocolLimits::MAXIMUM_CHUNK_RANGES_PER_ACKNOWLEDGEMENT },
     >,

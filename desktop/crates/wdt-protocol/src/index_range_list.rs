@@ -20,20 +20,30 @@ impl<const MAXIMUM: u64, const MINIMUM_ITEMS: usize, const MAXIMUM_ITEMS: usize>
         Ok(Self(ranges))
     }
 
+    pub fn ranges(&self) -> &[IndexRange<MAXIMUM>] {
+        &self.0
+    }
+
     pub fn contains(&self, index: u64) -> bool {
-        self.0.iter().any(|range| range.contains(index))
+        let position = self.0.partition_point(|range| range.last() < index);
+        self.0.get(position).is_some_and(|range| range.contains(index))
     }
 
     pub fn intersects<const OTHER_MINIMUM_ITEMS: usize, const OTHER_MAXIMUM_ITEMS: usize>(
         &self,
         other: &IndexRangeList<MAXIMUM, OTHER_MINIMUM_ITEMS, OTHER_MAXIMUM_ITEMS>,
     ) -> bool {
-        self.0.iter().any(|range| {
-            other
-                .0
-                .iter()
-                .any(|other_range| range.first() <= other_range.last() && other_range.first() <= range.last())
-        })
+        let (mut ranges, mut other_ranges) = (self.ranges(), other.ranges());
+        while let ([range, rest @ ..], [other_range, other_rest @ ..]) = (ranges, other_ranges) {
+            if range.last() < other_range.first() {
+                ranges = rest;
+            } else if other_range.last() < range.first() {
+                other_ranges = other_rest;
+            } else {
+                return true;
+            }
+        }
+        false
     }
 }
 
@@ -83,5 +93,40 @@ mod tests {
         assert!(!list.contains(6));
         assert!(list.intersects(&ranges(&[(8, 9)]).unwrap()));
         assert!(!list.intersects(&ranges(&[(6, 6)]).unwrap()));
+    }
+
+    const INDEX_COUNT: u64 = 10;
+
+    type SmallRanges = IndexRangeList<{ INDEX_COUNT - 1 }, 0, { usize::MAX }>;
+
+    fn list_of(members: u32) -> SmallRanges {
+        let is_member = |index: u64| index < INDEX_COUNT && members & (1 << index) != 0;
+        let ranges = (0..INDEX_COUNT)
+            .filter(|first| is_member(*first) && (*first == 0 || !is_member(first - 1)))
+            .map(|first| {
+                let last = (first..INDEX_COUNT).find(|last| !is_member(last + 1)).unwrap();
+                IndexRange::new(first, last).unwrap()
+            })
+            .collect();
+        SmallRanges::new(ranges).unwrap()
+    }
+
+    #[test]
+    fn contains_and_intersects_agree_with_sets_for_every_pair_of_lists_over_ten_indexes() {
+        let lists: Vec<(u32, SmallRanges)> = (0..1 << INDEX_COUNT)
+            .map(|members| (members, list_of(members)))
+            .collect();
+        for (members, list) in &lists {
+            for index in 0..=INDEX_COUNT {
+                assert_eq!(list.contains(index), members & (1 << index) != 0, "{members:b} {index}");
+            }
+            for (other_members, other) in &lists {
+                assert_eq!(
+                    list.intersects(other),
+                    members & other_members != 0,
+                    "{members:b} {other_members:b}"
+                );
+            }
+        }
     }
 }

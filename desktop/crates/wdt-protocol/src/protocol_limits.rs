@@ -19,7 +19,7 @@ impl ProtocolLimits {
     pub const MAXIMUM_PROTOCOL_VERSION: u64 = 255;
     pub const MAXIMUM_TCP_PORT: u64 = 65_535;
     pub const MAXIMUM_CHUNK_INDEX: u64 = (1 << 30) - 1;
-    pub const MAXIMUM_ENCODED_CHUNK_INDEX: u64 = 4_294_967_295;
+    pub const MAXIMUM_UNSIGNED_THIRTY_TWO_BIT_INTEGER: u64 = 4_294_967_295;
     pub const MAXIMUM_BATTERY_PERCENT: u64 = 100;
     pub const MAXIMUM_OFFER_ITEM_COUNT: u64 = 10_000;
     pub const MAXIMUM_LISTED_OFFER_ITEMS: usize = 100;
@@ -37,6 +37,7 @@ impl ProtocolLimits {
     pub const MAXIMUM_CALL_COMMANDS: usize = 3;
     pub const MAXIMUM_PATH_BYTES: usize = 4_096;
     pub const MAXIMUM_PATH_COMPONENT_BYTES: usize = 255;
+    pub const MAXIMUM_PATH_COMPONENTS: usize = 128;
     pub const MAXIMUM_PERSON_TEXT_BYTES: usize = 256;
     pub const MAXIMUM_TRANSFER_TITLE_BYTES: usize = 256;
     pub const MAXIMUM_DETAIL_BYTES: usize = 1_024;
@@ -56,6 +57,7 @@ impl ProtocolLimits {
     pub const CLIPBOARD_IMAGE_MAXIMUM_BYTES: u64 = 16_777_216;
     pub const CLIPBOARD_FILES_MAXIMUM_BYTES: u64 = 1_073_741_824;
     pub const CLIPBOARD_FILES_MAXIMUM_ENTRIES: u64 = 10_000;
+    pub const FREE_SPACE_RESERVE_BYTES: u64 = 134_217_728;
 }
 
 #[cfg(test)]

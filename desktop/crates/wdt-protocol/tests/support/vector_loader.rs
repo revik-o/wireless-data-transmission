@@ -13,13 +13,6 @@ pub fn read_cases(relative_path: &str) -> Vec<Value> {
     cases
 }
 
-pub fn hex_to_bytes(hex: &str) -> Vec<u8> {
-    (0..hex.len())
-        .step_by(2)
-        .map(|position| u8::from_str_radix(&hex[position..position + 2], 16).unwrap())
-        .collect()
-}
-
 pub fn text_of<'case>(case: &'case Value, member: &str) -> &'case str {
     case[member].as_str().unwrap()
 }

@@ -17,6 +17,10 @@ impl SafeJsonInteger {
         Ok(Self(value))
     }
 
+    pub fn saturating(value: u64) -> Self {
+        Self(value.min(ProtocolLimits::MAXIMUM_JSON_INTEGER))
+    }
+
     pub fn get(self) -> u64 {
         self.0
     }

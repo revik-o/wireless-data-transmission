@@ -78,6 +78,8 @@ fn the_text_types_print_their_type_and_length_and_no_text() {
     assert_shows(&format!("{offer:?}"), &["TransferOffer", "PathComponent", "length: 12"]);
     assert_shows(&format!("{error:?}"), &["InternalError", "length: 12"]);
     assert_shows(&format!("{photo:?}"), &["ContactPhotoBase64", "length: 12"]);
+    let saved_path = wdt_protocol::SavedRelativePath::new(SECRET.to_owned()).unwrap();
+    assert_shows(&format!("{saved_path:?}"), &["SavedRelativePath", "length: 12"]);
 }
 
 #[test]
@@ -88,4 +90,8 @@ fn a_manifest_entry_prints_its_indexes_and_no_path() {
     .unwrap();
 
     assert_shows(&format!("{entry:?}"), &["ManifestEntry", "entry_index", "item_index"]);
+    assert_shows(
+        &format!("{:?}", entry.relative_path),
+        &["UncheckedRelativePath", "length: 25"],
+    );
 }

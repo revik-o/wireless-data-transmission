@@ -1,4 +1,8 @@
 #[cfg(test)]
+#[path = "support/hex_bytes.rs"]
+mod hex_bytes;
+
+#[cfg(test)]
 #[path = "support/vector_loader.rs"]
 mod vector_loader;
 
@@ -8,7 +12,8 @@ mod vector_mismatches;
 
 #[cfg(test)]
 mod record_vectors {
-    use crate::vector_loader::{hex_to_bytes, read_cases, text_of};
+    use crate::hex_bytes::hex_to_bytes;
+    use crate::vector_loader::{read_cases, text_of};
     use crate::vector_mismatches::VectorMismatches;
     use serde_json::{Map, Value, json};
     use wdt_protocol::{

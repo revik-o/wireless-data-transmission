@@ -1,4 +1,8 @@
 #[cfg(test)]
+#[path = "support/hex_bytes.rs"]
+mod hex_bytes;
+
+#[cfg(test)]
 #[path = "support/vector_loader.rs"]
 mod vector_loader;
 
@@ -8,7 +12,8 @@ mod vector_mismatches;
 
 #[cfg(test)]
 mod message_vectors {
-    use crate::vector_loader::{hex_to_bytes, read_cases, text_of};
+    use crate::hex_bytes::hex_to_bytes;
+    use crate::vector_loader::{read_cases, text_of};
     use crate::vector_mismatches::VectorMismatches;
     use serde_json::Value;
     use wdt_protocol::{
@@ -159,7 +164,7 @@ mod message_vectors {
         }
         mismatches.assert_none();
         assert_eq!(file_names.len(), 36);
-        assert_eq!(checked_cases, 378);
+        assert_eq!(checked_cases, 406);
         assert_eq!(checked_identifiers, 47);
     }
 }

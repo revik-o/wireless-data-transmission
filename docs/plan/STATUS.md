@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.3k (running), then WP-1.4a4 (lane A, brief needed), then push all D-84 commits together (NOT before, CI would be red), then WP-1.3j (lane B, brief written), then FU-103; one agent at a time (OR-5)
+- Next ready: WP-1.4a4 part 1 (running), then part 2, then push all D-84 commits together (NOT before, CI would be red), then WP-1.3j (lane B, brief written), then FU-103; one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: B WP-1.3k `fixing round 2` (two shared cases for B3 by wdt-test-engineer, then `check_page` and count pin by wdt-rust-engineer; WP-1.2n confirmed; uncommitted in `desktop/crates/wdt-protocol/`); WP-1.2n done and uncommitted in `tools/vector-generator/` and `docs/protocol/vectors/`, confirmed together with WP-1.3k; A none, docs none
+- In progress by lane: A WP-1.4a4 part 1 (wdt-android-engineer, uncommitted in `android/core/protocol/` and `android/core/conformance/`), B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -144,14 +144,14 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2l | Vectors for the PROTOCOL revision "2026-12-23, FU-93" (D-82) | test | D-82 | done | | lane E |
 | 1.3i | Rust follows D-82: backpressure without session loss, first record, encoder checks, redacting `Debug` | rust | 1.2l | done | | lane B |
 | 1.3j | Rust session layer follows D-83: graceful close and abort, revocation, presence check | desktop | 1.3i | ready | | lane B; brief written; blocks WP-1.6 |
-| 1.2n | Shared cases that WP-1.3k showed to be missing | tools | 1.2m | in-progress | | lane E; brief written; before WP-1.4a4 |
-| 1.3k | Rust `wdt-protocol` follows D-84: `resumeState` rules, page check against the journal, offer minimums, chunk maximum | desktop | 1.2m | in-progress | | lane B; about 350 lines; brief written; includes FU-101 |
+| 1.2n | Shared cases that WP-1.3k showed to be missing | tools | 1.2m | done | | lane E; brief written; before WP-1.4a4 |
+| 1.3k | Rust `wdt-protocol` follows D-84: `resumeState` rules, page check against the journal, offer minimums, chunk maximum | desktop | 1.2m | done | | lane B; about 350 lines; brief written; includes FU-101 |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
 | 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | done | see log | lane A; split at the size cap; code review 3 rounds, security approve (opus); D-81 |
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework, 14 session, call and alert messages, discovery decoding, `connectionIntent` encoding | android | 1.4a | done | see log | code review 2 rounds (opus); about 2,550 lines, over the cap, accepted; D-82; FU-95 |
 | 1.2m | Conformance vectors for D-84 | tools | 1.4a3 | in-progress | | lane E; brief written |
 | 1.4a3 | Kotlin `core/protocol` part 3: 9 offer, manifest, resume and transfer control messages | android | 1.4a2 | done | see log | code review 1 round and proof (opus), security approved |
-| 1.4a4 | Kotlin `core/protocol` part 4: D-84 on the existing types (part 1), then 9 chunk, entry and clipboard messages (part 2) | android | 1.4a3, 1.2n, 1.3k | ready | | lane A; brief written, two parts of at most 1,500 lines; empties `typesNotYetDecoded` |
+| 1.4a4 | Kotlin `core/protocol` part 4: D-84 on the existing types (part 1), then 9 chunk, entry and clipboard messages (part 2) | android | 1.4a3, 1.2n, 1.3k | in-progress | | lane A; brief written, two parts of at most 1,500 lines; empties `typesNotYetDecoded` |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
 | 1.7 | Kotlin transfer engine | android | 1.4 | todo | | |
@@ -216,6 +216,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-24: WP-1.2n and WP-1.3k approved, committed locally; WP-1.4a4 part 1 started.
 - 2026-12-24: WP-1.2m approved after 3 rounds, committed locally; WP-1.3k started.
 - 2026-12-24: WP-1.4a3 CI green (10de174). D-84 committed locally: rules for `resumeState`, offer limits, commit before `manifestBatch`.
 - 2026-12-24: WP-1.4a3 committed and pushed; architect started on FU-100.

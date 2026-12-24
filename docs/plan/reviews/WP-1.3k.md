@@ -54,3 +54,6 @@ D-84 closes S1, S2, S5, S6 and Q1 to Q3 of WP-1.4a3. Hostile pages verified: rep
 WP-1.2n is correct: all 19 expected values right, each invalid case breaks one rule. N1 is correct: own oracle on 400,000 reports, no difference; worst decode 0.8 to 1.1 ms (was 4.5 ms). All 13 earlier survivors fail now; 57 of 59 in total. N5, N7, N8 done.
 - B3 (blocking) `resume_state.rs:55-56`: `list.ranges().last()` to `first()`, or `range.last()` to `range.first()`, passes every test. `[[0,0],[2,5]]` with `manifestEntryCount` 5 is then accepted. Add it as completed and as failed ranges, as shared cases.
 - Undecoded page (non-blocking, not reachable from the network today): `check_page` accepts a hand-built page that breaks the rules of its own message. Put `page.check_cross_field_rules()` back at the start of `check_page`, with its removed test; 3.9 microseconds on the worst page. Orchestrator: accepted, this replaces "the rules do not run twice" of Amendment 1.
+
+## Fix round 2 (2026-12-24), WP approved
+The message rules are checked again at the start of `check_page`; without the call the restored test fails. Both B3 defects fail the new shared cases (`resumeState` 27 to 29, Rust pin 406). Orchestrator rerun: 672 workspace tests passed, 0 failed, 0 ignored; clippy, fmt, cargo deny, style gate and vector check clean.
