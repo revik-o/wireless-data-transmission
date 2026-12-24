@@ -47,3 +47,11 @@ Open, amendment 2:
 - C1 late answer in `connecting`: `connectFailed` 1 gives no output and no second backoff, and stream 1 opens again after the report. An implementation that takes it for stream 0 passes every case today.
 - C2 `publishEntry` 0 unanswered, session lost; after the resume `checkPartialEntries` [0] runs; `entryPublished` 0 arrives, then `partialEntriesChecked` with lost [0]: no `deletePartFiles`, no `entryProgressLost`, no `entryRestarted` trace; with the outcome commit open the report has partial (0, 0, [[0,0]]).
 - C3 (optional) the same filter for "No entry lost" in the storage-return row.
+
+## Amendment 2 (architect and engineer, 2026-12-24)
+- S3 is fixed at the commit instead of at `started` (D-84 point 13): the receiver driver writes commits in order, and nothing about an entry passes a failed commit about an entry. Point 14: `started` restarts `freeSpaceCheck`, so a storage pause ends after a restart.
+- New sequences A, B (S3), C1, C2, C3: no difference to the values given in advance.
+- Five existing receiver sequences broke the commit order; only `journalCommitted` steps were added, no output changed.
+- Not enforced: 11 sequences leave a `pauseChanged` or `retentionConsumed` commit unanswered and answer a later one.
+- Readings to confirm: a `chunksVerified` issued after the repeated commit just queues behind it; with two storage reasons, commits repeat when the reason of their own failure lifts.
+- Planted defects: 24 new, all caught; 114 of 114 in total. 327 generator tests, `--check`, style gate pass; failing Rust and Kotlin lists unchanged.
