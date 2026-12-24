@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-1.4a3 (wdt-android-engineer, uncommitted in `android/core/protocol/` and `android/core/conformance/`), B none, E none, docs none
+- In progress by lane: A WP-1.4a3 (`review round 1`, report in `reviews/WP-1.4a3.md`, uncommitted in `android/core/protocol/` and `android/core/conformance/`), B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -39,7 +39,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
   1. wdt-architect: done, committed locally, not pushed.
   2. WP-1.2l: approved, committed locally, not pushed.
   3. WP-1.4a2: code review approved, committed locally, not pushed.
-  4. WP-1.3i (lane B): approved by both reviewers, pushed with all D-82 commits (a3d9306), CI green on all 8 workflows. FU-93, FU-97, FU-98 and FU-99 settled as D-83, revision "2026-12-24, FU-97", vectors regenerated (label only).
+  4. WP-1.3i (lane B): approved by both reviewers, pushed with all D-82 commits (a3d9306), CI green on all 8 workflows. FU-93, FU-97, FU-98 and FU-99 settled as D-83, revision "2026-12-24, FU-97", vectors regenerated (label only), pushed at 9968ebb, CI green.
   Then narrow confirmation by both reviewers, commit, push all, watch every workflow.
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
