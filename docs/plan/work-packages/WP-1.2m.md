@@ -30,3 +30,10 @@ Every invalid case breaks exactly one rule: prove it by switching that rule off 
 ## Amendment 1 (2026-12-24, after review round 1)
 
 After the architect has settled S1, S2 and Q1 to Q3: add N1 to N8 of `docs/plan/reviews/WP-1.2m.md`, adapt `transition_tables.json` to the changed rows, and remove the repeated constants. The checkers named in N1 and N2 are planted defects that must fail. The revision label stays, because nothing with it was pushed.
+
+Settled by the architect (2026-12-24). In addition to N1 to N8:
+
+- `transition_tables.json` follows the changed 7.14 rows. Sender: `sessionOpened` or `connectFailed` for stream 1 to 3 outside `sending`/`paused`, `resumeState` last page, `chunkReadFailed`, `chunkHashed`, `entryCompletionBatch`. Receiver: `freeSpaceChecked` in `deciding`, `entryUnavailable`, `freeSpaceChecked` in a pause. `connectFailed.data` moves from `ignoredPairs` to the first sender row for those five states.
+- The walk ledger learns the rules it missed: an unanswered `openSession` counts as waiting until its answer (stream 0 included), and the new bullets on open commits and "Done entries".
+- Correct `sender-waits-for-the-device-then-sees-it`: `connectFailed` 0 after step 1 (output `emitTrace` `sessionClosed`), the other values stay. The present inputs become a new case without the second `openSession`.
+- New cases (section 11 item 12): the receiver ignores `entryUnavailable` while the outcome commit is open; an open outcome is reported as partial; `connectFailed` for a data stream in `resuming`; no second `openSession` while one waits; the receiver ignores a repeated `entryUnavailable` for an entry with an outcome (7.5 step 4).
