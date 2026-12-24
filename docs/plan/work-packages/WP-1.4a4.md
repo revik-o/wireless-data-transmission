@@ -28,3 +28,7 @@ All shared cases pass, 10 of them fail today (`docs/plan/reviews/WP-1.2n.md`). T
 ## Acceptance
 
 `cd android && ./gradlew :core:protocol:test :core:conformance:test detektMain detektTest ktlintCheck animalsnifferMain checkLicenses`; `python3 tools/style-gate/style_gate.py check --changed --scope=android/core`. Report under 20 lines per part.
+
+## Amendment 1 (2026-12-24)
+
+Part 2 reached 1,777 changed lines, about 200 of them required deletions. Accepted up to 1,850 instead of a split: a part 2b would need `NotImplemented` and the unjudged code again. No further scope.
