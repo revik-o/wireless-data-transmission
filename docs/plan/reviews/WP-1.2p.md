@@ -206,3 +206,19 @@ Non-blocking (FU-110):
 - C7. `receiver-restart-with-every-outcome-ends-completed.json`: the informative `tableRows` lost `receiver:0`; steps and outputs identical. No file lists that row now, and the README sentence "no other file changes" needs this exception.
 
 Three rounds without approval: the package is stopped and wdt-architect is asked whether the brief or a decision is wrong (orchestration loop, step 8).
+
+## wdt-architect, verdict after three rounds (2026-12-24)
+
+- Cause: no rule of D-86 is wrong and no wrong expected value came from the text. The brief's scope was right, but item 4 had no end point, and the orchestrator's direction after round 1 (check every optional output) made the walk a third implementation of 7.14 with errors of its own. The text left two readings in N12, R3, part of R5, C4 and C5.
+- Nothing is taken out: the checks found two older wrong values (F1, F2), and removing code needs another full review.
+- C4 and C5 settled (D-86 point 19); no row and no expected output changes.
+- Proposal for C1, accepted by the orchestrator: a new timer `outcomeRetry` (10,000) for the retry of `transferEnded` in `ending`, instead of a second meaning of `freeSpaceCheck`. It changes three receiver rows (`filesFlushed`/`journalCommitted`, `timerFired`, `userCommand` `cancel` in `ending`) and the timer name in `receiver-ending-retries-the-commit-90-times` and `receiver-ending-stopped-by-the-user`. An old `freeSpaceCheck` is then ignored by default.
+
+Frozen final round, no other change:
+
+1. C1 through `outcomeRetry`: the three rows, the two sequences, the timer constant of the walker's predicate.
+2. C2: the trace removed from the variant.
+3. C7: the README sentence.
+4. One new sequence: storage pause, user cancel, second cancel (no output), old `freeSpaceCheck` fires (no output), commit answered, transfer ends.
+
+Exit condition: the reviewer reads only that diff and blocks only for a wrong committed expected value, a listed item not done, or a failing check; everything else goes to FU-110. If C1 is still wrong there is no further round: the walk stops judging a cancel and that timer in `ending`, and the README says so. FU-110 waits until both engines replay the vectors, and must reduce the line count.
