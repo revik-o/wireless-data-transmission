@@ -60,6 +60,11 @@ TRANSFER_OFFER = [
         spec("image offer with 0 entries", changed(IMAGE_OFFER, totalEntryCountEstimate=0), DECLINED),
         spec("files offer with 2 items and 1 entry", changed(FILES_OFFER, itemCount=2, items=[file_item(0), file_item(1)], totalEntryCountEstimate=1), DECLINED),
         spec("files offer with 2 items and 2 entries", changed(FILES_OFFER, itemCount=2, items=[file_item(0), file_item(1)], totalEntryCountEstimate=2)),
+        spec("files offer of 10,000 items, 100 of them listed, with 10,000 entries", changed(FILES_OFFER, itemCount=10000, items=HUNDRED_ITEMS, totalEntryCountEstimate=10000)),
+        spec("files offer of 10,000 items, 100 of them listed, with 9,999 entries", changed(FILES_OFFER, itemCount=10000, items=HUNDRED_ITEMS, totalEntryCountEstimate=9999), DECLINED),
+        spec("image offer with 1 item and 2 entries", changed(IMAGE_OFFER, totalEntryCountEstimate=2), DECLINED),
+        spec("image offer with two items and 1 entry", changed(IMAGE_OFFER, itemCount=2, items=[file_item(0, "image.png", 500), file_item(1, "second.png", 500)]), DECLINED),
+        spec("image offer with a folder and 1 entry", changed(IMAGE_OFFER, items=[{"itemIndex": 0, "displayName": "Pictures", "itemKind": "folder"}]), DECLINED),
         spec("itemCount 0", {"itemCount": 0}, INVALID),
         spec("itemCount 10,001", {"itemCount": 10001, "items": HUNDRED_ITEMS}, INVALID),
         spec("101 items", {"itemCount": 101, "items": HUNDRED_ITEMS + [file_item(100)]}, INVALID),
@@ -120,6 +125,8 @@ CHUNK_ACKNOWLEDGEMENT = [
     ("chunkAcknowledgementBatch", [
         spec("one range"),
         spec("32 entries with 32 ranges each", {"acknowledgements": [chunk_range_entry(position, [[2 * step, 2 * step] for step in range(32)]) for position in range(32)]}),
+        spec("one entry with 32 ranges", {"acknowledgements": [chunk_range_entry(0, [[2 * step, 2 * step] for step in range(32)])]}),
+        spec("one entry with 33 ranges", {"acknowledgements": [chunk_range_entry(0, [[2 * step, 2 * step] for step in range(33)])]}, INVALID),
         spec("range [512, 600]", {"acknowledgements": [chunk_range_entry(0, [[512, 600]])]}),
         spec("empty acknowledgements", {"acknowledgements": []}, INVALID),
         spec("empty chunkIndexRanges", {"acknowledgements": [chunk_range_entry(0, [])]}, INVALID),
@@ -252,6 +259,11 @@ RESUME_STATE = [
         spec("a failed range at manifestEntryCount", {"failedEntryIndexRanges": [[5, 5]]}, INVALID),
         spec("a partial entry at manifestEntryCount with a chunk range", {"partialEntries": [partial_entry(5, 1, [(0, 1)])]}, INVALID),
         spec("chunk index 2^30", {"partialEntries": [partial_entry(2, 0, [(MAXIMUM_CHUNK_COUNT, MAXIMUM_CHUNK_COUNT)])]}, INVALID),
+        spec("a partial entry inside a failed range", {"failedEntryIndexRanges": [[3, 4]], "partialEntries": [partial_entry(3, 0, [(0, 1)])]}, INVALID),
+        spec("three partial entries, the third below the second", {"partialEntries": [partial_entry(2, 0, [(0, 1)]), partial_entry(4, 0, [(0, 1)]), partial_entry(3, 0, [(0, 1)])]}, INVALID),
+        spec("a second partial entry at manifestEntryCount with a chunk range", {"partialEntries": [partial_entry(2, 0, [(0, 1)]), partial_entry(5, 1, [(0, 1)])]}, INVALID),
+        spec("a second completed range that ends at manifestEntryCount", {"completedEntryIndexRanges": [[0, 0], [2, 5]], "partialEntries": []}, INVALID),
+        spec("a second failed range that ends at manifestEntryCount", {"completedEntryIndexRanges": [], "failedEntryIndexRanges": [[0, 0], [2, 5]], "partialEntries": []}, INVALID),
     ]),
 ]
 

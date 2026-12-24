@@ -119,6 +119,31 @@
       "expected": "malformedMessage",
       "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[1073741824,1073741824]]}],\"resumeStateComplete\":true}",
       "name": "chunk index 2^30"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[[3,4]],\"partialEntries\":[{\"entryIndex\":3,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "a partial entry inside a failed range"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]},{\"entryIndex\":4,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]},{\"entryIndex\":3,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "three partial entries, the third below the second"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,1]],\"failedEntryIndexRanges\":[],\"partialEntries\":[{\"entryIndex\":2,\"restartCount\":0,\"verifiedChunkIndexRanges\":[[0,1]]},{\"entryIndex\":5,\"restartCount\":1,\"verifiedChunkIndexRanges\":[[0,1]]}],\"resumeStateComplete\":true}",
+      "name": "a second partial entry at manifestEntryCount with a chunk range"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[[0,0],[2,5]],\"failedEntryIndexRanges\":[],\"partialEntries\":[],\"resumeStateComplete\":true}",
+      "name": "a second completed range that ends at manifestEntryCount"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"resumeState\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"manifestEntryCount\":5,\"completedEntryIndexRanges\":[],\"failedEntryIndexRanges\":[[0,0],[2,5]],\"partialEntries\":[],\"resumeStateComplete\":true}",
+      "name": "a second failed range that ends at manifestEntryCount"
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",

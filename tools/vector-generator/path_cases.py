@@ -31,6 +31,10 @@ def path_of_bytes(total_bytes):
     return "/".join(parts + ["a" * remaining])
 
 
+def path_of_two_byte_characters():
+    return "/".join(["\u00e9" * 127 + "a"] * 16 + ["a"])
+
+
 def rule_cases():
     return [
         ("a file name", "a.txt", ACCEPTED),
@@ -45,6 +49,8 @@ def rule_cases():
         ("a component of 256 bytes with two-byte characters", "\u00e9" * 128, REJECTED),
         ("a path of exactly 4,096 bytes", path_of_bytes(4096), ACCEPTED),
         ("a path of 4,097 bytes", path_of_bytes(4097), REJECTED),
+        ("a path of 4,097 bytes in 2,065 characters", path_of_two_byte_characters(), REJECTED),
+        ("a name with a space at each end", " a ", ACCEPTED),
         ("128 components", "/".join(["a"] * 128), ACCEPTED),
         ("129 components", "/".join(["a"] * 129), REJECTED),
         ("an empty path", "", REJECTED),

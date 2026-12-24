@@ -82,6 +82,15 @@ def malformed_cases():
         malformed("a second chunk of a zero-byte file", "chunk_range_past_the_entry", 0, [page(partial=[partial(3, 0, (1, 1))])]),
         malformed("a chunk range past the entry of the same restart count", "chunk_range_past_the_entry", 0, [page(partial=[partial(4, 2, (0, 1))])]),
         malformed("a second page that fails after a first page that passes", "chunk_range_past_the_entry", 1, [page(False, completed=[(0, 0)]), page(partial=[partial(1, 0, (3, 3))])]),
+        malformed("a chunk range past its entry behind a chunk range inside it", "chunk_range_past_the_entry", 0, [page(partial=[partial(0, 0, (0, 0), (5, MAXIMUM_CHUNK_COUNT - 1))])]),
+        malformed("a restart count above the journal's behind a partial entry that passes", "restart_count_above_the_journal", 0, [page(partial=[partial(0, 0, (0, 0)), partial(4, 3, (0, 0))])]),
+        malformed("a chunk range past its entry behind a partial entry that passes", "chunk_range_past_the_entry", 0, [page(partial=[partial(0, 0, (0, 0)), partial(1, 0, (3, 3))])]),
+        malformed("a partial entry with restart count 0 that the journal does not have", "partial_entry_not_in_the_journal", 0, [page(partial=[partial(6)])]),
+        malformed("manifestEntryCount grows on the second page", "count_differs_between_pages", 1, [page(False, count=5, completed=[(0, 0)]), page(completed=[(1, 1)])]),
+        malformed("an element below an entry of a lower restart count on an earlier page", "element_not_above_the_earlier_pages", 1, [
+            page(False, completed=[(0, 0)], partial=[partial(4, 1, (0, 0))]), page(completed=[(3, 3)])]),
+        malformed("an entry of a lower restart count again on a later page", "element_not_above_the_earlier_pages", 1, [
+            page(False, partial=[partial(4, 1, (0, 0))]), page(partial=[partial(4, 2, (0, 0))])]),
     ]
 
 
