@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A chunk on a data stream of an entry that the manifest has not listed yet waits, and continues once the entry is created",
-  "protocolRevision": "2026-12-24, FU-97",
+  "protocolRevision": "2026-12-24, FU-100",
   "role": "receiver",
   "steps": [
     {

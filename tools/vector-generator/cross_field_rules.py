@@ -70,7 +70,17 @@ def resume_state_problems(message, context):
     if any(not ranges_are_ordered(entry_ranges) for entry_ranges in ranges.values()):
         problems.append("entry index ranges are not ordered")
     completed, failed = (covered_indexes(ranges[name]) for name in ranges)
-    partial = {entry["entryIndex"] for entry in message["partialEntries"]}
+    listed = [entry["entryIndex"] for entry in message["partialEntries"]]
+    partial = set(listed)
+    entry_count = message["manifestEntryCount"]
+    if listed != sorted(partial):
+        problems.append("partialEntries are not in ascending order with each index once")
+    if any(index >= entry_count for index in completed):
+        problems.append("a completed range does not end below manifestEntryCount")
+    if any(index >= entry_count for index in failed):
+        problems.append("a failed range does not end below manifestEntryCount")
+    if any(entry["entryIndex"] >= entry_count and entry["verifiedChunkIndexRanges"] for entry in message["partialEntries"]):
+        problems.append("a partial entry at or above manifestEntryCount has a chunk range")
     if completed & failed or completed & partial or failed & partial:
         problems.append("entry index ranges overlap each other or partialEntries")
     if any(not ranges_are_ordered(entry["verifiedChunkIndexRanges"]) for entry in message["partialEntries"]):
@@ -110,4 +120,4 @@ def clipboard_offer_is_declined(message):
     if kind == "image":
         single_file = len(message["items"]) == 1 and message["items"][0]["itemKind"] == "file"
         return not single_file or total_entries != 1 or total_bytes > IMAGE_CLIPBOARD_MAXIMUM_BYTES
-    return total_entries > FILES_CLIPBOARD_MAXIMUM_ENTRIES or total_bytes > FILES_CLIPBOARD_MAXIMUM_BYTES
+    return total_entries < message["itemCount"] or total_entries > FILES_CLIPBOARD_MAXIMUM_ENTRIES or total_bytes > FILES_CLIPBOARD_MAXIMUM_BYTES

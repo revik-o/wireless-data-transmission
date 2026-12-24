@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "While growth is running, the third stall in a row retires the stream and also cancels the growth window timer; the stream that growth opened never connected, so every window before gave no measurement",
-  "protocolRevision": "2026-12-24, FU-97",
+  "protocolRevision": "2026-12-24, FU-100",
   "role": "sender",
   "steps": [
     {

@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A new transfer of two files from the offer to transferCompleted: chunks, durability order, entry digests, publishing, completion batch",
-  "protocolRevision": "2026-12-24, FU-97",
+  "protocolRevision": "2026-12-24, FU-100",
   "role": "receiver",
   "steps": [
     {

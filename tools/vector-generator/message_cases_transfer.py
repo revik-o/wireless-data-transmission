@@ -1,3 +1,4 @@
+from chunk_geometry import MAXIMUM_CHUNK_COUNT
 from json_text import Raw
 from message_bases import (
     MISSING,
@@ -56,6 +57,9 @@ TRANSFER_OFFER = [
         spec("files offer of 10,001 entries", changed(FILES_OFFER, totalEntryCountEstimate=10001), DECLINED),
         spec("files offer with manifestStreaming true", changed(FILES_OFFER, manifestStreaming=True), DECLINED),
         spec("files offer without totalBytesEstimate", changed(FILES_OFFER, totalBytesEstimate=MISSING), DECLINED),
+        spec("image offer with 0 entries", changed(IMAGE_OFFER, totalEntryCountEstimate=0), DECLINED),
+        spec("files offer with 2 items and 1 entry", changed(FILES_OFFER, itemCount=2, items=[file_item(0), file_item(1)], totalEntryCountEstimate=1), DECLINED),
+        spec("files offer with 2 items and 2 entries", changed(FILES_OFFER, itemCount=2, items=[file_item(0), file_item(1)], totalEntryCountEstimate=2)),
         spec("itemCount 0", {"itemCount": 0}, INVALID),
         spec("itemCount 10,001", {"itemCount": 10001, "items": HUNDRED_ITEMS}, INVALID),
         spec("101 items", {"itemCount": 101, "items": HUNDRED_ITEMS + [file_item(100)]}, INVALID),
@@ -81,6 +85,7 @@ TRANSFER_DECISION = [
         spec("declined", {"decision": "declined"}, context=RECEIVER_CONTEXT),
         spec("busy", {"decision": "busy"}, context=RECEIVER_CONTEXT),
         spec("insufficientStorage with both byte fields", {"decision": "insufficientStorage", "requiredBytes": 1000, "availableBytes": 10}, context=RECEIVER_CONTEXT),
+        spec("insufficientStorage with both byte fields at 2^53 - 1", {"decision": "insufficientStorage", "requiredBytes": SAFE_MAXIMUM, "availableBytes": SAFE_MAXIMUM}, context=RECEIVER_CONTEXT),
         spec("insufficientStorage without availableBytes", {"decision": "insufficientStorage", "requiredBytes": 1000}, INVALID, context=RECEIVER_CONTEXT),
         spec("accepted with requiredBytes", {"requiredBytes": 1000}, INVALID, context=RECEIVER_CONTEXT),
         spec("declined with trustSender true", {"decision": "declined", "trustSender": True}, INVALID, context=RECEIVER_CONTEXT),
@@ -124,6 +129,8 @@ CHUNK_ACKNOWLEDGEMENT = [
         spec("touching ranges", {"acknowledgements": [chunk_range_entry(0, [[0, 1], [2, 3]])]}, INVALID),
         spec("ranges out of order", {"acknowledgements": [chunk_range_entry(0, [[4, 5], [0, 1]])]}, INVALID),
         spec("33 entries", {"acknowledgements": [chunk_range_entry(position, [[0, 0]]) for position in range(33)]}, INVALID),
+        spec("chunkIndex 2^30", {"acknowledgements": [chunk_range_entry(0, [[MAXIMUM_CHUNK_COUNT, MAXIMUM_CHUNK_COUNT]])]}, INVALID),
+        spec("chunkIndex 2^30 - 1", {"acknowledgements": [chunk_range_entry(0, [[MAXIMUM_CHUNK_COUNT - 1, MAXIMUM_CHUNK_COUNT - 1]])]}),
     ]),
 ]
 
@@ -132,8 +139,8 @@ CHUNK_REJECTION = [
         spec("digestMismatch"),
         spec("writeFailed", {"reason": "writeFailed"}),
         spec("unknown reason", {"reason": "diskOnFire"}, INVALID),
-        spec("chunkIndex 2^32", {"chunkIndex": 4294967296}, INVALID),
-        spec("chunkIndex 2^32 - 1", {"chunkIndex": 4294967295}),
+        spec("chunkIndex 2^30", {"chunkIndex": MAXIMUM_CHUNK_COUNT}, INVALID),
+        spec("chunkIndex 2^30 - 1", {"chunkIndex": MAXIMUM_CHUNK_COUNT - 1}),
     ]),
 ]
 
@@ -229,12 +236,22 @@ RESUME_STATE = [
         spec("unpublished entry with all chunks verified", {"partialEntries": [partial_entry(2, 0, [(0, 7)])]}),
         spec("missing resumeStateComplete", {"resumeStateComplete": MISSING}, INVALID),
         spec("missing manifestEntryCount", {"manifestEntryCount": MISSING}, INVALID),
-        spec("overlapping entry ranges", {"completedEntryIndexRanges": [[0, 5], [3, 8]]}, INVALID),
-        spec("touching entry ranges", {"completedEntryIndexRanges": [[0, 1], [2, 3]]}, INVALID),
-        spec("a completed range and a failed range that overlap", {"completedEntryIndexRanges": [[0, 3]], "failedEntryIndexRanges": [[3, 4]]}, INVALID),
+        spec("overlapping entry ranges", {"manifestEntryCount": 10, "completedEntryIndexRanges": [[0, 5], [3, 8]], "partialEntries": []}, INVALID),
+        spec("touching entry ranges", {"completedEntryIndexRanges": [[0, 1], [2, 3]], "partialEntries": []}, INVALID),
+        spec("a completed range and a failed range that overlap", {"completedEntryIndexRanges": [[0, 3]], "failedEntryIndexRanges": [[3, 4]], "partialEntries": []}, INVALID),
         spec("a partial entry inside a completed range", {"partialEntries": [partial_entry(1, 0, [(0, 1)])]}, INVALID),
         spec("overlapping chunk ranges of a partial entry", {"partialEntries": [partial_entry(2, 0, [(0, 5), (3, 8)])]}, INVALID),
         spec("restart count 4", {"partialEntries": [partial_entry(2, 4, [(0, 1)])]}, INVALID),
+        spec("a partial entry at manifestEntryCount with a restart count only", {"partialEntries": [partial_entry(5, 1, [])]}),
+        spec("a completed range that ends at manifestEntryCount - 1", {"completedEntryIndexRanges": [[4, 4]]}),
+        spec("a failed range that ends at manifestEntryCount - 1", {"failedEntryIndexRanges": [[4, 4]]}),
+        spec("chunk index 2^30 - 1", {"partialEntries": [partial_entry(2, 0, [(MAXIMUM_CHUNK_COUNT - 1, MAXIMUM_CHUNK_COUNT - 1)])]}),
+        spec("a repeated partial entry", {"partialEntries": [partial_entry(2, 0, [(0, 1)]), partial_entry(2, 0, [(3, 3)])]}, INVALID),
+        spec("descending partial entries", {"partialEntries": [partial_entry(3, 0, [(0, 1)]), partial_entry(2, 0, [(0, 1)])]}, INVALID),
+        spec("a completed range at manifestEntryCount", {"completedEntryIndexRanges": [[5, 5]]}, INVALID),
+        spec("a failed range at manifestEntryCount", {"failedEntryIndexRanges": [[5, 5]]}, INVALID),
+        spec("a partial entry at manifestEntryCount with a chunk range", {"partialEntries": [partial_entry(5, 1, [(0, 1)])]}, INVALID),
+        spec("chunk index 2^30", {"partialEntries": [partial_entry(2, 0, [(MAXIMUM_CHUNK_COUNT, MAXIMUM_CHUNK_COUNT)])]}, INVALID),
     ]),
 ]
 

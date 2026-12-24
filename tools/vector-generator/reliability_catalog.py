@@ -15,10 +15,12 @@ from reliability_sender_cases import sender_builders
 from reliability_sender_edge_cases import sender_edge_builders
 from reliability_sender_flow_cases import sender_flow_builders
 from reliability_sender_restart_cases import sender_restart_builders
+from reliability_report_cases import report_builders
+from reliability_report_receiver_cases import report_receiver_builders
 
 
 def all_builders():
-    return [*sender_builders(), *sender_flow_builders(), *sender_restart_builders(), *sender_edge_builders(), *receiver_builders(), *receiver_flow_builders(), *receiver_lifecycle_builders(), *receiver_edge_builders(), *window_builders(), *growth_builders(), *rate_builders(), *moved_builders(), *retention_builders(), *amended_builders(), *write_builders(), *receiver_own_close_builders()]
+    return [*sender_builders(), *sender_flow_builders(), *sender_restart_builders(), *sender_edge_builders(), *receiver_builders(), *receiver_flow_builders(), *receiver_lifecycle_builders(), *receiver_edge_builders(), *window_builders(), *growth_builders(), *rate_builders(), *moved_builders(), *retention_builders(), *amended_builders(), *write_builders(), *receiver_own_close_builders(), *report_builders(), *report_receiver_builders()]
 
 
 def build_reliability(library, tables):

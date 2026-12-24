@@ -5,8 +5,8 @@
     "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "name": "The receiver reports entry 0 completed: after the last resumeState page the sender lists its manifest from the lowest entry index without an outcome, which is 1, not from 0",
-  "protocolRevision": "2026-12-24, FU-97",
+  "name": "The receiver reports entry 0 completed: after the last resumeState page the sender lists its manifest from the lowest entry index without an outcome, which is 1, not from 0; entry 1 is at the report's manifestEntryCount, so its chunk waits for its batch",
+  "protocolRevision": "2026-12-24, FU-100",
   "role": "sender",
   "steps": [
     {
@@ -143,12 +143,6 @@
         {
           "kind": "openSession",
           "streamIndex": 1
-        },
-        {
-          "chunkIndex": 0,
-          "entryIndex": 1,
-          "kind": "startChunk",
-          "sessionIdentifier": "control-1"
         }
       ],
       "input": {
@@ -170,12 +164,86 @@
         "monotonicMilliseconds": 1003,
         "sessionIdentifier": "control-1"
       }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entries": [
+                {
+                  "entryIndex": 1,
+                  "entryKind": "file",
+                  "itemIndex": 1,
+                  "modifiedAtEpochMilliseconds": 1766400000000,
+                  "relativePath": "b.jpg",
+                  "sizeBytes": 4096,
+                  "sourceReference": "source-1"
+                }
+              ],
+              "kind": "manifestEntriesListed",
+              "listingComplete": true
+            }
+          ]
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "entries": [
+              {
+                "entryIndex": 1,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "b.jpg",
+                "sizeBytes": 4096
+              }
+            ],
+            "manifestComplete": true,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "manifestBatch"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "batchEntryCount": 1,
+          "entryIndex": 1,
+          "event": "manifestBatchSent",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 1,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "entries": [
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "itemIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "relativePath": "b.jpg",
+            "sizeBytes": 4096,
+            "sourceReference": "source-1"
+          }
+        ],
+        "kind": "manifestEntriesListed",
+        "listingComplete": true,
+        "monotonicMilliseconds": 1004
+      }
     }
   ],
   "tableRows": [
     "sender:2",
     "sender:3",
-    "sender:28"
+    "sender:28",
+    "sender:29"
   ],
   "vectorSet": "reliability"
 }

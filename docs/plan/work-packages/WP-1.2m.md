@@ -26,3 +26,7 @@ Every invalid case breaks exactly one rule: prove it by switching that rule off 
 ## Acceptance
 
 `python3 tools/vector-generator/generate_vectors.py --check`; `cd tools/vector-generator && python3 -B -m unittest discover -s tests -t .`; style gate on `tools/vector-generator`. Run the Rust and Kotlin vector tests once and list the cases that fail now, so that WP-1.3k and WP-1.4a4 know what they must close. Report under 25 lines.
+
+## Amendment 1 (2026-12-24, after review round 1)
+
+After the architect has settled S1, S2 and Q1 to Q3: add N1 to N8 of `docs/plan/reviews/WP-1.2m.md`, adapt `transition_tables.json` to the changed rows, and remove the repeated constants. The checkers named in N1 and N2 are planted defects that must fail. The revision label stays, because nothing with it was pushed.

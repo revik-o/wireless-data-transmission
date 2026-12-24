@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Retention time of 15 minutes is used up: the transfer fails with transferExpired and its partial files are deleted",
-  "protocolRevision": "2026-12-24, FU-97",
+  "protocolRevision": "2026-12-24, FU-100",
   "role": "receiver",
   "steps": [
     {

@@ -1,0 +1,1836 @@
+{
+  "cases": [
+    {
+      "expected": "accepted",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "name": "one empty page",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "accepted",
+      "journal": {
+        "entries": []
+      },
+      "name": "an empty page of a transfer without entries",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 0,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "accepted",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "name": "manifestEntryCount equal to the number of entries in the journal",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [
+            [
+              0,
+              5
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "accepted",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "name": "manifestEntryCount below the number of entries in the journal",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [
+            [
+              0,
+              0
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 2,
+          "partialEntries": [
+            {
+              "entryIndex": 1,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "accepted",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "name": "pages that mix completed ranges, failed ranges and partial entries, each element directly above the one before",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [
+            [
+              0,
+              0
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 1,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [
+            [
+              2,
+              2
+            ]
+          ],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 3,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        {
+          "completedEntryIndexRanges": [
+            [
+              5,
+              5
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 4,
+              "restartCount": 2,
+              "verifiedChunkIndexRanges": []
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "accepted",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "name": "pages with entries between their elements that the report does not name",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [
+            [
+              0,
+              0
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 3,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [
+            [
+              5,
+              5
+            ]
+          ],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "accepted",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "name": "a chunk range that ends at the last chunk of its entry",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 1,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  2
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "accepted",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "name": "the one chunk of a zero-byte file",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 3,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "accepted",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 9007199254740991
+          }
+        ]
+      },
+      "name": "chunk index 2^30 - 1 in an entry of 2^53 - 1 bytes",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 1,
+          "partialEntries": [
+            {
+              "entryIndex": 0,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  1073741823,
+                  1073741823
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "accepted",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "name": "an entry above manifestEntryCount with a restart count only",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 3,
+          "partialEntries": [
+            {
+              "entryIndex": 4,
+              "restartCount": 2,
+              "verifiedChunkIndexRanges": []
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "accepted",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "name": "an entry with a lower restart count whose ranges pass its new chunk count",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 4,
+              "restartCount": 1,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  3
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "accepted",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "outcome": "verified",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "name": "an entry whose outcome the journal has, reported as partial",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 2,
+          "partialEntries": [
+            {
+              "entryIndex": 0,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 1,
+      "name": "manifestEntryCount differs between two pages",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [
+            [
+              0,
+              0
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        {
+          "completedEntryIndexRanges": [
+            [
+              1,
+              1
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 5,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 0,
+      "name": "manifestEntryCount one above the number of entries in the journal",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 7,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 0,
+      "name": "an empty page before another page",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        {
+          "completedEntryIndexRanges": [
+            [
+              0,
+              0
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 1,
+      "name": "an empty page after another page",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [
+            [
+              0,
+              0
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 1,
+      "name": "a partial entry on two pages",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 1,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 1,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 1,
+      "name": "a completed range that overlaps a range of an earlier page",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [
+            [
+              0,
+              2
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        {
+          "completedEntryIndexRanges": [
+            [
+              2,
+              3
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 1,
+      "name": "an element below an element of an earlier page",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 3,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [
+            [
+              1,
+              1
+            ]
+          ],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 1,
+      "name": "a partial entry inside a completed range of an earlier page",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [
+            [
+              0,
+              3
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 1,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 0,
+      "name": "a partial entry that the journal does not have",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 6,
+              "restartCount": 1,
+              "verifiedChunkIndexRanges": []
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 0,
+      "name": "a restart count above the journal's",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 4,
+              "restartCount": 3,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 0,
+      "name": "a chunk range that ends at the chunk count of its entry",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 1,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  2,
+                  3
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 0,
+      "name": "a chunk range of a directory",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 2,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 0,
+      "name": "a second chunk of a zero-byte file",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 3,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 0,
+      "name": "a chunk range past the entry of the same restart count",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 4,
+              "restartCount": 2,
+              "verifiedChunkIndexRanges": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    },
+    {
+      "expected": "malformedMessage",
+      "journal": {
+        "entries": [
+          {
+            "entryIndex": 0,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          },
+          {
+            "entryIndex": 1,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 16777221
+          },
+          {
+            "entryIndex": 2,
+            "entryKind": "directory",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 3,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 0
+          },
+          {
+            "entryIndex": 4,
+            "entryKind": "file",
+            "restartCount": 2,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 5,
+            "entryKind": "file",
+            "restartCount": 0,
+            "sizeBytes": 2048
+          }
+        ]
+      },
+      "malformedPageIndex": 1,
+      "name": "a second page that fails after a first page that passes",
+      "pages": [
+        {
+          "completedEntryIndexRanges": [
+            [
+              0,
+              0
+            ]
+          ],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [],
+          "resumeStateComplete": false,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        {
+          "completedEntryIndexRanges": [],
+          "failedEntryIndexRanges": [],
+          "manifestEntryCount": 6,
+          "partialEntries": [
+            {
+              "entryIndex": 1,
+              "restartCount": 0,
+              "verifiedChunkIndexRanges": [
+                [
+                  3,
+                  3
+                ]
+              ]
+            }
+          ],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        }
+      ]
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-24, FU-100",
+  "vectorSet": "resumeReportChecks"
+}

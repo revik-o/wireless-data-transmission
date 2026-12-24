@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A lost data stream never fails the transfer: it reopens with its own backoff, and a refused session ends growth",
-  "protocolRevision": "2026-12-24, FU-97",
+  "protocolRevision": "2026-12-24, FU-100",
   "role": "sender",
   "steps": [
     {

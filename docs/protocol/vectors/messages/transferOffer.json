@@ -91,6 +91,21 @@
       "name": "files offer without totalBytesEstimate"
     },
     {
+      "expected": "declined",
+      "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Clipboard image\",\"itemCount\":1,\"items\":[{\"itemIndex\":0,\"displayName\":\"image.png\",\"itemKind\":\"file\",\"sizeBytes\":1000}],\"totalBytesEstimate\":1000,\"totalEntryCountEstimate\":0,\"manifestStreaming\":false,\"clipboardContentKind\":\"image\",\"sentAtEpochMilliseconds\":1766400000000}",
+      "name": "image offer with 0 entries"
+    },
+    {
+      "expected": "declined",
+      "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Copied files\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"photo.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"photo.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048}],\"totalBytesEstimate\":5000,\"totalEntryCountEstimate\":1,\"manifestStreaming\":false,\"clipboardContentKind\":\"files\",\"sentAtEpochMilliseconds\":1766400000000}",
+      "name": "files offer with 2 items and 1 entry"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Copied files\",\"itemCount\":2,\"items\":[{\"itemIndex\":0,\"displayName\":\"photo.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"photo.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048}],\"totalBytesEstimate\":5000,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"files\",\"sentAtEpochMilliseconds\":1766400000000}",
+      "name": "files offer with 2 items and 2 entries"
+    },
+    {
       "expected": "malformedMessage",
       "json": "{\"type\":\"transferOffer\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"title\":\"Holiday photos\",\"itemCount\":0,\"items\":[{\"itemIndex\":0,\"displayName\":\"a.jpg\",\"itemKind\":\"file\",\"sizeBytes\":2048},{\"itemIndex\":1,\"displayName\":\"b.jpg\",\"itemKind\":\"file\",\"sizeBytes\":4096}],\"totalBytesEstimate\":6144,\"totalEntryCountEstimate\":2,\"manifestStreaming\":false,\"clipboardContentKind\":\"none\",\"sentAtEpochMilliseconds\":1766400000000}",
       "name": "itemCount 0"
@@ -167,7 +182,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-97",
+  "protocolRevision": "2026-12-24, FU-100",
   "schema": "transferOffer.schema.json",
   "vectorSet": "controlMessages"
 }

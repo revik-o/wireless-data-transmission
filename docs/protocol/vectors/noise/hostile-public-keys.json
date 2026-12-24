@@ -1217,7 +1217,7 @@
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "protocolName": "Noise_XX_25519_ChaChaPoly_SHA256",
-  "protocolRevision": "2026-12-24, FU-97",
+  "protocolRevision": "2026-12-24, FU-100",
   "provenance": "Cases of 2026-12-14 written by wdt-architect (FU-16): the low-order inputs are the low-order u-coordinates of Curve25519, the non-canonical encodings p and p + 1 and their encodings with bit 255 set; each gives the all-zero result with an RFC 7748 Montgomery ladder, and the three non-canonical aliases of ordinary values and the control case of RFC 7748 section 6.1 complete the set. WP-1.2b (2026-12-22) generates the file from tools/vector-generator with a reference that passes the official RFC 7748, RFC 8439 and Noise vectors, adds zeroWithHighBit and oneWithHighBit, two more accepted keys (the base point and p - 2), and the cases with a hostile static key in message 2 (es on the initiator) and in message 3 (se on the responder).",
   "publicKeyDerivation": {
     "initiatorEphemeralPublicKeyHex": "0224579bf18cdd49024ddc9cedefa890d053c01d70f169fe7d17ea2d55ad0357",

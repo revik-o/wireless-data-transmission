@@ -1,6 +1,6 @@
 from message_bases import manifest_entry
 from reliability_builder import CONTROL, SECOND_DATA, cancel_timer, plain, record, send, start_timer, trace
-from reliability_messages import acknowledgement, pause, resume_page, simple
+from reliability_messages import SECOND_ENTRY, acknowledgement, pause, resume_page, simple
 from reliability_receiver_cases import verified_chunk
 from reliability_receiver_edge_cases import SECOND_CONTROL
 from reliability_receiver_flow_cases import acknowledge_chunks, ready_with_two_entries
@@ -67,10 +67,13 @@ def source_change_after_the_last_chunk():
 
 def manifest_listed_from_the_lowest_open_entry():
     acknowledged = [record("chunksAcknowledged", chunks=[chunk(0, 0)])]
-    builder = restarted_sender("sender-resume-lists-the-manifest-from-the-lowest-entry-without-an-outcome", "The receiver reports entry 0 completed: after the last resumeState page the sender lists its manifest from the lowest entry index without an outcome, which is 1, not from 0", stored_records(*acknowledged))
+    builder = restarted_sender("sender-resume-lists-the-manifest-from-the-lowest-entry-without-an-outcome", "The receiver reports entry 0 completed: after the last resumeState page the sender lists its manifest from the lowest entry index without an outcome, which is 1, not from 0; entry 1 is at the report's manifestEntryCount, so its chunk waits for its batch", stored_records(*acknowledged))
     reconnect_after_accept(builder)
     page = resume_page(True, completed=[(0, 0)], count=1)
-    builder.message(page, "sending", [trace("transferResumed"), plain("listManifestEntries", fromEntryIndex=1), plain("openSession", streamIndex=1), plain("startChunk", sessionIdentifier=CONTROL, entryIndex=1, chunkIndex=0)], via="no pause")
+    builder.message(page, "sending", [trace("transferResumed"), plain("listManifestEntries", fromEntryIndex=1), plain("openSession", streamIndex=1)], via="no pause")
+    builder.step("manifestEntriesListed", "sending", [
+        builder.commit(record("manifestEntriesListed", entries=[listed_entry(SECOND_ENTRY)], listingComplete=True)), send(manifest_batch([SECOND_ENTRY])), trace("manifestBatchSent", entryIndex=1, batchEntryCount=1),
+        plain("startChunk", sessionIdentifier=CONTROL, entryIndex=1, chunkIndex=0)], entries=[listed_entry(SECOND_ENTRY)], listingComplete=True, via="otherwise")
     return [builder]
 
 

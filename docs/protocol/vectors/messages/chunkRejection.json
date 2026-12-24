@@ -17,17 +17,17 @@
     },
     {
       "expected": "malformedMessage",
-      "json": "{\"type\":\"chunkRejection\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"chunkIndex\":4294967296,\"reason\":\"digestMismatch\"}",
-      "name": "chunkIndex 2^32"
+      "json": "{\"type\":\"chunkRejection\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"chunkIndex\":1073741824,\"reason\":\"digestMismatch\"}",
+      "name": "chunkIndex 2^30"
     },
     {
       "expected": "valid",
-      "json": "{\"type\":\"chunkRejection\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"chunkIndex\":4294967295,\"reason\":\"digestMismatch\"}",
-      "name": "chunkIndex 2^32 - 1"
+      "json": "{\"type\":\"chunkRejection\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"entryIndex\":0,\"chunkIndex\":1073741823,\"reason\":\"digestMismatch\"}",
+      "name": "chunkIndex 2^30 - 1"
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-97",
+  "protocolRevision": "2026-12-24, FU-100",
   "schema": "chunkRejection.schema.json",
   "vectorSet": "controlMessages"
 }

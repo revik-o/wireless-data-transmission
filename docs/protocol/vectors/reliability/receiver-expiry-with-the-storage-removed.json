@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Storage that was removed (storageUnavailable) leaves no timer but the retention timer: the transfer expires after 15 minutes",
-  "protocolRevision": "2026-12-24, FU-97",
+  "protocolRevision": "2026-12-24, FU-100",
   "role": "receiver",
   "steps": [
     {

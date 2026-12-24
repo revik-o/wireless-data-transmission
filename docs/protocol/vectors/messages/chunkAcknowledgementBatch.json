@@ -54,10 +54,20 @@
       "expected": "malformedMessage",
       "json": "{\"type\":\"chunkAcknowledgementBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"acknowledgements\":[{\"entryIndex\":0,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":1,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":2,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":3,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":4,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":5,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":6,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":7,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":8,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":9,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":10,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":11,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":12,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":13,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":14,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":15,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":16,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":17,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":18,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":19,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":20,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":21,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":22,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":23,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":24,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":25,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":26,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":27,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":28,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":29,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":30,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":31,\"chunkIndexRanges\":[[0,0]]},{\"entryIndex\":32,\"chunkIndexRanges\":[[0,0]]}]}",
       "name": "33 entries"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"chunkAcknowledgementBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"acknowledgements\":[{\"entryIndex\":0,\"chunkIndexRanges\":[[1073741824,1073741824]]}]}",
+      "name": "chunkIndex 2^30"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"chunkAcknowledgementBatch\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"acknowledgements\":[{\"entryIndex\":0,\"chunkIndexRanges\":[[1073741823,1073741823]]}]}",
+      "name": "chunkIndex 2^30 - 1"
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-97",
+  "protocolRevision": "2026-12-24, FU-100",
   "schema": "chunkAcknowledgementBatch.schema.json",
   "vectorSet": "controlMessages"
 }

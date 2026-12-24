@@ -2,6 +2,7 @@ from tests.field_state import CONTROL_STREAM_INDEX, FieldCheck, messages_of, rec
 
 STREAM_MESSAGES = ("chunkAcknowledgementBatch", "chunkRejection")
 FREE_SPACE_MARGIN_BYTES = 134217728
+SAFE_INTEGER_MAXIMUM = 2**53 - 1
 TERMINAL_TRACES = {"completed": "transferCompleted", "cancelled": "transferCancelled", "failed": "transferFailed"}
 RESTART_MEMBERS = ("entryIndex", "restartCount", "sizeBytes", "modifiedAtEpochMilliseconds", "reason")
 END_MEMBERS = ("entryIndex", "sizeBytes", "chunkCount", "entryDigest")
@@ -120,7 +121,7 @@ class DecisionChecks(FieldCheck):
         streams = self.state.configuration["maximumParallelStreams"] if self.state.configuration["senderTrust"] != "unknown" or trusted else 1
         decision = {"type": "transferDecision", "transferIdentifier": self.state.configuration["transferIdentifier"], "decision": value, "trustSender": trusted, "maximumParallelStreams": streams}
         if value == "insufficientStorage":
-            decision.update(requiredBytes=self.state.offer["totalBytesEstimate"] + FREE_SPACE_MARGIN_BYTES, availableBytes=step_input["availableBytes"])
+            decision.update(requiredBytes=min(self.state.offer["totalBytesEstimate"] + FREE_SPACE_MARGIN_BYTES, SAFE_INTEGER_MAXIMUM), availableBytes=step_input["availableBytes"])
         return decision
 
     def after(self, step_input, outputs):
@@ -257,6 +258,21 @@ class CompletionTraceChecks(FieldCheck):
 
 
 class ResumeChecks(FieldCheck):
+    def start(self, step_input):
+        records = step_input.get("records", [])
+        self.committed = {record["entryIndex"]: record["restartCount"] for record in records if record["kind"] == "entryRestartApplied"}
+        self.open = {}
+
+    def before_outputs(self, step_input, outputs):
+        if step_input["kind"] == "journalCommitted":
+            restarts = self.open.pop(step_input["commitIdentifier"], {})
+            if step_input["result"] == "committed":
+                self.committed.update(restarts)
+
+    def output(self, step_input, output):
+        if output["kind"] == "commitJournal":
+            self.open[output["commitIdentifier"]] = {record["entryIndex"]: record["restartCount"] for record in output["records"] if record["kind"] == "entryRestartApplied"}
+
     def after(self, step_input, outputs):
         pages = messages_of(outputs, "resumeState")
         for output in pages:
@@ -271,7 +287,7 @@ class ResumeChecks(FieldCheck):
         for partial in message["partialEntries"]:
             entry = partial["entryIndex"]
             self.report.require("resumeState partial entry has no outcome", False, entry in outcomes)
-            self.report.require("resumeState restartCount", self.state.restarts.get(entry, 0), partial["restartCount"])
+            self.report.require("resumeState restartCount", self.committed.get(entry, 0), partial["restartCount"])
 
 
 class EndChecks(FieldCheck):

@@ -1,9 +1,10 @@
-from tests.field_state import FieldCheck, chunks_of_ranges, messages_of, outputs_of, records_of, traces_of
+from tests.field_state import CONTROL_STREAM_INDEX, FieldCheck, chunks_of_ranges, messages_of, outputs_of, records_of, traces_of
 
 BATCH_TIMER = "acknowledgementBatch"
 BATCH_FULL_BYTES = 16777216
 BATCH_FULL_CHUNKS = 32
 DIGEST_FAILURE = "digestMismatch"
+MAXIMUM_OUTSTANDING_HASHES = 4
 
 
 def chunk_of(step_input):
@@ -22,8 +23,10 @@ class SenderChunkChecks(FieldCheck):
     def start(self, step_input):
         self.digests, self.unacknowledged, self.in_progress = {}, {}, {}
         records = [record for record in step_input.get("records", []) if record["kind"] == "chunksAcknowledged"]
+        self.digests = {chunk_of(chunk): chunk["chunkDigest"] for record in records for chunk in record["chunks"]}
         self.acknowledged = {chunk_of(chunk) for record in records for chunk in record["chunks"]}
         self.reported, self.expected = set(), None
+        self.outstanding = set()
 
     def before_outputs(self, step_input, outputs):
         kind, session = step_input["kind"], step_input.get("sessionIdentifier")
@@ -36,10 +39,14 @@ class SenderChunkChecks(FieldCheck):
             self.in_progress.pop(session, None)
         if kind == "chunkReadFailed":
             self.in_progress.pop(session, None)
-        if kind == "chunkHashed" and "chunkDigest" in step_input:
-            self.digests[chunk_of(step_input)] = step_input["chunkDigest"]
-            self.acknowledged.add(chunk_of(step_input))
-            self.expected = [chunk_of(step_input)], []
+        if kind == "chunkHashed":
+            asked = chunk_of(step_input) in self.outstanding
+            self.outstanding.discard(chunk_of(step_input))
+            if "chunkDigest" in step_input:
+                if asked:
+                    self.digests[chunk_of(step_input)] = step_input["chunkDigest"]
+                    self.acknowledged.add(chunk_of(step_input))
+                self.expected = [chunk_of(step_input)] if asked else [], []
         if kind == "controlMessageReceived":
             self.receive(step_input["message"], session)
         if kind == "sessionClosed":
@@ -55,11 +62,14 @@ class SenderChunkChecks(FieldCheck):
         if message["type"] == "chunkRejection":
             self.unacknowledged.get(session, {}).pop((message["entryIndex"], message["chunkIndex"]), None)
         if message["type"] == "resumeState":
-            self.reported |= {(partial["entryIndex"], chunk) for partial in message["partialEntries"] for first, last in partial["verifiedChunkIndexRanges"] for chunk in range(first, last + 1)}
+            current = [partial for partial in message["partialEntries"] if partial["restartCount"] == self.state.restarts.get(partial["entryIndex"], 0) and partial["entryIndex"] not in self.state.outcomes]
+            self.reported |= {(partial["entryIndex"], chunk) for partial in current for first, last in partial["verifiedChunkIndexRanges"] for chunk in range(first, last + 1)}
             if message["resumeStateComplete"]:
                 self.acknowledged, self.reported = self.reported, set()
 
     def forget_session(self, session):
+        if self.state.streams.get(session) == CONTROL_STREAM_INDEX:
+            self.outstanding.clear()
         self.unacknowledged.pop(session, None)
         self.in_progress.pop(session, None)
 
@@ -72,6 +82,11 @@ class SenderChunkChecks(FieldCheck):
                 for chunks in self.unacknowledged.values():
                     for chunk in [chunk for chunk in chunks if chunk[0] == record["entryIndex"]]:
                         del chunks[chunk]
+        if output["kind"] == "hashChunk":
+            chunk = chunk_of(output)
+            self.report.require(f"hashChunk of {chunk} that is outstanding or journaled", False, chunk in self.outstanding or chunk in self.digests)
+            self.outstanding.add(chunk)
+            self.report.require("outstanding hashChunk at most 4", True, len(self.outstanding) <= MAXIMUM_OUTSTANDING_HASHES)
         if output["kind"] == "startChunk":
             chunk, session = chunk_of(output), output["sessionIdentifier"]
             self.report.require("startChunk on a closed session", False, session in self.state.closed)

@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A stream reconnect timer that fires during a pause opens nothing; the streams reopen when the last pause lifts",
-  "protocolRevision": "2026-12-24, FU-97",
+  "protocolRevision": "2026-12-24, FU-100",
   "role": "sender",
   "steps": [
     {

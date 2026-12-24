@@ -134,6 +134,29 @@
           "type": "deviceHello"
         }
       },
+      "expected": "valid",
+      "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"insufficientStorage\",\"trustSender\":false,\"maximumParallelStreams\":1,\"requiredBytes\":9007199254740991,\"availableBytes\":9007199254740991}",
+      "name": "insufficientStorage with both byte fields at 2^53 - 1"
+    },
+    {
+      "context": {
+        "receiverDeviceHello": {
+          "applicationVersion": "2.0.0",
+          "capabilities": [
+            "transfer",
+            "clipboard",
+            "presence",
+            "callEvents"
+          ],
+          "deviceKind": "laptop",
+          "deviceName": "Vector Laptop",
+          "maximumParallelStreams": 4,
+          "operatingSystemVersion": "Debian 13",
+          "platform": "linux",
+          "protocolVersion": 1,
+          "type": "deviceHello"
+        }
+      },
       "expected": "malformedMessage",
       "json": "{\"type\":\"transferDecision\",\"transferIdentifier\":\"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b\",\"decision\":\"insufficientStorage\",\"trustSender\":false,\"maximumParallelStreams\":1,\"requiredBytes\":1000}",
       "name": "insufficientStorage without availableBytes"
@@ -255,7 +278,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-97",
+  "protocolRevision": "2026-12-24, FU-100",
   "schema": "transferDecision.schema.json",
   "vectorSet": "controlMessages"
 }

@@ -19,6 +19,7 @@ from path_cases import collision_document, name_mapping_document, path_rules_doc
 from peer_text_cases import peer_text_document
 from qr_cases import address_document, code_documents
 from record_cases import frame_document, record_document
+from report_check_cases import report_check_document
 from reliability_catalog import build_reliability
 from scenario_catalog import build_scenarios
 from resume_cases import resume_document
@@ -87,6 +88,7 @@ def build_documents(library, statistics):
     documents.update(trace_documents(library))
     documents["resume/states.json"] = resume_document(library)
     documents["resume/journal-digests.json"] = journal_digest_document(library)
+    documents["resume/report-checks.json"] = report_check_document(library)
     reliability, _ = build_reliability(library, load_tables())
     documents.update(reliability)
     documents.update(build_scenarios(library))

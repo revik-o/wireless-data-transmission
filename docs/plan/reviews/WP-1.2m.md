@@ -9,3 +9,25 @@
 - No Rust or Kotlin test runs `reliability/` or `report-checks.json` yet. `report-checks.json` belongs to WP-1.3k and WP-1.4a4, `reliability/` to WP-1.6.
 - Specification questions: Q1 7.6 step 1 compares free space with the uncapped size plus reserve while `availableBytes` is capped, so a device reporting the cap is judged insufficient with equal numbers. Q2 does "leave every queue and window" of `entryUnavailable` also drop reported chunks awaiting `hashChunk`? Q3 after `loseSessions`, does an unanswered `openSession` still count as waiting in `startStreams`? None is encoded.
 - To confirm: journal entries in `report-checks.json` carry an optional `outcome`.
+
+## wdt-code-reviewer (opus), round 1: APPROVE
+No wrong expected value: own checker 27 of 27 on `report-checks.json`, all message changes and all 10 sequences recomputed against 7.14. `outcome` in the journal entries and both extra sequences are justified. "Commit before write" holds against crashes, lost commits, restarts, pause and streaming (by reasoning).
+
+For the architect (two honest flows can hang because of the "known outcome" wording; no vector is wrong):
+- S1 `entryUnavailable` is lost with its session after `entryUnavailableSent` was committed. If that counts as an outcome "the sender knew before" (PROTOCOL.md:905), nobody sends it again and the transfer never ends. Only `entryOutcomeReceived` is an outcome.
+- S2 7.3 step 10 says "the sender's journal has", 7.14 says "knew before". If a receiver reports an outcome whose commit is still open and then crashes, the entry is never sent again. Use the journal wording in both, and "committed outcome" in step 9.
+- Q1 compare `availableBytes` with the capped `requiredBytes`, also in 7.6 step 3.
+- Q2 waiting reported chunks leave the queue; hashes already asked for stay outstanding, and a result for an entry that is done or unavailable gives only the next `hashChunk`; the same for a late `chunkReadFailed`.
+- Q3 an unanswered `openSession` still counts as waiting; only its `sessionOpened` or `connectFailed` clears it, in any state.
+- `outcome` belongs in the field list of section 11 item 8.
+
+Missing cases, added in amendment 1:
+- N1 `report-checks.json`: page 1 completed [3,3] and partial 1, page 2 partial 2: `malformedMessage`, page 1 (from 0). A checker that remembers only the last element in array order passes today.
+- N2 page 1 partial 3, page 2 completed [4,4] and partial 1: `malformedMessage`, page 1. A checker that tests only the first element of a page passes today.
+- N3 receiver: a restart whose commit is still open when `partialEntriesChecked` arrives gives the count before it.
+- N4 sender: session lost after a non-last page; the next report does not include that page.
+- N5 sender: a batch sent on an earlier session of the same run, then a report with a lower count: no `startChunk` until the batch is sent again.
+- N6 sender: `entryCompletionBatch` ends an entry whose reported chunk waits for its hash: that chunk is skipped.
+- N7 sender: a pending restart confirmed by a completed or failed range (7.13 step 2).
+- N8 one sequence each for S1 and Q2. The hold of 7.14 rule 1 is driver work and needs a named test in the driver WP.
+- Style: repeated `SAFE_INTEGER_MAXIMUM`, `CHUNK_BYTES`, `DONE_RANGES`.

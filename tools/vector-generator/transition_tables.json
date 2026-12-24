@@ -268,7 +268,7 @@
    "| `resuming` | `transferPause` from the receiver | `commitJournal` [`pauseChanged`], `emitTrace` `transferPaused` (`receiver`, its reason) |",
    "| `resuming` | `transferContinue` from the receiver | When a receiver pause is in force: `commitJournal` [`pauseChanged`], `emitTrace` `transferContinued` (`receiver`); the state stays `resuming`. A receiver in `resuming` can pause and continue before its last page; without this row the sender would wait in `paused` for a continue already sent |",
    "| `resuming` | `resumeState`, not the last page | Kept; no output |",
-   "| `resuming` | `resumeState`, last page | `emitTrace` `transferResumed`; the re-send queue is emptied; `commitJournal` [`entryRestartConfirmed`, one per pending restart that the report confirms (7.13 step 2)] when there is one. The acknowledged set becomes exactly the chunks that the report lists as verified, with the entries it reports completed or failed as done: a chunk that the sender had acknowledged but the report leaves out (7.3 step 9, 7.6 step 4) is no longer acknowledged and counts as never started, like every other chunk of a listed entry without an outcome that the report does not list. `hashChunk` for each reported chunk whose digest the sender has not journaled; `computeEntryDigest` for each entry without an outcome whose chunks are all acknowledged and that waits for no `hashChunk`; `listManifestEntries` from the lowest entry index without an outcome. Then, unless a pause is in force, `startStreams` → `sending`; otherwise → `paused` |",
+   "| `resuming` | `resumeState`, last page | `emitTrace` `transferResumed`; the re-send queue is emptied; `commitJournal` [`entryRestartConfirmed`, one per pending restart that the report confirms (7.13 step 2)] when there is one. The acknowledged set becomes exactly the chunks that the report lists as verified in entries with the sender's own restart count (7.3 step 10), with the entries it reports completed or failed, and those whose outcome the sender knew before, as done: a chunk that the sender had acknowledged but the report leaves out (7.3 step 9, 7.6 step 4) is no longer acknowledged and counts as never started, like every other chunk of a listed entry without an outcome that the report does not list. `hashChunk` for the first 4 reported chunks, in entries without an outcome, whose digest the sender has not journaled (the row `chunkHashed` asks for the others); `computeEntryDigest` for each entry without an outcome whose chunks are all acknowledged and have a journaled digest; `listManifestEntries` from the lowest entry index without an outcome. Then, unless a pause is in force, `startStreams` → `sending`; otherwise → `paused` |",
    "| `sending`, `paused` | `manifestEntriesListed` | Ignored without an outstanding request, or when its first entry is not the requested index (a result of a request from before a reconnect). When the file sizes of the transfer would pass 2^53 - 1 (7 item 3): `endTransfer(failed, limitExceeded, transfer error limitExceeded)`. Otherwise `commitJournal` [`manifestEntriesListed`]; for each `manifestBatch` that the entries at or above the receiver's `manifestEntryCount` make (split at the control JSON limit; `manifestComplete` true on the last one when `listingComplete`), `sendControlMessage` it and `emitTrace` `manifestBatchSent`; `schedule` |",
    "| `sending`, `paused` | `sessionOpened` for stream n of 1 to 3 | `startTimer` `streamProgress` n (30,000); the growth window is discarded (7.10 step 1); `schedule` |",
    "| `sending`, `paused` | `connectFailed` for stream n of 1 to 3 | `emitTrace` `sessionClosed`. With `refused`: the stream stays closed, and growth ends until the next reconnect (7.10 step 5): `cancelTimer` `growthWindow`. Otherwise `startTimer` `streamReconnect` n with the stream's backoff |",
@@ -281,7 +281,7 @@
    "| `sending`, `paused` | `chunkRejection` | `emitTrace` `chunkRejected`; the chunk leaves the window for the re-send queue; `schedule` |",
    "| `sending`, `paused` | `chunkReadFailed` | The stream is free. `sourceChanged`: `restartEntry`. `sourceDeleted`: `entryUnavailable`. `sourceUnreadable`: the entry's read retries + 1; for retries 1 to 3, `startTimer` `sourceReadRetry` with the entry index (1,000, 3,000 and 6,000 ms) and the chunk is held; after the third, `entryUnavailable(entry, sourceUnreadable)`. Then `schedule` |",
    "| `sending`, `paused` | `timerFired` `sourceReadRetry` | The held chunk joins the re-send queue; `schedule` |",
-   "| `sending`, `paused` | `chunkHashed` | With a digest: `commitJournal` [`chunksAcknowledged`] with it; `computeEntryDigest` when the entry now has every digest. With a reason: as `chunkReadFailed` |",
+   "| `sending`, `paused` | `chunkHashed` | Ignored for a chunk whose `hashChunk` is not outstanding (a result of a request from before a reconnect). With a digest: `commitJournal` [`chunksAcknowledged`] with it; `computeEntryDigest` when the entry now has every digest. With a reason: as `chunkReadFailed`. Then, unless that ended the control session, `hashChunk` for the next reported chunk, in an entry without an outcome, whose digest the sender has not journaled |",
    "| `sending`, `paused` | `entryDigestComputed` | Skipped when the entry has an outcome by then (the receiver failed it). Otherwise the entry joins the pending entry ends; with 64 pending, `sendEntryEnds`; otherwise `startTimer` `entryBatch` (250) unless it runs |",
    "| `sending`, `paused` | `timerFired` `entryBatch` | `sendEntryEnds` |",
    "| `sending`, `paused`, `cancelling` | `entryCompletionBatch` | For the entries without a known outcome: `commitJournal` [`entryOutcomeReceived`, one per entry], then `emitTrace` `entryCompleted` or `entryFailed` for each; their chunks leave every queue and window; `schedule` |",
@@ -874,7 +874,10 @@
      "memory:emptyResendQueue",
      "commitJournal:entryRestartConfirmed?",
      "memory:acknowledgedSetFromReport",
-     "hashChunk*",
+     "hashChunk?",
+     "hashChunk?",
+     "hashChunk?",
+     "hashChunk?",
      "computeEntryDigest*",
      "listManifestEntries"
     ],
@@ -1151,12 +1154,24 @@
     ],
     "branches": [
      {
+      "guard": "the hashChunk of the chunk is not outstanding",
+      "actions": [],
+      "next": "same",
+      "checks": {
+       "hash": "notOutstanding"
+      }
+     },
+     {
       "guard": "with a digest",
       "actions": [
        "commitJournal:chunksAcknowledged",
-       "computeEntryDigest?"
+       "computeEntryDigest?",
+       "hashChunk?"
       ],
-      "next": "same"
+      "next": "same",
+      "checks": {
+       "hash": "outstanding"
+      }
      },
      {
       "guard": "with a reason, as chunkReadFailed",
@@ -1164,13 +1179,17 @@
        "restartEntry?",
        "entryUnavailable?",
        "startTimer:sourceReadRetry?",
-       "schedule"
+       "schedule",
+       "hashChunk?"
       ],
       "next": [
        "connecting",
        "same",
        "failed"
-      ]
+      ],
+      "checks": {
+       "hash": "outstanding"
+      }
      }
     ]
    },

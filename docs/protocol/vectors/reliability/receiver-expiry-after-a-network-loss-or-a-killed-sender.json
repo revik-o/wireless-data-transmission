@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The control session is lost and the sender never returns (short and long network loss, sender killed): after exactly 15 minutes of retention time the transfer fails with transferExpired and the partial files are deleted",
-  "protocolRevision": "2026-12-24, FU-97",
+  "protocolRevision": "2026-12-24, FU-100",
   "role": "receiver",
   "steps": [
     {

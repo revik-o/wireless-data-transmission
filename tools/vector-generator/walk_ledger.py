@@ -1,8 +1,10 @@
 from ledger_chunk_batches import ChunkBatches
+from ledger_committed_restarts import CommittedRestarts
 from ledger_manifest import ManifestSizes
 from ledger_part import LedgerViolation
 from ledger_pause_rate import PauseRate
 from ledger_record_checks import RecordChecks
+from ledger_resume_report import ResumeReport
 from ledger_sessions import ClosedSessions
 from ledger_stream_growth import StreamGrowth
 from ledger_write_failures import WriteFailures
@@ -19,7 +21,9 @@ class WalkLedger:
         self.manifest = ManifestSizes(role_name)
         self.streams = StreamGrowth(configuration)
         self.records = RecordChecks(role_name, self.manifest)
-        self.parts = (self.sessions, self.pauses, self.batches, self.writes, self.manifest, self.streams, self.records)
+        self.report = ResumeReport(role_name)
+        self.restarts = CommittedRestarts(role_name)
+        self.parts = (self.sessions, self.pauses, self.batches, self.writes, self.manifest, self.streams, self.records, self.report, self.restarts)
 
     def is_stale(self, step_input):
         return self.sessions.is_stale(step_input)
