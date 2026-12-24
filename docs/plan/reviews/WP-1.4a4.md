@@ -6,3 +6,20 @@
 - Verdicts equal Rust on 40,000 random reports. Planted defects 73 of 73 caught, the list of WP-1.3k included.
 - Differences to Rust: the message rules are rechecked by encoding and decoding the page, so a hand-built page over the control JSON limit is malformed too; `StorageSpaceCheck` refuses negative amounts; the `toString` length of a path counts characters, Rust counts bytes.
 - Protocol 112 and conformance 41 tests, 0 failed, 0 skipped; static checks, checkLicenses and style gate clean; rerun by the orchestrator.
+
+## Part 1, wdt-code-reviewer (opus), round 1: REQUEST_CHANGES (tests only: B1; no further review, show the new cases failing)
+No wrong behavior: own oracle on 300,000 random reports, 200,000 paths, storage amounts and offers, no difference, at most one lookup per partial entry. Planted defects 43 of 49 caught.
+
+Blocking, shared cases for `messages/resumeState.json`, `manifestEntryCount` 5, all malformed (a, c and d also survive in Rust):
+- B1a completed `[[2,3]]`, partial entries 3 and 4
+- B1b partial entries 3, 1, 4
+- B1c partial entry 5 with `[[0,0]]`, then 6 without ranges
+- B1d partial entry 7 with `[[0,0]]`
+- B1e chunk ranges `[[0,0],[2,1073741824]]`
+
+Non-blocking:
+- N1 `resume/ResumeReportCheck.kt:21,34-39`: rechecking by encoding and decoding is sound but more than doubles the cost. Worst page on the JVM 1.2 to 1.4 ms and 1.7 to 3.5 MB, on an API 19 emulator 44 to 55 ms (decoding alone 30 to 44 ms). Plainer: one `internal fun followsMessageRules()` on `ResumeState`, called by `read` and `checkPage`, with the range list rules taken out of `indexRanges`. Accepted, in this round.
+- N2 the one-use check is correct, also with two threads. The engine treats any exception of the check as a local failure and ends the session, never as `malformedMessage` (Android SQLite throws `IllegalStateException` too). (WP-1.7)
+- N3 `ResumeReportCheck.kt:20`: a separate read and write instead of `compareAndSet` passes every test: add a two-thread test.
+- N4 `UncheckedRelativePath` correct; `File(entry.relativePath)` does not compile.
+- N5 `StorageSpaceCheck.kt:22`: a negative amount throws; the engine checks a failed free-space reading or an overflowed sum first. (WP-1.7)
