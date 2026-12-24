@@ -67,3 +67,34 @@ Non-blocking, carried to FU-107:
 
 - N7. `transition_tables.json` sender row 45: an `entryRestartRequest` with the entry's own count and output `[]` is accepted when the step has no `via`, or `via` "stale". Compare the request's `restartCount` with the entry's own (lower, equal, limit). No shipped step is wrong.
 - N8. `ledger_storage_repeats.py` `check_repeated_work`: a `createEntry` for an entry that nothing stopped passes at a lift. Refuse it, or name it under "Not seen by the walk" in the vectors README.
+
+## wdt-security-reviewer (opus), round 1: REQUEST_CHANGES (B1, text only; vectors, table rows, pins and generator can stay)
+
+From reading, except where marked "run" (scratch copy).
+
+Blocking, introduced by D-85:
+
+- B1. PROTOCOL.md 850, 1125; D-85 points 4 and "Accepted: a hostile sender ...". The 4,096 limit does not bound what it was added for (S5 of WP-1.2m). It counts only records whose commit is not committed. An entry whose manifest commit succeeded but whose `createEntry` is unanswered, or was stopped by storage, is not counted.
+  - Attack: an accepted sender lists files larger than the free space. The first `createEntry` pauses with `insufficientStorage`; the small manifest commits keep succeeding and `paused` still takes `manifestBatch`. Up to 10,000,000 stopped creations pile up and are all issued again in one step at the lift. Slow storage gives the same backlog without a pause. After a restart, point 6 can issue millions of `createEntry` for directories in one step. Inferred: hundreds of MB, an out-of-memory kill on the legacy flavor.
+  - Run: the walk accepts 5,000 listed files with every commit `committed` and every `createEntry` but the first unanswered.
+  - Rule: a listed entry counts once, from its `manifestBatch` until its manifest commit is committed and its `createEntry` gave `created` (file) or its outcome is committed (directory, failed entry). The other counted records stay. Recheck the honest figure of 2,300 and correct the "about 17 MiB" sentence. Engine unit test: 4,097 stopped creations with all commits committed.
+
+FU-106, low to medium, can wait until before WP-1.6 and WP-1.7. Run: the walk accepts every step.
+
+- A directory has no chunk, so "all chunks verified" is true and `publishEntry` runs on it. The driver reserves a name and moves a part file that does not exist: possibly an empty file, the directory's name taken before `createEntry`, a second outcome (`failed` after `verified`) and wrong counts. With another digest the receiver asks for a restart of a directory. After a stop, point 6 starts `createEntry` and `computeEntryDigest` together. No path escape, no replaced file, no foreign content.
+- The sender text has the same gap (PROTOCOL.md 933 and 7.3 step 10, line 553): it asks for a digest and an end for a reported directory without an outcome. `sender-asks-for-no-listing-while-paused` step 14 already expects none.
+- Rule: only files have chunks, an end, a digest, `publishEntry` and restarts. An `entryEndBatch`, `entryRestart` or `entryRestartRequest` that names a listed directory is `malformedMessage` for the transfer, whatever its outcome. One vector for each role.
+
+Non-blocking, before WP-1.6 and WP-1.7 (there before D-85, except S3 in part). Numbered S here; the report calls them N.
+
+- S1 (medium). PROTOCOL.md 900, 950, 951. A hostile receiver repeats `entryRestartRequest` for a done entry; each gives another `inspectSource`, or `entryUnavailable` with a message and a commit. No rate limit, and no limit on the sender's open commits. Rule: a request for a done entry, or while an `inspectSource` for it is outstanding, gives nothing.
+- S2 (medium). PROTOCOL.md 984, 1019, 1026, 1027. No receiver rule for late results. Honest flow: `createEntry` stopped by full storage, then `entryUnavailable` fails the entry, then the lift creates its part file again and nothing deletes it. A second outcome is also possible, and a digest result asked for before a restart can meet the new part file. Rule: an entry has one outcome; `entryCreated`, `entryDigestComputed`, `entryPublished` and storage repeats for an entry with an outcome do nothing except delete what they created. A restart drops the recorded end and outstanding results.
+- S3 (medium). PROTOCOL.md 579, 839. The outcome record has no counts, yet point 12 makes "completed without the sender, answered up to 7 days later" normal. An answer with `failedEntryCount` 0 makes the sender show plain "completed". Rule: a completed record keeps `verifiedEntryCount`, `failedEntryCount` and `receivedBytes`.
+- S4 (low). PROTOCOL.md 838, 952, 953, 1031. Repeated `transferPause` is bounded at 60 a minute, which is 86,400 records a day during a pause without a time limit, and `started` hands over all of them. It contradicts "Repeats change nothing" (570). Rule: the journal keeps only the latest `pauseChanged` per side and the latest `retentionConsumed`. The new vector can stay.
+- S5 (low). PROTOCOL.md 1009. `entryRestart` for an entry with an outcome deletes and records as if it had none; an honest sender can send this. Rule: it gives nothing, and the report confirms it.
+- S6 (tool, FU-107). `transition_tables.json` 2865, 2961, 3193: a second storage result while the reason is in force must give no output (PROTOCOL.md 983), but the walk refuses the empty output (run for `entryCreated`).
+- S7. Threat model, section 10: each side bounds the outstanding work a peer can cause, not only open commits.
+
+No finding: timers, window, restarts and storage looks are bounded; no failed or unlisted entry is shown as received by the receiver; cancel goes no further than the first case of 7.5 step 9; silence on unknown names hides and reveals nothing; the generator is safe.
+
+Orchestrator direction: only B1 is fixed in this package. FU-106 and S1 to S7 change rows, records and vectors, so they become one decision and WP-1.2p after the push, before WP-1.6 and WP-1.7.
