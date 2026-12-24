@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: B WP-1.3k `fixing round 1` (wdt-rust-engineer, brief Amendment 1; uncommitted in `desktop/crates/wdt-protocol/`); WP-1.2n done and uncommitted in `tools/vector-generator/` and `docs/protocol/vectors/`, confirmed together with WP-1.3k; A none, docs none
+- In progress by lane: B WP-1.3k `review round 2` (code reviewer, with WP-1.2n; uncommitted in `desktop/crates/wdt-protocol/`); WP-1.2n done and uncommitted in `tools/vector-generator/` and `docs/protocol/vectors/`, confirmed together with WP-1.3k; A none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)

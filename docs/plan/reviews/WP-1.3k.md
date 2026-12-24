@@ -43,3 +43,9 @@ D-84 closes S1, S2, S5, S6 and Q1 to Q3 of WP-1.4a3. Hostile pages verified: rep
 - T4, N4 rated higher: `C:\Windows\x`, `..\..\x` and `\\server\share` each are one valid component; on Windows a join leaves the save folder. The WP that writes the 7.9 mapping needs a type that only the mapping can build, and the destination store accepts only that type.
 - `savedRelativePath`: low risk; display-only type in Kotlin in WP-1.4a4.
 - Log the kind of a verdict, not the verdict: a full page prints thousands of ranges.
+
+## Fix round 1 (engineer, 2026-12-24)
+- B1, B2, N1, N4 to N8 done. The shared cases of WP-1.2n cover B1 and B2; two unit tests for what they cannot show.
+- N1 measured in release on the worst page (65,504 bytes): decoding 4.71 ms to 0.49 ms, check 4.25 ms to 100 ns. New comparison against the old one: 1,000,000 random pairs and 119,797,314 lookups, 0 differences.
+- `check_page` no longer reruns the message rules and relies on a decoded page.
+- Planted defects 71 of 71 caught. 671 workspace tests (repeated unit tests removed), clippy, fmt, cargo deny, fuzz build and 62 s, style gate pass; rerun by the orchestrator except fuzzing.
