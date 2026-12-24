@@ -234,3 +234,9 @@ Three receiver rows, the timer list, the state `ending`, 11 item 12 and 13. In t
 5. `cancel` again: no output.
 6. `timerFired` `freeSpaceCheck`: no output.
 7. The end commit `committed`: trace `journalCommitted` (0), `transferCancel` `userRequested`, trace `transferCancelled`, `transferEnded` cancelled; `cancelled`.
+
+## Final round: engineer report and wdt-code-reviewer (opus): APPROVE
+
+- Engineer: the four listed items done, nothing else; both planted defects of the new sequence refused; Rust 672, Kotlin 130 and 40 pass.
+- Orchestrator rerun: `--check` up to date, 377 generator tests pass, style gate clean (85 files); against the saved baseline only the listed files differ, and only the timer name in the two existing sequences.
+- Reviewer: all 108 quoted rows match PROTOCOL.md; the four C1 cases behave as they should, also with both timers running; the new sequence matches 7.14; nothing outside the list changed. Nothing new for FU-110.
