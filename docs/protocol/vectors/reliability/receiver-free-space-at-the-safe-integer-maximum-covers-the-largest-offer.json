@@ -1,0 +1,100 @@
+{
+  "configuration": {
+    "automaticAccept": false,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "unknown",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "requiredBytes of an offer of 2^53 - 1 bytes stops at 2^53 - 1, so a device that reports that much is not judged insufficient",
+  "protocolRevision": "2026-12-24, FU-100",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "offerReceived",
+              "offer": {
+                "clipboardContentKind": "none",
+                "itemCount": 1,
+                "items": [
+                  {
+                    "displayName": "largest.bin",
+                    "itemIndex": 0,
+                    "itemKind": "file",
+                    "sizeBytes": 9007199254740991
+                  }
+                ],
+                "manifestStreaming": false,
+                "sentAtEpochMilliseconds": 1766400000000,
+                "title": "Holiday photos",
+                "totalBytesEstimate": 9007199254740991,
+                "totalEntryCountEstimate": 1,
+                "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+                "type": "transferOffer"
+              }
+            }
+          ]
+        },
+        {
+          "event": "offerReceived",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "offer": {
+          "clipboardContentKind": "none",
+          "itemCount": 1,
+          "items": [
+            {
+              "displayName": "largest.bin",
+              "itemIndex": 0,
+              "itemKind": "file",
+              "sizeBytes": 9007199254740991
+            }
+          ],
+          "manifestStreaming": false,
+          "sentAtEpochMilliseconds": 1766400000000,
+          "title": "Holiday photos",
+          "totalBytesEstimate": 9007199254740991,
+          "totalEntryCountEstimate": 1,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferOffer"
+        },
+        "records": [],
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 501001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "requestDecision"
+        }
+      ],
+      "input": {
+        "availableBytes": 9007199254740991,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 1002,
+        "uptimeMilliseconds": 501002
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:1",
+    "receiver:3"
+  ],
+  "vectorSet": "reliability"
+}

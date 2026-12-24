@@ -27,6 +27,10 @@ class SenderChunkChecks(FieldCheck):
         self.acknowledged = {chunk_of(chunk) for record in records for chunk in record["chunks"]}
         self.reported, self.expected = set(), None
         self.outstanding = set()
+        self.reported_done, self.listed_done, self.unavailable = set(), set(), set()
+
+    def is_done(self, entry_index):
+        return entry_index in self.state.outcomes or entry_index in self.reported_done or entry_index in self.unavailable
 
     def before_outputs(self, step_input, outputs):
         kind, session = step_input["kind"], step_input.get("sessionIdentifier")
@@ -40,7 +44,7 @@ class SenderChunkChecks(FieldCheck):
         if kind == "chunkReadFailed":
             self.in_progress.pop(session, None)
         if kind == "chunkHashed":
-            asked = chunk_of(step_input) in self.outstanding
+            asked = chunk_of(step_input) in self.outstanding and not self.is_done(step_input["entryIndex"])
             self.outstanding.discard(chunk_of(step_input))
             if "chunkDigest" in step_input:
                 if asked:
@@ -62,14 +66,17 @@ class SenderChunkChecks(FieldCheck):
         if message["type"] == "chunkRejection":
             self.unacknowledged.get(session, {}).pop((message["entryIndex"], message["chunkIndex"]), None)
         if message["type"] == "resumeState":
-            current = [partial for partial in message["partialEntries"] if partial["restartCount"] == self.state.restarts.get(partial["entryIndex"], 0) and partial["entryIndex"] not in self.state.outcomes]
+            self.listed_done |= {index for name in ("completedEntryIndexRanges", "failedEntryIndexRanges") for first, last in message[name] for index in range(first, last + 1)}
+            current = [partial for partial in message["partialEntries"] if partial["restartCount"] == self.state.restarts.get(partial["entryIndex"], 0) and partial["entryIndex"] not in self.listed_done | set(self.state.outcomes)]
             self.reported |= {(partial["entryIndex"], chunk) for partial in current for first, last in partial["verifiedChunkIndexRanges"] for chunk in range(first, last + 1)}
             if message["resumeStateComplete"]:
                 self.acknowledged, self.reported = self.reported, set()
+                self.reported_done, self.listed_done, self.unavailable = self.listed_done, set(), set()
 
     def forget_session(self, session):
         if self.state.streams.get(session) == CONTROL_STREAM_INDEX:
             self.outstanding.clear()
+            self.reported, self.listed_done = set(), set()
         self.unacknowledged.pop(session, None)
         self.in_progress.pop(session, None)
 
@@ -77,6 +84,8 @@ class SenderChunkChecks(FieldCheck):
         if output["kind"] == "closeSession":
             self.forget_session(output["sessionIdentifier"])
         for record in output.get("records", []):
+            if record["kind"] == "entryUnavailableSent":
+                self.unavailable.add(record["entryIndex"])
             if record["kind"] == "entryRestarted":
                 self.acknowledged = {chunk for chunk in self.acknowledged if chunk[0] != record["entryIndex"]}
                 for chunks in self.unacknowledged.values():

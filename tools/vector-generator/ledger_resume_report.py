@@ -1,10 +1,10 @@
 from chunk_geometry import chunk_count
+from ledger_done_entries import range_indexes
 from ledger_part import LedgerPart, LedgerViolation
 from report_check_reference import broken_rules
 
 CONTROL_STREAM_INDEX = 0
 MAXIMUM_OUTSTANDING_HASHES = 4
-DONE_RANGES = ("completedEntryIndexRanges", "failedEntryIndexRanges")
 
 
 def chunks_of(entry_index, ranges):
@@ -12,13 +12,14 @@ def chunks_of(entry_index, ranges):
 
 
 class ResumeReport(LedgerPart):
-    def __init__(self, role_name):
+    def __init__(self, role_name, done):
         self.role_name = role_name
+        self.done = done
         self.clear()
 
     def clear(self):
         self.entries, self.restarts, self.pending = {}, {}, {}
-        self.outcomes, self.journaled = set(), set()
+        self.journaled = set()
         self.control_sessions = set()
         self.reported_entry_count = 0
         self.forget_session()
@@ -49,7 +50,9 @@ class ResumeReport(LedgerPart):
         if self.role_name != "sender" or step_input["kind"] != "chunkHashed" or state not in ("sending", "paused"):
             return {}
         chunk = step_input["entryIndex"], step_input["chunkIndex"]
-        return {"hash": "outstanding" if chunk in self.outstanding else "notOutstanding"}
+        if chunk not in self.outstanding:
+            return {"hash": "notOutstanding"}
+        return {"hash": "outstanding", "entry": self.done.state_of(step_input["entryIndex"])}
 
     def receive_page(self, message):
         journal = [self.entries[index] | {"restartCount": self.restarts.get(index, 0)} for index in sorted(self.entries)]
@@ -61,8 +64,8 @@ class ResumeReport(LedgerPart):
             self.apply_report()
 
     def apply_report(self):
-        reported_done = {index for page in self.pages for name in DONE_RANGES for first, last in page[name] for index in range(first, last + 1)}
-        done = self.outcomes | reported_done
+        reported_done = set().union(*(range_indexes(page) for page in self.pages))
+        done = self.done.outcomes()
         partials = [partial for page in self.pages for partial in page["partialEntries"]]
         current = [partial for partial in partials if partial["entryIndex"] not in done and partial["restartCount"] == self.restarts.get(partial["entryIndex"], 0)]
         verified = sorted(chunk for partial in current for chunk in chunks_of(partial["entryIndex"], partial["verifiedChunkIndexRanges"]))
@@ -72,8 +75,7 @@ class ResumeReport(LedgerPart):
         self.queue = unjournaled[MAXIMUM_OUTSTANDING_HASHES:]
         complete = [index for index in sorted(self.entries) if index not in done and self.is_complete(index, set(verified) & self.journaled)]
         self.reported_entry_count = self.pages[-1]["manifestEntryCount"]
-        self.outcomes |= reported_done
-        lowest = next((index for index in range(len(self.entries)) if index not in self.outcomes), len(self.entries))
+        lowest = next((index for index in range(len(self.entries)) if index not in done), len(self.entries))
         self.pages = []
         self.expected = {"hashChunk": unjournaled[:MAXIMUM_OUTSTANDING_HASHES], "computeEntryDigest": complete, "entryRestartConfirmed": confirmed, "listManifestEntries": [lowest]}
 
@@ -89,8 +91,6 @@ class ResumeReport(LedgerPart):
             self.entries.update({entry["entryIndex"]: entry for entry in record["entries"]})
         if kind == "chunksAcknowledged":
             self.journaled |= {(chunk["entryIndex"], chunk["chunkIndex"]) for chunk in record["chunks"]}
-        if kind == "entryOutcomeReceived":
-            self.outcomes.add(record["entryIndex"])
         if kind == "entryRestarted":
             index = record["entryIndex"]
             self.restarts[index] = self.pending[index] = record["restartCount"]
@@ -102,7 +102,7 @@ class ResumeReport(LedgerPart):
     def next_hash(self):
         while self.queue:
             chunk = self.queue.pop(0)
-            if chunk[0] not in self.outcomes and chunk not in self.journaled:
+            if not self.done.is_done(chunk[0]) and chunk not in self.journaled:
                 return [chunk]
         return []
 
@@ -151,5 +151,3 @@ class ResumeReport(LedgerPart):
         index = output["entryIndex"]
         if index >= self.reported_entry_count and index not in self.announced:
             raise LedgerViolation(f"startChunk names entry {index}, of which the receiver has not been told (manifestEntryCount {self.reported_entry_count}, batches of this session {sorted(self.announced)})")
-        if index in self.outcomes:
-            raise LedgerViolation(f"startChunk names entry {index}, which is done")

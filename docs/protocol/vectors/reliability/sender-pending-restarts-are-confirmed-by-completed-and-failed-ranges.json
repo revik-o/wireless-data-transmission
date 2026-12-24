@@ -1,0 +1,249 @@
+{
+  "configuration": {
+    "maximumParallelStreams": 4,
+    "timedWindowMilliseconds": 900000,
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "A completed range and a failed range each confirm the pending restart of their entry",
+  "protocolRevision": "2026-12-24, FU-100",
+  "role": "sender",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 900000,
+          "kind": "startTimer",
+          "timerName": "timedWindow"
+        },
+        {
+          "kind": "openSession",
+          "streamIndex": 0
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "records": [
+          {
+            "kind": "offerSent",
+            "offer": {
+              "clipboardContentKind": "none",
+              "itemCount": 3,
+              "items": [
+                {
+                  "displayName": "a.jpg",
+                  "itemIndex": 0,
+                  "itemKind": "file",
+                  "sizeBytes": 2048
+                },
+                {
+                  "displayName": "b.jpg",
+                  "itemIndex": 1,
+                  "itemKind": "file",
+                  "sizeBytes": 4096
+                },
+                {
+                  "displayName": "c.jpg",
+                  "itemIndex": 2,
+                  "itemKind": "file",
+                  "sizeBytes": 8192
+                }
+              ],
+              "manifestStreaming": false,
+              "sentAtEpochMilliseconds": 1766400000000,
+              "title": "Holiday photos",
+              "totalBytesEstimate": 14336,
+              "totalEntryCountEstimate": 3,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferOffer"
+            }
+          },
+          {
+            "decision": {
+              "decision": "accepted",
+              "maximumParallelStreams": 2,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "kind": "decisionReceived"
+          },
+          {
+            "entries": [
+              {
+                "entryIndex": 0,
+                "entryKind": "file",
+                "itemIndex": 0,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "a.jpg",
+                "sizeBytes": 2048,
+                "sourceReference": "source-0"
+              },
+              {
+                "entryIndex": 1,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "b.jpg",
+                "sizeBytes": 4096,
+                "sourceReference": "source-1"
+              },
+              {
+                "entryIndex": 2,
+                "entryKind": "file",
+                "itemIndex": 2,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "c.jpg",
+                "sizeBytes": 8192,
+                "sourceReference": "source-2"
+              }
+            ],
+            "kind": "manifestEntriesListed",
+            "listingComplete": true
+          },
+          {
+            "entryIndex": 0,
+            "kind": "entryRestarted",
+            "modifiedAtEpochMilliseconds": 1766400060000,
+            "reason": "sourceChanged",
+            "restartCount": 1,
+            "sizeBytes": 5000
+          },
+          {
+            "entryIndex": 1,
+            "kind": "entryRestarted",
+            "modifiedAtEpochMilliseconds": 1766400060000,
+            "reason": "sourceChanged",
+            "restartCount": 1,
+            "sizeBytes": 5000
+          }
+        ]
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "cancelTimer",
+          "timerName": "timedWindow"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "sessionStable"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "entryIndex": 0,
+            "modifiedAtEpochMilliseconds": 1766400060000,
+            "reason": "sourceChanged",
+            "restartCount": 1,
+            "sizeBytes": 5000,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "entryRestart"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "entryIndex": 1,
+            "modifiedAtEpochMilliseconds": 1766400060000,
+            "reason": "sourceChanged",
+            "restartCount": 1,
+            "sizeBytes": 5000,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "entryRestart"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "transferResumeRequest"
+          },
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1002,
+        "sessionIdentifier": "control-1",
+        "streamIndex": 0
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "event": "transferResumed",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entryIndex": 0,
+              "kind": "entryRestartConfirmed",
+              "restartCount": 1
+            },
+            {
+              "entryIndex": 1,
+              "kind": "entryRestartConfirmed",
+              "restartCount": 1
+            }
+          ]
+        },
+        {
+          "fromEntryIndex": 2,
+          "kind": "listManifestEntries"
+        },
+        {
+          "kind": "openSession",
+          "streamIndex": 1
+        },
+        {
+          "chunkIndex": 0,
+          "entryIndex": 2,
+          "kind": "startChunk",
+          "sessionIdentifier": "control-1"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "completedEntryIndexRanges": [
+            [
+              0,
+              0
+            ]
+          ],
+          "failedEntryIndexRanges": [
+            [
+              1,
+              1
+            ]
+          ],
+          "manifestEntryCount": 3,
+          "partialEntries": [],
+          "resumeStateComplete": true,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "resumeState"
+        },
+        "monotonicMilliseconds": 1003,
+        "sessionIdentifier": "control-1"
+      }
+    }
+  ],
+  "tableRows": [
+    "sender:2",
+    "sender:3",
+    "sender:28"
+  ],
+  "vectorSet": "reliability"
+}

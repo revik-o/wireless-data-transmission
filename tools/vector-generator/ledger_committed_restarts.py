@@ -1,7 +1,7 @@
+from ledger_done_entries import range_indexes
 from ledger_part import LedgerPart, LedgerViolation
 
 RESTART_RECORD = "entryRestartApplied"
-DONE_RANGES = ("completedEntryIndexRanges", "failedEntryIndexRanges")
 
 
 class CommittedRestarts(LedgerPart):
@@ -30,7 +30,7 @@ class CommittedRestarts(LedgerPart):
 
     def check_page(self, message):
         listed = {partial["entryIndex"]: partial["restartCount"] for partial in message["partialEntries"]}
-        done = {index for name in DONE_RANGES for first, last in message[name] for index in range(first, last + 1)}
+        done = range_indexes(message)
         for index, count in listed.items():
             if count != self.committed.get(index, 0):
                 raise LedgerViolation(f"resumeState reports restartCount {count} of entry {index} and the committed count is {self.committed.get(index, 0)} (PROTOCOL.md 7.3 step 9)")

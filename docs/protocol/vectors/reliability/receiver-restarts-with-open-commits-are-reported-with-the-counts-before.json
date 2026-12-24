@@ -1,0 +1,356 @@
+{
+  "configuration": {
+    "automaticAccept": true,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "pairing",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "Two restarts are still being committed when the pages are built: entry 0 is reported with count 1 and no chunk range, and entry 1, whose count before is 0, is not listed",
+  "protocolRevision": "2026-12-24, FU-100",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 900000,
+          "kind": "startTimer",
+          "timerName": "retention"
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "records": [
+          {
+            "kind": "offerReceived",
+            "offer": {
+              "clipboardContentKind": "none",
+              "itemCount": 2,
+              "items": [
+                {
+                  "displayName": "a.jpg",
+                  "itemIndex": 0,
+                  "itemKind": "file",
+                  "sizeBytes": 2048
+                },
+                {
+                  "displayName": "b.jpg",
+                  "itemIndex": 1,
+                  "itemKind": "file",
+                  "sizeBytes": 4096
+                }
+              ],
+              "manifestStreaming": false,
+              "sentAtEpochMilliseconds": 1766400000000,
+              "title": "Holiday photos",
+              "totalEntryCountEstimate": 2,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferOffer"
+            }
+          },
+          {
+            "decision": {
+              "decision": "accepted",
+              "maximumParallelStreams": 4,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "kind": "decisionSent"
+          },
+          {
+            "entries": [
+              {
+                "entryIndex": 0,
+                "entryKind": "file",
+                "itemIndex": 0,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "a.jpg",
+                "sizeBytes": 2048
+              },
+              {
+                "entryIndex": 1,
+                "entryKind": "file",
+                "itemIndex": 1,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "b.jpg",
+                "sizeBytes": 4096
+              }
+            ],
+            "kind": "manifestEntriesReceived",
+            "manifestComplete": true
+          },
+          {
+            "entryIndex": 0,
+            "kind": "entryRestartApplied",
+            "modifiedAtEpochMilliseconds": 1766400000000,
+            "reason": "sourceChanged",
+            "restartCount": 1,
+            "sizeBytes": 4096
+          },
+          {
+            "chunks": [
+              {
+                "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                "chunkIndex": 0,
+                "entryIndex": 0
+              },
+              {
+                "chunkDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
+                "chunkIndex": 0,
+                "entryIndex": 1
+              }
+            ],
+            "kind": "chunksVerified"
+          }
+        ],
+        "uptimeMilliseconds": 2000000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "cancelTimer",
+          "timerName": "retention"
+        },
+        {
+          "kind": "cancelTimer",
+          "timerName": "retentionPersist"
+        },
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 1000
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1002,
+        "sessionIdentifier": "control-1",
+        "streamIndex": 0,
+        "uptimeMilliseconds": 2001000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1003,
+        "result": "committed",
+        "uptimeMilliseconds": 2001001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "entryIndexes": [
+            0
+          ],
+          "kind": "deletePartFiles"
+        },
+        {
+          "commitIdentifier": 2,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entryIndex": 0,
+              "kind": "entryRestartApplied",
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "reason": "sourceChanged",
+              "restartCount": 2,
+              "sizeBytes": 8192
+            }
+          ]
+        },
+        {
+          "entryIndex": 0,
+          "event": "entryRestarted",
+          "kind": "emitTrace",
+          "reason": "sourceChanged",
+          "restartCount": 2,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entryIndex": 0,
+          "modifiedAtEpochMilliseconds": 1766400000000,
+          "reason": "sourceChanged",
+          "restartCount": 2,
+          "sizeBytes": 8192,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "entryRestart"
+        },
+        "monotonicMilliseconds": 1004,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 2001002
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "entryIndexes": [
+            1
+          ],
+          "kind": "deletePartFiles"
+        },
+        {
+          "commitIdentifier": 3,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "entryIndex": 1,
+              "kind": "entryRestartApplied",
+              "modifiedAtEpochMilliseconds": 1766400000000,
+              "reason": "sourceChanged",
+              "restartCount": 1,
+              "sizeBytes": 8192
+            }
+          ]
+        },
+        {
+          "entryIndex": 1,
+          "event": "entryRestarted",
+          "kind": "emitTrace",
+          "reason": "sourceChanged",
+          "restartCount": 1,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "entryIndex": 1,
+          "modifiedAtEpochMilliseconds": 1766400000000,
+          "reason": "sourceChanged",
+          "restartCount": 1,
+          "sizeBytes": 8192,
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "entryRestart"
+        },
+        "monotonicMilliseconds": 1005,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 2001003
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "entryIndexes": [],
+          "kind": "checkPartialEntries"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferResumeRequest"
+        },
+        "monotonicMilliseconds": 1006,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 2001004
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "completedEntryIndexRanges": [],
+            "failedEntryIndexRanges": [],
+            "manifestEntryCount": 2,
+            "partialEntries": [
+              {
+                "entryIndex": 0,
+                "restartCount": 1,
+                "verifiedChunkIndexRanges": []
+              }
+            ],
+            "resumeStateComplete": true,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "resumeState"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "event": "transferResumed",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "partialEntriesChecked",
+        "lostEntryIndexes": [],
+        "monotonicMilliseconds": 1007,
+        "uptimeMilliseconds": 2001005
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 2,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1008,
+        "result": "committed",
+        "uptimeMilliseconds": 2001006
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 3,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1009,
+        "result": "committed",
+        "uptimeMilliseconds": 2001007
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:2",
+    "receiver:12",
+    "receiver:15",
+    "receiver:16",
+    "receiver:20",
+    "receiver:29"
+  ],
+  "vectorSet": "reliability"
+}

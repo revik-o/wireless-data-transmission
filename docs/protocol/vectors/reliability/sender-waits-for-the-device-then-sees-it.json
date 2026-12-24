@@ -98,6 +98,23 @@
     {
       "expectedOutputs": [
         {
+          "event": "sessionClosed",
+          "kind": "emitTrace",
+          "reason": "unreachable",
+          "streamIndex": 0
+        }
+      ],
+      "input": {
+        "jitterPermille": 0,
+        "kind": "connectFailed",
+        "monotonicMilliseconds": 901002,
+        "reason": "unreachable",
+        "streamIndex": 0
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "clock": "monotonic",
           "delayMilliseconds": 900000,
           "kind": "startTimer",
@@ -110,14 +127,15 @@
       ],
       "input": {
         "kind": "peerSeen",
-        "monotonicMilliseconds": 901002
+        "monotonicMilliseconds": 901003
       }
     }
   ],
   "tableRows": [
     "sender:1",
     "sender:6",
-    "sender:9"
+    "sender:9",
+    "sender:10"
   ],
   "vectorSet": "reliability"
 }

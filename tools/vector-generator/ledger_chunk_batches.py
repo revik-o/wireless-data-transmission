@@ -84,7 +84,7 @@ class ChunkBatches(LedgerPart):
         for entry in output["records"]:
             if entry["kind"] == "chunksVerified" and step_input["kind"] == "filesFlushed":
                 self.committing[output["commitIdentifier"]] = self.flushing.pop(step_input["flushIdentifier"], [])
-            if entry["kind"] == "entryRestartApplied":
+            if entry["kind"] in ("entryRestartApplied", "entryProgressLost"):
                 self.forget_entry(entry["entryIndex"])
 
     def observe_disposition(self, output):

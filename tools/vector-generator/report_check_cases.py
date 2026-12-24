@@ -19,6 +19,7 @@ JOURNAL = [
     journal_entry(4, 5000, 2),
     journal_entry(5),
 ]
+FILE_JOURNAL = [journal_entry(entry_index) for entry_index in range(6)]
 LARGEST_JOURNAL = [journal_entry(0, SAFE_INTEGER_MAXIMUM)]
 JOURNAL_WITH_AN_OUTCOME = [journal_entry(0, outcome="verified"), journal_entry(1)]
 
@@ -70,6 +71,10 @@ def malformed_cases():
         malformed("a completed range that overlaps a range of an earlier page", "element_not_above_the_earlier_pages", 1, [page(False, completed=[(0, 2)]), page(completed=[(2, 3)])]),
         malformed("an element below an element of an earlier page", "element_not_above_the_earlier_pages", 1, [page(False, partial=[partial(3, 0, (0, 0))]), page(failed=[(1, 1)])]),
         malformed("a partial entry inside a completed range of an earlier page", "element_not_above_the_earlier_pages", 1, [page(False, completed=[(0, 3)]), page(partial=[partial(1, 0, (0, 0))])]),
+        malformed("an element below the highest one of an earlier page, which is in another array", "element_not_above_the_earlier_pages", 1, [
+            page(False, completed=[(3, 3)], partial=[partial(1, 0, (0, 0))]), page(partial=[partial(2, 0, (0, 0))])], FILE_JOURNAL),
+        malformed("an element below an element of an earlier page behind one that is high enough", "element_not_above_the_earlier_pages", 1, [
+            page(False, partial=[partial(3, 0, (0, 0))]), page(completed=[(4, 4)], partial=[partial(1, 0, (0, 0))])], FILE_JOURNAL),
         malformed("a partial entry that the journal does not have", "partial_entry_not_in_the_journal", 0, [page(partial=[partial(6, 1)])]),
         malformed("a restart count above the journal's", "restart_count_above_the_journal", 0, [page(partial=[partial(4, 3, (0, 0))])]),
         malformed("a chunk range that ends at the chunk count of its entry", "chunk_range_past_the_entry", 0, [page(partial=[partial(1, 0, (2, 3))])]),

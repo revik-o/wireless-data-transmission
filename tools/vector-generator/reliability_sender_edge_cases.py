@@ -9,14 +9,13 @@ FIRST_PARTIAL = {"entryIndex": 0, "restartCount": 0, "verifiedChunkIndexRanges":
 
 
 def network_and_commands():
-    builder = sender_builder("sender-network-change-and-commands-before-a-decision", "A network change reconnects at once; a pause or continue before a decision does nothing; a second data session before the decision is closed")
+    builder = sender_builder("sender-network-change-and-commands-before-a-decision", "A network change reconnects at once; a pause or continue before a decision does nothing")
     builder.step("started", "connecting", [builder.commit(record("offerSent", offer=OFFER)), start_timer("timedWindow", 900000), open_session(0)], records=[], offer=OFFER, via="without")
     builder.step("connectFailed", "connecting", [trace("sessionClosed", streamIndex=0, reason="unreachable"), start_timer("reconnect", 800), trace("reconnectScheduled", attempt=1, delayMilliseconds=800)], streamIndex=0, reason="unreachable", jitterPermille=0)
     builder.step("networkChanged", "connecting", [trace("networkChanged"), cancel_timer("reconnect"), open_session(0)], via="no connect attempt")
     builder.step("userCommand", "connecting", [], command="pause", via="before a decision")
     builder.step("sessionOpened", "offering", [cancel_timer("timedWindow"), start_timer("sessionStable", 60000), trace("reconnectSucceeded"), send(OFFER), trace("offerSent")], sessionIdentifier=CONTROL, streamIndex=0, via="without a decision")
     builder.step("userCommand", "offering", [], command="continue", via="before a decision")
-    builder.step("sessionOpened", "offering", [close_session(DATA_ONE)], sessionIdentifier=DATA_ONE, streamIndex=1)
     builder.step("timerFired", "offering", [], timerName="sessionStable")
     builder.step("networkChanged", "offering", [trace("networkChanged")])
     return [builder]

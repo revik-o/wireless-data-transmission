@@ -156,7 +156,7 @@ class WriteFailureTest(unittest.TestCase):
         for kind in ("entryOutcomeRecorded", "entryRestartApplied"):
             with self.subTest(kind=kind):
                 ledger = self.failing_ledger(2)
-                ledger.observe_outputs({"kind": "chunkVerified", "monotonicMilliseconds": 2}, [{"kind": "commitJournal", "commitIdentifier": 1, "records": [{"kind": kind, "entryIndex": 0, "restartCount": 1, "sizeBytes": 1}]}], {})
+                ledger.observe_outputs({"kind": "chunkVerified", "monotonicMilliseconds": 2}, [{"kind": "commitJournal", "commitIdentifier": 1, "records": [{"kind": kind, "entryIndex": 0, "outcome": "failed", "restartCount": 1, "sizeBytes": 1}]}], {})
 
                 self.assertEqual({"writeCount": "low"}, ledger.required(failed_input(), "receiving"))
 
@@ -352,10 +352,10 @@ class ManifestSizeTest(unittest.TestCase):
         ledger = self.sender_with_entries()
         limit = 2**53 - 1
 
-        self.assertEqual({"restart": "restarts"}, ledger.required(self.changed(limit - 10), "sending"))
-        self.assertEqual({"restart": "limit"}, ledger.required(self.changed(limit - 9), "sending"))
+        self.assertEqual({"restart": "restarts", "entry": "open"}, ledger.required(self.changed(limit - 10), "sending"))
+        self.assertEqual({"restart": "limit", "entry": "open"}, ledger.required(self.changed(limit - 9), "sending"))
         ledger.manifest.restarts[1] = 3
-        self.assertEqual({"restart": "unavailable"}, ledger.required(self.changed(limit), "sending"))
+        self.assertEqual({"restart": "unavailable", "entry": "open"}, ledger.required(self.changed(limit), "sending"))
 
     def test_a_restart_that_the_size_sum_forbids_is_rejected_when_the_outputs_restart(self):
         ledger = self.sender_with_entries()

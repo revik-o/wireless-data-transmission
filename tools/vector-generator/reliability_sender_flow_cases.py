@@ -86,8 +86,13 @@ def cancel_cases():
     seen = sender_builder("sender-waits-for-the-device-then-sees-it", "Discovery sees the receiver again after the timed window: the backoff and the window start over")
     seen.step("started", "connecting", [seen.commit(record("offerSent", offer=OFFER)), start_timer("timedWindow", 900000), open_session(0)], records=[], offer=OFFER, via="without")
     seen.step("timerFired", "waitingForDevice", [], timerName="timedWindow", via="otherwise")
+    seen.step("connectFailed", "waitingForDevice", [trace("sessionClosed", streamIndex=0, reason="unreachable")], streamIndex=0, reason="unreachable", jitterPermille=0)
     seen.step("peerSeen", "connecting", [start_timer("timedWindow", 900000), open_session(0)], via="no attempt")
-    return [answered, meets, by_receiver, offline, unanswered, waiting, seen]
+    running = sender_builder("sender-sees-the-device-while-a-connect-attempt-runs", "Discovery sees the receiver after the timed window while the first connect attempt still runs: the window starts over without a second openSession")
+    running.step("started", "connecting", [running.commit(record("offerSent", offer=OFFER)), start_timer("timedWindow", 900000), open_session(0)], records=[], offer=OFFER, via="without")
+    running.step("timerFired", "waitingForDevice", [], timerName="timedWindow", via="otherwise")
+    running.step("peerSeen", "connecting", [start_timer("timedWindow", 900000)], via="an attempt runs")
+    return [answered, meets, by_receiver, offline, unanswered, waiting, seen, running]
 
 
 def pause_cases():

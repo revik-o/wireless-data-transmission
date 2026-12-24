@@ -1,10 +1,11 @@
 from message_bases import DIGEST, variant, MISSING
 from reliability_builder import CONTROL, SequenceBuilder, ended, plain, record, send, start_timer, trace
 from reliability_messages import FIRST_ENTRY, OFFER, SECOND_ENTRY, decision, error_message, entry_ends, insufficient_storage_decision, manifest_batch, pause, simple
+from protocol_constants import FREE_SPACE_RESERVE_BYTES
 
 RECEIVER_CONFIGURATION = {"maximumParallelStreams": 4, "peerMaximumParallelStreams": 4, "senderTrust": "pairing", "automaticAccept": True, "retentionMilliseconds": 900000}
 OFFER_WITHOUT_TOTAL = variant("transferOffer", {"totalBytesEstimate": MISSING})
-RESERVE_BYTES = 134217728
+RESERVE_BYTES = FREE_SPACE_RESERVE_BYTES
 DECIDED = ("deciding", "receiving")
 
 

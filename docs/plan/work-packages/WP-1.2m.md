@@ -37,3 +37,7 @@ Settled by the architect (2026-12-24). In addition to N1 to N8:
 - The walk ledger learns the rules it missed: an unanswered `openSession` counts as waiting until its answer (stream 0 included), and the new bullets on open commits and "Done entries".
 - Correct `sender-waits-for-the-device-then-sees-it`: `connectFailed` 0 after step 1 (output `emitTrace` `sessionClosed`), the other values stay. The present inputs become a new case without the second `openSession`.
 - New cases (section 11 item 12): the receiver ignores `entryUnavailable` while the outcome commit is open; an open outcome is reported as partial; `connectFailed` for a data stream in `resuming`; no second `openSession` while one waits; the receiver ignores a repeated `entryUnavailable` for an entry with an outcome (7.5 step 4).
+
+## Amendment 2 (2026-12-24, after review round 2)
+
+Add S3 (after the architect has settled its text), C1, C2 and C3 of `docs/plan/reviews/WP-1.2m.md`, each with a planted defect that fails. No further review round: the reviewer gave the expected values; the orchestrator compares them.

@@ -1,12 +1,11 @@
 from message_bases import DIGEST, file_item, manifest_entry, variant
+from protocol_constants import CHUNK_BYTES, SAFE_INTEGER_MAXIMUM
 from reliability_builder import CONTROL, cancel_timer, close_session, ended, open_session, plain, record, send, start_timer, trace
 from reliability_messages import FIRST_ENTRY, SECOND_ENTRY, decision, error_message, insufficient_storage_decision, listed_entry, resume_page
 from reliability_sender_cases import DATA_ONE, chunk, connect_and_offer, sender_builder
 from reliability_sender_flow_cases import reconnect_after_accept, restarted_sender
 from reliability_sender_restart_cases import CHANGED_MODIFIED, CHANGED_SIZE, restart_message, restart_record
 
-CHUNK_BYTES = 8388608
-SAFE_INTEGER_MAXIMUM = 2**53 - 1
 FOUR_CHUNK_ENTRY = manifest_entry(0, 0, "four.bin", "file", 4 * CHUNK_BYTES)
 TWO_CHUNK_ENTRY = manifest_entry(1, 1, "two.bin", "file", 2 * CHUNK_BYTES)
 SIX_CHUNK_ENTRY = manifest_entry(0, 0, "six.bin", "file", 6 * CHUNK_BYTES)

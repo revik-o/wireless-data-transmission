@@ -38,3 +38,12 @@ Missing cases, added in amendment 1:
 - The walk enforces for every sequence: one answer per `openSession`, done entries, committed-only reports, capped comparison. No other existing sequence fails.
 - Planted defects 90 of 90 caught, both weak checkers of N1 and N2 included. 306 generator tests, `--check`, style gate pass. Lists of failing Rust and Kotlin cases unchanged.
 - Not covered: "an entry that got an outcome while the check ran does not count as lost" (7.14, `checkPartialEntries`).
+
+## wdt-code-reviewer (opus), round 2: APPROVE
+S1 and S2 are closed, no new hang found. All 16 new sequences, both report checks and both changed sequences recomputed: no difference. The removed step was impossible; its row stays covered.
+
+Open, amendment 2:
+- S3 (older than this amendment): the commit of `manifestEntriesReceived` fails for storage, `closeBatch` still commits `chunksVerified` for those entries, and the receiver stops during the pause. After the restart its count is lower than its verified chunks, `partialEntries` reports a range at or above the count, and section 6 rule 5 ends the transfer. Proposed: at `started` with records, chunks and outcomes of entries at or above the committed manifest count do not count and are not reported; only restart counts stay. Case: records with such a chunk, and a report without it.
+- C1 late answer in `connecting`: `connectFailed` 1 gives no output and no second backoff, and stream 1 opens again after the report. An implementation that takes it for stream 0 passes every case today.
+- C2 `publishEntry` 0 unanswered, session lost; after the resume `checkPartialEntries` [0] runs; `entryPublished` 0 arrives, then `partialEntriesChecked` with lost [0]: no `deletePartFiles`, no `entryProgressLost`, no `entryRestarted` trace; with the outcome commit open the report has partial (0, 0, [[0,0]]).
+- C3 (optional) the same filter for "No entry lost" in the storage-return row.

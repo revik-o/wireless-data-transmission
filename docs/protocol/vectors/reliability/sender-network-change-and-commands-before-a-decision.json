@@ -5,7 +5,7 @@
     "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "name": "A network change reconnects at once; a pause or continue before a decision does nothing; a second data session before the decision is closed",
+  "name": "A network change reconnects at once; a pause or continue before a decision does nothing",
   "protocolRevision": "2026-12-24, FU-100",
   "role": "sender",
   "steps": [
@@ -213,22 +213,6 @@
       }
     },
     {
-      "expectedOutputs": [
-        {
-          "kind": "closeSession",
-          "mode": "abort",
-          "reason": "superseded",
-          "sessionIdentifier": "data-1"
-        }
-      ],
-      "input": {
-        "kind": "sessionOpened",
-        "monotonicMilliseconds": 1007,
-        "sessionIdentifier": "data-1",
-        "streamIndex": 1
-      }
-    },
-    {
       "expectedOutputs": [],
       "input": {
         "kind": "timerFired",
@@ -255,7 +239,6 @@
     "sender:4",
     "sender:7",
     "sender:12",
-    "sender:22",
     "sender:23",
     "sender:56"
   ],
