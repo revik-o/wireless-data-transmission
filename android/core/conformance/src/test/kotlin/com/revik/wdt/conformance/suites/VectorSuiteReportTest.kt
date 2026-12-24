@@ -43,4 +43,20 @@ class VectorSuiteReportTest {
         assertTrue(report.failures.single().startsWith("set/file.json: unreadable: expected unreadable, "))
         assertTrue("expected is missing" in report.failures.single())
     }
+
+    @Test
+    fun `names an unjudged case with its reason and never counts that case as passed`() {
+        val report =
+            VectorSuiteReport.of(
+                "set/file.json",
+                listOf("unjudged", "passes"),
+                { caseName -> CaseExpectation(caseName) { "valid" } },
+                { "valid" },
+                { caseName -> "not decoded yet".takeIf { caseName == "unjudged" } },
+            )
+
+        assertEquals(1, report.passedCount)
+        assertEquals(emptyList(), report.failures)
+        assertEquals(listOf("set/file.json: unjudged: not decoded yet"), report.unjudged)
+    }
 }

@@ -1,14 +1,15 @@
 package com.revik.wdt.protocol.error
 
+import com.revik.wdt.protocol.WireNamed
 import com.revik.wdt.protocol.error.RecoveryClass.NEEDS_USER
 import com.revik.wdt.protocol.error.RecoveryClass.PERMANENT
 import com.revik.wdt.protocol.error.RecoveryClass.PER_ENTRY
 import com.revik.wdt.protocol.error.RecoveryClass.TRANSIENT
 
 enum class ErrorCode(
-    val wireName: String,
+    override val wireName: String,
     vararg recoveryClasses: RecoveryClass,
-) {
+) : WireNamed {
     VERSION_UNSUPPORTED("versionUnsupported", PERMANENT),
     UNTRUSTED_PEER("untrustedPeer", PERMANENT),
     DUPLICATE_SESSION("duplicateSession", TRANSIENT),
@@ -43,8 +44,4 @@ enum class ErrorCode(
     val recoveryClasses: Set<RecoveryClass> = recoveryClasses.toSet()
 
     val isEntryOutcome: Boolean get() = PER_ENTRY in recoveryClasses || this == INTERNAL_ERROR
-
-    companion object {
-        fun fromWireName(wireName: String): ErrorCode? = entries.firstOrNull { code -> code.wireName == wireName }
-    }
 }

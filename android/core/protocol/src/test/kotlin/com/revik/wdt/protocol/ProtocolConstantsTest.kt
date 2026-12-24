@@ -34,7 +34,7 @@ class ProtocolConstantsTest {
             "MAXIMUM_ENTRIES_PER_TRANSFER" to 10_000_000,
             "MAXIMUM_CONNECTION_INTENT_BYTES" to 256,
             "MAXIMUM_PAIRING_URI_BYTES" to 512,
-            "MAXIMUM_DEVICE_HELLO_BYTES" to 4_096,
+            "MAXIMUM_FIRST_RECORD_BYTES" to 4_096,
             "MAXIMUM_DEVICE_NAME_CODE_POINTS" to 64,
             "MAXIMUM_DISCOVERY_PAYLOAD_BYTES" to 1_200,
             "MAXIMUM_DISCOVERY_PEERS" to 256,
@@ -82,6 +82,12 @@ class ProtocolConstantsTest {
             "MAXIMUM_PATH_BYTES" to 4_096,
             "MAXIMUM_PATH_COMPONENTS" to 128,
             "MAXIMUM_PATH_COMPONENT_BYTES" to 255,
+            "MAXIMUM_VERSION_TEXT_BYTES" to 64,
+            "MAXIMUM_DETAIL_BYTES" to 1_024,
+            "MAXIMUM_PERSON_TEXT_BYTES" to 256,
+            "MAXIMUM_CALL_REPLY_BYTES" to 1_024,
+            "MAXIMUM_PHONE_MESSAGE_TEXT_BYTES" to 16_384,
+            "MAXIMUM_CONTACT_PHOTO_CHARACTERS" to 43_692,
             "FREE_SPACE_RESERVE_BYTES" to 134_217_728,
         )
 

@@ -83,6 +83,29 @@ class StreamOrderCheckerTest {
     }
 
     @Test
+    fun `a zero-length chunk end that had to wait gives its digest result after the listing`() {
+        val wrongDigest =
+            ChunkEnd
+                .builder()
+                .entryIndex(0)
+                .chunkIndex(0)
+                .chunkLength(0)
+                .blake3Digest(ByteArray(32))
+                .build()
+
+        listOf(
+            chunkEnd(byteArrayOf()) to RecordDisposition.CHUNK_VERIFIED,
+            wrongDigest to RecordDisposition.CHUNK_DIGEST_MISMATCH,
+        ).forEach { (record, expectedDisposition) ->
+            manifest.entries.clear()
+            val checker = dataStreamChecker()
+            assertEquals(RecordDisposition.WAITS_FOR_ENTRY, checker.accept(record))
+            manifest.entries[0] = ManifestEntryShape.File(0)
+            assertEquals(expectedDisposition, checker.acceptWaitingRecord())
+        }
+    }
+
+    @Test
     fun `stream zero never waits for an entry`() {
         val checker = StreamOrderChecker(SessionKind.TRANSFER_STREAM, streamIndex = 0, manifest)
 

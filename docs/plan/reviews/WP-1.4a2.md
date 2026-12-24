@@ -67,3 +67,16 @@ Settled in D-82 and PROTOCOL revision "2026-12-23, FU-93".
 - Planted defects: the reviewer's 111 of 111 caught, 31 of 31 new ones caught (one survived first and got a boundary test). Four reviewer defects were re-expressed because the code changed.
 - `messages/first-record.json` 25 of 25. Not judged: the peer text table, the datagram rate cases, and the same 25 part 3 cases.
 - Protocol 75 tests, conformance 41, 0 failed, 0 skipped; static checks, checkLicenses and style gate pass. No emulator run.
+
+## wdt-code-reviewer (opus), round 2: APPROVE
+Own new defects 16 of 20 caught; survivors are M1 to M3 (test gaps in correct code). Fuzz against the reference classifier: 20,000 bodies and 17,494 first records from each side, no difference. The new production code is sound.
+Before the commit:
+- M1 `StrictJsonParser.kt`: keeping only the first or last repeated name survived. Assert `repeatedNames` of `{"a":1,"a":2,"b":1,"b":2}` equals {a, b}.
+- M2 `WireNamed.kt`, `named()`: ignoring case survived. Type `Error` is unsupported, code `Busy` malformed.
+- M3 `ControlMessage.kt` equality: comparing only the body length survived. Battery 42 and 43 differ.
+- M4 allocation tests: raise the limit from 64 KB to 1 MB (the defects allocate 1.9 MB or more), and assert once that a known array is measured, because a JVM without the counter returns -1 and the test would pass unchecked.
+- M5 `withoutOrder` in MessageOutcomes.kt is not needed; remove it.
+Later: name the message type in `EncodingException`; `RecordCodec.encode` still throws ProtocolException for local faults; do not compare or hash queued photo alerts on API 19 (up to 65 KB held per compared message); `TextVectorCase` lacks `nothingToSee` (cleaning function WP).
+
+## M1 to M5 done (2026-12-24), WP approved
+Each surviving defect now fails a test, and the allocation tests fail when the counter returns -1. Protocol 78 tests, conformance 41, 0 failed, 0 skipped. The security reviewer checks S1 to S4 and S9 together with WP-1.3i before the push.

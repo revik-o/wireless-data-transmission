@@ -1,7 +1,7 @@
 package com.revik.wdt.conformance.json
 
 class JsonObject(
-    private val members: Map<String, JsonValue>,
+    val members: Map<String, JsonValue>,
 ) : JsonValue {
     val memberNames: Set<String> get() = members.keys
 

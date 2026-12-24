@@ -36,18 +36,18 @@ class StrictJsonParser private constructor(
 
     private fun parseObject(depth: Int): JsonValue.JsonObject {
         val members = TreeMap<String, JsonValue>()
-        val repeatedNames = TreeSet<String>()
+        var repeatedNames: TreeSet<String>? = null
         parseContainer('{', '}', depth) {
             val name = parseText()
             cursor.skipWhitespace()
             cursor.expect(':')
             cursor.skipWhitespace()
             if (members.put(name, parseValue(depth)) != null) {
-                repeatedNames.add(name)
+                repeatedNames = (repeatedNames ?: TreeSet()).apply { add(name) }
                 followsLexicalRules = false
             }
         }
-        return JsonValue.JsonObject(members, repeatedNames)
+        return JsonValue.JsonObject(members, repeatedNames.orEmpty())
     }
 
     private fun parseArray(depth: Int): JsonValue.JsonArray {
@@ -78,20 +78,9 @@ class StrictJsonParser private constructor(
 
     private fun parseText(): String {
         val text = stringScanner.scan()
-        followsLexicalRules = followsLexicalRules && !hasUnpairedSurrogate(text)
+        followsLexicalRules =
+            followsLexicalRules && text.indices.none { index -> Utf8Text.isUnpairedSurrogate(text, index) }
         return text
-    }
-
-    private fun hasUnpairedSurrogate(text: String): Boolean {
-        var index = 0
-        while (index < text.length) {
-            val isPair = text[index].isHighSurrogate() && text.getOrNull(index + 1)?.isLowSurrogate() == true
-            if (!isPair && text[index].isSurrogate()) {
-                return true
-            }
-            index += if (isPair) 2 else 1
-        }
-        return false
     }
 
     private fun parseLiteral(

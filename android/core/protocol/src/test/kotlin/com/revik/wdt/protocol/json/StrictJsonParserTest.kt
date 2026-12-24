@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class StrictJsonParserTest {
@@ -154,6 +155,23 @@ class StrictJsonParserTest {
         assertViolation { StrictJsonParser.parse(body, maximumByteCount = body.size - 1) }
         assertViolation { StrictJsonParser.parse(byteArrayOf(0x7B, 0x80.toByte(), 0x7D), maximumByteCount = 3) }
         StrictJsonParser.parse(body, maximumByteCount = body.size)
+    }
+
+    @Test
+    fun `keeps no set of repeated names for an object that repeats none`() {
+        val root = parse("""{"a":{"b":1}}""").root
+
+        assertSame(emptySet<String>(), root.repeatedNames)
+        assertSame(emptySet<String>(), (root.members["a"] as JsonValue.JsonObject).repeatedNames)
+        assertEquals(setOf("a"), parse("""{"a":1,"a":2,"a":3}""").root.repeatedNames)
+        assertEquals(setOf("a", "b"), parse("""{"a":1,"a":2,"b":1,"b":2}""").root.repeatedNames)
+    }
+
+    @Test
+    fun `keeps the members of a parsed object inside the module`() {
+        val publicReaders = JsonValue.JsonObject::class.java.methods.filter { method -> method.name == "getMembers" }
+
+        assertEquals(emptyList(), publicReaders)
     }
 
     private fun parse(body: String): JsonDocument {

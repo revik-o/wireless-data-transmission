@@ -15,6 +15,7 @@ enum class VectorSet(
     RESUME("resume", ResumeVectorCase),
     SAS("sas", SasVectorCase),
     SCENARIOS("scenarios", ScenarioVectorCase),
+    TEXT("text", TextVectorCase),
     TRACE("trace", TraceVectorCase),
     ;
 

@@ -117,7 +117,8 @@ class VectorCopySelfCheckProblemTest {
     private fun universalCase(): String =
         """
         {"name": "case", "expected": "valid", "entrySizeBytes": 0, "transferIdentifier": "transfer",
-         "journal": {}, "expectedPages": [], "setup": {}, "steps": []}
+         "journal": {}, "expectedPages": [], "setup": {}, "steps": [],
+         "kind": "singleLine", "input": "text", "cleaned": "text"}
         """.trimIndent()
 
     private companion object {

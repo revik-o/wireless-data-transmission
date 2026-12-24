@@ -2,8 +2,8 @@ package com.revik.wdt.protocol.json
 
 sealed interface JsonValue {
     class JsonObject(
-        val members: Map<String, JsonValue>,
-        val repeatedNames: Set<String>,
+        internal val members: Map<String, JsonValue>,
+        val repeatedNames: Set<String> = emptySet(),
     ) : JsonValue
 
     class JsonArray(

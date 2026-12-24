@@ -7,6 +7,16 @@ import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 
 object Utf8Text {
+    fun isUnpairedSurrogate(
+        text: String,
+        index: Int,
+    ): Boolean {
+        val character = text[index]
+        val isLeading = character.isHighSurrogate() && text.getOrNull(index + 1)?.isLowSurrogate() == true
+        val isTrailing = character.isLowSurrogate() && text.getOrNull(index - 1)?.isHighSurrogate() == true
+        return character.isSurrogate() && !isLeading && !isTrailing
+    }
+
     fun decode(bytes: ByteArray): String =
         try {
             Charsets.UTF_8
