@@ -39,8 +39,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
   1. wdt-architect: done, committed locally, not pushed.
   2. WP-1.2l: approved, committed locally, not pushed.
   3. WP-1.4a2: code review approved, committed locally, not pushed.
-  4. WP-1.3i (lane B): code review REQUEST_CHANGES (B1, B2, N1 to N9 in `reviews/WP-1.3i.md`); next wdt-security-reviewer on the same state, then one fix pass. Also `desktop/fuzz/Cargo.lock`. Uncommitted: `desktop/crates/wdt-protocol/`, `desktop/crates/wdt-session/`, `desktop/Cargo.{toml,lock}`.
-  Then code review of WP-1.3i, one security review of WP-1.3i plus S1 to S4 and S9 of WP-1.4a2, commit, push all, watch every workflow.
+  4. WP-1.3i (lane B, wdt-rust-engineer), `fixing round 1`: brief Amendment 1, findings B, N and R in `reviews/WP-1.3i.md`. Uncommitted: `desktop/crates/wdt-protocol/`, `desktop/crates/wdt-session/`, `desktop/Cargo.{toml,lock}`, `desktop/fuzz/`. Security approved the Kotlin side.
+  Then narrow confirmation by both reviewers, commit, push all, watch every workflow.
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
 - WP-0.5d and WP-0.5d-fix done; emulator CI green (run 50883889010). Watch item: a warm run's emulator log should show "Successfully loaded snapshot". Owner cleanup: `~/.android/avd/WDT_CI_19.avd` and `.ini`, `~/.cache/wdt-ci-check`, scratchpad `d5`.
@@ -451,6 +451,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-90 (from WP-1.3d, D-80, small rust WP, before H2): build the main window with the dark theme set; check on a private session bus with a stub portal that never answers.
 - FU-89 (from WP-1.3d, rust): fuzz targets for the preamble, `FrameReader` and Noise handshake messages (all before authentication), then stream order, path rules and name mapping (TEST_STRATEGY 1.1).
 - FU-93 settled in D-82. Left for later WPs: WP-1.4c takes the 17 to 4,113 byte first frame, the refused result and blocked delivery (queue of 16); WP-1.5 the datagram parsing limit, sending to both group and broadcast address, and a cost measurement on API 19; WP-1.6 and WP-1.7 the driver order; before the first UI WP one text cleaning function per language and the 1,024 px photo rule; the clipboard WP a pixel limit for clipboard images. Docs batch: PAIRING.md:35, CLIPBOARD.md:52 and MESSAGES.md:46 name the old character set.
+- FU-98 (from WP-1.3i, `reviews/WP-1.3i.md`): architect states in PROTOCOL 4.3 that a revocation is readable synchronously and never depends on an event that can be dropped, and records the consumer duties; the WP-1.4c brief takes both, with B1 and R2 to R5 as test cases; the WP-1.6 and WP-1.7 briefs take the consumer duties.
 - FU-97 (from WP-1.3i N1, BLOCKS WP-1.6; the same contract goes into the WP-1.4c brief): `wdt-session` needs a graceful close that sends the queued records first (7.14 `closeSession graceful`) next to the abort. Today `send_message` followed by `close()` loses the message, for example a `transferCancel`.
 - FU-96 (from WP-1.2l, `reviews/WP-1.2l.md`): WP-1.6 and WP-1.7 briefs demand own tests for the D-82 driver rules, which no vector can prove; WP-1.10 needs a loss-free datagram harness.
 - FU-95 (from WP-1.4a2, `reviews/WP-1.4a2.md`): WP-1.4c brief takes S7 and S8; WP-1.5 takes S2; the phone alert WP takes S4 (cut and drop); before the first UI WP, a peer-text type or cleaning function (S5, S6) and the JPEG dimension check (T3). WP-1.4a3 also: the message type in `EncodingException`, and `EncodingException` instead of ProtocolException for local faults in `RecordCodec.encode`.

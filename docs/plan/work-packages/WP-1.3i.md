@@ -22,3 +22,10 @@ The session tests of section 11 item 31, through the real reader with a paused c
 ## Acceptance
 
 `cd desktop && cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check && cargo deny --locked check`; in `desktop/fuzz` build, clippy and unit tests; style gate clean on `desktop`. Report under 20 lines.
+
+## Amendment 1 (2026-12-24, after review round 1)
+
+- Fix B1, B2, N2 to N9 and R1 to R5, R7 of `docs/plan/reviews/WP-1.3i.md` in one pass. N1 (graceful close) is FU-97, R6 is FU-95.
+- Order of the reader: revocation, displacement and local close, then the deadlines and the end of pairing, then frames; after a writer failure read on for at most 5 s.
+- The two probes of R1 become tests. `trust, remove, trust again` during one session ends it as well.
+- The renamed function of N9 may change callers in `desktop/fuzz/fuzz_targets/`.

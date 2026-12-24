@@ -31,3 +31,20 @@ Non-blocking, tests (each defect survived):
 Non-blocking, style:
 - N8 `session_connection.rs:216`: the direct `PriorityClose::Finish` in `close()` looks redundant.
 - N9 `control_message_codec.rs:47`: rename `decode_first_record_of_session` to `decode_first_record_of_responder`. `desktop/Cargo.toml:36`: `subtle` belongs after the `specta` lines.
+
+## wdt-security-reviewer (opus), round 1: REQUEST_CHANGES (R1; the Kotlin fixes S1 to S4 and S9 of WP-1.4a2 are APPROVED, verified on the built classes)
+WS = `desktop/crates/wdt-session/src`, WP = `desktop/crates/wdt-protocol/src`. Probes `probe_*` at the end of `~/.cache/wdt-wp13i/security-review/repo/desktop/crates/wdt-session/src/blocked_delivery_tests.rs`.
+
+Blocking:
+- R1 (verified) WS/session_standing.rs:16, WS/record_withdrawal.rs:64-65: `is_lost` compares with the standing at admission. If an unknown peer became trusted during its session and is then removed, `is_lost` stays false and only the broadcast tells. (a) 5 of 5 queued records were handed out after `remove_device`. (b) if the broadcast lags, the revocation is lost: the session was still registered 60 s later and records kept arriving (older than this WP, against 4.3). Make revocation readable synchronously, for example a revocation count per fingerprint in `LocalTrustView`, stored at admission and compared in `is_lost` (covers remove and trust again). Both probes become tests. Ending the session on every lag is no fix. No full re-review if both tests fail without the fix.
+
+Non-blocking:
+- R2 (verified) WS/session_reader.rs:98: after B1, `writer_failed` can still starve: with the writer dead, a flood kept the session registered for 80 and 90 s. After a writer failure read on for a fixed short time (5 s), then end; the last readable records survive.
+- R3 (verified) WS/session_reader.rs:47: `Ended` reaches the consumer only after the drain, 5 s after a revocation. Send the end reason before draining.
+- R4 (verified) WS/session_writer.rs:115: a write in progress ignores `PriorityClose`; a peer that stops reading keeps the writer task and socket for up to 60 s while its slot is free. Give a pending write a short limit once a close is requested.
+- R5 (by reading) WS/handshake_channel.rs:100: a first frame up to 65,535 bytes is read and decrypted before the 4,096 check. Cap the frame at 4,096 plus record type and tag; the outcome stays `protocolViolation`.
+- R6 (by reading) Kotlin `ControlMessage.kt:19`: `PairingRequest` equality compares bytes with an early exit; no production caller, stays in FU-95.
+- R7 redact `Debug` of `Record` and `DataSegment` (WP/record.rs:10, data_segment.rs:3) to type, indexes and length, and of the text types themselves (utf8_bounded_text.rs:5, code_point_bounded_text.rs:5, contact_photo_base64.rs:5), which covers `CallCommand`, `ClipboardItem`, offers and `detail`. Check the paths in `ManifestEntry`.
+
+Duties of the consumer (WP-1.6, WP-1.7): take one record at a time without an own buffer; check trust again right before each lasting effect (journal commit, publish, clipboard, trust store); listen to trust changes itself; run the 120 s offer timer and the SAS timer itself; never wait for the peer or the user without an own timer. The trust store changes before it broadcasts.
+Limits hold: 8 sessions per peer, 4 unknown; about 4.2 MB queued per session, 34 MB per trusted peer, 17 MB for all unknown devices. N1 matters for security too: settle it before WP-1.6.
