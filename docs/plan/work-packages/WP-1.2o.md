@@ -21,3 +21,9 @@ A changed or new expected value is derived twice, from the tables and by reading
 ## Acceptance
 
 As WP-1.2m: one-rule proof for invalid cases, one planted defect per new rule and sequence, `--check`, generator tests, style gate; the failing Rust and Kotlin cases by file (expected: count pins only). Report under 22 lines.
+
+## Addition (2026-12-24, D-85 point 12)
+
+- Table rows sender 11 (wording) and receiver 17 (`timerFired` `retention`) follow the text too.
+- Five more sequences at the end of "Waits (D-85)": the receiver reaches the end of the retention time with all entries verified (completed), with one failed (completed with one failed entry), with the last manifest batch missing (expired), with the last outcome commit held (expired); the sender gets `transferCompleted` as the answer to its resume request.
+- Path scope also: line 196 of `docs/testing/TRANSFER_RELIABILITY.md` says "after 24 hours"; D-35 made it 15 minutes. Correct that line only.

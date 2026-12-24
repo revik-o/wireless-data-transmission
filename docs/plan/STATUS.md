@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: FU-103 (architect, running; BLOCKS WP-1.6), then its vectors (lane E), WP-1.3j (lane B, brief written, D-83), WP-1.4b (crypto, brief needed) and WP-1.4c (session); one agent at a time (OR-5)
+- Next ready: WP-1.2o (running), its review and the count pins in Rust and Kotlin, then push D-85 with them (NOT before, CI would be red), then WP-1.3j (lane B, brief written, D-83), WP-1.4b (crypto, brief needed) and WP-1.4c (session); one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: docs wdt-architect on FU-103 (interrupted by the usage limit on 2026-12-24 and resumed; uncommitted in `docs/protocol/`, `docs/architecture/`), A none, B none, E none
+- In progress by lane: E WP-1.2o (wdt-test-engineer, uncommitted in `tools/vector-generator/`, `docs/protocol/vectors/`, one line in `docs/testing/TRANSFER_RELIABILITY.md`), A none, B none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -151,7 +151,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework, 14 session, call and alert messages, discovery decoding, `connectionIntent` encoding | android | 1.4a | done | see log | code review 2 rounds (opus); about 2,550 lines, over the cap, accepted; D-82; FU-95 |
 | 1.2m | Conformance vectors for D-84 | tools | 1.4a3 | in-progress | | lane E; brief written |
 | 1.4a3 | Kotlin `core/protocol` part 3: 9 offer, manifest, resume and transfer control messages | android | 1.4a2 | done | see log | code review 1 round and proof (opus), security approved |
-| 1.2o | Conformance vectors for D-85: waits, order of commits in both roles | tools | 1.4a4 | ready | | lane E; brief written; BLOCKS WP-1.6 |
+| 1.2o | Conformance vectors for D-85: waits, order of commits in both roles | tools | 1.4a4 | in-progress | | lane E; brief written; BLOCKS WP-1.6 |
 | 1.4a4 | Kotlin `core/protocol` part 4: D-84 on the existing types (part 1), then 9 chunk, entry and clipboard messages (part 2) | android | 1.4a3, 1.2n, 1.3k | done | | lane A; brief written, two parts of at most 1,500 lines; empties `typesNotYetDecoded` |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
