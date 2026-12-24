@@ -89,3 +89,16 @@ From reading and arithmetic; nothing was run. No row or sequence changed against
 - S1 and S4 as proposed. S2, departure: a new part file gets a name that the entry has not used before, so `createEntry` never waits for a late delete. S3, departure: no file identity in the note; when it is open whether a file moved, `publishEntry` reads the file once, follows no link and compares it with the journaled digests; no match leaves the file untouched.
 
 Orchestrator direction: the departures on S2 and S3 and the new limits are checked in the security review of this package.
+
+## Engineer report summary (wdt-test-engineer, 2026-12-24)
+
+- All scope items done; no disagreement found between a row, a rule and section 11. The changed existing sequences are exactly the architect's 17; all other JSON changed only its revision string. In the two sequences with `computeEntryDigest` written twice, the second output was dropped.
+- 26 new sequences (10 sender, 16 receiver) for all of section 11 item 12 "Entries (D-86)".
+- 44 planted defects, each refused for its intended reason; 37 rules disabled one at a time, each noticed by a test. N7, N8 and S6 closed. The 1,024 bound is a ledger refusal with a direct test; no vector reaches it, and the `limitExceeded` end is not walked.
+- For the reviewer:
+  - E1. `reliability_durability.py` now accepts two kinds of acknowledgement without a committed commit: chunks held by the `started` records, and chunks that arrive for an entry that already has an outcome (7.14 closeBatch). This loosens a check.
+  - E2. The first rebuild of the mismatch sequence wrote a chunk before `createEntry` after a restart, and the walk accepted it; a check was added.
+  - E3. Changed test expectations: `WriteFailureTest`, one lift plant in `wait_defects.py`, `field_chunk_checks.py`, `field_content_checks.py`.
+- Size about 2,050 hand-written lines, over the 1,500 stop line of the brief; the engineer finished instead of stopping.
+- E4. Older finding, not fixed: the walk accepts a receiver commit that is not a batch, ends `failed` or `insufficientStorage`, and gives no output, even where the row requires a pause or `endTransfer` (`failed`). Likely cause: the batch branches of row 29 have only optional actions and no "is a batch" check. Proposed: a `commit: batch` check.
+- Rust 672 tests, Kotlin protocol 130 and conformance 40 pass; count pins unchanged.
