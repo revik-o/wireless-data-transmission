@@ -48,3 +48,10 @@ Non-blocking:
 
 Duties of the consumer (WP-1.6, WP-1.7): take one record at a time without an own buffer; check trust again right before each lasting effect (journal commit, publish, clipboard, trust store); listen to trust changes itself; run the 120 s offer timer and the SAS timer itself; never wait for the peer or the user without an own timer. The trust store changes before it broadcasts.
 Limits hold: 8 sessions per peer, 4 unknown; about 4.2 MB queued per session, 34 MB per trusted peer, 17 MB for all unknown devices. N1 matters for security too: settle it before WP-1.6.
+
+## Fix round 1 (engineer, 2026-12-24)
+- Done: B1, B2, N2 to N9, R1 to R5, R7. Left as planned: N1 (FU-97), R6 (FU-95).
+- R1: `LocalTrustView::revocation_count`; implementors raise it atomically with the removal, before broadcasting. Both probes and trust, remove, trust again are tests.
+- R2: after a writer failure reading goes on for at most 5 s; a blocked delivery still ends at once (section 11 item 31). R4: once a close is requested, writing gets 5 s in total, so queued records on a very slow link can be cut.
+- Planted defects 84 of 85 caught (survivor: `==` for `ct_eq`, timing only). Session tests 201 runs at 4 to 64 threads, 0 failures. Fuzz build, 22 unit tests, 60 s on two targets: 0 findings.
+- Orchestrator rerun: 651 workspace tests passed, 0 failed, 0 ignored; clippy, fmt, cargo deny, style gate clean.
