@@ -49,3 +49,19 @@ Non-blocking, in the same pass (no vector changes):
 - N5 (wording). (a) 7 item 8 says any `entryRestart` naming a directory ends the transfer; outside `waitingForSender` the row gives `unexpectedMessage`. (b) "Every listed file without a created part file has an unanswered `createEntry`" (D-86 point 2) is not true after a start, a start over or a storage stop. (c) Say "issued" for "written" at 816, and that a batch left with no written chunks follows the path "Without written chunks".
 
 Closed: S1, S3, S4, S5, S7, P1, P2, P3, FU-106; S2 except B2, N1, N2. No deadlock and no honest `limitExceeded` found. The scan finds exactly the 17 existing sequences the architect lists. The overshoot of 7 MiB is acceptable but relies on B1; measure on API 19 with the first engine, 512 and 1,024 are the fallback.
+
+## wdt-architect, answer to security round 1 (2026-12-24): D-86 points 12 to 15
+
+Checked by reading and by scans of the 194 sequences; no engine or model has run it. Revision unchanged, no message, field or schema change.
+
+- B1 (7.14 rule 1, "New files"): `createEntry` makes a new part file only when the committed journal has no verified chunk of the entry. Departure: if that commit fails for storage or is held back, `createEntry` ends with the same storage result instead of waiting, so the chunk does not hold its stream. A livelock in the old lift order was found: a lift now repeats commits first, then `createEntry`, then `publishEntry`.
+- B2: `compare` and no `createEntry` while `publishEntry` is unanswered, also not from a lift; from the step of the answer on, `discard`.
+- N1 (7.6 step 7): commits wait for earlier deletes, at most 10 seconds (section 8); a failed delete is noted as owed and done at the next start, when the storage returns, or before the next transfer to that folder. Departure: no deleting for unknown transfers (another computer may use the same drive).
+- N2: the final name is noted before the reservation; the store looks whether the file moved. If it moved, the answer is the path, also after a kill. MediaStore and the Storage Access Framework have no reservation: `IS_PENDING` or the document name decides. Not guaranteed: a card that never returns, uninstall or cleared data, renamed files, the last notes after a power loss; nothing counts such leftovers as received.
+- N3: accepted, not discarded, with both causes named. N4: `hashChunk` joins "One at a time". N5: fixed.
+
+Rows: only receiver 26 has new text against the first report; the list of changed rows stays. The `removePause` procedure in `transition_tables.json` needs the new order. The 17 changed sequences stay.
+
+Four more sequences: a chunk during `publishEntry` after a start (`compare`, no `createEntry`, acknowledged); a chunk while the outcome commit is open (`discard`, no `createEntry`, acknowledged); the `entryProgressLost` commit and `createEntry` both ending with `insufficientStorage` (`discard`, then at the lift the commit before the `createEntry`); `chunkHashed` from before a restart for a chunk that the next report lists (no record, `hashChunk` again).
+
+For WP-1.6 and WP-1.7: the store contract and its tests (11 item 12); the notes cost one unflushed database write for each file and each publish, to include in the early T5 measurement.
