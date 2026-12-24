@@ -54,3 +54,8 @@ Decoder cost is fine: a full body allocates at most 2.4 MB valid, 3.8 MB malform
 - Pages: ascending order holds across all three arrays together; each page is checked on arrival and stored outside memory, with a deadline for the last page.
 - `hashChunk` a few at a time (131,072 outputs for a valid 1 TiB file). A violation ends the transfer, not only the session.
 - Q3: also set the schema maximum of chunk indexes to 2^30-1.
+
+## Fix round 1 (2026-12-24), WP approved
+- B1, B2, N4, N5, N6 and S3 done. The checks are now `checkAgainstOffer(count, origin)` and `checkAgainstReceiver(streams, origin)` with `MessageOrigin.RECEIVED` or `LOCAL`.
+- Reviewer's defects plus 13 new ones 87 of 87 caught, each by a named test (`survivors.log` read by the orchestrator); the engineer's set 121 of 123, two equivalent survivors.
+- Orchestrator rerun: protocol 98 and conformance 41 tests, 0 failed, 0 skipped; static checks, checkLicenses and style gate clean. The reviewer had asked for this proof instead of a second review.

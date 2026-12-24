@@ -28,7 +28,7 @@ internal class MemberReader(
 
     fun optionalInteger(
         name: String,
-        range: LongRange,
+        range: LongRange = 0..ProtocolLimits.MAXIMUM_JSON_INTEGER,
     ): Long? = optional<JsonValue.JsonInteger>(name)?.number?.also { number -> refuseUnless(number in range) }
 
     fun boolean(name: String): Boolean = optionalBoolean(name) ?: refuse()

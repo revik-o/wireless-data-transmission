@@ -22,6 +22,7 @@ object ProtocolLimits {
     const val MAXIMUM_CAPABILITIES = 32
     const val MAXIMUM_OFFER_ITEMS = 10_000
     const val MAXIMUM_LISTED_OFFER_ITEMS = 100
+    const val MAXIMUM_OFFER_TITLE_BYTES = 256
     const val MAXIMUM_MANIFEST_BATCH_ENTRIES = 500
     const val MAXIMUM_ENTRY_BATCH_ENTRIES = 64
     const val MAXIMUM_PARALLEL_STREAMS = 4

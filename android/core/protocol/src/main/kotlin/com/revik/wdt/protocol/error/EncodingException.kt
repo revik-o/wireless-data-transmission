@@ -1,3 +1,7 @@
 package com.revik.wdt.protocol.error
 
-class EncodingException : Exception("encodingFailed")
+import com.revik.wdt.protocol.message.ControlMessageType
+
+class EncodingException(
+    val messageType: ControlMessageType? = null,
+) : Exception("encodingFailed")

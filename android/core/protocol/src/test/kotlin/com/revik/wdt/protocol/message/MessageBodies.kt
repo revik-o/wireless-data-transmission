@@ -34,7 +34,7 @@ internal val canonicalBodies =
             """"contactDisplayName":"C","messageText":"two words","textTruncated":true""",
             """"receivedAtEpochMilliseconds":1766400000002""",
         ),
-    )
+    ) + transferBodies
 
 internal fun deviceHelloBody(
     deviceName: String? = quoted("Vector"),
@@ -66,3 +66,51 @@ internal fun body(
     type: String,
     vararg members: String?,
 ): String = (listOf(""""type":"$type"""") + members.filterNotNull()).joinToString(",", "{", "}")
+
+private const val IDENTIFIER_MEMBER = """"transferIdentifier":"$SAMPLE_IDENTIFIER""""
+
+internal val transferBodies
+    get() =
+        listOf(
+            body(
+                "transferOffer",
+                IDENTIFIER_MEMBER,
+                """"title":"T","itemCount":2,"items":[""" +
+                    """{"itemIndex":0,"displayName":"a","itemKind":"folder","sizeBytes":7,"entryCountEstimate":8},""" +
+                    """{"itemIndex":1,"displayName":"b","itemKind":"file"}]""",
+                """"totalBytesEstimate":9,"totalEntryCountEstimate":10,"manifestStreaming":true""",
+                """"clipboardContentKind":"none","sentAtEpochMilliseconds":11""",
+            ),
+            body(
+                "transferDecision",
+                IDENTIFIER_MEMBER,
+                """"decision":"insufficientStorage","trustSender":false""",
+                """"maximumParallelStreams":2,"requiredBytes":12,"availableBytes":13""",
+            ),
+            body(
+                "manifestBatch",
+                IDENTIFIER_MEMBER,
+                """"entries":[{"entryIndex":4,"itemIndex":1,"relativePath":"d","entryKind":"directory",""" +
+                    """"sizeBytes":0,"modifiedAtEpochMilliseconds":14},{"entryIndex":5,"itemIndex":2,""" +
+                    """"relativePath":"d/f","entryKind":"file","sizeBytes":15,"modifiedAtEpochMilliseconds":16}]""",
+                """"manifestComplete":false""",
+            ),
+            body(
+                "resumeState",
+                IDENTIFIER_MEMBER,
+                """"manifestEntryCount":20,"completedEntryIndexRanges":[[0,1],[5,6]]""",
+                """"failedEntryIndexRanges":[[2,2]],"partialEntries":[""" +
+                    """{"entryIndex":3,"restartCount":1,"verifiedChunkIndexRanges":[[0,4],[6,7]]},""" +
+                    """{"entryIndex":9,"restartCount":3,"verifiedChunkIndexRanges":[]}]""",
+                """"resumeStateComplete":false""",
+            ),
+            body("transferPause", IDENTIFIER_MEMBER, """"reason":"storageUnavailable""""),
+            body("transferContinue", IDENTIFIER_MEMBER),
+            body("transferResumeRequest", IDENTIFIER_MEMBER),
+            body("transferCancel", IDENTIFIER_MEMBER, """"reason":"superseded""""),
+            body(
+                "transferCompleted",
+                IDENTIFIER_MEMBER,
+                """"verifiedEntryCount":17,"failedEntryCount":18,"receivedBytes":19""",
+            ),
+        )

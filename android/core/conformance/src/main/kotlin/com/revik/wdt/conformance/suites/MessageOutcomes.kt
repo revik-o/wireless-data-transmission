@@ -1,13 +1,18 @@
 package com.revik.wdt.conformance.suites
 
 import com.revik.wdt.conformance.json.JsonNull
+import com.revik.wdt.conformance.json.JsonNumber
 import com.revik.wdt.conformance.json.JsonString
 import com.revik.wdt.conformance.vectors.MessageVectorCase
 import com.revik.wdt.protocol.error.ErrorCode
 import com.revik.wdt.protocol.message.ControlMessage
 import com.revik.wdt.protocol.message.ControlMessageDecoder
 import com.revik.wdt.protocol.message.ControlMessageEncoder
+import com.revik.wdt.protocol.message.ManifestBatch
+import com.revik.wdt.protocol.message.MessageOrigin
 import com.revik.wdt.protocol.message.ReceivedControlMessage
+import com.revik.wdt.protocol.message.TransferDecision
+import com.revik.wdt.protocol.message.TransferOffer
 
 internal object MessageOutcomes {
     private const val READABLE_IDENTIFIER = "readableTransferIdentifier"
@@ -54,8 +59,26 @@ internal object MessageOutcomes {
             messageFields(message) != expected -> "valid with other fields"
             plainValueOf(encoded) != expected -> "valid but encoded with other members"
             again?.message != message -> "valid but not equal after encoding"
-            else -> "valid"
+            else -> contextOutcome(message, case)
         }
+    }
+
+    private fun contextOutcome(
+        message: ControlMessage,
+        case: MessageVectorCase,
+    ): String {
+        val context = case.fields.optionalObject("context")
+        val receiverHello = context?.optionalObject("receiverDeviceHello")
+        val offerItemCount = context?.members?.get("offerItemCount") as? JsonNumber
+        if (message is TransferDecision && receiverHello != null) {
+            val receiverStreams = receiverHello.requireInteger("maximumParallelStreams").toInt()
+            message.checkAgainstReceiver(receiverStreams, MessageOrigin.RECEIVED)
+        }
+        if (message is ManifestBatch && offerItemCount != null) {
+            message.checkAgainstOffer(offerItemCount.toLong(), MessageOrigin.RECEIVED)
+        }
+        val isDeclined = message is TransferOffer && !message.meetsClipboardRequirements()
+        return if (isDeclined) "declined" else "valid"
     }
 
     private fun malformedOutcome(

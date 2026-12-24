@@ -45,6 +45,7 @@ class ProtocolConstantsTest {
             "MAXIMUM_CAPABILITIES" to 32,
             "MAXIMUM_OFFER_ITEMS" to 10_000,
             "MAXIMUM_LISTED_OFFER_ITEMS" to 100,
+            "MAXIMUM_OFFER_TITLE_BYTES" to 256,
             "MAXIMUM_MANIFEST_BATCH_ENTRIES" to 500,
             "MAXIMUM_ENTRY_BATCH_ENTRIES" to 64,
             "MAXIMUM_PARALLEL_STREAMS" to 4,

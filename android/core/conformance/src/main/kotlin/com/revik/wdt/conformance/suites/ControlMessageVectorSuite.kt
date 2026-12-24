@@ -13,9 +13,6 @@ internal object ControlMessageVectorSuite {
 
     val typesNotYetDecoded =
         listOf(
-            "transferOffer",
-            "transferDecision",
-            "manifestBatch",
             "chunkAcknowledgementBatch",
             "chunkRejection",
             "entryEndBatch",
@@ -23,12 +20,6 @@ internal object ControlMessageVectorSuite {
             "entryRestart",
             "entryRestartRequest",
             "entryUnavailable",
-            "transferPause",
-            "transferContinue",
-            "transferResumeRequest",
-            "resumeState",
-            "transferCancel",
-            "transferCompleted",
             "clipboardItem",
             "clipboardFilesRequest",
         )

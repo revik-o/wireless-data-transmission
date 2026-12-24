@@ -1,10 +1,12 @@
 package com.revik.wdt.protocol.record
 
+import com.revik.wdt.protocol.error.EncodingException
 import com.revik.wdt.protocol.error.ProtocolException
 import com.revik.wdt.protocol.error.ProtocolFailure
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 
 class RecordCodecTest {
     @Test
@@ -24,7 +26,10 @@ class RecordCodecTest {
                 chunkEnd(digestSize = 33),
             )
 
-        records.forEach { record -> assertViolation { RecordCodec.encode(record) } }
+        records.forEach { record ->
+            val refused = assertFailsWith<EncodingException> { RecordCodec.encode(record) }
+            assertNull(refused.messageType)
+        }
     }
 
     @Test

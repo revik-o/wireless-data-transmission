@@ -10,7 +10,7 @@ object ControlMessageEncoder {
             body.size <= ProtocolLimits.MAXIMUM_CONTROL_JSON_BYTES &&
                 ControlMessageDecoder.decode(body) is ReceivedControlMessage.Valid
         if (!isSendable) {
-            throw EncodingException()
+            throw EncodingException(message.type)
         }
         return body
     }

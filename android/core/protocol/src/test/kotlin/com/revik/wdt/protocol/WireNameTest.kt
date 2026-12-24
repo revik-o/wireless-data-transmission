@@ -12,6 +12,12 @@ import com.revik.wdt.protocol.message.CallState
 import com.revik.wdt.protocol.message.ControlMessageType
 import com.revik.wdt.protocol.message.PairingFailureReason
 import com.revik.wdt.protocol.network.DeviceVisibility
+import com.revik.wdt.protocol.transfer.ClipboardContentKind
+import com.revik.wdt.protocol.transfer.EntryKind
+import com.revik.wdt.protocol.transfer.ItemKind
+import com.revik.wdt.protocol.transfer.TransferCancelReason
+import com.revik.wdt.protocol.transfer.TransferDecisionKind
+import com.revik.wdt.protocol.transfer.TransferPauseReason
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -33,6 +39,19 @@ class WireNameTest {
         assertNames("answer decline replyWithMessage", CallCommandName.entries)
         assertNames("done unsupported failed", CallCommandOutcome.entries)
         assertNames("busy pairingRejected sasMismatch cancelled pairingTimedOut", PairingFailureReason.entries)
+    }
+
+    @Test
+    fun `transfer values have the names of the specification`() {
+        assertNames("accepted declined busy insufficientStorage", TransferDecisionKind.entries)
+        assertNames("userRequested insufficientStorage storageUnavailable", TransferPauseReason.entries)
+        assertNames(
+            "userRequested superseded limitExceeded clipboardItemUnavailable clipboardSyncDisabled",
+            TransferCancelReason.entries,
+        )
+        assertNames("none image files", ClipboardContentKind.entries)
+        assertNames("file folder", ItemKind.entries)
+        assertNames("file directory", EntryKind.entries)
     }
 
     @Test

@@ -26,6 +26,7 @@ class ProtocolVectorConformanceTest {
                 .associate { report -> report.relativePath to report.unjudged.size }
 
         assertEquals(expectedUnjudgedCounts, counts)
+        assertEquals(expectedUnjudgedCases, reports.flatMap { report -> report.unjudged })
     }
 
     @Test
@@ -44,10 +45,17 @@ class ProtocolVectorConformanceTest {
 
     private val expectedUnjudgedCounts =
         mapOf(
-            "messages/json-rules.json" to 13,
-            "messages/common.json" to 10,
-            "messages/control-message.json" to 2,
+            "messages/json-rules.json" to 3,
+            "messages/common.json" to 1,
         )
+
+    private val expectedUnjudgedCases =
+        listOf(
+            "json-rules.json: rule 24: object as an enum value" to "chunkRejection",
+            "json-rules.json: rule 24: array as an enum value" to "chunkRejection",
+            "json-rules.json: rule 25: array where a nested object belongs" to "chunkAcknowledgementBatch",
+            "common.json: digest with a g" to "entryEndBatch",
+        ).map { (case, type) -> "messages/$case: the members of $type are not decoded yet" }
 
     private val expectedCaseCounts =
         mapOf(
@@ -58,10 +66,10 @@ class ProtocolVectorConformanceTest {
             "qr/codes.json" to 114,
             "qr/addresses.json" to 46,
             "qr/listener-addresses.json" to 16,
-            "messages/json-rules.json" to 41,
+            "messages/json-rules.json" to 51,
             "messages/error.json" to 10,
-            "messages/common.json" to 4,
-            "messages/control-message.json" to 5,
+            "messages/common.json" to 13,
+            "messages/control-message.json" to 7,
             "messages/deviceHello.json" to 14,
             "messages/first-record.json" to 25,
             "messages/capabilitiesUpdate.json" to 6,
@@ -76,6 +84,15 @@ class ProtocolVectorConformanceTest {
             "messages/phoneAlertState.json" to 5,
             "messages/phoneAlertAcknowledgement.json" to 2,
             "messages/phoneMessage.json" to 8,
+            "messages/transferOffer.json" to 33,
+            "messages/transferDecision.json" to 11,
+            "messages/manifestBatch.json" to 16,
+            "messages/resumeState.json" to 14,
+            "messages/transferPause.json" to 4,
+            "messages/transferContinue.json" to 3,
+            "messages/transferResumeRequest.json" to 2,
+            "messages/transferCancel.json" to 7,
+            "messages/transferCompleted.json" to 4,
             "discovery/payloads.json" to 25,
             "discovery/datagrams.json" to 14,
         )

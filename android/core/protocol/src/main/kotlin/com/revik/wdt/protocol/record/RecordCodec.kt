@@ -1,6 +1,7 @@
 package com.revik.wdt.protocol.record
 
 import com.revik.wdt.protocol.ProtocolLimits
+import com.revik.wdt.protocol.error.EncodingException
 import com.revik.wdt.protocol.error.ProtocolException
 import com.revik.wdt.protocol.error.ProtocolFailure
 import com.revik.wdt.protocol.error.checkProtocol
@@ -61,13 +62,21 @@ object RecordCodec {
     }
 
     fun encode(record: Record): ByteArray {
-        RecordLimits.check(record)
+        refuseUnlessSendable(record)
         return when (record) {
             is Record.ControlMessage -> byteArrayOf(CONTROL_MESSAGE_TYPE) + record.body
             is DataSegment -> encodeDataSegment(record)
             is ChunkEnd -> encodeChunkEnd(record)
             Record.Ping -> byteArrayOf(PING_TYPE)
             Record.Pong -> byteArrayOf(PONG_TYPE)
+        }
+    }
+
+    private fun refuseUnlessSendable(record: Record) {
+        try {
+            RecordLimits.check(record)
+        } catch (ignored: ProtocolException) {
+            throw EncodingException()
         }
     }
 

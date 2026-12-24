@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.4a3 is running in lane A; then WP-1.3j (lane B, brief written), then WP-1.4a4 (brief needed); one agent at a time (OR-5)
+- Next ready: FU-100 (architect, running), then its vectors as WP-1.2m (lane E, brief needed), then WP-1.3j (lane B, brief needs FU-100 and FU-101 added) and WP-1.4a4 (lane A, brief needed); push docs, vectors, Kotlin and Rust together when a vector case changes; one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-1.4a3 (security APPROVE, code review REQUEST_CHANGES; `fixing round 1`, brief Amendment 1; `reviews/WP-1.4a3.md`, uncommitted in `android/core/protocol/` and `android/core/conformance/`), B none, E none, docs none
+- In progress by lane: A none, B none, E none, docs wdt-architect on FU-100 (uncommitted in `docs/protocol/`, `docs/architecture/`)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -147,7 +147,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
 | 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | done | see log | lane A; split at the size cap; code review 3 rounds, security approve (opus); D-81 |
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework, 14 session, call and alert messages, discovery decoding, `connectionIntent` encoding | android | 1.4a | done | see log | code review 2 rounds (opus); about 2,550 lines, over the cap, accepted; D-82; FU-95 |
-| 1.4a3 | Kotlin `core/protocol` part 3: 9 offer, manifest, resume and transfer control messages | android | 1.4a2 | in-progress | | lane A; brief written; hard stop at 1,500 lines |
+| 1.4a3 | Kotlin `core/protocol` part 3: 9 offer, manifest, resume and transfer control messages | android | 1.4a2 | done | see log | code review 1 round and proof (opus), security approved |
 | 1.4a4 | Kotlin `core/protocol` part 4: 9 chunk, entry and clipboard messages, full `messages/` vector suite | android | 1.4a3 | todo | | lane A; split from 1.4a3 for size; empties `typesNotYetDecoded`; also N2 and S2 (`UncheckedRelativePath`) of `reviews/WP-1.4a3.md` and FU-100 |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
@@ -213,6 +213,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-24: WP-1.4a3 committed and pushed; architect started on FU-100.
 - 2026-12-24: D-83 (closing a session, readable revocation, presence only while trusted); WP-1.3j added; WP-1.4a3 started.
 - 2026-12-24: WP-1.4a2 (d17ecef), WP-1.2l (9fdbbb5) and WP-1.3i (a3d9306) pushed, CI green on all 8 workflows.
 - 2026-12-24: owner answered Q-67 (yes, D-79 stands).
