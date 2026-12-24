@@ -41,3 +41,10 @@ Settled by the architect (2026-12-24). In addition to N1 to N8:
 ## Amendment 2 (2026-12-24, after review round 2)
 
 Add S3 (after the architect has settled its text), C1, C2 and C3 of `docs/plan/reviews/WP-1.2m.md`, each with a planted defect that fails. No further review round: the reviewer gave the expected values; the orchestrator compares them.
+
+Settled by the architect (D-84 points 13 and 14): the driver of the receiver writes commits in order, and nothing about an entry passes a failed commit about an entry. S3 is therefore proven by two receiver cases:
+
+- Case A (chunk 1.0 in the open batch): the manifest commit gets `insufficientStorage`: `commitJournal` [`pauseChanged`], `transferPause`, trace, `cancelTimer` `acknowledgementBatch0`, `flushFiles` [1], `startTimer` `freeSpaceCheck`. `flushed`: `commitJournal` [`chunksVerified`]; its `insufficientStorage`: no output. Enough space: trace `storageChecked`, `commitJournal` [`pauseChanged` empty], `transferContinue`, trace, `commitJournal` [the same `manifestEntriesReceived`]. Chunk 1.0 again: `write`.
+- Case B (`started` with offer, decision, entry 0, `pauseChanged` [`insufficientStorage`]): timers `retention`, `retentionPersist`, `freeSpaceCheck` (10,000). Resume: `transferPause`, `resumeState` with count 1 and nothing about entry 1, trace, `paused`; enough space lifts the pause, with no repeated commit.
+- `transition_tables.json`: receiver rows 2 (optional `startTimer:freeSpaceCheck` in the last branch) and 29 as in 7.14.
+- After this part the reviewer checks D-84 points 13 and 14 with cases A, B and C1 to C3 once.
