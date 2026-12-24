@@ -65,3 +65,15 @@ Rows: only receiver 26 has new text against the first report; the list of change
 Four more sequences: a chunk during `publishEntry` after a start (`compare`, no `createEntry`, acknowledged); a chunk while the outcome commit is open (`discard`, no `createEntry`, acknowledged); the `entryProgressLost` commit and `createEntry` both ending with `insufficientStorage` (`discard`, then at the lift the commit before the `createEntry`); `chunkHashed` from before a restart for a chunk that the next report lists (no record, `hashChunk` again).
 
 For WP-1.6 and WP-1.7: the store contract and its tests (11 item 12); the notes cost one unflushed database write for each file and each publish, to include in the early T5 measurement.
+
+## wdt-security-reviewer (opus), round 2 (narrow, commit 338d664): APPROVE
+
+Run: one read-only scan over the committed vectors; everything else is from reading. B1 and B2 closed by replaying the kill scenarios; no deadlock or livelock; N3 tolerable; no contradiction found. The vectors can be built. Before the WP-1.6 and WP-1.7 store work (text and store tests in section 11 item 12, no vector depends on them):
+
+- S1. 7.6 step 7 (595), 867, section 8 (1159): the text does not say when the 10 seconds start or whether they add up. On hanging storage 2,048 failed entries could stall commits, acknowledgements and the cancel for over 5 hours. Rule: the time runs from the issue of the delete; after one timeout, later deletes are owed at once and hold back no commit until the store finishes one; a commit, cancel included, waits at most 10 seconds in total for deletes.
+- S2. (a) A timed-out delete still runs and could remove the new file of the same name. Rule: `createEntry` waits for that call or gives `storageUnavailable`, never works beside it. (b) On a full disk a note cannot be written. Rule: no note means no file and no reservation, with a storage result; a name note is removed only when its file is gone or published, so an owed delete can be derived without a new write.
+- S3. 596: a foreign file with the noted name and size can be taken for the moved file, only if something local removed the part file; a peer cannot do it. Rule: the note also holds the file identity (volume and inode or file ID, MediaStore item, SAF document); without a reliable identity (FUSE, SAF) hash the file against the journaled chunk digests before answering with the path; never follow a link or reparse point; no match means not moved.
+- S4. 7.6 step 6 with step 7: for a sequential-only destination a kill during the copy leaves a truncated file under the final name. Rule: copy to a noted `.wdtpart` name at the destination, flush, then move; where no move exists, note the target as incomplete and delete it at the next look.
+- For the vectors: the new sequences of section 11 item 12 are the only cover of B1 and B2, so all of them must be built.
+
+Orchestrator direction: wdt-architect settles S1 to S4 and the owner's answer to Q-68 in one text pass before the vectors, because the Q-68 limits stand in the vectors README and in section 8.
