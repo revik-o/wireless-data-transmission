@@ -4,7 +4,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.4a3 (lane A, brief needed) after WP-1.4a2; FU-93 (architect) when the docs slot fits; one agent at a time (OR-5)
+- Next ready: WP-1.4a3 (lane A, brief written) once CI for a3d9306 is green, then WP-1.4a4; FU-93, FU-97, FU-98 and FU-99 (architect) when the docs slot fits, before the WP-1.4c brief; one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
@@ -146,7 +146,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
 | 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | done | see log | lane A; split at the size cap; code review 3 rounds, security approve (opus); D-81 |
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework, 14 session, call and alert messages, discovery decoding, `connectionIntent` encoding | android | 1.4a | done | see log | code review 2 rounds (opus); about 2,550 lines, over the cap, accepted; D-82; FU-95 |
-| 1.4a3 | Kotlin `core/protocol` part 3: 18 transfer and clipboard messages, full `messages/` vector suite | android | 1.4a2 | todo | | lane A |
+| 1.4a3 | Kotlin `core/protocol` part 3: 9 offer, manifest, resume and transfer control messages | android | 1.4a2 | ready | | lane A; brief written; hard stop at 1,500 lines |
+| 1.4a4 | Kotlin `core/protocol` part 4: 9 chunk, entry and clipboard messages, full `messages/` vector suite | android | 1.4a3 | todo | | lane A; split from 1.4a3 for size; empties `typesNotYetDecoded` |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
 | 1.7 | Kotlin transfer engine | android | 1.4 | todo | | |
