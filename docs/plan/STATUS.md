@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-1.4a4 part 2 (wdt-android-engineer, all nine messages in, size of up to 1,850 lines accepted; left: detekt fixes, comparison with Rust, planted defects, acceptance; uncommitted in `android/core/protocol/` and `android/core/conformance/`; part 1 committed locally), B none, E none, docs none; one security review over both parts before the push
+- In progress by lane: A WP-1.4a4 part 2 (`review round 1`, report in `reviews/WP-1.4a4.md`, uncommitted in `android/core/protocol/` and `android/core/conformance/`), then one security review over both parts; B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)

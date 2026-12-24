@@ -33,3 +33,11 @@ Non-blocking:
 - B1a to B1e each fail their shared case; planted defects 93 of 93 caught. The Rust pin is 423.
 - Orchestrator rerun: protocol 113 and conformance 41 tests, Rust workspace, static checks, checkLicenses, style gate and vector check: all pass.
 - For part 2: `indexRanges` only reads pairs now; each message applies `followsRangeListRules(maximum)` itself.
+
+## Part 2, engineer report summary (wdt-android-engineer, 2026-12-24)
+- Nine messages, 1,815 changed lines. `EntryIndexRanges` and `ChunkIndexRanges` are built only by a checked factory; `ResumeState`, `PartialEntry` and the acknowledgements take them. `NotImplemented`, `typesNotYetDecoded` and the unjudged code are gone.
+- All 423 cases of the 36 `messages/` files pass, none unjudged.
+- Against Rust: 900,000 random bodies of the nine types, outcome, readable identifier and encoded bytes identical; 200,000 resume reports identical.
+- Planted defects 195 of 199 caught; the 4 survivors change nothing (the parser refuses negative numbers; at least one item is listed).
+- `MAXIMUM_ACKNOWLEDGEMENT_BATCH_CHUNKS` serves both limits of 32, `MAXIMUM_OFFER_ITEMS` serves `fileItemCount`.
+- Protocol 126 and conformance 40 tests, 0 failed, 0 skipped; static checks, checkLicenses, style gate clean; rerun by the orchestrator.
