@@ -35,7 +35,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 
 - WP-1.2o e71f78b, count pins 4c2b203: done, pushed, CI green on all seven workflows that ran for 4c2b203 (Supply chain was not among them).
 - WP-1.2p 6035f50: done, pushed, CI green on all six workflows that ran for it (Android, Android emulator, Conformance vectors, Desktop Linux, Desktop Windows, Style gate).
-- WP-1.2q (D-87, settles FU-111), wdt-test-engineer, implementing (brief `work-packages/WP-1.2q.md`, a closed list). D-87 is committed locally, NOT pushed (all vector files carry the old revision string until the engineer is done). Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`. Then a narrow review by wdt-code-reviewer and wdt-security-reviewer, one push. Next after it: WP-1.3j (lane B).
+- WP-1.2q (D-87, settles FU-111), narrow review by wdt-code-reviewer (also judges E1, a possibly wrong older expected value), then wdt-security-reviewer (text of D-87), one push of all local commits since 6035f50. Report in `reviews/WP-1.2q.md`. Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`. D-87 is committed locally, NOT pushed. Next after it: WP-1.3j (lane B).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
