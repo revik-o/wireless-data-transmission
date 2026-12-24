@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A data stream that stalls three times in a row without an acknowledgement is closed and reopened twice, and the third time it stays closed; its chunk moves to the control stream",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "sender",
   "steps": [
     {

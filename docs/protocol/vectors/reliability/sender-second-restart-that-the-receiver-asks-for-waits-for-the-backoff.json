@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The first restart that the receiver asks for reconnects at once, the second one before 60 stable seconds waits for the backoff of 1,000 ms, and one after 60 stable seconds is at once again (7.13 step 2)",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "sender",
   "steps": [
     {

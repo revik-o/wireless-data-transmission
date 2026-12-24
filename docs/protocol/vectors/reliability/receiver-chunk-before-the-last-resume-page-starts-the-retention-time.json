@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A chunk on the control session before the last resumeState page closes that session, the retention time starts at once, and the transfer expires when the sender stays away",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "receiver",
   "steps": [
     {

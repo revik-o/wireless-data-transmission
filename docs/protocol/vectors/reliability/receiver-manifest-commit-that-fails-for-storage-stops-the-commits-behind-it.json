@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The commit of a manifest batch fails for storage with a chunk of its entry in the open batch: the chunk commit behind it gets the same result, the manifest entries are committed again after the pause, and the chunk that arrives again is written",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "receiver",
   "steps": [
     {

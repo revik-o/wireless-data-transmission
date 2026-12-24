@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A chunk waits for its entry when a storage pause begins and the manifest batch arrives during the pause: the entry is created and the chunk discarded",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "receiver",
   "steps": [
     {

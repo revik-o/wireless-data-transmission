@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A storage pause stopped the createEntry, so no file work is unanswered: the entryUnavailable fails the entry at once, and the lift creates nothing for it",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "receiver",
   "steps": [
     {

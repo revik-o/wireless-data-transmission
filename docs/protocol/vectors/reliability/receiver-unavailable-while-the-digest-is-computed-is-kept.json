@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An entryUnavailable that meets an unanswered computeEntryDigest is kept: an equal digest is published and verified, and another one fails the entry with the reason and asks for no restart",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "receiver",
   "steps": [
     {

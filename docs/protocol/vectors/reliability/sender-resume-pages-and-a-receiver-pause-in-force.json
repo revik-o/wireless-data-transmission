@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The sender waits for the last resumeState page; a receiver pause that arrives meanwhile keeps the transfer paused afterwards",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "sender",
   "steps": [
     {

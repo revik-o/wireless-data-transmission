@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Three failed writes pause with storageUnavailable while the storage never went away: the next look that finds it usable lifts the pause, and the next failed write of the chunk is its first again",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "receiver",
   "steps": [
     {

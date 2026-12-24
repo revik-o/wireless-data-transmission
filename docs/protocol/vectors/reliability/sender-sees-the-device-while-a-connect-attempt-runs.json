@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Discovery sees the receiver after the timed window while the first connect attempt still runs: the window starts over without a second openSession",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "sender",
   "steps": [
     {

@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A manifest that completes without the entries that streams 1 and 2 wait for: the step of the batch closes nothing, then the driver ends stream 1 and after it stream 2, although stream 2 began to wait first, and each sessionClosed closes the batch of its stream",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "receiver",
   "steps": [
     {

@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A user cancel while the chunksVerified commit of a batch is open: ending ignores the answer of that commit, which gives no trace and no acknowledgement, and announces the cancel after its own commit",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "receiver",
   "steps": [
     {

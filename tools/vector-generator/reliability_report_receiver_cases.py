@@ -11,9 +11,9 @@ LARGEST_OFFER = variant("transferOffer", {"itemCount": 1, "items": [file_item(0,
 
 
 def required_bytes_stop_at_the_safe_integer_maximum():
-    builder = receiver_builder("receiver-decision-insufficient-storage-at-the-safe-integer-maximum", "An offer of 2^53 - 1 bytes: requiredBytes would be 128 MiB larger and is sent as 2^53 - 1", senderTrust="unknown", automaticAccept=False)
+    builder = receiver_builder("receiver-decision-insufficient-storage-at-the-safe-integer-maximum", "An offer of 2^53 - 1 bytes: requiredBytes would be 128 MiB larger and is sent as 2^53 - 1", senderTrust="pairing", automaticAccept=False)
     builder.step("started", "deciding", [builder.commit(record("offerReceived", offer=LARGEST_OFFER)), trace("offerReceived"), plain("checkFreeSpace")], records=[], offer=LARGEST_OFFER, sessionIdentifier=CONTROL)
-    sent = insufficient_storage_decision(SAFE_INTEGER_MAXIMUM, 1000)
+    sent = insufficient_storage_decision(SAFE_INTEGER_MAXIMUM, 1000, 4)
     builder.step("freeSpaceChecked", "deciding", [builder.commit(record("decisionSent", decision=sent), record("transferEnded", outcome="failed", errorCode="insufficientStorage", decision="insufficientStorage"))], availableBytes=1000, via="below")
     committed(builder, 1, "deciding")
     committed(builder, 2, "failed", [send(sent), trace("decisionSent", decision="insufficientStorage"), trace("transferFailed", errorCode="insufficientStorage"), ended("failed", "insufficientStorage")])

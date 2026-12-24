@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The receiver reports entry 0 with the restart count before the sender's, with ranges past the new chunk count: nothing of it counts, its chunk is sent and the restart stays pending until a report with the sender's count",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "sender",
   "steps": [
     {

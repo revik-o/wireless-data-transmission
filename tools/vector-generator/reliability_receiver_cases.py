@@ -116,7 +116,7 @@ def refused_decisions():
 def insufficient_storage():
     builder = receiver_builder("receiver-decision-insufficient-storage", "Free space below the total plus the 128 MiB reserve: insufficientStorage with both byte fields, failed on both sides", senderTrust="unknown", automaticAccept=False)
     builder.step("started", "deciding", [builder.commit(record("offerReceived", offer=OFFER)), trace("offerReceived"), plain("checkFreeSpace")], records=[], offer=OFFER, sessionIdentifier=CONTROL)
-    sent = insufficient_storage_decision(6144 + RESERVE_BYTES, 1000)
+    sent = insufficient_storage_decision(6144 + RESERVE_BYTES, 0)
     builder.step("freeSpaceChecked", "deciding", [builder.commit(record("decisionSent", decision=sent), record("transferEnded", outcome="failed", errorCode="insufficientStorage", decision="insufficientStorage"))], availableBytes=1000, via="below")
     committed(builder, 1, "deciding")
     committed(builder, 2, "failed", [send(sent), trace("decisionSent", decision="insufficientStorage"), trace("transferFailed", errorCode="insufficientStorage"), ended("failed", "insufficientStorage")])

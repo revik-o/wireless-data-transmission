@@ -16,11 +16,11 @@ def short_storage_cases():
     files = Scenario("clipboard-files-offer-with-too-little-storage", "A files offer that answers a request, whose totals do not fit in the free space with the reserve of 7.6, is answered with insufficientStorage and its byte fields", receiver_setup(), test_clock=True)
     request_files(files, SOURCE)
     files.connect(SOURCE, "control", "offer").send(SOURCE, files_offer(), "offer")
-    files.expect_message(SOURCE, insufficient_storage_decision(2048 + RESERVE_BYTES, AVAILABLE_BYTES), session="offer")
+    files.expect_message(SOURCE, insufficient_storage_decision(2048 + RESERVE_BYTES, AVAILABLE_BYTES, 4), session="offer")
     files.expect(localState={"clipboardCache": {"transferCount": 0}})
     image = Scenario("clipboard-image-offer-with-too-little-storage", "An image offer whose totals do not fit in the free space is answered with insufficientStorage, and nothing is written", receiver_setup())
     image.connect(SOURCE, "control").send(SOURCE, image_offer())
-    image.expect_message(SOURCE, insufficient_storage_decision(1000 + RESERVE_BYTES, AVAILABLE_BYTES))
+    image.expect_message(SOURCE, insufficient_storage_decision(1000 + RESERVE_BYTES, AVAILABLE_BYTES, 4))
     image.expect(localState={"clipboardCache": {"transferCount": 0}})
     return [files, image]
 

@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The continue of a storage pause finds one chunk of stream 0 unacknowledged and another in progress: both are sent again, and so is the chunk in progress on the data stream (7.12 step 3)",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "sender",
   "steps": [
     {

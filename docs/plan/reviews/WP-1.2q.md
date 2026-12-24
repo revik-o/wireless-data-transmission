@@ -17,3 +17,17 @@ The five listed items are done and right; no unknown sender gets the measured va
 - FU-110: `answers.json` gives a paired sender stored decisions with 1 stream, which `decide` would not produce for one. The expected answers only repeat the setup, so they are right.
 
 Orchestrator direction: E1 becomes item 6 of the brief; confirmed from the diff (OR-5 rule 3).
+
+## Item 6 (E1), confirmed by the orchestrator from the diff
+
+`scenarios/clipboard.json` differs in exactly the two values (1 to 4) and the revision line; `--check` up to date, style gate clean. The engineer's run: 378 generator tests, Rust 672, Kotlin 130 and 40 pass; no test pins the old value.
+
+## wdt-security-reviewer (opus), text of D-87 (commit 0b891d9): APPROVE
+
+Run: `--check` and a scan of every `insufficientStorage` decision (0 to the unknown sender, 1000 to paired ones). The rest is reading. No blocking finding. Follow-ups (FU-112), short text fixes in PROTOCOL.md that change no vector content:
+
+- S1, section 10: a fit does not end the search, because the sender can cancel the prompt and offer again. After one acceptance it can also list a huge file, read `transferPause`, withdraw it with `entryUnavailable`, wait for `transferContinue` and repeat, outside the offer limit. State both as accepted.
+- S2, 7.6 step 6: a "begun" note written before the create can name a file that WDT did not make; the next look would delete it. Rule: note the name, create exclusively, flush "begun", then write the first byte. Without "begun", delete only an empty file. A noted name counts as taken for other transfers.
+- S3, line 765 and D-87 point 3: "never named lost" must cover only entries without a verified chunk. Otherwise an entry whose moved file the user deleted before the outcome commit pauses until someone cancels.
+- S4: opening a part file for a write or a flush never creates it; only `createEntry` does. A MediaStore update of 0 rows means missing.
+- S5: hash the staging file while copying it and compare with the journaled digests; it costs no extra read.

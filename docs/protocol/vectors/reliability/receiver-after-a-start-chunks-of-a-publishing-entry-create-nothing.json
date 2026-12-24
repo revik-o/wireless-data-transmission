@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "After a start a chunk of a verified and ended entry is compared while publishEntry is unanswered and discarded while the outcome commit is open; neither asks for createEntry, and both are acknowledged",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "receiver",
   "steps": [
     {

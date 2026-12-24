@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A report with a completed and a failed entry that the journal does not have journals one entryOutcomeReceived for each, the failed one without errorCode; a later report that leaves both out sends neither again, and transferCompleted counts the failed entry",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "sender",
   "steps": [
     {

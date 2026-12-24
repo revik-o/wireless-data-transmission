@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Reconnect attempts with jitterPermille 0: the delay doubles from 1 second to the 30 second cap, with floor(base * (800 + jitter) / 1000)",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "sender",
   "steps": [
     {

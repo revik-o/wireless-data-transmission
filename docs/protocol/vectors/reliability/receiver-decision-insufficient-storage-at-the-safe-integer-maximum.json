@@ -4,12 +4,12 @@
     "maximumParallelStreams": 4,
     "peerMaximumParallelStreams": 4,
     "retentionMilliseconds": 900000,
-    "senderTrust": "unknown",
+    "senderTrust": "pairing",
     "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An offer of 2^53 - 1 bytes: requiredBytes would be 128 MiB larger and is sent as 2^53 - 1",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "receiver",
   "steps": [
     {
@@ -88,7 +88,7 @@
               "decision": {
                 "availableBytes": 1000,
                 "decision": "insufficientStorage",
-                "maximumParallelStreams": 1,
+                "maximumParallelStreams": 4,
                 "requiredBytes": 9007199254740991,
                 "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
                 "trustSender": false,
@@ -142,7 +142,7 @@
           "message": {
             "availableBytes": 1000,
             "decision": "insufficientStorage",
-            "maximumParallelStreams": 1,
+            "maximumParallelStreams": 4,
             "requiredBytes": 9007199254740991,
             "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
             "trustSender": false,

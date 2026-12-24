@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A sender that returns after the receiver ended the transfer alone gets transferCompleted as the answer to its transferResumeRequest and ends completed (7.3 steps 5 and 8)",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "sender",
   "steps": [
     {

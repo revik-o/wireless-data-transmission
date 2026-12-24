@@ -122,7 +122,7 @@ class DecisionChecks(FieldCheck):
         streams = self.state.configuration["maximumParallelStreams"] if self.state.configuration["senderTrust"] != "unknown" or trusted else 1
         decision = {"type": "transferDecision", "transferIdentifier": self.state.configuration["transferIdentifier"], "decision": value, "trustSender": trusted, "maximumParallelStreams": streams}
         if value == "insufficientStorage":
-            decision.update(requiredBytes=min(self.state.offer["totalBytesEstimate"] + FREE_SPACE_MARGIN_BYTES, SAFE_INTEGER_MAXIMUM), availableBytes=step_input["availableBytes"])
+            decision.update(requiredBytes=min(self.state.offer["totalBytesEstimate"] + FREE_SPACE_MARGIN_BYTES, SAFE_INTEGER_MAXIMUM), availableBytes=0 if self.state.configuration["senderTrust"] == "unknown" else step_input["availableBytes"])
         return decision
 
     def after(self, step_input, outputs):

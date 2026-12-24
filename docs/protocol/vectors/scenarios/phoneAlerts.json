@@ -5824,7 +5824,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "scenarioSet": "phoneAlerts",
   "vectorSet": "scenarios"
 }

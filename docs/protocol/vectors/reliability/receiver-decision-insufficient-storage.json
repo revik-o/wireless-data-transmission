@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Free space below the total plus the 128 MiB reserve: insufficientStorage with both byte fields, failed on both sides",
-  "protocolRevision": "2026-12-24, FU-106",
+  "protocolRevision": "2026-12-24, FU-111",
   "role": "receiver",
   "steps": [
     {
@@ -98,7 +98,7 @@
           "records": [
             {
               "decision": {
-                "availableBytes": 1000,
+                "availableBytes": 0,
                 "decision": "insufficientStorage",
                 "maximumParallelStreams": 1,
                 "requiredBytes": 134223872,
@@ -152,7 +152,7 @@
         {
           "kind": "sendControlMessage",
           "message": {
-            "availableBytes": 1000,
+            "availableBytes": 0,
             "decision": "insufficientStorage",
             "maximumParallelStreams": 1,
             "requiredBytes": 134223872,

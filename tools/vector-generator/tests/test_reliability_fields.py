@@ -88,6 +88,17 @@ def other_disposition(output):
     output["disposition"] = "compare"
 
 
+def with_available_bytes(builder, available_bytes):
+    changed = copy.copy(builder)
+    changed.steps = copy.deepcopy(builder.steps)
+    outputs = [output for step in changed.steps for output in step["expectedOutputs"]]
+    decisions = [record["decision"] for output in outputs for record in output.get("records", []) if record["kind"] == "decisionSent"]
+    decisions += [output["message"] for output in outputs if output.get("message", {}).get("type") == "transferDecision"]
+    for decision in decisions:
+        decision["availableBytes"] = available_bytes
+    return changed
+
+
 class ReliabilityFieldTest(unittest.TestCase):
     def test_the_fields_that_follow_from_the_inputs_agree_with_them_in_every_sequence(self):
         builders = all_builders()
@@ -136,6 +147,13 @@ class ReliabilityFieldTest(unittest.TestCase):
                 records[occurrence]["reasons"].reverse()
 
                 self.assertTrue(any("pauseChanged reasons" in problem for problem in field_problems(changed)))
+
+    def test_a_wrong_free_space_figure_of_a_decision_is_noticed(self):
+        for identifier, available_bytes in (("receiver-decision-insufficient-storage", 1000), ("receiver-decision-insufficient-storage-at-the-safe-integer-maximum", 0)):
+            with self.subTest(identifier):
+                problems = field_problems(with_available_bytes(builder_of(identifier), available_bytes))
+
+                self.assertTrue(any("decisionSent decision" in problem for problem in problems), problems)
 
     def test_a_wrong_disposition_is_noticed(self):
         self.assert_noticed("receiver-durability-order", "setChunkDisposition", other_disposition, "disposition")

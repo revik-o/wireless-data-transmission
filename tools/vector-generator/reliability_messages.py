@@ -15,8 +15,8 @@ def decision(decision_name="accepted", streams=2, trust_sender=False, **changes)
     return variant("transferDecision", {"decision": decision_name, "maximumParallelStreams": streams, "trustSender": trust_sender, **changes})
 
 
-def insufficient_storage_decision(required_bytes, available_bytes):
-    return variant("transferDecision", {"decision": "insufficientStorage", "maximumParallelStreams": 1, "requiredBytes": required_bytes, "availableBytes": available_bytes})
+def insufficient_storage_decision(required_bytes, available_bytes, maximum_parallel_streams=1):
+    return variant("transferDecision", {"decision": "insufficientStorage", "maximumParallelStreams": maximum_parallel_streams, "requiredBytes": required_bytes, "availableBytes": available_bytes})
 
 
 def manifest_batch(entries, complete=True):
