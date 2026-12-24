@@ -41,3 +41,16 @@ Non-blocking:
 - N6. `pauseChanged.reasons` order: the text does not settle it. Oldest first makes "newest own reason" the last element, also after a restart from records. Neither the walk nor the field checks notice a swap. The architect should add one sentence to 7.14, and the walk should check it.
 
 Orchestrator direction: N6 and the section 11 item 12 gap go to wdt-architect first; then the engineer fixes 1 to 5 and N1 to N6 in one pass.
+
+## wdt-architect, answer to finding 4 and N6 (2026-12-24)
+
+Text only, revision stays "2026-12-24, FU-103"; D-85 point 9 extended, point 13 added. Oldest first confirmed. Messages whose names leave nothing give no output, except in `offering` and `deciding`, where they get `unexpectedMessage` as before. Sequences to add (section 11 item 12, "Waits (D-85)"):
+
+- a. Sender, acknowledgement with elements {0,[[0,0]]} and {0,[[1,1]]}: `chunkAcknowledged` twice, one `chunksAcknowledged` with both chunks, `computeEntryDigest` 0. Later `entryCompletionBatch` {0 verified},{0 failed}: one `entryOutcomeReceived` verified, one `entryCompleted`.
+- b. Sender, journal has entries 0 and 1, report has `manifestEntryCount` 1. Before the batch is sent, `entryCompletionBatch` {1} and `entryRestartRequest` {1, count 0}: `[]` each. Then the listing sends the batch with entry 1, and chunk (1,0) starts as usual.
+- c. Receiver, chunks of entry 0 verified, `entryEndBatch` {0,D1},{0,D2}: one `entryEndRecorded` with D1, one `entryEnded`, `computeEntryDigest` 0; result D1 gives `publishEntry` 0.
+- d. Receiver, entry 1 unlisted: `entryEndBatch` {1} and `entryUnavailable` {1}: `[]` each. Then its `manifestBatch` gives the normal outputs, and a new `entryEndBatch` {1} gives `entryEndRecorded` and `entryEnded`.
+- e. Receiver, start with own reasons [storageUnavailable, userRequested, insufficientStorage]. After `partialEntriesChecked`: `transferPause` insufficientStorage, `resumeState`, `transferResumed`. User `continue`: only `pauseChanged` [storageUnavailable, insufficientStorage]. User `pause`: `pauseChanged` [storageUnavailable, insufficientStorage, userRequested], `transferPause` userRequested, `transferPaused`.
+- f. Sender gets `transferPause` storageUnavailable, insufficientStorage, storageUnavailable: records [S], [S,I], [S,I], each with `transferPaused`.
+
+The walk must accept `[]` for b and d and still demand the error in `offering` and `deciding`. `tests/field_content_checks.py:242` sorts `reasons`, so it cannot see a swap.
