@@ -41,3 +41,21 @@ Non-blocking:
 - Planted defects 195 of 199 caught; the 4 survivors change nothing (the parser refuses negative numbers; at least one item is listed).
 - `MAXIMUM_ACKNOWLEDGEMENT_BATCH_CHUNKS` serves both limits of 32, `MAXIMUM_OFFER_ITEMS` serves `fileItemCount`.
 - Protocol 126 and conformance 40 tests, 0 failed, 0 skipped; static checks, checkLicenses, style gate clean; rerun by the orchestrator.
+
+## Part 2, wdt-code-reviewer (opus), round 1: REQUEST_CHANGES (tests only: B1 to B6; no second full round, the rows and a green run are enough)
+No defect in the main code: 299,992 random bodies judged by the JSON schemas and the cross-field rules of the generator, not by Rust: 0 differences. No unchecked range list gets in. Planted defects 43 of 56 caught. The rows are in `~/.cache/wdt-wp14a4/code-review` (`ZzRowsTest.kt` and `ResumeReportCheckTest.kt` under `copy/`).
+
+Blocking, test rows (`EntryRulesTest.kt`, `ResumeReportCheckTest.kt`):
+- B1 `entryRestart.sizeBytes` 0 and 9007199254740991 valid
+- B2 file item `sizeBytes` 0 and 9007199254740991, `createdAtEpochMilliseconds` 0 valid
+- B3 a clipboard body of exactly 65,518 bytes; text ` a ` unchanged after decoding and encoding
+- B4 `savedRelativePath` ` ../a ` valid and unchanged
+- B5 two elements with the same `entryIndex` kept, one case for each of the three batches
+- B6 `followsMessageRules`: `partial(-1)` alone, and `partial(1, restarts = 4), partial(2)`
+
+Non-blocking:
+- N1 split the shared limits: `MAXIMUM_ACKNOWLEDGEMENT_BATCH_CHUNKS` is a tunable batching policy (7.10) and also the wire limit in `ChunkAcknowledgementBatch.kt:27` and `ChunkAcknowledgement.kt:19`; `MAXIMUM_OFFER_ITEMS` serves `fileItemCount` in `ClipboardContent.kt:63`. Rust separates both.
+- N2 `transfer/Blake3Digest.kt` prints the full digest, which can identify a known file: type name only.
+- N3 (engine, specification) `[[0,1073741823]]` and chunks past the count of the entry are valid in an acknowledgement in both languages; the engine intersects ranges with its unacknowledged window and never expands them; consider a sentence in PROTOCOL.md.
+- N4 (clipboard UI) a link address may be any text, also `javascript:`; the code that opens links checks the scheme.
+- N5 (session brief) `ClipboardFilesRequest` has a `transferIdentifier` but is not a `TransferMessage`.
