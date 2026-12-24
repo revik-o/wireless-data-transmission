@@ -151,7 +151,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework, 14 session, call and alert messages, discovery decoding, `connectionIntent` encoding | android | 1.4a | done | see log | code review 2 rounds (opus); about 2,550 lines, over the cap, accepted; D-82; FU-95 |
 | 1.2m | Conformance vectors for D-84 | tools | 1.4a3 | in-progress | | lane E; brief written |
 | 1.4a3 | Kotlin `core/protocol` part 3: 9 offer, manifest, resume and transfer control messages | android | 1.4a2 | done | see log | code review 1 round and proof (opus), security approved |
-| 1.4a4 | Kotlin `core/protocol` part 4: 9 chunk, entry and clipboard messages, full `messages/` vector suite | android | 1.4a3 | todo | | lane A; split from 1.4a3 for size; empties `typesNotYetDecoded`; also N2 and S2 (`UncheckedRelativePath`) of `reviews/WP-1.4a3.md` and FU-100 |
+| 1.4a4 | Kotlin `core/protocol` part 4: D-84 on the existing types (part 1), then 9 chunk, entry and clipboard messages (part 2) | android | 1.4a3, 1.2n, 1.3k | ready | | lane A; brief written, two parts of at most 1,500 lines; empties `typesNotYetDecoded` |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
 | 1.7 | Kotlin transfer engine | android | 1.4 | todo | | |
