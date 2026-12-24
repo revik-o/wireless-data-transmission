@@ -31,3 +31,10 @@ Missing cases, added in amendment 1:
 - N7 sender: a pending restart confirmed by a completed or failed range (7.13 step 2).
 - N8 one sequence each for S1 and Q2. The hold of 7.14 rule 1 is driver work and needs a named test in the driver WP.
 - Style: repeated `SAFE_INTEGER_MAXIMUM`, `CHUNK_BYTES`, `DONE_RANGES`.
+
+## Amendment 1 (engineer, 2026-12-24)
+- 235 files, 1,905 cases, 163 sequences. New: 2 report checks (N1, N2) and 16 sequences (N3 to N7, S1, Q1, Q2, open commits, waiting `openSession`, a late data `sessionOpened`).
+- Changed expected values in two existing sequences: `sender-waits-for-the-device-then-sees-it` as briefed; `sender-network-change-and-commands-before-a-decision` had a `sessionOpened` for stream 1 in `offering` that answers no `openSession`; the step is removed.
+- The walk enforces for every sequence: one answer per `openSession`, done entries, committed-only reports, capped comparison. No other existing sequence fails.
+- Planted defects 90 of 90 caught, both weak checkers of N1 and N2 included. 306 generator tests, `--check`, style gate pass. Lists of failing Rust and Kotlin cases unchanged.
+- Not covered: "an entry that got an outcome while the check ran does not count as lost" (7.14, `checkPartialEntries`).
