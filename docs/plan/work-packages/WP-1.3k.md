@@ -26,3 +26,9 @@ The 10 failing cases of `docs/plan/reviews/WP-1.2m.md` pass. Values on both side
 ## Acceptance
 
 `cd desktop && cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check && cargo deny --locked check`; build of `desktop/fuzz` and 60 s of `control_message_decoder`; style gate on `desktop`. Report under 20 lines.
+
+## Amendment 1 (2026-12-24, after review round 1; runs after WP-1.2n)
+
+- B1, B2, N4 and N6 of `docs/plan/reviews/WP-1.3k.md`: the shared cases of WP-1.2n cover them; pin the new counts, and add a unit test only where no shared case can show the defect (`" a "` in `unchecked_text_for_display`, the journal count error on a page without partial entries).
+- N1: comparisons of sorted range lists in one linear pass, in decoding and in the check; the rules do not run twice on the same page. Measure the worst page before and after.
+- N5: a display-only type for `savedRelativePath`. N7. N8: two amounts that cannot be swapped unnoticed.

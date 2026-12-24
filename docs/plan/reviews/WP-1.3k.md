@@ -33,3 +33,13 @@ Non-blocking:
 - N6 no case for 33 ranges in one acknowledgement; a journal count error is swallowed when the page has no partial entries.
 - N7 `check_page` is 46 lines, move `fits_the_report` out; `resume_report_vectors.rs:149` asserts the exact page count.
 - N8 `StorageSpaceCheck::new` takes two `u64` that can be swapped unnoticed.
+
+## wdt-security-reviewer (opus), round 1: APPROVE
+D-84 closes S1, S2, S5, S6 and Q1 to Q3 of WP-1.4a3. Hostile pages verified: repeated page, empty later page, changed count, range past the file, higher restart count are all `Malformed`.
+- N1 rated higher: the cost is already in decoding, so any peer with an open session can send such bodies; about 15 MB/s fills one core. Fixed in this round. Kotlin sorts and searches already (`ResumeState.kt`) and must not copy the Rust shape.
+- T1 (computed): "about 16 bytes per element" holds only for ranges; a `PartialEntry` is 40 bytes plus 16 per range plus one allocation. 10,000,000 with one range each take 560 MB or more; the 24 MiB budget is passed near 450,000 entries, not 800,000. Correct the text; the engine keeps the report in the journal or in plain number arrays. (FU-103)
+- T2 (inferred), 7.13 step 2 and section 8: a restart reconnects with no backoff, and the receiver can request three for each entry: 10,000 entries allow 30,000 immediate reconnects, each with a full report. Allow one immediate reconnect, then the normal backoff until a session has been stable for 60 s. (FU-103)
+- T3: the input of the state machine takes `AcceptedResumePage`, never `ResumeState`; exactly one check per `transferResumeRequest` sent. (WP-1.6)
+- T4, N4 rated higher: `C:\Windows\x`, `..\..\x` and `\\server\share` each are one valid component; on Windows a join leaves the save folder. The WP that writes the 7.9 mapping needs a type that only the mapping can build, and the destination store accepts only that type.
+- `savedRelativePath`: low risk; display-only type in Kotlin in WP-1.4a4.
+- Log the kind of a verdict, not the verdict: a full page prints thousands of ranges.
