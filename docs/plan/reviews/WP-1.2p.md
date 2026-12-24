@@ -222,3 +222,15 @@ Frozen final round, no other change:
 4. One new sequence: storage pause, user cancel, second cancel (no output), old `freeSpaceCheck` fires (no output), commit answered, transfer ends.
 
 Exit condition: the reviewer reads only that diff and blocks only for a wrong committed expected value, a listed item not done, or a failing check; everything else goes to FU-110. If C1 is still wrong there is no further round: the walk stops judging a cancel and that timer in `ending`, and the README says so. FU-110 waits until both engines replay the vectors, and must reduce the line count.
+
+## wdt-architect, `outcomeRetry` in the text (2026-12-24): D-86 point 20
+
+Three receiver rows, the timer list, the state `ending`, 11 item 12 and 13. In the two existing sequences only the timer name changes, in inputs and outputs. The new sequence (receiver, two files created, earlier commits answered):
+
+1. `chunkStarted` (0,0): `setChunkDisposition` `write`.
+2. `chunkFailed` `insufficientStorage`: `commitJournal` [`pauseChanged`], `transferPause`, trace `transferPaused`, `startTimer` `freeSpaceCheck` (10,000); `paused`.
+3. That commit `committed`: trace `journalCommitted`.
+4. `cancel` `userRequested`: `deletePartFiles` `allWithoutOutcome`, `commitJournal` [`transferEnded` cancelled, `userRequested`, decision `accepted`]; `ending`.
+5. `cancel` again: no output.
+6. `timerFired` `freeSpaceCheck`: no output.
+7. The end commit `committed`: trace `journalCommitted` (0), `transferCancel` `userRequested`, trace `transferCancelled`, `transferEnded` cancelled; `cancelled`.
