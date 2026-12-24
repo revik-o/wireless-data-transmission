@@ -22,6 +22,7 @@ mod network_interface;
 mod preamble;
 mod process_hardening;
 mod record_codec;
+mod record_withdrawal;
 mod responder_handshake;
 mod responder_trust_check;
 mod session_activity;
@@ -35,6 +36,7 @@ mod session_displacement;
 mod session_error;
 mod session_guard;
 mod session_inbound;
+mod session_inbound_stream;
 mod session_listener;
 mod session_phase;
 mod session_phase_changed;
@@ -45,6 +47,7 @@ mod session_standing;
 mod session_writer;
 mod tcp_socket_options;
 mod transport_failure;
+mod trust_observation;
 
 #[cfg(target_os = "linux")]
 mod linux_listening_socket;
@@ -58,9 +61,19 @@ mod windows_process_hardening;
 #[cfg(test)]
 mod admission_tests;
 #[cfg(test)]
+mod blocked_delivery_tests;
+#[cfg(test)]
 mod conformance_tests;
 #[cfg(test)]
 mod loopback_tests;
+#[cfg(test)]
+mod revocation_tests;
+#[cfg(test)]
+mod sending_tests;
+#[cfg(test)]
+mod session_end_tests;
+#[cfg(test)]
+mod session_harness;
 #[cfg(test)]
 mod test_support;
 
@@ -82,6 +95,7 @@ pub use session_connector::SessionConnector;
 pub use session_context::SessionContext;
 pub use session_error::SessionError;
 pub use session_inbound::{SessionEndReason, SessionInbound};
+pub use session_inbound_stream::SessionInboundStream;
 pub use session_listener::{RunningSessionListener, SessionListener};
 pub use session_phase::SessionPhase;
 pub use session_phase_changed::SessionPhaseChanged;
@@ -105,6 +119,7 @@ pub(crate) use message_direction::MessageDirection;
 pub(crate) use message_family::{MessageFamily, MessageTransferIdentifier};
 pub(crate) use preamble::Preamble;
 pub(crate) use record_codec::RecordCodec;
+pub(crate) use record_withdrawal::RecordWithdrawal;
 pub(crate) use responder_handshake::ResponderHandshake;
 pub(crate) use responder_trust_check::{ResponderTrustCheck, SessionScope};
 pub(crate) use session_binding::{Binding, PairingResultDirection, SessionBinding};
@@ -115,3 +130,4 @@ pub(crate) use session_registry::{DisplacementSignal, SessionRegistration};
 pub(crate) use session_standing::SessionStanding;
 pub(crate) use session_writer::{SessionWriter, WriterCommand};
 pub(crate) use tcp_socket_options::TcpSocketOptions;
+pub(crate) use trust_observation::TrustObservation;

@@ -1,8 +1,10 @@
+use std::fmt::{self, Debug, Formatter};
+
 use serde::{Deserialize, Serialize};
 
 use crate::ProtocolError;
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String")]
 pub struct CodePointBoundedText<const MINIMUM_CODE_POINTS: usize, const MAXIMUM_CODE_POINTS: usize>(String);
 
@@ -29,6 +31,17 @@ impl<const MINIMUM_CODE_POINTS: usize, const MAXIMUM_CODE_POINTS: usize> TryFrom
 
     fn try_from(text: String) -> Result<Self, Self::Error> {
         Self::new(text)
+    }
+}
+
+impl<const MINIMUM_CODE_POINTS: usize, const MAXIMUM_CODE_POINTS: usize> Debug
+    for CodePointBoundedText<MINIMUM_CODE_POINTS, MAXIMUM_CODE_POINTS>
+{
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("CodePointBoundedText")
+            .field("length", &self.0.len())
+            .finish_non_exhaustive()
     }
 }
 

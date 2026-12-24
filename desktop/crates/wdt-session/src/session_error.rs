@@ -17,6 +17,8 @@ pub enum SessionError {
     ProtocolViolation,
     #[error("a write stalled")]
     WriteStall,
+    #[error("this device could not encode what it wanted to send")]
+    EncodingFailed,
     #[error("the peer ended the session with {0:?}")]
     RefusedByPeer(ErrorCode),
     #[error("this device ended the session with {0:?}")]

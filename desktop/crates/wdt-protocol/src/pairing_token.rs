@@ -1,8 +1,8 @@
 use std::fmt;
 use std::hash::{Hash, Hasher};
-use std::hint::black_box;
 
 use serde::{Deserialize, Serialize};
+use subtle::ConstantTimeEq;
 
 use crate::ProtocolError;
 
@@ -15,14 +15,7 @@ pub struct PairingToken(String);
 
 impl PartialEq for PairingToken {
     fn eq(&self, other: &Self) -> bool {
-        let (own_bytes, other_bytes) = (self.0.as_bytes(), other.0.as_bytes());
-        let difference = own_bytes
-            .iter()
-            .zip(other_bytes)
-            .fold(0_u8, |difference, (own_byte, other_byte)| {
-                black_box(difference | (own_byte ^ other_byte))
-            });
-        difference == 0 && own_bytes.len() == other_bytes.len()
+        self.0.as_bytes().ct_eq(other.0.as_bytes()).into()
     }
 }
 
@@ -78,8 +71,11 @@ mod tests {
         let shown = PairingToken::new("JBSWY3DPEHPK3PXPJBSWY3DPEE".to_owned()).unwrap();
         let other = PairingToken::new("JBSWY3DPEHPK3PXPJBSWY3DPEA".to_owned()).unwrap();
 
+        let differs_first = PairingToken::new("KBSWY3DPEHPK3PXPJBSWY3DPEE".to_owned()).unwrap();
+
         assert_eq!(shown, shown.clone());
         assert_ne!(shown, other);
+        assert_ne!(shown, differs_first);
         assert_eq!(format!("{shown:?}"), "PairingToken(redacted)");
         assert!(!format!("{:?}", Some(&shown)).contains("JBSWY"));
     }

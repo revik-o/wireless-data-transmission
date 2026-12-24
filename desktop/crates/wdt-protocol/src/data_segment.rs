@@ -1,11 +1,25 @@
+use std::fmt::{self, Debug, Formatter};
+
 use crate::{ProtocolError, ProtocolLimits};
 
-#[derive(Clone, Debug, PartialEq, Eq, bon::Builder)]
+#[derive(Clone, PartialEq, Eq, bon::Builder)]
 pub struct DataSegment {
     pub entry_index: u32,
     pub chunk_index: u32,
     pub segment_offset: u32,
     pub payload: Vec<u8>,
+}
+
+impl Debug for DataSegment {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("DataSegment")
+            .field("entry_index", &self.entry_index)
+            .field("chunk_index", &self.chunk_index)
+            .field("segment_offset", &self.segment_offset)
+            .field("length", &self.payload.len())
+            .finish_non_exhaustive()
+    }
 }
 
 impl DataSegment {

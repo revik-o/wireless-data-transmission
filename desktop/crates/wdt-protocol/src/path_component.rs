@@ -1,8 +1,10 @@
+use std::fmt::{self, Debug, Formatter};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{ProtocolError, ProtocolLimits};
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String")]
 pub struct PathComponent(String);
 
@@ -29,6 +31,15 @@ impl TryFrom<String> for PathComponent {
 
     fn try_from(text: String) -> Result<Self, Self::Error> {
         Self::new(text)
+    }
+}
+
+impl Debug for PathComponent {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("PathComponent")
+            .field("length", &self.0.len())
+            .finish_non_exhaustive()
     }
 }
 

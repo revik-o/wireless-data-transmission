@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B WP-1.3i, E none, docs none
+- In progress by lane: A none, B none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -39,7 +39,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
   1. wdt-architect: done, committed locally, not pushed.
   2. WP-1.2l: approved, committed locally, not pushed.
   3. WP-1.4a2: code review approved, committed locally, not pushed.
-  4. WP-1.3i (lane B): code review APPROVE; engineer fixes C1 and T1 to T4 (`reviews/WP-1.3i.md`), then security confirms the final state. Uncommitted: `desktop/crates/wdt-protocol/`, `desktop/crates/wdt-session/`, `desktop/Cargo.{toml,lock}`, `desktop/fuzz/`. Security approved the Kotlin side.
+  4. WP-1.3i (lane B): approved by both reviewers, committed. Push of all D-82 commits follows; watch every workflow.
   Then narrow confirmation by both reviewers, commit, push all, watch every workflow.
 - WP-0.4h 2822759, CI green; waiting only for the owner to confirm on KDE Wayland that the gray first frame is gone.
 - WP-0.5c 946eeb1, CI green including the first Desktop extended run.
@@ -142,7 +142,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2k | Vectors for the PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) | test | D-81 | done | | lane E |
 | 1.3h | Rust follows the PROTOCOL revision (D-81): surrogate names, readable identifier, check order, stream 0 | rust | 1.2k | done | see log | code and security approve (opus); 0 differences to Kotlin on 320,000 generated inputs; FU-93, FU-94 |
 | 1.2l | Vectors for the PROTOCOL revision "2026-12-23, FU-93" (D-82) | test | D-82 | done | | lane E |
-| 1.3i | Rust follows D-82: backpressure without session loss, first record, encoder checks, redacting `Debug` | rust | 1.2l | in-progress | | lane B |
+| 1.3i | Rust follows D-82: backpressure without session loss, first record, encoder checks, redacting `Debug` | rust | 1.2l | done | | lane B |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
 | 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | done | see log | lane A; split at the size cap; code review 3 rounds, security approve (opus); D-81 |
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework, 14 session, call and alert messages, discovery decoding, `connectionIntent` encoding | android | 1.4a | done | see log | code review 2 rounds (opus); about 2,550 lines, over the cap, accepted; D-82; FU-95 |
@@ -451,6 +451,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-90 (from WP-1.3d, D-80, small rust WP, before H2): build the main window with the dark theme set; check on a private session bus with a stub portal that never answers.
 - FU-89 (from WP-1.3d, rust): fuzz targets for the preamble, `FrameReader` and Noise handshake messages (all before authentication), then stream order, path rules and name mapping (TEST_STRATEGY 1.1).
 - FU-93 settled in D-82. Left for later WPs: WP-1.4c takes the 17 to 4,113 byte first frame, the refused result and blocked delivery (queue of 16); WP-1.5 the datagram parsing limit, sending to both group and broadcast address, and a cost measurement on API 19; WP-1.6 and WP-1.7 the driver order; before the first UI WP one text cleaning function per language and the 1,024 px photo rule; the clipboard WP a pixel limit for clipboard images. Docs batch: PAIRING.md:35, CLIPBOARD.md:52 and MESSAGES.md:46 name the old character set.
+- FU-99 (from WP-1.3i, security round 2; BLOCKS the first WP that opens presence sessions): `initiator_handshake.rs` refuses an outgoing `presence` session with `UntrustedPeer` unless the peer is `TrustedByPairing` before message 3, plus a test; the WP-1.4c brief takes the same rule for Kotlin; the architect adds it to PROTOCOL 4.3 with FU-98.
 - FU-98 (from WP-1.3i, `reviews/WP-1.3i.md`): architect states in PROTOCOL 4.3 that a revocation is readable synchronously and never depends on an event that can be dropped, and records the consumer duties; the WP-1.4c brief takes both, with B1 and R2 to R5 as test cases; the WP-1.6 and WP-1.7 briefs take the consumer duties. Trust store duties (C2) go into ARCHITECTURE.md: the revocation count outlives the entry, never falls, rises in the same step as the removal and before the broadcast, and does not change when trust is raised.
 - FU-97 (from WP-1.3i N1, BLOCKS WP-1.6; the same contract goes into the WP-1.4c brief): `wdt-session` needs a graceful close that sends the queued records first (7.14 `closeSession graceful`) next to the abort. Today `send_message` followed by `close()` loses the message, for example a `transferCancel`. It also decides the 5 s write limit after a requested close (per session or per write without progress) and writes it into PROTOCOL section 8; today links below about 7 Mbit/s lose the end of a full queue.
 - FU-96 (from WP-1.2l, `reviews/WP-1.2l.md`): WP-1.6 and WP-1.7 briefs demand own tests for the D-82 driver rules, which no vector can prove; WP-1.10 needs a loss-free datagram harness.

@@ -3,9 +3,11 @@ use std::sync::Arc;
 use futures::StreamExt;
 use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
+use tokio::time::timeout;
 use wdt_crypto::DeviceFingerprint;
 use wdt_protocol::{ControlMessage, PairingFailureReason, PairingResult, PairingToken};
 
+use super::scripted_peer::EVENT_LIMIT;
 use crate::test_support::FakeTrustView;
 use crate::{LocalTrustView, PeerStanding, SessionConnection, SessionInbound};
 
@@ -35,7 +37,9 @@ impl FakePairingApplication {
     }
 
     pub async fn next_delivered(&mut self) -> Option<SessionInbound> {
-        self.delivered.recv().await
+        timeout(EVENT_LIMIT, self.delivered.recv())
+            .await
+            .expect("nothing was delivered")
     }
 
     fn answer(

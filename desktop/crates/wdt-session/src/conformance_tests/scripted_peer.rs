@@ -12,10 +12,11 @@ use crate::test_support::{DEVICE_HELLO_JSON, FakeTrustView, key_pair, sample_dev
 use crate::{
     ConnectionIntent, ConnectionLimits, EstablishedHandshake, ExpectedPeer, FrameReader, InitiatorHandshake,
     LocalTrustView, Preamble, RecordCodec, ResponderHandshake, SessionConnection, SessionContext, SessionError,
-    SessionRegistry,
+    SessionRegistry, TrustObservation,
 };
 
 pub const RESPONDER_ANSWER: [u8; 8] = *b"WDT2\x01\0\0\0";
+pub const EVENT_LIMIT: Duration = Duration::from_secs(1_000);
 
 pub struct DuplexEnd {
     pub reader: FrameReader<ReadHalf<DuplexStream>>,
@@ -41,17 +42,26 @@ impl DuplexEnd {
     }
 
     pub async fn write_bytes(&mut self, bytes: &[u8]) {
-        self.writer.write_all(bytes).await.unwrap();
+        timeout(EVENT_LIMIT, self.writer.write_all(bytes))
+            .await
+            .expect("the bytes were not taken")
+            .unwrap();
     }
 
     pub async fn read_preamble(&mut self) -> [u8; 8] {
         let mut preamble = [0_u8; 8];
-        self.reader.source_mut().read_exact(&mut preamble).await.unwrap();
+        timeout(EVENT_LIMIT, self.reader.source_mut().read_exact(&mut preamble))
+            .await
+            .expect("no preamble arrived")
+            .unwrap();
         preamble
     }
 
     pub async fn read_frame(&mut self, lengths: RangeInclusive<usize>) -> Vec<u8> {
-        self.reader.next_frame(&lengths).await.unwrap()
+        timeout(EVENT_LIMIT, self.reader.next_frame(&lengths))
+            .await
+            .expect("no frame arrived")
+            .unwrap()
     }
 
     pub async fn deliver_trickled(&mut self, bytes: &[u8], start: Instant, first_byte_at: u64, interval: u64) {
@@ -128,7 +138,10 @@ impl ScriptedPeer {
     }
 
     pub async fn read_record_until_closed(&mut self) -> Option<Record> {
-        let frame = self.end.reader.next_frame(&(17..=65_535)).await.ok()?;
+        let frame = timeout(EVENT_LIMIT, self.end.reader.next_frame(&(17..=65_535)))
+            .await
+            .expect("neither a frame nor the end arrived")
+            .ok()?;
         RecordCodec::open(&mut self.ciphers.as_mut().unwrap().1, &frame).ok()
     }
 
@@ -153,6 +166,10 @@ impl ScriptedPeer {
     }
 
     pub async fn play_responder(&mut self) {
+        self.play_responder_with(DEVICE_HELLO_JSON).await;
+    }
+
+    pub async fn play_responder_with(&mut self, first_record_json: &str) {
         self.end.read_preamble().await;
         self.end.write_bytes(&RESPONDER_ANSWER).await;
         self.read_handshake_message(32..=32).await;
@@ -160,7 +177,7 @@ impl ScriptedPeer {
         self.end.write_bytes(&message_two).await;
         self.read_handshake_message(65..=320).await;
         self.finish_handshake();
-        let device_hello = self.device_hello_frame(DEVICE_HELLO_JSON);
+        let device_hello = self.device_hello_frame(first_record_json);
         self.end.write_bytes(&device_hello).await;
     }
 
@@ -287,12 +304,14 @@ impl Fixtures {
         intent: ConnectionIntent,
     ) -> Result<EstablishedHandshake, SessionError> {
         let trust_view: Arc<dyn LocalTrustView> = self.trust_view.clone();
+        let trust_observation = TrustObservation::starting_now(&*trust_view, expected_peer);
         InitiatorHandshake::builder()
             .maybe_static_key_pair(static_key_pair.map(Arc::new))
             .expected_peer(expected_peer)
             .connection_intent(intent)
             .local_device_hello(sample_device_hello())
             .trust_view(trust_view)
+            .trust_observation(trust_observation)
             .maybe_ephemeral_private_key(ephemeral_private_key)
             .build()
             .run(&mut end.reader, &mut end.writer)

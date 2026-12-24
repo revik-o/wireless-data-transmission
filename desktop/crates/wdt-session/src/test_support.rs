@@ -60,6 +60,7 @@ pub fn finished_sessions() -> ((TransportCipher, TransportCipher), (TransportCip
 
 struct TrustState {
     standings: HashMap<DeviceFingerprint, PeerStanding>,
+    revocation_counts: HashMap<DeviceFingerprint, u64>,
     accepted_transfers: HashMap<DeviceFingerprint, Vec<UuidIdentifier>>,
     visibility: PresenceVisibility,
     is_pairing_screen_open: bool,
@@ -79,6 +80,7 @@ impl Default for FakeTrustView {
         Self {
             state: Mutex::new(TrustState {
                 standings: HashMap::new(),
+                revocation_counts: HashMap::new(),
                 accepted_transfers: HashMap::new(),
                 visibility: PresenceVisibility::TrustedOnly,
                 is_pairing_screen_open: false,
@@ -118,6 +120,7 @@ impl FakeTrustView {
     pub fn remove_device(&self, fingerprint: DeviceFingerprint) {
         let mut state = self.state();
         state.standings.remove(&fingerprint);
+        *state.revocation_counts.entry(fingerprint).or_default() += 1;
         state.accepted_transfers.remove(&fingerprint);
         drop(state);
         let _ = self.revocations.send(TrustRevocation::Device(fingerprint));
@@ -216,6 +219,14 @@ impl LocalTrustView for FakeTrustView {
 
     fn identity_generation(&self) -> u64 {
         self.state().identity_generation
+    }
+
+    fn revocation_count(&self, fingerprint: &DeviceFingerprint) -> u64 {
+        self.state()
+            .revocation_counts
+            .get(fingerprint)
+            .copied()
+            .unwrap_or_default()
     }
 
     fn static_key_pair(&self) -> Arc<StaticKeyPair> {

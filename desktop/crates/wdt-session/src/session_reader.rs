@@ -1,29 +1,32 @@
 use std::io::ErrorKind;
+use std::time::Duration;
 
 use tokio::io::AsyncRead;
-use tokio::sync::broadcast::{self, error::RecvError};
+use tokio::sync::broadcast;
 use tokio::sync::mpsc::{self, error::TrySendError};
+use tokio::sync::oneshot;
 use tokio::sync::watch;
-use tokio::time::{Instant, sleep_until, timeout};
-use wdt_crypto::{DeviceFingerprint, TransportCipher};
+use tokio::time::{Instant, sleep_until};
+use wdt_crypto::TransportCipher;
 use wdt_protocol::{
-    ControlMessage, ErrorCode, MalformedControlMessage, ProtocolLimits, ProtocolTimeouts, ReceivedControlMessage,
-    Record, SessionKind, UuidIdentifier,
+    ControlMessage, ErrorCode, MalformedControlMessage, ProtocolLimits, ReceivedControlMessage, Record, SessionKind,
+    UuidIdentifier,
 };
 
 use crate::session_writer::PriorityClose;
 use crate::{
-    Admission, AdmissionPermit, ConnectionPurpose, DisplacementSignal, FrameFailure, FrameReader, GracefulClose,
-    RecordCodec, SessionActivity, SessionDisplacement, SessionEndReason, SessionGuard, SessionInbound,
+    Admission, AdmissionPermit, ConnectionPurpose, FrameFailure, FrameReader, GracefulClose, RecordCodec,
+    RecordWithdrawal, SessionActivity, SessionBinding, SessionEndReason, SessionGuard, SessionInbound,
     TransportFailure, TrustRevocation, WriterCommand,
 };
+
+const READING_AFTER_WRITER_FAILURE: Duration = Duration::from_secs(5);
 
 #[derive(bon::Builder)]
 pub(crate) struct SessionReader<Source> {
     frames: FrameReader<Source>,
     cipher: TransportCipher,
     guard: SessionGuard,
-    remote_fingerprint: DeviceFingerprint,
     purpose: ConnectionPurpose,
     inbound: mpsc::Sender<SessionInbound>,
     writer: mpsc::Sender<WriterCommand>,
@@ -31,29 +34,36 @@ pub(crate) struct SessionReader<Source> {
     activity: watch::Receiver<SessionActivity>,
     writer_failure: watch::Receiver<Option<TransportFailure>>,
     revocations: broadcast::Receiver<TrustRevocation>,
+    withdrawal: RecordWithdrawal,
     refusal: Option<ErrorCode>,
-    displacement: Option<DisplacementSignal>,
     admission_permit: Option<AdmissionPermit>,
     #[builder(skip = Instant::now())]
     last_record_at: Instant,
+    #[builder(skip)]
+    writer_failure_end: Option<(Instant, SessionEndReason)>,
 }
 
 impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
-    pub(crate) async fn run(mut self) {
+    pub(crate) async fn run(mut self, end: oneshot::Sender<SessionEndReason>) {
         let reason = self.read_until_end().await;
         self.guard.binding().release_registration();
         drop(self.admission_permit.take());
         self.close_writer(&reason);
-        if !matches!(reason, SessionEndReason::Failed(_)) {
+        PriorityClose::AfterQueued.request(&self.priority_close);
+        let is_drained = !matches!(reason, SessionEndReason::Failed(_));
+        drop(self.inbound);
+        let _ = end.send(reason);
+        if is_drained {
             GracefulClose::drain_until_peer_closes(self.frames.source_mut()).await;
         }
-        let inbound = self.inbound.clone();
-        drop(self);
-        let _ = inbound.send(SessionInbound::Ended(reason)).await;
     }
 
     fn close_writer(&self, reason: &SessionEndReason) {
         let is_queued = match reason {
+            SessionEndReason::ClosedLocally if self.withdrawal.is_close_requested() => {
+                PriorityClose::Finish.request(&self.priority_close);
+                return;
+            }
             SessionEndReason::Failed(_) => false,
             SessionEndReason::RefusedLocally(ErrorCode::UntrustedPeer) => {
                 if let Ok(record) = RecordCodec::error_record(ErrorCode::UntrustedPeer) {
@@ -80,17 +90,18 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
             if let Some(code) = self.refusal {
                 return SessionEndReason::RefusedLocally(code);
             }
+            self.note_writer_failure();
+            if let Some(reason) = self.withdrawal.reason() {
+                return reason;
+            }
+            let deadline = self.next_deadline();
             let silence_deadline = self.last_record_at + self.activity.borrow().silence_timeout();
-            let closing_deadline = self.guard.closing_deadline();
-            let closing_instant = closing_deadline
-                .as_ref()
-                .map_or(silence_deadline, |(instant, _)| *instant);
             tokio::select! {
                 biased;
-                () = Self::trust_was_revoked(&mut self.revocations, &self.guard, &self.remote_fingerprint) => {
-                    return SessionEndReason::RefusedLocally(ErrorCode::UntrustedPeer);
-                }
-                displacement = Self::displaced(&mut self.displacement) => return Self::reason_of_displacement(displacement),
+                reason = self.withdrawal.occurred(&mut self.revocations) => return reason,
+                reason = Self::reached(deadline) => return self.withdrawal.reason().unwrap_or(reason),
+                () = self.guard.binding().pairing_finished() => return SessionEndReason::PairingFinished,
+                _ = Self::writer_failed(&mut self.writer_failure), if self.writer_failure_end.is_none() => {}
                 frame = self.frames.next_frame(&allowed_lengths) => match frame {
                     Ok(frame) => {
                         if let Some(reason) = self.handle_frame(&frame).await {
@@ -100,50 +111,71 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
                     Err(failure) => return Self::reason_of(failure),
                 },
                 () = sleep_until(silence_deadline) => return SessionEndReason::Failed(TransportFailure::SilenceTimeout),
-                () = sleep_until(closing_instant), if closing_deadline.is_some() => {
-                    return closing_deadline.map_or(SessionEndReason::ClosedLocally, |(_, reason)| reason);
-                }
-                () = self.guard.binding().pairing_finished() => return SessionEndReason::PairingFinished,
                 changed = self.activity.changed() => {
                     if changed.is_err() {
                         return SessionEndReason::ClosedLocally;
                     }
                 }
-                Ok(()) = self.writer_failure.changed() => {
-                    if let Some(failure) = *self.writer_failure.borrow() {
-                        return SessionEndReason::Failed(failure);
-                    }
-                }
             }
         }
     }
 
-    async fn displaced(displacement: &mut Option<DisplacementSignal>) -> SessionDisplacement {
-        match displacement {
-            Some(signal) => signal.displaced().await,
+    fn note_writer_failure(&mut self) {
+        if self.writer_failure_end.is_none()
+            && let Some(failure) = *self.writer_failure.borrow()
+        {
+            let reading_ends_at = Instant::now() + READING_AFTER_WRITER_FAILURE;
+            self.writer_failure_end = Some((reading_ends_at, SessionEndReason::Failed(failure)));
+        }
+    }
+
+    fn reason_to_end_now(&self) -> Option<SessionEndReason> {
+        let overdue = || {
+            self.next_deadline()
+                .filter(|(passes_at, _)| Instant::now() >= *passes_at)
+                .map(|(_, reason)| reason)
+        };
+        self.withdrawal.reason().or_else(overdue)
+    }
+
+    fn next_deadline(&self) -> Option<(Instant, SessionEndReason)> {
+        self.guard
+            .closing_deadline()
+            .into_iter()
+            .chain(self.writer_failure_end.clone())
+            .min_by_key(|(passes_at, _)| *passes_at)
+    }
+
+    async fn reached(deadline: Option<(Instant, SessionEndReason)>) -> SessionEndReason {
+        match deadline {
+            Some((passes_at, reason)) => {
+                sleep_until(passes_at).await;
+                reason
+            }
             None => std::future::pending().await,
         }
     }
 
-    fn reason_of_displacement(displacement: SessionDisplacement) -> SessionEndReason {
-        match displacement {
-            SessionDisplacement::Superseded => SessionEndReason::Superseded,
-            SessionDisplacement::DuplicateSession => SessionEndReason::RefusedLocally(ErrorCode::DuplicateSession),
+    async fn own_side_ended(
+        binding: &SessionBinding,
+        writer_failure: &mut watch::Receiver<Option<TransportFailure>>,
+    ) -> SessionEndReason {
+        tokio::select! {
+            biased;
+            () = binding.pairing_finished() => SessionEndReason::PairingFinished,
+            failure = Self::writer_failed(writer_failure) => SessionEndReason::Failed(failure),
         }
     }
 
-    async fn trust_was_revoked(
-        revocations: &mut broadcast::Receiver<TrustRevocation>,
-        guard: &SessionGuard,
-        remote_fingerprint: &DeviceFingerprint,
-    ) {
-        loop {
-            match revocations.recv().await {
-                Ok(revocation) if revocation.applies_to(remote_fingerprint) => return,
-                Err(RecvError::Lagged(_)) if guard.has_lost_standing() => return,
-                Ok(_) | Err(RecvError::Lagged(_)) => {}
-                Err(RecvError::Closed) => std::future::pending::<()>().await,
-            }
+    async fn writer_failed(writer_failure: &mut watch::Receiver<Option<TransportFailure>>) -> TransportFailure {
+        let failure = writer_failure
+            .wait_for(Option::is_some)
+            .await
+            .ok()
+            .and_then(|failure| *failure);
+        match failure {
+            Some(failure) => failure,
+            None => std::future::pending().await,
         }
     }
 
@@ -161,11 +193,8 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
         let Ok(record) = RecordCodec::open(&mut self.cipher, frame) else {
             return violation();
         };
-        if let Some(displacement) = self.displacement.as_mut().and_then(DisplacementSignal::try_displaced) {
-            return Some(Self::reason_of_displacement(displacement));
-        }
-        if self.guard.has_lost_standing() {
-            return Some(SessionEndReason::RefusedLocally(ErrorCode::UntrustedPeer));
+        if let Some(reason) = self.reason_to_end_now() {
+            return Some(reason);
         }
         match record {
             Record::Ping => {
@@ -215,20 +244,16 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
             }
             Admission::Answer(code) => self.answer(code, None),
             Admission::AnswerAndClose(code) => Some(SessionEndReason::RefusedLocally(code)),
-            Admission::Displaced(displacement) => Some(Self::reason_of_displacement(displacement)),
+            Admission::Displaced(displacement) => Some(RecordWithdrawal::reason_of_displacement(displacement)),
         }
     }
 
     async fn handle_malformed_message(&mut self, malformed: MalformedControlMessage) -> Option<SessionEndReason> {
-        let transfer_identifier = malformed.transfer_identifier;
         if malformed.is_error_message {
-            let internal_error = wdt_protocol::Error::builder()
-                .code(ErrorCode::InternalError)
-                .maybe_transfer_identifier(transfer_identifier)
-                .build();
+            let internal_error = malformed.into_internal_error();
             return self.admit(ControlMessage::Error(internal_error)).await;
         }
-        match transfer_identifier {
+        match malformed.transfer_identifier {
             Some(identifier) if self.guard.bound_transfer().as_ref() == Some(&identifier) => {
                 if let Some(reason) = self.answer(ErrorCode::MalformedMessage, Some(identifier.clone())) {
                     return Some(reason);
@@ -252,20 +277,37 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
         match self.writer.try_send(WriterCommand::Send(record)) {
             Ok(()) => None,
             Err(TrySendError::Full(_)) => Some(SessionEndReason::Failed(TransportFailure::WriteStall)),
-            Err(TrySendError::Closed(_)) => Some(SessionEndReason::ClosedLocally),
+            Err(TrySendError::Closed(_)) => self
+                .writer_failure
+                .borrow()
+                .is_none()
+                .then_some(SessionEndReason::ClosedLocally),
         }
     }
 
     async fn deliver(&mut self, item: SessionInbound) -> Option<SessionEndReason> {
-        tokio::select! {
-            sent = timeout(ProtocolTimeouts::WRITE_STALL, self.inbound.send(item)) => match sent {
-                Ok(Ok(())) => None,
-                Ok(Err(_)) => Some(SessionEndReason::ClosedLocally),
-                Err(_) => Some(SessionEndReason::Failed(TransportFailure::WriteStall)),
-            },
-            () = Self::trust_was_revoked(&mut self.revocations, &self.guard, &self.remote_fingerprint) => {
-                Some(SessionEndReason::RefusedLocally(ErrorCode::UntrustedPeer))
+        let permit = match self.inbound.try_reserve() {
+            Ok(permit) => permit,
+            Err(TrySendError::Closed(())) => return Some(SessionEndReason::ClosedLocally),
+            Err(TrySendError::Full(())) => {
+                let deadline = self.next_deadline();
+                tokio::select! {
+                    biased;
+                    reason = self.withdrawal.occurred(&mut self.revocations) => return Some(reason),
+                    reason = Self::reached(deadline) => return Some(self.withdrawal.reason().unwrap_or(reason)),
+                    reason = Self::own_side_ended(self.guard.binding(), &mut self.writer_failure) => return Some(reason),
+                    permit = self.inbound.reserve() => match permit {
+                        Ok(permit) => permit,
+                        Err(_) => return Some(SessionEndReason::ClosedLocally),
+                    },
+                }
             }
+        };
+        if let Some(reason) = self.reason_to_end_now() {
+            return Some(reason);
         }
+        permit.send(item);
+        self.last_record_at = Instant::now();
+        None
     }
 }

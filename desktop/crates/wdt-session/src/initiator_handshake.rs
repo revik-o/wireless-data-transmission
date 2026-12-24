@@ -6,7 +6,7 @@ use wdt_protocol::{DeviceHello, ErrorCode};
 
 use crate::{
     ConnectionIntent, ConnectionPurpose, EstablishedHandshake, FrameReader, HandshakeChannel, HandshakeFailureKind,
-    HandshakeMessage, LocalTrustView, Preamble, SessionError, SessionScope,
+    HandshakeMessage, LocalTrustView, Preamble, SessionError, SessionScope, TrustObservation,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,6 +23,7 @@ pub struct InitiatorHandshake {
     connection_intent: ConnectionIntent,
     local_device_hello: DeviceHello,
     trust_view: Arc<dyn LocalTrustView>,
+    trust_observation: TrustObservation,
     #[cfg(test)]
     ephemeral_private_key: Option<Vec<u8>>,
 }
@@ -75,8 +76,6 @@ impl InitiatorHandshake {
         if may_only_pair {
             return Err(SessionError::UnverifiedPeerMayOnlyPair);
         }
-        let revocations = self.trust_view.subscribe_revocations();
-        let identity_generation = self.trust_view.identity_generation();
         let mut channel = HandshakeChannel::starting_now(reader, writer);
         let initiator_preamble = Preamble::initiator_bytes();
         channel.write_preamble(&initiator_preamble).await?;
@@ -93,6 +92,9 @@ impl InitiatorHandshake {
             .remote_static_public_key()
             .ok_or(CryptoError::HandshakeOutOfOrder)?;
         let remote_fingerprint = DeviceFingerprint::of_public_key(&remote_public_key);
+        let revocation_count = self
+            .trust_observation
+            .revocation_count_of(&*self.trust_view, &remote_fingerprint);
         let admitted_standing = self.trust_view.standing_of(&remote_fingerprint);
         if let ExpectedPeer::Fingerprint(expected) = self.expected_peer
             && expected != remote_fingerprint
@@ -100,7 +102,10 @@ impl InitiatorHandshake {
             return Err(SessionError::Handshake(HandshakeFailureKind::RemoteKeyMismatch));
         }
 
-        if self.trust_view.identity_generation() != identity_generation {
+        let identity_generation = self.trust_observation.identity_generation;
+        if self.trust_view.identity_generation() != identity_generation
+            || self.trust_view.revocation_count(&remote_fingerprint) != revocation_count
+        {
             return Err(SessionError::RefusedLocally(ErrorCode::UntrustedPeer));
         }
         let message_three = noise.write_message(&self.connection_intent.encode()?)?;
@@ -127,7 +132,8 @@ impl InitiatorHandshake {
             .scope(SessionScope::FullTrust)
             .admitted_standing(admitted_standing)
             .identity_generation(identity_generation)
-            .revocations(revocations)
+            .revocation_count(revocation_count)
+            .revocations(self.trust_observation.revocations)
             .build())
     }
 }

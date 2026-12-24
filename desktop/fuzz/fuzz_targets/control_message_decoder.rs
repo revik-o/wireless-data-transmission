@@ -6,7 +6,8 @@ use wdt_protocol::{ControlMessage, ProtocolError};
 type ControlMessageDecoder = fn(&[u8]) -> Result<ControlMessage, ProtocolError>;
 
 fuzz_target!(|body: &[u8]| {
-    let decoders: [ControlMessageDecoder; 2] = [ControlMessage::decode_first_record_of_session, ControlMessage::decode];
+    let decoders: [ControlMessageDecoder; 2] =
+        [ControlMessage::decode_first_record_of_responder, ControlMessage::decode];
     for decode in decoders {
         if let Ok(message) = decode(body) {
             assert_round_trip(&message, decode);

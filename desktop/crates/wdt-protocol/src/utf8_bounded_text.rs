@@ -1,8 +1,10 @@
+use std::fmt::{self, Debug, Formatter};
+
 use serde::{Deserialize, Serialize};
 
 use crate::ProtocolError;
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String")]
 pub struct Utf8BoundedText<const MINIMUM_BYTES: usize, const MAXIMUM_BYTES: usize>(String);
 
@@ -27,6 +29,15 @@ impl<const MINIMUM_BYTES: usize, const MAXIMUM_BYTES: usize> TryFrom<String>
 
     fn try_from(text: String) -> Result<Self, Self::Error> {
         Self::new(text)
+    }
+}
+
+impl<const MINIMUM_BYTES: usize, const MAXIMUM_BYTES: usize> Debug for Utf8BoundedText<MINIMUM_BYTES, MAXIMUM_BYTES> {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Utf8BoundedText")
+            .field("length", &self.0.len())
+            .finish_non_exhaustive()
     }
 }
 

@@ -290,6 +290,7 @@ mod tests {
             .remote_fingerprint(fingerprint_of_key_seed(3))
             .admitted_standing(view.standing_of_key_seed(3))
             .identity_generation(0)
+            .revocation_count(0)
             .build();
         SessionGuard::builder()
             .standing(standing)

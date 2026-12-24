@@ -34,15 +34,30 @@ impl ControlMessage {
     }
 
     pub fn encode(&self) -> Result<Vec<u8>, ProtocolError> {
+        let refused = |reason: &str| ProtocolError::EncodingFailed(reason.to_owned());
+        self.check_cross_field_rules()
+            .map_err(|_| refused("a cross-field rule is broken"))?;
         let encoded = serde_json::to_vec(self).map_err(|error| ProtocolError::EncodingFailed(error.to_string()))?;
-        ProtocolError::violation_unless(encoded.len() <= ProtocolLimits::MAXIMUM_CONTROL_JSON_BYTES)?;
+        if encoded.len() > ProtocolLimits::MAXIMUM_CONTROL_JSON_BYTES {
+            return Err(refused("the message is longer than the control JSON limit"));
+        }
         Ok(encoded)
     }
 
-    pub fn decode_first_record_of_session(body: &[u8]) -> Result<Self, ProtocolError> {
-        ProtocolError::violation_unless(body.len() <= ProtocolLimits::MAXIMUM_DEVICE_HELLO_BYTES)?;
-        match Self::decode(body) {
-            Ok(message @ Self::DeviceHello(_)) => Ok(message),
+    pub fn decode_first_record_of_responder(body: &[u8]) -> Result<Self, ProtocolError> {
+        ProtocolError::violation_unless(body.len() <= ProtocolLimits::MAXIMUM_FIRST_RECORD_BYTES)?;
+        match Self::receive(body)? {
+            ReceivedControlMessage::Valid(message @ (Self::DeviceHello(_) | Self::Error(_))) => Ok(message),
+            ReceivedControlMessage::Malformed(malformed) if malformed.is_error_message => {
+                Ok(Self::Error(malformed.into_internal_error()))
+            }
+            _ => Err(ProtocolError::ProtocolViolation),
+        }
+    }
+
+    pub fn decode_first_record_of_initiator(body: &[u8]) -> Result<Self, ProtocolError> {
+        match Self::decode_first_record_of_responder(body)? {
+            message @ Self::DeviceHello(_) => Ok(message),
             _ => Err(ProtocolError::ProtocolViolation),
         }
     }
@@ -51,8 +66,11 @@ impl ControlMessage {
 #[cfg(test)]
 mod tests {
     use crate::{
-        BoundedInteger, ChunkRejection, ChunkRejectionReason, ControlMessage, MalformedControlMessage, ProtocolError,
-        ReceivedControlMessage, TransferContinue, UuidIdentifier,
+        BoundedInteger, BoundedVector, CallCommand, CallCommandName, ChunkRejection, ChunkRejectionReason,
+        ClipboardItem, ClipboardItemKind, ClipboardText, ControlMessage, DeviceName, ErrorCode,
+        MalformedControlMessage, ManifestBatch, PairingFailureReason, PairingResult, ProtocolError,
+        ReceivedControlMessage, SafeJsonInteger, TransferContinue, TransferDecision, TransferDecisionKind,
+        UuidIdentifier,
     };
 
     const CONTINUE_BODY: &[u8] =
@@ -111,11 +129,85 @@ mod tests {
     }
 
     #[test]
+    fn refuses_to_encode_a_message_that_breaks_a_cross_field_rule_as_a_local_failure() {
+        let identifier = || UuidIdentifier::new("6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b".to_owned()).unwrap();
+        let broken = [
+            ControlMessage::PairingResult(PairingResult {
+                trusted: true,
+                failure_reason: Some(PairingFailureReason::Busy),
+            }),
+            ControlMessage::CallCommand(
+                CallCommand::builder()
+                    .call_identifier(identifier())
+                    .command(CallCommandName::ReplyWithMessage)
+                    .build(),
+            ),
+            ControlMessage::ManifestBatch(
+                ManifestBatch::builder()
+                    .transfer_identifier(identifier())
+                    .entries(BoundedVector::new(Vec::new()).unwrap())
+                    .manifest_complete(false)
+                    .build(),
+            ),
+            ControlMessage::TransferDecision(
+                TransferDecision::builder()
+                    .transfer_identifier(identifier())
+                    .decision(TransferDecisionKind::Declined)
+                    .trust_sender(true)
+                    .maximum_parallel_streams(BoundedInteger::new(1).unwrap())
+                    .build(),
+            ),
+        ];
+
+        for message in broken {
+            assert!(
+                matches!(message.encode(), Err(ProtocolError::EncodingFailed(_))),
+                "{message:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn refuses_to_encode_a_message_longer_than_the_control_json_limit_as_a_local_failure() {
+        let item = ClipboardItem::builder()
+            .clipboard_item_identifier(UuidIdentifier::new("6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b".to_owned()).unwrap())
+            .content_kind(ClipboardItemKind::Text)
+            .created_at_epoch_milliseconds(SafeJsonInteger::new(1).unwrap())
+            .source_device_name(DeviceName::new("Laptop".to_owned()).unwrap())
+            .text(ClipboardText::new("a".repeat(65_518)).unwrap())
+            .build();
+
+        let outcome = ControlMessage::ClipboardItem(item).encode();
+
+        assert!(matches!(outcome, Err(ProtocolError::EncodingFailed(_))));
+    }
+
+    #[test]
     fn refuses_a_first_record_that_is_not_a_device_hello() {
         assert_eq!(
-            ControlMessage::decode_first_record_of_session(CONTINUE_BODY),
+            ControlMessage::decode_first_record_of_responder(CONTINUE_BODY),
             Err(ProtocolError::ProtocolViolation)
         );
+    }
+
+    #[test]
+    fn reads_a_first_error_of_the_responder_and_never_one_of_the_initiator() {
+        let valid = br#"{"type":"error","code":"untrustedPeer"}"#;
+        let malformed = br#"{"type":"error","code":"untrustedPeer","extra":1e999}"#;
+
+        for (body, code) in [
+            (&valid[..], ErrorCode::UntrustedPeer),
+            (&malformed[..], ErrorCode::InternalError),
+        ] {
+            assert_eq!(
+                ControlMessage::decode_first_record_of_responder(body),
+                Ok(ControlMessage::Error(crate::Error::builder().code(code).build()))
+            );
+            assert_eq!(
+                ControlMessage::decode_first_record_of_initiator(body),
+                Err(ProtocolError::ProtocolViolation)
+            );
+        }
     }
 
     #[test]

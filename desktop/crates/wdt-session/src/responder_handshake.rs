@@ -96,6 +96,7 @@ impl ResponderHandshake {
         if self.trust_view.identity_generation() != identity_generation {
             return Self::refuse(&mut channel, &mut send_cipher, ErrorCode::UntrustedPeer).await;
         }
+        let revocation_count = self.trust_view.revocation_count(&remote_fingerprint);
         let admitted_standing = self.trust_view.standing_of(&remote_fingerprint);
         let scope = match ResponderTrustCheck::evaluate(
             &*self.trust_view,
@@ -139,6 +140,7 @@ impl ResponderHandshake {
             .maybe_admission_permit(admission_permit)
             .maybe_admitted_pairing_token(admitted_pairing_token)
             .identity_generation(identity_generation)
+            .revocation_count(revocation_count)
             .revocations(revocations)
             .build())
     }

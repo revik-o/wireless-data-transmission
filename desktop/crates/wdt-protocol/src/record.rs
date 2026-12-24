@@ -1,3 +1,5 @@
+use std::fmt::{self, Debug, Formatter};
+
 use crate::{ChunkEnd, DataSegment, ProtocolError, ProtocolLimits, SessionKind};
 
 const CONTROL_MESSAGE_TYPE: u8 = 0x01;
@@ -7,13 +9,28 @@ const PING_TYPE: u8 = 0x04;
 const PONG_TYPE: u8 = 0x05;
 const DATA_SEGMENT_HEADER_BYTES: usize = 12;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub enum Record {
     ControlMessage { body: Vec<u8> },
     DataSegment(DataSegment),
     ChunkEnd(ChunkEnd),
     Ping,
     Pong,
+}
+
+impl Debug for Record {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ControlMessage { body } => formatter
+                .debug_struct("ControlMessage")
+                .field("length", &body.len())
+                .finish_non_exhaustive(),
+            Self::DataSegment(segment) => Debug::fmt(segment, formatter),
+            Self::ChunkEnd(chunk_end) => Debug::fmt(chunk_end, formatter),
+            Self::Ping => formatter.write_str("Ping"),
+            Self::Pong => formatter.write_str("Pong"),
+        }
+    }
 }
 
 impl Record {
@@ -67,7 +84,7 @@ impl Record {
         }
     }
 
-    pub(crate) fn check_limits(&self) -> Result<(), ProtocolError> {
+    pub fn check_limits(&self) -> Result<(), ProtocolError> {
         match self {
             Self::ControlMessage { body } => {
                 let allowed = ProtocolLimits::MINIMUM_CONTROL_JSON_BYTES..=ProtocolLimits::MAXIMUM_CONTROL_JSON_BYTES;

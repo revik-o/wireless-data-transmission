@@ -10,7 +10,7 @@ use wdt_protocol::{DeviceHello, ProtocolTimeouts};
 use crate::{
     AbortableSink, ConnectionIntent, ExpectedPeer, FrameReader, InitiatorHandshake, InterfaceSource, LocalAddressGate,
     SessionClosedTrace, SessionConnection, SessionContext, SessionError, SessionPhase, SessionPhaseTracker,
-    TcpSocketOptions,
+    TcpSocketOptions, TrustObservation,
 };
 
 #[derive(bon::Builder)]
@@ -71,6 +71,7 @@ impl SessionConnector {
         connection_intent: ConnectionIntent,
         phase_tracker: &Arc<SessionPhaseTracker>,
     ) -> Result<SessionConnection, SessionError> {
+        let trust_observation = TrustObservation::starting_now(&**self.context.trust_view(), expected_peer);
         let stream = timeout(ProtocolTimeouts::CONNECT_ATTEMPT, TcpStream::connect(destination))
             .await
             .map_err(|_| std::io::Error::from(std::io::ErrorKind::TimedOut))??;
@@ -83,6 +84,7 @@ impl SessionConnector {
             .connection_intent(connection_intent)
             .local_device_hello(self.local_device_hello.clone())
             .trust_view(Arc::clone(self.context.trust_view()))
+            .trust_observation(trust_observation)
             .build();
         match handshake.run(&mut frames, &mut write_half).await {
             Ok(established) => Ok(SessionConnection::start(

@@ -67,3 +67,12 @@ Non-blocking; C1 and T1 to T4 are fixed before the commit:
 - T2 `session_reader.rs:145`: `max_by_key` instead of `min_by_key` survives; no test has a writer failure and a closing deadline at once.
 - T3 `loopback_tests.rs:48`: `next_inbound` waits 300 s of real time in the TCP tests; use about 10 s.
 - T4 `session_reader.rs:88`: the deadline half of the check at the top of the loop is redundant.
+
+## Fix round 2 (engineer, 2026-12-24)
+C1 (`trust_observation.rs`: subscription, identity generation and revocation count are taken before the connect; also refuses after an identity reset during the connect) and T1 to T4 done. Planted defects 8 of 8 caught. `ExpectedPeer::Unverified` (pairing only) has no count before message 2; only the subscription covers it.
+Orchestrator rerun on the final state: 660 workspace tests passed, 0 failed, 0 ignored; clippy, fmt, cargo deny, fuzz crate clippy and fmt, style gate and vector check clean.
+
+## wdt-security-reviewer (opus), round 2: APPROVE
+R1 to R5 and R7 fixed, verified with own probes; C1 by the engineer's tests, which the reviewer read and ran. `ExpectedPeer::Unverified` is enough: a removed peer gets at most an unknown `control` session.
+
+Non-blocking, recorded as FU-99 (verified): `initiator_handshake.rs`: a device removed after the caller decides to connect but before `TrustObservation::starting_now` still gets an outgoing `presence` session with FullTrust. Before message 3, refuse `presence` with `RefusedLocally(UntrustedPeer)` unless the standing is `TrustedByPairing`, plus a test. Leave `transferData` alone. Only tests use `SessionConnector` today.

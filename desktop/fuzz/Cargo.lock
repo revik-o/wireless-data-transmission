@@ -1139,6 +1139,7 @@ dependencies = [
  "bon",
  "serde",
  "serde_json",
+ "subtle",
  "thiserror",
 ]
 

@@ -1,0 +1,253 @@
+use std::time::Duration;
+
+use futures::StreamExt;
+use tokio::io::AsyncWriteExt;
+use tokio::time::{Instant, sleep, sleep_until, timeout};
+use wdt_crypto::{DeviceFingerprint, NoiseRole};
+use wdt_protocol::{ControlMessage, DataSegment, ErrorCode, PairingToken, Record};
+
+use crate::conformance_tests::scripted_peer::{DuplexEnd, EVENT_LIMIT, Fixtures, InitiatorScript, ScriptedPeer};
+use crate::test_support::key_pair;
+use crate::{
+    ConnectionIntent, ConnectionPurpose, ExpectedPeer, PeerStanding, SessionConnection, SessionEndReason, SessionError,
+    SessionInbound, SessionInboundStream,
+};
+
+pub const QUEUE_CAPACITY: usize = 64;
+pub const MORE_THAN_THE_QUEUE: usize = QUEUE_CAPACITY + 6;
+pub const SMALL_SOCKET_BYTES: usize = 512;
+pub const TOKEN: &str = "JBSWY3DPEHPK3PXPJBSWY3DPEE";
+pub const OFFER: &str = r#"{"type":"transferOffer","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","title":"t","itemCount":1,"items":[{"itemIndex":0,"displayName":"a","itemKind":"file","sizeBytes":1}],"manifestStreaming":false,"clipboardContentKind":"none","sentAtEpochMilliseconds":1}"#;
+
+pub struct Session {
+    pub connection: SessionConnection,
+    pub inbound: SessionInboundStream,
+    pub script: ScriptedPeer,
+}
+
+pub fn peer() -> DeviceFingerprint {
+    key_pair(1).fingerprint()
+}
+
+pub fn trusting_fixtures() -> Fixtures {
+    let fixtures = Fixtures::everyone_visible();
+    fixtures.trust_view.set_standing(peer(), PeerStanding::TrustedByPairing);
+    fixtures
+}
+
+pub fn presence_intent() -> ConnectionIntent {
+    ConnectionIntent::builder()
+        .connection_purpose(ConnectionPurpose::Presence)
+        .build()
+}
+
+fn started(
+    fixtures: &Fixtures,
+    established: crate::EstablishedHandshake,
+    device: DuplexEnd,
+    script: ScriptedPeer,
+) -> Session {
+    let mut connection = fixtures.start_connection(established, device);
+    let inbound = connection.subscribe().unwrap();
+    Session {
+        connection,
+        inbound,
+        script,
+    }
+}
+
+pub async fn open_over(fixtures: &Fixtures, ends: (DuplexEnd, DuplexEnd), intent: &ConnectionIntent) -> Session {
+    let payload = intent.encode().unwrap();
+    let script = InitiatorScript::builder().intent_payload(&payload).build();
+    let run = timeout(
+        EVENT_LIMIT,
+        fixtures.run_responder_against_script_over(ends, &key_pair(1), &script),
+    )
+    .await
+    .expect("the handshake did not end");
+    started(fixtures, run.outcome.unwrap(), run.device, run.script)
+}
+
+pub async fn open(fixtures: &Fixtures, intent: &ConnectionIntent) -> Session {
+    open_over(fixtures, DuplexEnd::pair(), intent).await
+}
+
+pub async fn open_initiator(fixtures: &Fixtures, intent: ConnectionIntent) -> Session {
+    let (mut device, peer_end) = DuplexEnd::pair();
+    let mut script = ScriptedPeer::new(peer_end, &key_pair(2), NoiseRole::Responder);
+    let expected_peer = ExpectedPeer::Fingerprint(key_pair(2).fingerprint());
+    let (outcome, ()) = timeout(EVENT_LIMIT, async {
+        tokio::join!(
+            fixtures.run_initiator(&mut device, expected_peer, intent),
+            script.play_responder()
+        )
+    })
+    .await
+    .expect("the handshake did not end");
+    let _device_hello = script.read_record().await;
+    started(fixtures, outcome.unwrap(), device, script)
+}
+
+pub async fn settle() {
+    sleep(Duration::from_millis(1)).await;
+}
+
+pub fn control_record(text: &str) -> Record {
+    Record::ControlMessage {
+        body: text.as_bytes().to_vec(),
+    }
+}
+
+pub fn numbered_record(number: usize) -> Record {
+    control_record(&format!(
+        r#"{{"type":"error","code":"internalError","detail":"{number}"}}"#
+    ))
+}
+
+pub fn segment_of(payload_bytes: usize) -> Record {
+    Record::DataSegment(
+        DataSegment::builder()
+            .entry_index(0)
+            .chunk_index(0)
+            .segment_offset(0)
+            .payload(vec![0; payload_bytes])
+            .build(),
+    )
+}
+
+pub async fn send(session: &mut Session, record: &Record) {
+    let frame = session.script.seal_frame(record);
+    session.script.end.write_bytes(&frame).await;
+}
+
+pub async fn send_at_once(session: &mut Session, records: impl IntoIterator<Item = Record>) {
+    let frames: Vec<u8> = records
+        .into_iter()
+        .flat_map(|record| session.script.seal_frame(&record))
+        .collect();
+    session.script.end.write_bytes(&frames).await;
+}
+
+pub async fn send_numbered(session: &mut Session, numbers: impl IntoIterator<Item = usize>) {
+    for number in numbers {
+        send(session, &numbered_record(number)).await;
+    }
+    settle().await;
+}
+
+pub async fn close_from_the_peer(session: &mut Session) {
+    timeout(EVENT_LIMIT, session.script.end.writer.shutdown())
+        .await
+        .expect("the peer could not close")
+        .unwrap();
+}
+
+pub async fn send_record(session: &Session, record: Record) -> Result<(), SessionError> {
+    timeout(EVENT_LIMIT, session.connection.send_record(record))
+        .await
+        .expect("the record was neither taken nor refused")
+}
+
+pub async fn send_message(session: &Session, message: &ControlMessage) -> Result<(), SessionError> {
+    timeout(EVENT_LIMIT, session.connection.send_message(message))
+        .await
+        .expect("the message was neither taken nor refused")
+}
+
+pub async fn fill_the_writer_queue(session: &Session) {
+    let one_more = || timeout(Duration::from_millis(1), session.connection.send_record(Record::Pong));
+    while matches!(one_more().await, Ok(Ok(()))) {}
+}
+
+pub fn number_of(item: &SessionInbound) -> Option<usize> {
+    match item {
+        SessionInbound::Message(ControlMessage::Error(error)) => {
+            error.detail.as_ref().and_then(|detail| detail.as_text().parse().ok())
+        }
+        _ => None,
+    }
+}
+
+pub fn numbers_of(records: &[SessionInbound]) -> Vec<usize> {
+    records.iter().filter_map(number_of).collect()
+}
+
+pub async fn next_item(inbound: &mut SessionInboundStream) -> Option<SessionInbound> {
+    timeout(EVENT_LIMIT, inbound.next())
+        .await
+        .expect("neither a record nor the end arrived")
+}
+
+pub async fn drain_to_end(inbound: &mut SessionInboundStream) -> (Vec<SessionInbound>, SessionEndReason) {
+    let mut records = Vec::new();
+    loop {
+        match next_item(inbound).await.expect("the stream ended without a reason") {
+            SessionInbound::Ended(reason) => {
+                assert_eq!(next_item(inbound).await, None);
+                return (records, reason);
+            }
+            record => records.push(record),
+        }
+    }
+}
+
+pub fn is_registered(fixtures: &Fixtures) -> bool {
+    fixtures.session_registry.session_count(&peer()) == 1
+}
+
+pub async fn assert_open_until(fixtures: &Fixtures, start: Instant, end: Duration) {
+    sleep_until(start + end.checked_sub(Duration::from_millis(1)).unwrap()).await;
+    assert!(is_registered(fixtures), "ended before {end:?}");
+    sleep_until(start + end + Duration::from_millis(1)).await;
+    assert!(!is_registered(fixtures), "still open after {end:?}");
+}
+
+pub async fn next_sent_record(session: &mut Session) -> Record {
+    timeout(EVENT_LIMIT, session.script.read_record())
+        .await
+        .expect("nothing was sent")
+}
+
+pub async fn records_until_closed(session: &mut Session) -> Vec<Record> {
+    let mut records = Vec::new();
+    while let Some(record) = timeout(Duration::from_secs(1), session.script.read_record_until_closed())
+        .await
+        .expect("the connection did not close")
+    {
+        records.push(record);
+    }
+    records
+}
+
+pub fn error_code_of(record: Option<&Record>) -> Option<ErrorCode> {
+    let Some(Record::ControlMessage { body }) = record else {
+        return None;
+    };
+    match ControlMessage::decode(body) {
+        Ok(ControlMessage::Error(error)) => Some(error.code),
+        _ => None,
+    }
+}
+
+pub async fn open_token_session(fixtures: &Fixtures) -> Session {
+    open_token_session_over(fixtures, DuplexEnd::pair()).await
+}
+
+pub async fn open_token_session_over(fixtures: &Fixtures, ends: (DuplexEnd, DuplexEnd)) -> Session {
+    let token = PairingToken::new(TOKEN.to_owned()).unwrap();
+    fixtures.trust_view.set_valid_token(token.clone());
+    let intent = ConnectionIntent::builder()
+        .connection_purpose(ConnectionPurpose::Control)
+        .pairing_token(token)
+        .build();
+    let mut session = open_over(fixtures, ends, &intent).await;
+    let request = format!(r#"{{"type":"pairingRequest","pairingToken":"{TOKEN}"}}"#);
+    send(&mut session, &control_record(&request)).await;
+    session
+}
+
+pub async fn open_blocked_pairing(fixtures: &Fixtures) -> Session {
+    let mut session = open_token_session(fixtures).await;
+    send_numbered(&mut session, 0..MORE_THAN_THE_QUEUE).await;
+    session
+}

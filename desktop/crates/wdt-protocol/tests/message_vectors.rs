@@ -11,7 +11,9 @@ mod message_vectors {
     use crate::vector_loader::{hex_to_bytes, read_cases, text_of};
     use crate::vector_mismatches::VectorMismatches;
     use serde_json::Value;
-    use wdt_protocol::{ControlMessage, ParallelStreamCount, ProtocolError, ReceivedControlMessage, UuidIdentifier};
+    use wdt_protocol::{
+        ControlMessage, ErrorCode, ParallelStreamCount, ProtocolError, ReceivedControlMessage, UuidIdentifier,
+    };
 
     fn body_of(case: &Value) -> Vec<u8> {
         match case.get("bodyHex") {
@@ -36,11 +38,12 @@ mod message_vectors {
         }
     }
 
-    fn decode_for_file(relative_path: &str, body: &[u8]) -> Result<ControlMessage, ProtocolError> {
-        if relative_path.ends_with("deviceHello.json") {
-            ControlMessage::decode_first_record_of_session(body)
-        } else {
-            ControlMessage::decode(body)
+    fn decode_for_case(relative_path: &str, case: &Value, body: &[u8]) -> Result<ControlMessage, ProtocolError> {
+        let is_first_record = case["recordPosition"] == "first" || relative_path.ends_with("deviceHello.json");
+        match (is_first_record, case["sender"].as_str()) {
+            (true, Some("initiator")) => ControlMessage::decode_first_record_of_initiator(body),
+            (true, _) => ControlMessage::decode_first_record_of_responder(body),
+            (false, _) => ControlMessage::decode(body),
         }
     }
 
@@ -56,6 +59,12 @@ mod message_vectors {
     }
 
     fn check_valid_case(subject: &str, case: &Value, message: &ControlMessage, mismatches: &mut VectorMismatches) {
+        let encoded_type = serde_json::to_value(message).unwrap()["type"].clone();
+        mismatches.compare(
+            &format!("{subject}: type name"),
+            &encoded_type,
+            &Value::from(message.type_name()),
+        );
         if let Some(decoded) = case.get("decoded") {
             mismatches.compare(
                 &format!("{subject}: decoded"),
@@ -96,15 +105,22 @@ mod message_vectors {
     fn check_case(relative_path: &str, case: &Value, mismatches: &mut VectorMismatches) -> bool {
         let subject = format!("{relative_path}: {}", text_of(case, "name"));
         let body = body_of(case);
-        let outcome =
-            decode_for_file(relative_path, &body).and_then(|message| apply_context(&message, case).map(|()| message));
+        let outcome = decode_for_case(relative_path, case, &body)
+            .and_then(|message| apply_context(&message, case).map(|()| message));
         let expected = text_of(case, "expected");
-        let expected_outcome = if expected == "handledAsInternalError" {
+        let is_replaced_first_error = expected == "handledAsInternalError" && case["recordPosition"] == "first";
+        let expected_outcome = if expected == "handledAsInternalError" && !is_replaced_first_error {
             "malformedMessage"
         } else {
             expected
         };
-        mismatches.compare(&subject, &expected_outcome.to_owned(), &outcome_name(&outcome));
+        let actual_outcome = match &outcome {
+            Ok(ControlMessage::Error(error)) if is_replaced_first_error && error.code == ErrorCode::InternalError => {
+                "handledAsInternalError".to_owned()
+            }
+            _ => outcome_name(&outcome),
+        };
+        mismatches.compare(&subject, &expected_outcome.to_owned(), &actual_outcome);
         if let (Ok(message), "valid") = (&outcome, expected) {
             check_valid_case(&subject, case, message, mismatches);
         }
@@ -142,8 +158,8 @@ mod message_vectors {
             }
         }
         mismatches.assert_none();
-        assert_eq!(file_names.len(), 35);
-        assert_eq!(checked_cases, 353);
+        assert_eq!(file_names.len(), 36);
+        assert_eq!(checked_cases, 378);
         assert_eq!(checked_identifiers, 47);
     }
 }

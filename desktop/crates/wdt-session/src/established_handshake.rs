@@ -19,5 +19,6 @@ pub struct EstablishedHandshake {
     pub admission_permit: Option<AdmissionPermit>,
     pub admitted_pairing_token: Option<PairingToken>,
     pub identity_generation: u64,
+    pub revocation_count: u64,
     pub revocations: broadcast::Receiver<TrustRevocation>,
 }

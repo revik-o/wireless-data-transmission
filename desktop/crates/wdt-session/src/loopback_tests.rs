@@ -8,7 +8,6 @@ use tokio::io::AsyncReadExt;
 use tokio::net::TcpStream;
 use tokio::sync::{mpsc, watch};
 use tokio::time::{advance, timeout};
-use tokio_stream::wrappers::ReceiverStream;
 use wdt_protocol::{ControlMessage, DataSegment, ErrorCode, PresenceVisibility, Record, UuidIdentifier};
 
 use crate::conformance_tests::scripted_peer::{DuplexEnd, Fixtures, InitiatorScript, ScriptedPeer};
@@ -17,8 +16,8 @@ use crate::test_support::{FakeInterfaceSource, FakeTrustView, finished_sessions,
 use crate::{
     ConnectionIntent, ConnectionPurpose, ExpectedPeer, HandshakeFailureKind, PeerStanding, RunningSessionListener,
     SessionActivity, SessionClosedTrace, SessionConnection, SessionConnector, SessionEndReason, SessionError,
-    SessionInbound, SessionListener, SessionPhase, SessionPhaseChanged, SessionStanding, SessionWriter,
-    TransportFailure,
+    SessionInbound, SessionInboundStream, SessionListener, SessionPhase, SessionPhaseChanged, SessionStanding,
+    SessionWriter, TransportFailure,
 };
 
 const PRESENCE_STATUS: &str = r#"{"type":"presenceStatus","visibility":"everyone"}"#;
@@ -45,14 +44,14 @@ fn control_record(text: &str) -> Record {
     }
 }
 
-async fn next_inbound(stream: &mut ReceiverStream<SessionInbound>) -> SessionInbound {
-    timeout(Duration::from_secs(300), stream.next()).await.unwrap().unwrap()
+async fn next_inbound(stream: &mut SessionInboundStream) -> SessionInbound {
+    timeout(Duration::from_secs(10), stream.next()).await.unwrap().unwrap()
 }
 
 async fn responder_against_script(
     view: Arc<FakeTrustView>,
     intent: &ConnectionIntent,
-) -> (SessionConnection, ReceiverStream<SessionInbound>, ScriptedPeer) {
+) -> (SessionConnection, SessionInboundStream, ScriptedPeer) {
     responder_against_script_over(DuplexEnd::pair(), view, intent).await
 }
 
@@ -60,7 +59,7 @@ async fn responder_against_script_over(
     ends: (DuplexEnd, DuplexEnd),
     view: Arc<FakeTrustView>,
     intent: &ConnectionIntent,
-) -> (SessionConnection, ReceiverStream<SessionInbound>, ScriptedPeer) {
+) -> (SessionConnection, SessionInboundStream, ScriptedPeer) {
     let fixtures = Fixtures::with_view(view);
     let payload = intent.encode().unwrap();
     let script = InitiatorScript::builder().intent_payload(&payload).build();
@@ -556,6 +555,37 @@ async fn an_unknown_device_over_tcp_is_refused_with_untrusted_peer_for_control_a
     ));
 }
 
+async fn assert_a_trust_change_during_the_connect_refuses_the_session(change: impl FnOnce(&FakeTrustView)) {
+    let outgoing_view = initiator_view();
+    let (connector, listener) =
+        tcp_fixtures_between(&outgoing_view, &trusted_view(), 0, FakeInterfaceSource::loopback_only());
+    let (_running, address) = started(listener).await;
+    let expected_peer = ExpectedPeer::Fingerprint(key_pair(2).fingerprint());
+    let mut connecting = std::pin::pin!(connector.connect(address, expected_peer, presence_intent()));
+    assert!(futures::poll!(&mut connecting).is_pending());
+
+    change(&outgoing_view);
+    let outcome = timeout(Duration::from_secs(10), connecting).await.unwrap();
+
+    assert!(matches!(
+        outcome,
+        Err(SessionError::RefusedLocally(ErrorCode::UntrustedPeer))
+    ));
+}
+
+#[tokio::test]
+async fn a_peer_removed_during_the_tcp_connect_gets_no_session() {
+    assert_a_trust_change_during_the_connect_refuses_the_session(|view| {
+        view.remove_device(key_pair(2).fingerprint());
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn an_identity_reset_during_the_tcp_connect_gets_no_session() {
+    assert_a_trust_change_during_the_connect_refuses_the_session(FakeTrustView::reset_identity).await;
+}
+
 #[tokio::test]
 async fn a_key_mismatch_ends_the_connection_before_message_three_is_sent() {
     let view = trusted_view();
@@ -661,17 +691,21 @@ async fn an_aborted_session_writer_resets_the_tcp_connection() {
                 .remote_fingerprint(key_pair(2).fingerprint())
                 .admitted_standing(PeerStanding::TrustedByPairing)
                 .identity_generation(0)
+                .revocation_count(0)
                 .build(),
         )
         .build();
     let running = tokio::spawn(writer.run());
 
     PriorityClose::Abort.request(&priority_sender);
-    running.await.unwrap();
+    timeout(Duration::from_secs(5), running).await.unwrap().unwrap();
     drop(read_half);
 
     let mut received = Vec::new();
-    let error = server.read_to_end(&mut received).await.unwrap_err();
+    let error = timeout(Duration::from_secs(5), server.read_to_end(&mut received))
+        .await
+        .unwrap()
+        .unwrap_err();
     assert_eq!(error.kind(), ErrorKind::ConnectionReset);
 }
 

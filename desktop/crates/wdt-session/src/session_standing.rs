@@ -10,11 +10,13 @@ pub(crate) struct SessionStanding {
     remote_fingerprint: DeviceFingerprint,
     admitted_standing: PeerStanding,
     identity_generation: u64,
+    revocation_count: u64,
 }
 
 impl SessionStanding {
     pub(crate) fn is_lost(&self) -> bool {
         self.trust_view.identity_generation() != self.identity_generation
+            || self.trust_view.revocation_count(&self.remote_fingerprint) != self.revocation_count
             || self.trust_view.standing_of(&self.remote_fingerprint) < self.admitted_standing
     }
 
@@ -32,8 +34,8 @@ mod tests {
     use std::sync::Arc;
 
     use super::SessionStanding;
-    use crate::PeerStanding;
     use crate::test_support::{FakeTrustView, fingerprint_of_key_seed};
+    use crate::{LocalTrustView, PeerStanding};
 
     fn standing_of(view: &Arc<FakeTrustView>, admitted_standing: PeerStanding) -> SessionStanding {
         SessionStanding::builder()
@@ -41,6 +43,7 @@ mod tests {
             .remote_fingerprint(fingerprint_of_key_seed(3))
             .admitted_standing(admitted_standing)
             .identity_generation(0)
+            .revocation_count(view.revocation_count(&fingerprint_of_key_seed(3)))
             .build()
     }
 
@@ -65,5 +68,29 @@ mod tests {
         view.set_standing(fingerprint_of_key_seed(3), PeerStanding::Unknown);
 
         assert!(from_offer.is_lost());
+    }
+
+    #[test]
+    fn a_removal_loses_the_standing_even_after_the_device_is_trusted_again() {
+        let view = FakeTrustView::arc();
+        let admitted_as_unknown = standing_of(&view, PeerStanding::Unknown);
+
+        view.set_standing(fingerprint_of_key_seed(3), PeerStanding::TrustedFromOffer);
+        assert!(!admitted_as_unknown.is_lost());
+        view.remove_device(fingerprint_of_key_seed(3));
+        assert!(admitted_as_unknown.is_lost());
+        view.set_standing(fingerprint_of_key_seed(3), PeerStanding::TrustedByPairing);
+
+        assert!(admitted_as_unknown.is_lost());
+    }
+
+    #[test]
+    fn the_removal_of_another_device_loses_nothing() {
+        let view = FakeTrustView::arc();
+        let unknown = standing_of(&view, PeerStanding::Unknown);
+
+        view.remove_device(fingerprint_of_key_seed(4));
+
+        assert!(!unknown.is_lost());
     }
 }

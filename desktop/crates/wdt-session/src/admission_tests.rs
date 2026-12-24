@@ -3,7 +3,6 @@ use std::time::Duration;
 
 use futures::StreamExt;
 use tokio::time::timeout;
-use tokio_stream::wrappers::ReceiverStream;
 use wdt_crypto::{DeviceFingerprint, NoiseRole};
 use wdt_protocol::{ControlMessage, ErrorCode, PairingToken, Record, UuidIdentifier};
 
@@ -11,7 +10,7 @@ use crate::conformance_tests::scripted_peer::{DuplexEnd, Fixtures, InitiatorScri
 use crate::test_support::{key_pair, read_vector_cases};
 use crate::{
     ConnectionIntent, ConnectionPurpose, DuplicateKey, ExpectedPeer, PeerStanding, SessionConnection, SessionEndReason,
-    SessionError, SessionInbound,
+    SessionError, SessionInbound, SessionInboundStream,
 };
 
 const SHOWN_TOKEN: &str = "JBSWY3DPEHPK3PXPJBSWY3DPEE";
@@ -34,7 +33,7 @@ fn presence_intent() -> ConnectionIntent {
 
 struct Opened {
     connection: Option<SessionConnection>,
-    inbound: Option<ReceiverStream<SessionInbound>>,
+    inbound: Option<SessionInboundStream>,
     script: ScriptedPeer,
     refusal: Option<ErrorCode>,
 }

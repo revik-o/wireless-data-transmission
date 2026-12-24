@@ -7,7 +7,7 @@ pub struct RecordCodec;
 
 impl RecordCodec {
     pub fn seal(cipher: &mut TransportCipher, record: &Record) -> Result<Vec<u8>, SessionError> {
-        let plaintext = record.encode().map_err(|_| SessionError::ProtocolViolation)?;
+        let plaintext = record.encode().map_err(|_| SessionError::EncodingFailed)?;
         Ok(cipher.seal(&plaintext)?)
     }
 
@@ -17,7 +17,7 @@ impl RecordCodec {
     }
 
     pub fn control_record(message: &ControlMessage) -> Result<Record, SessionError> {
-        let body = message.encode().map_err(|_| SessionError::ProtocolViolation)?;
+        let body = message.encode().map_err(|_| SessionError::EncodingFailed)?;
         Ok(Record::ControlMessage { body })
     }
 
@@ -31,10 +31,10 @@ impl RecordCodec {
 #[cfg(test)]
 mod tests {
     use wdt_crypto::{CryptoError, TransportCipher};
-    use wdt_protocol::{ControlMessage, ErrorCode, Record};
+    use wdt_protocol::{ControlMessage, ErrorCode, PairingResult, Record};
 
     use super::RecordCodec;
-    use crate::SessionError;
+    use crate::{SessionError, TransportFailure};
 
     fn cipher_pair() -> (TransportCipher, TransportCipher) {
         let (initiator_keys, responder_keys) = crate::test_support::finished_sessions();
@@ -74,6 +74,30 @@ mod tests {
             receiver.open(&frame),
             Err(CryptoError::TransportCipherDisabled)
         ));
+    }
+
+    #[test]
+    fn what_cannot_be_encoded_is_a_local_failure_that_uses_no_nonce() {
+        let (mut sender, mut receiver) = cipher_pair();
+        let broken = ControlMessage::PairingResult(PairingResult {
+            trusted: false,
+            failure_reason: None,
+        });
+
+        assert!(matches!(
+            RecordCodec::control_record(&broken),
+            Err(SessionError::EncodingFailed)
+        ));
+        assert!(matches!(
+            RecordCodec::seal(&mut sender, &Record::ControlMessage { body: Vec::new() }),
+            Err(SessionError::EncodingFailed)
+        ));
+        assert_eq!(
+            SessionError::EncodingFailed.transport_failure(),
+            TransportFailure::Unexpected
+        );
+        let frame = RecordCodec::seal(&mut sender, &Record::Ping).unwrap();
+        assert_eq!(RecordCodec::open(&mut receiver, &frame).unwrap(), Record::Ping);
     }
 
     #[test]

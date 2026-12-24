@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use tokio::sync::oneshot;
+use tokio::sync::watch;
 use wdt_crypto::DeviceFingerprint;
 use wdt_protocol::ErrorCode;
 
@@ -13,7 +13,7 @@ struct RegisteredSession {
     registration_number: u64,
     initiator: DeviceFingerprint,
     duplicate_key: Option<DuplicateKey>,
-    displacement: Option<oneshot::Sender<SessionDisplacement>>,
+    displacement: Option<watch::Sender<Option<SessionDisplacement>>>,
 }
 
 #[derive(Default)]
@@ -34,8 +34,9 @@ pub(crate) struct SessionRegistration {
     registration_number: u64,
 }
 
+#[derive(Clone)]
 pub(crate) struct DisplacementSignal {
-    receiver: oneshot::Receiver<SessionDisplacement>,
+    receiver: watch::Receiver<Option<SessionDisplacement>>,
 }
 
 type Losers = Vec<(u64, SessionDisplacement)>;
@@ -65,7 +66,7 @@ impl SessionRegistry {
             return Err(ErrorCode::LimitExceeded);
         }
         Self::displace(sessions, displaced, &losers);
-        let (displacement_sender, receiver) = oneshot::channel();
+        let (displacement_sender, receiver) = watch::channel(None);
         sessions.push(RegisteredSession {
             registration_number,
             initiator,
@@ -130,7 +131,7 @@ impl SessionRegistry {
                 .find(|session| session.registration_number == *loser)
                 .and_then(|session| session.displacement.take());
             if let Some(sender) = sender {
-                let _ = sender.send(*displacement);
+                sender.send_replace(Some(*displacement));
             }
         }
         sessions.retain(|session| !losers.iter().any(|(loser, _)| *loser == session.registration_number));
@@ -181,14 +182,20 @@ impl SessionRegistration {
 }
 
 impl DisplacementSignal {
-    pub(crate) fn try_displaced(&mut self) -> Option<SessionDisplacement> {
-        self.receiver.try_recv().ok()
+    pub(crate) fn try_displaced(&self) -> Option<SessionDisplacement> {
+        *self.receiver.borrow()
     }
 
     pub(crate) async fn displaced(&mut self) -> SessionDisplacement {
-        match (&mut self.receiver).await {
-            Ok(displacement) => displacement,
-            Err(_) => std::future::pending().await,
+        let displacement = self
+            .receiver
+            .wait_for(Option::is_some)
+            .await
+            .ok()
+            .and_then(|displacement| *displacement);
+        match displacement {
+            Some(displacement) => displacement,
+            None => std::future::pending().await,
         }
     }
 }
@@ -213,8 +220,18 @@ mod tests {
     use wdt_crypto::DeviceFingerprint;
     use wdt_protocol::{ErrorCode, UuidIdentifier};
 
-    use super::SessionRegistry;
+    use std::time::Duration;
+
+    use tokio::time::timeout;
+
+    use super::{DisplacementSignal, SessionRegistry};
     use crate::{DuplicateKey, SessionDisplacement};
+
+    async fn displacement_of(signal: &mut DisplacementSignal) -> SessionDisplacement {
+        timeout(Duration::from_secs(5), signal.displaced())
+            .await
+            .expect("the session was not displaced")
+    }
 
     fn fingerprint(seed: u8) -> DeviceFingerprint {
         DeviceFingerprint::of_public_key(&[seed; 32])
@@ -241,7 +258,7 @@ mod tests {
 
         let _newer = registry.register(peer, peer, Some(DuplicateKey::Presence)).unwrap();
 
-        assert_eq!(older.displaced().await, SessionDisplacement::Superseded);
+        assert_eq!(displacement_of(&mut older).await, SessionDisplacement::Superseded);
         assert_eq!(registry.session_count(&peer), 1);
     }
 
@@ -256,7 +273,10 @@ mod tests {
             .unwrap();
         let refused = registry.register(larger, larger, Some(DuplicateKey::Presence));
 
-        assert_eq!(from_larger.displaced().await, SessionDisplacement::DuplicateSession);
+        assert_eq!(
+            displacement_of(&mut from_larger).await,
+            SessionDisplacement::DuplicateSession
+        );
         assert_eq!(refused.err(), Some(ErrorCode::DuplicateSession));
     }
 
@@ -270,7 +290,10 @@ mod tests {
 
         second.rebind(Some(transfer_key())).unwrap();
 
-        assert_eq!(first_signal.displaced().await, SessionDisplacement::Superseded);
+        assert_eq!(
+            displacement_of(&mut first_signal).await,
+            SessionDisplacement::Superseded
+        );
         assert_eq!(registry.session_count(&peer), 1);
     }
 
@@ -285,7 +308,10 @@ mod tests {
             from_larger.rebind(Some(transfer_key())),
             Err(SessionDisplacement::DuplicateSession)
         );
-        assert_eq!(larger_signal.displaced().await, SessionDisplacement::DuplicateSession);
+        assert_eq!(
+            displacement_of(&mut larger_signal).await,
+            SessionDisplacement::DuplicateSession
+        );
         assert_eq!(registry.session_count(&larger), 1);
     }
 

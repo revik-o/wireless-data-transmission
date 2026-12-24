@@ -11,7 +11,7 @@ impl ProtocolLimits {
     pub const MINIMUM_CONTROL_JSON_BYTES: usize = 2;
     pub const MAXIMUM_CONTROL_JSON_BYTES: usize = 65_518;
     pub const MAXIMUM_DISCOVERY_PAYLOAD_BYTES: usize = 1_200;
-    pub const MAXIMUM_DEVICE_HELLO_BYTES: usize = 4_096;
+    pub const MAXIMUM_FIRST_RECORD_BYTES: usize = 4_096;
     pub const MAXIMUM_CAPABILITIES: usize = 32;
     pub const MAXIMUM_CAPABILITY_CHARACTERS: usize = 64;
     pub const MAXIMUM_DEVICE_NAME_CODE_POINTS: usize = 64;
@@ -45,6 +45,8 @@ impl ProtocolLimits {
     pub const MAXIMUM_CONTACT_PHOTO_BASE64_CHARACTERS: usize = 43_692;
     pub const MAXIMUM_QR_URI_BYTES: usize = 512;
     pub const MINIMUM_TRANSPORT_FRAME_BYTES: usize = 17;
+    pub const MAXIMUM_FIRST_RECORD_FRAME_BYTES: usize =
+        Self::MAXIMUM_FIRST_RECORD_BYTES + Self::MINIMUM_TRANSPORT_FRAME_BYTES;
     pub const MAXIMUM_TRANSPORT_FRAME_BYTES: usize = 65_535;
     pub const MAXIMUM_RECORD_PLAINTEXT_BYTES: usize = 65_519;
     pub const MAXIMUM_DATA_SEGMENT_PAYLOAD_BYTES: usize = 65_506;

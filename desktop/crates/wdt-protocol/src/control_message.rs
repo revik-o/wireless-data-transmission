@@ -1,3 +1,5 @@
+use std::fmt;
+
 use serde::Serialize;
 
 use crate::{
@@ -9,7 +11,7 @@ use crate::{
     TransferPause, TransferResumeRequest,
 };
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum ControlMessage {
     Error(Error),
@@ -44,6 +46,12 @@ pub enum ControlMessage {
     PhoneMessage(PhoneMessage),
     PhoneAlertAcknowledgement(PhoneAlertAcknowledgement),
     CapabilitiesUpdate(CapabilitiesUpdate),
+}
+
+impl fmt::Debug for ControlMessage {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.debug_struct(self.type_name()).finish_non_exhaustive()
+    }
 }
 
 impl ControlMessage {
@@ -81,6 +89,43 @@ impl ControlMessage {
         "phoneAlertAcknowledgement",
         "capabilitiesUpdate",
     ];
+
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::Error(_) => "error",
+            Self::DeviceHello(_) => "deviceHello",
+            Self::PairingRequest(_) => "pairingRequest",
+            Self::PairingConfirmation(_) => "pairingConfirmation",
+            Self::PairingResult(_) => "pairingResult",
+            Self::TransferOffer(_) => "transferOffer",
+            Self::TransferDecision(_) => "transferDecision",
+            Self::ManifestBatch(_) => "manifestBatch",
+            Self::ChunkAcknowledgementBatch(_) => "chunkAcknowledgementBatch",
+            Self::ChunkRejection(_) => "chunkRejection",
+            Self::EntryEndBatch(_) => "entryEndBatch",
+            Self::EntryCompletionBatch(_) => "entryCompletionBatch",
+            Self::EntryRestart(_) => "entryRestart",
+            Self::EntryRestartRequest(_) => "entryRestartRequest",
+            Self::EntryUnavailable(_) => "entryUnavailable",
+            Self::TransferPause(_) => "transferPause",
+            Self::TransferContinue(_) => "transferContinue",
+            Self::TransferResumeRequest(_) => "transferResumeRequest",
+            Self::ResumeState(_) => "resumeState",
+            Self::TransferCancel(_) => "transferCancel",
+            Self::TransferCompleted(_) => "transferCompleted",
+            Self::ClipboardItem(_) => "clipboardItem",
+            Self::ClipboardFilesRequest(_) => "clipboardFilesRequest",
+            Self::PresenceStatus(_) => "presenceStatus",
+            Self::CallStateChanged(_) => "callStateChanged",
+            Self::CallCommand(_) => "callCommand",
+            Self::CallCommandResult(_) => "callCommandResult",
+            Self::PhoneAlertState(_) => "phoneAlertState",
+            Self::PhoneAlertSubscription(_) => "phoneAlertSubscription",
+            Self::PhoneMessage(_) => "phoneMessage",
+            Self::PhoneAlertAcknowledgement(_) => "phoneAlertAcknowledgement",
+            Self::CapabilitiesUpdate(_) => "capabilitiesUpdate",
+        }
+    }
 
     pub(crate) fn decode_known_type(type_name: &str, body: &[u8]) -> Option<Result<Self, ProtocolError>> {
         let decoded = match type_name {
@@ -134,6 +179,26 @@ impl ControlMessage {
             Self::CallCommand(message) => message.check_cross_field_rules(),
             Self::PhoneAlertState(message) => message.check_cross_field_rules(),
             _ => Ok(()),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ControlMessage;
+
+    #[test]
+    fn prints_the_type_and_no_content_of_a_message() {
+        for body in [
+            r#"{"type":"callCommand","callIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","command":"replyWithMessage","messageText":"Secret words"}"#,
+            r#"{"type":"clipboardItem","clipboardItemIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","contentKind":"text","createdAtEpochMilliseconds":1,"sourceDeviceName":"Secret phone","text":"Secret words"}"#,
+            r#"{"type":"phoneMessage","messageIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","senderAddress":"+380441234567","contactDisplayName":"Secret name","messageText":"Secret words","textTruncated":false,"receivedAtEpochMilliseconds":1}"#,
+        ] {
+            let message = ControlMessage::decode(body.as_bytes()).unwrap();
+
+            let printed = format!("{message:?}");
+
+            assert_eq!(printed, format!("{} {{ .. }}", message.type_name()));
         }
     }
 }

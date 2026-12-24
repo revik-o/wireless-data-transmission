@@ -97,7 +97,7 @@ impl<'connection, Source: AsyncRead + Unpin, Sink: AsyncWrite + Unpin> Handshake
         accepts_error_from_responder: bool,
     ) -> Result<DeviceHello, SessionError> {
         let allowed_lengths =
-            ProtocolLimits::MINIMUM_TRANSPORT_FRAME_BYTES..=ProtocolLimits::MAXIMUM_TRANSPORT_FRAME_BYTES;
+            ProtocolLimits::MINIMUM_TRANSPORT_FRAME_BYTES..=ProtocolLimits::MAXIMUM_FIRST_RECORD_FRAME_BYTES;
         let reader = &mut *self.reader;
         let frame = HandshakeDeadlines::within(self.deadlines.phase_deadline(), async {
             reader
@@ -109,18 +109,18 @@ impl<'connection, Source: AsyncRead + Unpin, Sink: AsyncWrite + Unpin> Handshake
         let Record::ControlMessage { body } = RecordCodec::open(cipher, &frame)? else {
             return Err(SessionError::ProtocolViolation);
         };
-        if body.len() > ProtocolLimits::MAXIMUM_DEVICE_HELLO_BYTES {
-            return Err(SessionError::ProtocolViolation);
-        }
-        match ControlMessage::decode(&body) {
+        let first_record = if accepts_error_from_responder {
+            ControlMessage::decode_first_record_of_responder(&body)
+        } else {
+            ControlMessage::decode_first_record_of_initiator(&body)
+        };
+        match first_record {
             Ok(ControlMessage::DeviceHello(device_hello))
                 if device_hello.protocol_version.get() == u64::from(selected_version) =>
             {
                 Ok(device_hello)
             }
-            Ok(ControlMessage::Error(error)) if accepts_error_from_responder => {
-                Err(SessionError::RefusedByPeer(error.code))
-            }
+            Ok(ControlMessage::Error(error)) => Err(SessionError::RefusedByPeer(error.code)),
             _ => Err(SessionError::ProtocolViolation),
         }
     }
@@ -128,11 +128,47 @@ impl<'connection, Source: AsyncRead + Unpin, Sink: AsyncWrite + Unpin> Handshake
 
 #[cfg(test)]
 mod tests {
-    use tokio::io::duplex;
+    use tokio::io::{AsyncWriteExt, duplex};
     use tokio::time::Instant;
 
     use super::HandshakeChannel;
+    use crate::test_support::finished_sessions;
     use crate::{FrameReader, HandshakeFailureKind, SessionError};
+
+    async fn outcome_of_a_first_frame_that_only_announces(length: u16, accepts_error: bool) -> (SessionError, u64) {
+        let (stream, mut peer) = duplex(64);
+        let (source, mut sink) = tokio::io::split(stream);
+        let mut reader = FrameReader::new(source);
+        let mut channel = HandshakeChannel::starting_now(&mut reader, &mut sink);
+        let (mut ciphers, _) = finished_sessions();
+        peer.write_all(&length.to_be_bytes()).await.unwrap();
+        let started = Instant::now();
+
+        let outcome = channel.read_device_hello(&mut ciphers.1, 1, accepts_error).await;
+
+        (outcome.unwrap_err(), started.elapsed().as_secs())
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_first_frame_longer_than_any_first_record_is_refused_by_its_length_alone() {
+        for accepts_error in [false, true] {
+            let (refusal, seconds) = outcome_of_a_first_frame_that_only_announces(4_114, accepts_error).await;
+
+            assert!(matches!(refusal, SessionError::ProtocolViolation), "{refusal}");
+            assert_eq!(seconds, 0);
+
+            let (refusal, seconds) = outcome_of_a_first_frame_that_only_announces(4_113, accepts_error).await;
+
+            assert!(
+                matches!(
+                    refusal,
+                    SessionError::Handshake(HandshakeFailureKind::HandshakeDeadline)
+                ),
+                "{refusal}"
+            );
+            assert_eq!(seconds, 10);
+        }
+    }
 
     #[tokio::test(start_paused = true)]
     async fn a_write_that_the_peer_never_reads_fails_at_the_ten_second_phase_deadline() {

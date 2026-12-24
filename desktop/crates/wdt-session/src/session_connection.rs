@@ -1,16 +1,15 @@
 use std::sync::Arc;
 
 use tokio::io::AsyncRead;
-use tokio::sync::{mpsc, watch};
-use tokio_stream::wrappers::ReceiverStream;
+use tokio::sync::{mpsc, oneshot, watch};
 use wdt_crypto::{DeviceFingerprint, NoiseRole, SasCode};
-use wdt_protocol::{ControlMessage, DeviceHello, Record};
+use wdt_protocol::{ControlMessage, DeviceHello, ErrorCode, Record};
 
-use crate::session_writer::PriorityClose;
 use crate::{
-    AbortableSink, ConnectionIntent, ConnectionPurpose, DuplicateKey, EstablishedHandshake, FrameReader,
-    PairingResultDirection, RecordCodec, SessionActivity, SessionBinding, SessionContext, SessionError, SessionGuard,
-    SessionInbound, SessionPhase, SessionPhaseTracker, SessionReader, SessionStanding, SessionWriter, WriterCommand,
+    AbortableSink, ConnectionIntent, ConnectionPurpose, DisplacementSignal, DuplicateKey, EstablishedHandshake,
+    FrameReader, PairingResultDirection, RecordCodec, RecordWithdrawal, SessionActivity, SessionBinding,
+    SessionContext, SessionEndReason, SessionError, SessionGuard, SessionInbound, SessionInboundStream, SessionPhase,
+    SessionPhaseTracker, SessionReader, SessionRegistration, SessionStanding, SessionWriter, WriterCommand,
 };
 
 const QUEUE_CAPACITY: usize = 64;
@@ -22,9 +21,9 @@ pub struct SessionConnection {
     pub connection_intent: ConnectionIntent,
     pub sas_code: SasCode,
     commands: mpsc::Sender<WriterCommand>,
-    priority_close: watch::Sender<Option<PriorityClose>>,
     activity: watch::Sender<SessionActivity>,
-    inbound: Option<mpsc::Receiver<SessionInbound>>,
+    close_request: watch::Sender<bool>,
+    inbound: Option<SessionInboundStream>,
     binding: SessionBinding,
     is_token_session: bool,
 }
@@ -55,10 +54,13 @@ impl SessionConnection {
             admission_permit,
             admitted_pairing_token,
             identity_generation,
+            revocation_count,
             revocations,
         } = established;
         let (command_sender, command_receiver) = mpsc::channel(QUEUE_CAPACITY);
-        let (inbound_sender, inbound_receiver) = mpsc::channel(QUEUE_CAPACITY);
+        let (inbound_sender, inbound_receiver) = mpsc::channel::<SessionInbound>(QUEUE_CAPACITY);
+        let (end_sender, end_receiver) = oneshot::channel();
+        let (close_sender, close_receiver) = watch::channel(false);
         let (activity_sender, activity_receiver) = watch::channel(SessionActivity::Idle);
         let (priority_sender, priority_receiver) = watch::channel(None);
         let (failure_sender, failure_receiver) = watch::channel(None);
@@ -67,6 +69,7 @@ impl SessionConnection {
             .remote_fingerprint(remote_fingerprint)
             .admitted_standing(admitted_standing)
             .identity_generation(identity_generation)
+            .revocation_count(revocation_count)
             .build();
         let initiator = match role {
             NoiseRole::Initiator => local_fingerprint,
@@ -74,14 +77,13 @@ impl SessionConnection {
         };
         let establishment_key = DuplicateKey::at_establishment(&connection_intent);
         let (registration, displacement, refusal) =
-            match context
-                .session_registry()
-                .register(remote_fingerprint, initiator, establishment_key.clone())
-            {
-                Ok((registration, displacement)) => (Some(registration), Some(displacement), None),
-                Err(code) => (None, None, Some(code)),
-            };
+            Self::register(context, remote_fingerprint, initiator, establishment_key.clone());
         let binding = SessionBinding::new(establishment_key, registration);
+        let withdrawal = RecordWithdrawal::builder()
+            .standing(standing.clone())
+            .maybe_displacement(displacement)
+            .close_request(close_receiver)
+            .build();
         let is_token_session = admitted_pairing_token.is_some();
         let guard = SessionGuard::builder()
             .standing(standing.clone())
@@ -96,16 +98,15 @@ impl SessionConnection {
             .frames(frames)
             .cipher(receive_cipher)
             .guard(guard)
-            .remote_fingerprint(remote_fingerprint)
             .purpose(connection_intent.connection_purpose)
             .inbound(inbound_sender)
             .writer(command_sender.clone())
-            .priority_close(priority_sender.clone())
+            .priority_close(priority_sender)
             .activity(activity_receiver.clone())
             .writer_failure(failure_receiver)
             .revocations(revocations)
+            .withdrawal(withdrawal.clone())
             .maybe_refusal(refusal)
-            .maybe_displacement(displacement)
             .maybe_admission_permit(admission_permit)
             .build();
         let writer = SessionWriter::builder()
@@ -117,12 +118,12 @@ impl SessionConnection {
             .failure(failure_sender)
             .standing(standing)
             .build();
-        phase_tracker.advance_to(SessionPhase::Established);
-        tokio::spawn(async move {
-            reader.run().await;
-            phase_tracker.advance_to(SessionPhase::Closed);
-        });
-        tokio::spawn(writer.run());
+        let inbound = SessionInboundStream::builder()
+            .records(inbound_receiver)
+            .end(end_receiver)
+            .withdrawal(withdrawal)
+            .build();
+        Self::spawn_tasks(reader, writer, end_sender, phase_tracker);
         Self {
             role,
             remote_fingerprint,
@@ -130,19 +131,56 @@ impl SessionConnection {
             connection_intent,
             sas_code,
             commands: command_sender,
-            priority_close: priority_sender,
             activity: activity_sender,
-            inbound: Some(inbound_receiver),
+            close_request: close_sender,
+            inbound: Some(inbound),
             binding,
             is_token_session,
         }
     }
 
-    pub fn subscribe(&mut self) -> Option<ReceiverStream<SessionInbound>> {
-        self.inbound.take().map(ReceiverStream::new)
+    fn register(
+        context: &SessionContext,
+        remote_fingerprint: DeviceFingerprint,
+        initiator: DeviceFingerprint,
+        duplicate_key: Option<DuplicateKey>,
+    ) -> (
+        Option<SessionRegistration>,
+        Option<DisplacementSignal>,
+        Option<ErrorCode>,
+    ) {
+        match context
+            .session_registry()
+            .register(remote_fingerprint, initiator, duplicate_key)
+        {
+            Ok((registration, displacement)) => (Some(registration), Some(displacement), None),
+            Err(code) => (None, None, Some(code)),
+        }
+    }
+
+    fn spawn_tasks<Source, Sink>(
+        reader: SessionReader<Source>,
+        writer: SessionWriter<Sink>,
+        end: oneshot::Sender<SessionEndReason>,
+        phase_tracker: Arc<SessionPhaseTracker>,
+    ) where
+        Source: AsyncRead + Unpin + Send + 'static,
+        Sink: AbortableSink,
+    {
+        phase_tracker.advance_to(SessionPhase::Established);
+        tokio::spawn(async move {
+            reader.run(end).await;
+            phase_tracker.advance_to(SessionPhase::Closed);
+        });
+        tokio::spawn(writer.run());
+    }
+
+    pub fn subscribe(&mut self) -> Option<SessionInboundStream> {
+        self.inbound.take()
     }
 
     pub async fn send_record(&self, record: Record) -> Result<(), SessionError> {
+        record.check_limits().map_err(|_| SessionError::EncodingFailed)?;
         self.commands
             .send(WriterCommand::Send(record))
             .await
@@ -173,6 +211,6 @@ impl SessionConnection {
     }
 
     pub fn close(&self) {
-        PriorityClose::Finish.request(&self.priority_close);
+        self.close_request.send_replace(true);
     }
 }
