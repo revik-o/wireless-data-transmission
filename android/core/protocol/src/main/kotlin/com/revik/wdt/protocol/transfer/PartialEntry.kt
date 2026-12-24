@@ -7,26 +7,26 @@ import com.revik.wdt.protocol.json.MemberWriter
 class PartialEntry private constructor(
     val entryIndex: Long,
     val restartCount: Int,
-    val verifiedChunkIndexRanges: List<IndexRange>,
+    val verifiedChunkIndexRanges: ChunkIndexRanges,
 ) {
     internal fun toJson() =
         MemberWriter()
             .integer("entryIndex", entryIndex)
             .integer("restartCount", restartCount.toLong())
-            .indexRanges("verifiedChunkIndexRanges", verifiedChunkIndexRanges)
+            .indexRanges("verifiedChunkIndexRanges", verifiedChunkIndexRanges.ranges)
             .build()
 
     class Builder {
         private var entryIndex: Long? = null
         private var restartCount: Int? = null
-        private var verifiedChunkIndexRanges: List<IndexRange>? = null
+        private var verifiedChunkIndexRanges: ChunkIndexRanges? = null
 
         fun entryIndex(entryIndex: Long) = apply { this.entryIndex = entryIndex }
 
         fun restartCount(restartCount: Int) = apply { this.restartCount = restartCount }
 
-        fun verifiedChunkIndexRanges(verifiedChunkIndexRanges: List<IndexRange>) =
-            apply { this.verifiedChunkIndexRanges = verifiedChunkIndexRanges.toList() }
+        fun verifiedChunkIndexRanges(verifiedChunkIndexRanges: ChunkIndexRanges) =
+            apply { this.verifiedChunkIndexRanges = verifiedChunkIndexRanges }
 
         fun build() =
             PartialEntry(
@@ -45,7 +45,7 @@ class PartialEntry private constructor(
             return builder()
                 .entryIndex(members.integer("entryIndex"))
                 .restartCount(members.integer("restartCount", restarts).toInt())
-                .verifiedChunkIndexRanges(members.indexRanges("verifiedChunkIndexRanges", 0..Int.MAX_VALUE))
+                .verifiedChunkIndexRanges(members.chunkIndexRanges("verifiedChunkIndexRanges", 0..Int.MAX_VALUE))
                 .build()
         }
     }

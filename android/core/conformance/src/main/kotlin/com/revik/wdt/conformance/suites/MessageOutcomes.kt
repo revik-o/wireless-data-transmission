@@ -42,7 +42,6 @@ internal object MessageOutcomes {
         when (val received = ControlMessageDecoder.decode(bodyOf(case))) {
             is ReceivedControlMessage.Valid -> validOutcome(received.message, case)
             is ReceivedControlMessage.Malformed -> malformedOutcome(received, case, isIdentifierRequired)
-            is ReceivedControlMessage.NotImplemented -> "notImplemented ${received.type.wireName}"
             ReceivedControlMessage.UnsupportedType -> "unsupportedMessageType"
         }
 

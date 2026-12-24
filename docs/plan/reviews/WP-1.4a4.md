@@ -66,3 +66,6 @@ S1, S2 and N1 are closed in Kotlin; the one-use check holds with two threads (10
 - X2 `message/ControlMessage.kt` caches the encoded body on the first `equals` or `hashCode`, a second copy of a clipboard text as long as the message lives. The clipboard WP copies a `ClipboardItem` into a history type of its own, so that "clear all" and retention remove every copy. (FU-104)
 - N2 in this round. N3 rated higher: a rule before WP-1.6 and WP-1.7, ranges of an acknowledgement are intersected with the unacknowledged chunks of the stream and never expanded, with one shared vector. (FU-103)
 - N1 before anyone tunes the batch size: lowering the constant would refuse honest peers.
+
+## Part 2, fix pass (2026-12-24), WP approved
+B1 to B6, N1 and N2 done; the 13 defects of the review each fail a named test. Orchestrator rerun: protocol 130 and conformance 40 tests, Rust workspace, generator tests, static checks, checkLicenses, style gate and vector check: all pass.

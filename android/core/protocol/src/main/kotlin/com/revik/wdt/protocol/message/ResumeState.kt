@@ -5,16 +5,17 @@ import com.revik.wdt.protocol.identity.TransferIdentifier
 import com.revik.wdt.protocol.json.MemberReader
 import com.revik.wdt.protocol.json.MemberWriter
 import com.revik.wdt.protocol.json.objects
+import com.revik.wdt.protocol.transfer.EntryIndexRanges
 import com.revik.wdt.protocol.transfer.IndexRange
 import com.revik.wdt.protocol.transfer.PartialEntry
-import com.revik.wdt.protocol.transfer.followsRangeListRules
+import com.revik.wdt.protocol.transfer.entryIndexRanges
 import com.revik.wdt.protocol.transfer.indexRanges
 
 class ResumeState private constructor(
     override val transferIdentifier: TransferIdentifier,
     val manifestEntryCount: Long,
-    val completedEntryIndexRanges: List<IndexRange>,
-    val failedEntryIndexRanges: List<IndexRange>,
+    val completedEntryIndexRanges: EntryIndexRanges,
+    val failedEntryIndexRanges: EntryIndexRanges,
     val partialEntries: List<PartialEntry>,
     val isResumeStateComplete: Boolean,
 ) : ControlMessage(ControlMessageType.RESUME_STATE),
@@ -23,8 +24,8 @@ class ResumeState private constructor(
         members
             .text("transferIdentifier", transferIdentifier.text)
             .integer("manifestEntryCount", manifestEntryCount)
-            .indexRanges("completedEntryIndexRanges", completedEntryIndexRanges)
-            .indexRanges("failedEntryIndexRanges", failedEntryIndexRanges)
+            .indexRanges("completedEntryIndexRanges", completedEntryIndexRanges.ranges)
+            .indexRanges("failedEntryIndexRanges", failedEntryIndexRanges.ranges)
             .array("partialEntries", partialEntries.map { entry -> entry.toJson() })
             .boolean("resumeStateComplete", isResumeStateComplete)
     }
@@ -40,24 +41,21 @@ class ResumeState private constructor(
             .build()
 
     internal fun followsMessageRules(): Boolean =
-        keepsItsNumbersAndRangeListsWithinBounds() &&
+        keepsItsNumbersWithinBounds() &&
             listsPartialEntriesInAscendingOrder() &&
             keepsItsKindsApart() &&
             staysBelowManifestEntryCount()
 
-    private fun keepsItsNumbersAndRangeListsWithinBounds(): Boolean =
+    private fun keepsItsNumbersWithinBounds(): Boolean =
         manifestEntryCount in 0..ProtocolLimits.MAXIMUM_ENTRIES_PER_TRANSFER &&
-            listOf(completedEntryIndexRanges, failedEntryIndexRanges).all { ranges ->
-                ranges.followsRangeListRules(ProtocolLimits.MAXIMUM_ENTRY_INDEX)
-            } &&
             partialEntries.all { entry ->
                 entry.entryIndex in 0..ProtocolLimits.MAXIMUM_ENTRY_INDEX &&
-                    entry.restartCount in 0..ProtocolLimits.MAXIMUM_ENTRY_RESTARTS &&
-                    entry.verifiedChunkIndexRanges.followsRangeListRules(ProtocolLimits.MAXIMUM_CHUNK_INDEX)
+                    entry.restartCount in 0..ProtocolLimits.MAXIMUM_ENTRY_RESTARTS
             }
 
     private fun keepsItsKindsApart(): Boolean {
-        val settled = (completedEntryIndexRanges + failedEntryIndexRanges).sortedBy { range -> range.first }
+        val settledRanges = completedEntryIndexRanges.ranges + failedEntryIndexRanges.ranges
+        val settled = settledRanges.sortedBy { range -> range.first }
         return settled.zipWithNext().all { (previous, next) -> previous.last < next.first } &&
             partialEntries.none { entry -> settled.covers(entry.entryIndex) }
     }
@@ -66,11 +64,11 @@ class ResumeState private constructor(
         partialEntries.zipWithNext().all { (previous, next) -> previous.entryIndex < next.entryIndex }
 
     private fun staysBelowManifestEntryCount(): Boolean =
-        listOf(completedEntryIndexRanges, failedEntryIndexRanges).all { ranges ->
+        listOf(completedEntryIndexRanges.ranges, failedEntryIndexRanges.ranges).all { ranges ->
             ranges.isEmpty() || ranges.last().last < manifestEntryCount
         } &&
             partialEntries.all { entry ->
-                entry.entryIndex < manifestEntryCount || entry.verifiedChunkIndexRanges.isEmpty()
+                entry.entryIndex < manifestEntryCount || entry.verifiedChunkIndexRanges.ranges.isEmpty()
             }
 
     private fun List<IndexRange>.covers(entryIndex: Long): Boolean =
@@ -81,8 +79,8 @@ class ResumeState private constructor(
     class Builder {
         private var transferIdentifier: TransferIdentifier? = null
         private var manifestEntryCount: Long? = null
-        private var completedEntryIndexRanges: List<IndexRange>? = null
-        private var failedEntryIndexRanges: List<IndexRange>? = null
+        private var completedEntryIndexRanges: EntryIndexRanges? = null
+        private var failedEntryIndexRanges: EntryIndexRanges? = null
         private var partialEntries: List<PartialEntry>? = null
         private var isResumeStateComplete: Boolean? = null
 
@@ -91,11 +89,11 @@ class ResumeState private constructor(
 
         fun manifestEntryCount(manifestEntryCount: Long) = apply { this.manifestEntryCount = manifestEntryCount }
 
-        fun completedEntryIndexRanges(completedEntryIndexRanges: List<IndexRange>) =
-            apply { this.completedEntryIndexRanges = completedEntryIndexRanges.toList() }
+        fun completedEntryIndexRanges(completedEntryIndexRanges: EntryIndexRanges) =
+            apply { this.completedEntryIndexRanges = completedEntryIndexRanges }
 
-        fun failedEntryIndexRanges(failedEntryIndexRanges: List<IndexRange>) =
-            apply { this.failedEntryIndexRanges = failedEntryIndexRanges.toList() }
+        fun failedEntryIndexRanges(failedEntryIndexRanges: EntryIndexRanges) =
+            apply { this.failedEntryIndexRanges = failedEntryIndexRanges }
 
         fun partialEntries(partialEntries: List<PartialEntry>) = apply { this.partialEntries = partialEntries.toList() }
 
@@ -124,8 +122,8 @@ class ResumeState private constructor(
                 builder()
                     .transferIdentifier(members.transferIdentifier())
                     .manifestEntryCount(members.integer("manifestEntryCount"))
-                    .completedEntryIndexRanges(members.indexRanges("completedEntryIndexRanges", 0..Int.MAX_VALUE))
-                    .failedEntryIndexRanges(members.indexRanges("failedEntryIndexRanges", 0..Int.MAX_VALUE))
+                    .completedEntryIndexRanges(members.entryIndexRanges("completedEntryIndexRanges"))
+                    .failedEntryIndexRanges(members.entryIndexRanges("failedEntryIndexRanges"))
                     .partialEntries(
                         members.objects("partialEntries", 0..Int.MAX_VALUE).map { entry -> PartialEntry.read(entry) },
                     ).isResumeStateComplete(members.boolean("resumeStateComplete"))

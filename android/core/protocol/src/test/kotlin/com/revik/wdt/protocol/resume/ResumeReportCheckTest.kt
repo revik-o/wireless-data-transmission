@@ -5,6 +5,8 @@ import com.revik.wdt.protocol.allocatedBytesBy
 import com.revik.wdt.protocol.identity.TransferIdentifier
 import com.revik.wdt.protocol.message.ResumeState
 import com.revik.wdt.protocol.record.ManifestEntryShape
+import com.revik.wdt.protocol.transfer.ChunkIndexRanges
+import com.revik.wdt.protocol.transfer.EntryIndexRanges
 import com.revik.wdt.protocol.transfer.IndexRange
 import com.revik.wdt.protocol.transfer.PartialEntry
 import java.util.concurrent.atomic.AtomicInteger
@@ -171,10 +173,6 @@ class ResumeReportCheckTest {
     private fun brokenPages() =
         listOf(
             page(completed = ranges(0L..1L), failed = ranges(1L..2L)),
-            page(completed = ranges(0L..1L, 2L..3L)),
-            page(failed = ranges(5L..6L, 0L..1L)),
-            page(completed = ranges(0L..0L, 3L..2L)),
-            page(completed = ranges(-1L..0L)),
             page(completed = ranges(0L..1L, 4L..COUNT)),
             page(failed = ranges(0L..1L, 4L..COUNT)),
             page(failed = ranges(2L..3L), partial = listOf(partial(1), partial(3))),
@@ -182,8 +180,9 @@ class ResumeReportCheckTest {
             page(partial = listOf(partial(1), partial(2), partial(2))),
             page(partial = listOf(partial(1), partial(COUNT, chunks = ranges(0L..0L)))),
             page(partial = listOf(partial(1), partial(-1))),
+            page(partial = listOf(partial(-1))),
+            page(partial = listOf(partial(1, restarts = 4), partial(2))),
             page(partial = listOf(partial(1), partial(ProtocolLimits.MAXIMUM_ENTRIES_PER_TRANSFER))),
-            page(partial = listOf(partial(1, chunks = ranges(0L..1L, 2L..2L)))),
             page(count = -1),
             page(count = ProtocolLimits.MAXIMUM_ENTRIES_PER_TRANSFER + 1),
         )
@@ -220,7 +219,7 @@ class ResumeReportCheckTest {
         .builder()
         .entryIndex(entryIndex)
         .restartCount(restarts)
-        .verifiedChunkIndexRanges(chunks)
+        .verifiedChunkIndexRanges(requireNotNull(ChunkIndexRanges.of(chunks)))
         .build()
 
     private fun page(
@@ -233,8 +232,8 @@ class ResumeReportCheckTest {
         .builder()
         .transferIdentifier(requireNotNull(TransferIdentifier.parse("6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b")))
         .manifestEntryCount(count)
-        .completedEntryIndexRanges(completed)
-        .failedEntryIndexRanges(failed)
+        .completedEntryIndexRanges(requireNotNull(EntryIndexRanges.of(completed)))
+        .failedEntryIndexRanges(requireNotNull(EntryIndexRanges.of(failed)))
         .partialEntries(partial)
         .isResumeStateComplete(isComplete)
         .build()

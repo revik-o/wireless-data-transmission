@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.4a4 part 2 (running), code review, security review over parts 1 and 2, then push all D-84 commits together (NOT before), then WP-1.3j (lane B, brief written), then FU-103; one agent at a time (OR-5)
+- Next ready: CI of the D-84 push, then WP-1.3j (lane B, brief written, D-83), then FU-103 (architect, then lane E; BLOCKS WP-1.6), then WP-1.4b (crypto, brief needed) and WP-1.4c (session); one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A WP-1.4a4 part 2 (security APPROVE; `fixing round 1`, brief Amendment 2; uncommitted in `android/core/protocol/` and `android/core/conformance/`), then push all D-84 commits; B none, E none, docs none
+- In progress by lane: A none, B none, E none, docs none; all D-84 commits are pushed together with WP-1.4a4, watch every workflow
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -151,7 +151,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework, 14 session, call and alert messages, discovery decoding, `connectionIntent` encoding | android | 1.4a | done | see log | code review 2 rounds (opus); about 2,550 lines, over the cap, accepted; D-82; FU-95 |
 | 1.2m | Conformance vectors for D-84 | tools | 1.4a3 | in-progress | | lane E; brief written |
 | 1.4a3 | Kotlin `core/protocol` part 3: 9 offer, manifest, resume and transfer control messages | android | 1.4a2 | done | see log | code review 1 round and proof (opus), security approved |
-| 1.4a4 | Kotlin `core/protocol` part 4: D-84 on the existing types (part 1), then 9 chunk, entry and clipboard messages (part 2) | android | 1.4a3, 1.2n, 1.3k | in-progress | | lane A; brief written, two parts of at most 1,500 lines; empties `typesNotYetDecoded` |
+| 1.4a4 | Kotlin `core/protocol` part 4: D-84 on the existing types (part 1), then 9 chunk, entry and clipboard messages (part 2) | android | 1.4a3, 1.2n, 1.3k | done | | lane A; brief written, two parts of at most 1,500 lines; empties `typesNotYetDecoded` |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
 | 1.7 | Kotlin transfer engine | android | 1.4 | todo | | |
@@ -216,6 +216,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-24: WP-1.4a4 approved (code and security); Kotlin `core/protocol` has all 32 message types; D-84 group pushed.
 - 2026-12-24: WP-1.2n and WP-1.3k approved, committed locally; WP-1.4a4 part 1 started.
 - 2026-12-24: WP-1.2m approved after 3 rounds, committed locally; WP-1.3k started.
 - 2026-12-24: WP-1.4a3 CI green (10de174). D-84 committed locally: rules for `resumeState`, offer limits, commit before `manifestBatch`.

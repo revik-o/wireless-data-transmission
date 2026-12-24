@@ -1,34 +1,15 @@
 package com.revik.wdt.conformance.suites
 
 import com.revik.wdt.conformance.vectors.MessageVectorCase
-import com.revik.wdt.protocol.message.ControlMessageDecoder
 import com.revik.wdt.protocol.message.ControlMessageType
-import com.revik.wdt.protocol.message.ReceivedControlMessage
 
 internal object ControlMessageVectorSuite {
     private const val DEVICE_HELLO_FILE = "deviceHello"
     private val filesWithoutType = listOf("json-rules", "common", "control-message")
     private val filesWithReadableIdentifier = setOf("json-rules", "error")
-    private val expectationsThatNeedMembers = setOf("valid", "malformedMessage", "declined")
-
-    val typesNotYetDecoded =
-        listOf(
-            "chunkAcknowledgementBatch",
-            "chunkRejection",
-            "entryEndBatch",
-            "entryCompletionBatch",
-            "entryRestart",
-            "entryRestartRequest",
-            "entryUnavailable",
-            "clipboardItem",
-            "clipboardFilesRequest",
-        )
 
     fun run(): List<VectorSuiteReport> {
-        val typeFiles =
-            ControlMessageType.entries
-                .map { type -> type.wireName }
-                .filterNot { wireName -> wireName in typesNotYetDecoded }
+        val typeFiles = ControlMessageType.entries.map { type -> type.wireName }
         return (filesWithoutType + typeFiles).map { fileName -> report(fileName) }
     }
 
@@ -39,15 +20,7 @@ internal object ControlMessageVectorSuite {
             MessageVectorCase.load(relativePath).cases,
             { case -> CaseExpectation(case.name) { case.expected } },
             { case -> actualOutcome(fileName, case) },
-            { case -> unjudgedReason(case) },
         )
-    }
-
-    private fun unjudgedReason(case: MessageVectorCase): String? {
-        val received = runCatching { ControlMessageDecoder.decode(MessageOutcomes.bodyOf(case)) }.getOrNull()
-        val wireName = (received as? ReceivedControlMessage.NotImplemented)?.type?.wireName
-        val isUnjudged = wireName in typesNotYetDecoded && case.expected in expectationsThatNeedMembers
-        return "the members of $wireName are not decoded yet".takeIf { isUnjudged }
     }
 
     private fun actualOutcome(

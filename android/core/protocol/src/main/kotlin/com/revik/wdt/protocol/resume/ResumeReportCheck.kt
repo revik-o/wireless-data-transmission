@@ -30,7 +30,7 @@ class ResumeReportCheck private constructor(
     }
 
     private fun entryIndexSpan(page: ResumeState): LongRange? {
-        val rangeLists = listOf(page.completedEntryIndexRanges, page.failedEntryIndexRanges)
+        val rangeLists = listOf(page.completedEntryIndexRanges.ranges, page.failedEntryIndexRanges.ranges)
         val lowestIndexes =
             rangeLists.mapNotNull { ranges -> ranges.firstOrNull()?.first } +
                 listOfNotNull(page.partialEntries.firstOrNull()?.entryIndex)

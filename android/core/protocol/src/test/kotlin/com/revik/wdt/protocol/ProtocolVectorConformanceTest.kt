@@ -1,9 +1,7 @@
 package com.revik.wdt.protocol
 
 import com.revik.wdt.conformance.suites.ProtocolVectorSuites
-import com.revik.wdt.protocol.message.ControlMessageDecoder
 import com.revik.wdt.protocol.message.ControlMessageType
-import com.revik.wdt.protocol.message.ReceivedControlMessage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -11,7 +9,7 @@ class ProtocolVectorConformanceTest {
     private val reports = ProtocolVectorSuites.run()
 
     @Test
-    fun `every judged case of the protocol vector files passes`() {
+    fun `every case of the protocol vector files passes`() {
         val counts = reports.associate { report -> report.relativePath to report.passedCount }
 
         assertEquals(emptyList(), reports.flatMap { report -> report.failures })
@@ -19,43 +17,14 @@ class ProtocolVectorConformanceTest {
     }
 
     @Test
-    fun `only cases that need members of a type not yet decoded stay unjudged`() {
-        val counts =
-            reports
-                .filter { report -> report.unjudged.isNotEmpty() }
-                .associate { report -> report.relativePath to report.unjudged.size }
-
-        assertEquals(expectedUnjudgedCounts, counts)
-        assertEquals(expectedUnjudgedCases, reports.flatMap { report -> report.unjudged })
-    }
-
-    @Test
-    fun `the listed types are exactly the known types without a decoder`() {
-        val notImplemented =
-            ControlMessageType.entries
-                .map { type -> type.wireName }
-                .filter { wireName ->
-                    val body = """{"type":"$wireName"}""".encodeToByteArray()
-                    ControlMessageDecoder.decode(body) is ReceivedControlMessage.NotImplemented
-                }
+    fun `judges every known message type with its own vector file`() {
+        val judged = reports.map { report -> report.relativePath }
+        val unjudged =
+            ControlMessageType.entries.filterNot { type -> "messages/${type.wireName}.json" in judged }
 
         assertEquals(32, ControlMessageType.entries.size)
-        assertEquals(ProtocolVectorSuites.typesNotYetDecoded.toSet(), notImplemented.toSet())
+        assertEquals(emptyList(), unjudged)
     }
-
-    private val expectedUnjudgedCounts =
-        mapOf(
-            "messages/json-rules.json" to 3,
-            "messages/common.json" to 1,
-        )
-
-    private val expectedUnjudgedCases =
-        listOf(
-            "json-rules.json: rule 24: object as an enum value" to "chunkRejection",
-            "json-rules.json: rule 24: array as an enum value" to "chunkRejection",
-            "json-rules.json: rule 25: array where a nested object belongs" to "chunkAcknowledgementBatch",
-            "common.json: digest with a g" to "entryEndBatch",
-        ).map { (case, type) -> "messages/$case: the members of $type are not decoded yet" }
 
     private val expectedCaseCounts =
         mapOf(
@@ -66,9 +35,9 @@ class ProtocolVectorConformanceTest {
             "qr/codes.json" to 114,
             "qr/addresses.json" to 46,
             "qr/listener-addresses.json" to 16,
-            "messages/json-rules.json" to 51,
+            "messages/json-rules.json" to 54,
             "messages/error.json" to 10,
-            "messages/common.json" to 13,
+            "messages/common.json" to 14,
             "messages/control-message.json" to 7,
             "messages/deviceHello.json" to 14,
             "messages/first-record.json" to 25,
@@ -93,6 +62,15 @@ class ProtocolVectorConformanceTest {
             "messages/transferResumeRequest.json" to 2,
             "messages/transferCancel.json" to 7,
             "messages/transferCompleted.json" to 4,
+            "messages/chunkAcknowledgementBatch.json" to 16,
+            "messages/chunkRejection.json" to 5,
+            "messages/entryEndBatch.json" to 9,
+            "messages/entryCompletionBatch.json" to 18,
+            "messages/entryRestart.json" to 6,
+            "messages/entryRestartRequest.json" to 5,
+            "messages/entryUnavailable.json" to 5,
+            "messages/clipboardItem.json" to 15,
+            "messages/clipboardFilesRequest.json" to 3,
             "discovery/payloads.json" to 25,
             "discovery/datagrams.json" to 14,
             "resume/report-checks.json" to 36,

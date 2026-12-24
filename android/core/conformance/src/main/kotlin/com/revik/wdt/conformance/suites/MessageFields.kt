@@ -1,6 +1,7 @@
 package com.revik.wdt.conformance.suites
 
 import com.revik.wdt.protocol.message.CallMessage
+import com.revik.wdt.protocol.message.ClipboardMessage
 import com.revik.wdt.protocol.message.ControlMessage
 import com.revik.wdt.protocol.message.PairingMessage
 import com.revik.wdt.protocol.message.PhoneAlertMessage
@@ -18,4 +19,5 @@ internal fun messageFields(message: ControlMessage): Map<String, Any?> =
             is CallMessage -> callFields(message)
             is PhoneAlertMessage -> phoneAlertFields(message)
             is TransferMessage -> transferFields(message)
+            is ClipboardMessage -> clipboardFields(message)
         }

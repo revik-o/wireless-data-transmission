@@ -34,7 +34,7 @@ internal val canonicalBodies =
             """"contactDisplayName":"C","messageText":"two words","textTruncated":true""",
             """"receivedAtEpochMilliseconds":1766400000002""",
         ),
-    ) + transferBodies
+    ) + transferBodies + entryBodies
 
 internal fun deviceHelloBody(
     deviceName: String? = quoted("Vector"),

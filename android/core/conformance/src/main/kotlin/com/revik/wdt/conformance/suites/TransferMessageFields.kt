@@ -1,5 +1,6 @@
 package com.revik.wdt.conformance.suites
 
+import com.revik.wdt.protocol.message.EntryMessage
 import com.revik.wdt.protocol.message.ManifestBatch
 import com.revik.wdt.protocol.message.ResumeState
 import com.revik.wdt.protocol.message.TransferCancel
@@ -27,6 +28,7 @@ internal fun transferFields(message: TransferMessage): Map<String, Any?> =
             is TransferCancel -> present("reason" to message.reason.wireName)
             is TransferCompleted -> completedFields(message)
             is TransferContinue, is TransferResumeRequest -> emptyMap()
+            is EntryMessage -> entryMessageFields(message)
         }
 
 private fun offerFields(message: TransferOffer): Map<String, Any?> =
@@ -80,8 +82,8 @@ private fun manifestEntryFields(entry: ManifestEntry): Map<String, Any?> {
 private fun resumeStateFields(message: ResumeState): Map<String, Any?> =
     present(
         "manifestEntryCount" to message.manifestEntryCount,
-        "completedEntryIndexRanges" to rangeLists(message.completedEntryIndexRanges),
-        "failedEntryIndexRanges" to rangeLists(message.failedEntryIndexRanges),
+        "completedEntryIndexRanges" to rangeLists(message.completedEntryIndexRanges.ranges),
+        "failedEntryIndexRanges" to rangeLists(message.failedEntryIndexRanges.ranges),
         "partialEntries" to message.partialEntries.map { entry -> partialEntryFields(entry) },
         "resumeStateComplete" to message.isResumeStateComplete,
     )
@@ -90,10 +92,10 @@ private fun partialEntryFields(entry: PartialEntry): Map<String, Any?> =
     present(
         "entryIndex" to entry.entryIndex,
         "restartCount" to entry.restartCount.toLong(),
-        "verifiedChunkIndexRanges" to rangeLists(entry.verifiedChunkIndexRanges),
+        "verifiedChunkIndexRanges" to rangeLists(entry.verifiedChunkIndexRanges.ranges),
     )
 
-private fun rangeLists(ranges: List<IndexRange>) = ranges.map { range -> listOf(range.first, range.last) }
+internal fun rangeLists(ranges: List<IndexRange>) = ranges.map { range -> listOf(range.first, range.last) }
 
 private fun completedFields(message: TransferCompleted): Map<String, Any?> =
     present(

@@ -57,7 +57,7 @@ class ManifestEntry private constructor(
 
         internal fun read(members: MemberReader): ManifestEntry =
             builder()
-                .entryIndex(members.integer("entryIndex", 0..ProtocolLimits.MAXIMUM_ENTRY_INDEX))
+                .entryIndex(members.entryIndex())
                 .itemIndex(members.integer("itemIndex", 0L until ProtocolLimits.MAXIMUM_OFFER_ITEMS))
                 .relativePath(UncheckedRelativePath(members.text("relativePath")))
                 .shape(readShape(members))

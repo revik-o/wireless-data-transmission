@@ -14,14 +14,16 @@ import kotlin.test.assertTrue
 
 class TransferBehaviourTest {
     @Test
-    fun `needs every member of a transfer message but the optional estimates`() {
+    fun `needs every member of a transfer or clipboard message but the optional ones`() {
         val accepted =
-            transferBodies.flatMap { text ->
+            (transferBodies + entryBodies).flatMap { text ->
                 removals(StrictJsonParser.parse(text.encodeToByteArray(), text.length).root)
                     .filter { (path, changed) -> path != "type" && decode(changed) is ReceivedControlMessage.Valid }
                     .map { change -> change.first }
             }
-        val optional = "items.0.entryCountEstimate items.0.sizeBytes totalBytesEstimate totalEntryCountEstimate"
+        val optional =
+            "entries.0.savedRelativePath fileItems.0.sizeBytes items.0.entryCountEstimate items.0.sizeBytes " +
+                "totalBytesEstimate totalEntryCountEstimate"
 
         assertEquals(optional.split(' '), accepted.sorted())
     }

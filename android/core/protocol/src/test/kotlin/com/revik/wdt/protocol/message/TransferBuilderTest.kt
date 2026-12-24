@@ -2,7 +2,9 @@ package com.revik.wdt.protocol.message
 
 import com.revik.wdt.protocol.identity.TransferIdentifier
 import com.revik.wdt.protocol.record.ManifestEntryShape
+import com.revik.wdt.protocol.transfer.ChunkIndexRanges
 import com.revik.wdt.protocol.transfer.ClipboardContentKind
+import com.revik.wdt.protocol.transfer.EntryIndexRanges
 import com.revik.wdt.protocol.transfer.IndexRange
 import com.revik.wdt.protocol.transfer.ItemKind
 import com.revik.wdt.protocol.transfer.ManifestEntry
@@ -116,8 +118,8 @@ class TransferBuilderTest {
             ResumeState.Builder::build,
             "transferIdentifier" to { builder -> builder.transferIdentifier(identifier) },
             "manifestEntryCount" to { builder -> builder.manifestEntryCount(1) },
-            "completedEntryIndexRanges" to { builder -> builder.completedEntryIndexRanges(emptyList()) },
-            "failedEntryIndexRanges" to { builder -> builder.failedEntryIndexRanges(emptyList()) },
+            "completedEntryIndexRanges" to { builder -> builder.completedEntryIndexRanges(entries()) },
+            "failedEntryIndexRanges" to { builder -> builder.failedEntryIndexRanges(entries()) },
             "partialEntries" to { builder -> builder.partialEntries(emptyList()) },
             "isResumeStateComplete" to { builder -> builder.isResumeStateComplete(true) },
         )
@@ -126,7 +128,7 @@ class TransferBuilderTest {
             PartialEntry.Builder::build,
             "entryIndex" to { builder -> builder.entryIndex(0) },
             "restartCount" to { builder -> builder.restartCount(0) },
-            "verifiedChunkIndexRanges" to { builder -> builder.verifiedChunkIndexRanges(emptyList()) },
+            "verifiedChunkIndexRanges" to { builder -> builder.verifiedChunkIndexRanges(chunks()) },
         )
     }
 
@@ -166,8 +168,8 @@ class TransferBuilderTest {
                 .builder()
                 .transferIdentifier(identifier)
                 .manifestEntryCount(5)
-                .completedEntryIndexRanges(completed)
-                .failedEntryIndexRanges(failed)
+                .completedEntryIndexRanges(entries(completed))
+                .failedEntryIndexRanges(entries(failed))
                 .partialEntries(partialEntries)
                 .isResumeStateComplete(true)
                 .build()
@@ -176,9 +178,9 @@ class TransferBuilderTest {
 
         val kept =
             listOf(
-                state.completedEntryIndexRanges,
-                state.failedEntryIndexRanges,
-                partialEntry.verifiedChunkIndexRanges,
+                state.completedEntryIndexRanges.ranges,
+                state.failedEntryIndexRanges.ranges,
+                partialEntry.verifiedChunkIndexRanges.ranges,
                 state.partialEntries,
             )
         assertEquals(List(4) { 1 }, kept.map { list -> list.size })
@@ -189,23 +191,27 @@ class TransferBuilderTest {
             .builder()
             .entryIndex(4)
             .restartCount(0)
-            .verifiedChunkIndexRanges(chunks)
+            .verifiedChunkIndexRanges(chunks(chunks))
             .build()
 
-    private fun <B> assertRequiresEach(
-        newBuilder: () -> B,
-        build: (B) -> Any,
-        vararg setters: Pair<String, (B) -> Unit>,
-    ) {
-        fun builderWithout(missing: String?) =
-            newBuilder().also { builder ->
-                setters.filter { setter -> setter.first != missing }.forEach { setter -> setter.second(builder) }
-            }
-        assertNotNull(build(builderWithout(null)))
+    private fun entries(ranges: List<IndexRange> = emptyList()) = requireNotNull(EntryIndexRanges.of(ranges))
 
-        setters.map { setter -> setter.first }.forEach { name ->
-            val failure = assertFailsWith<IllegalArgumentException> { build(builderWithout(name)) }
-            assertEquals("$name is required", failure.message)
+    private fun chunks(ranges: List<IndexRange> = emptyList()) = requireNotNull(ChunkIndexRanges.of(ranges))
+}
+
+internal fun <B> assertRequiresEach(
+    newBuilder: () -> B,
+    build: (B) -> Any,
+    vararg setters: Pair<String, (B) -> Unit>,
+) {
+    fun builderWithout(missing: String?) =
+        newBuilder().also { builder ->
+            setters.filter { setter -> setter.first != missing }.forEach { setter -> setter.second(builder) }
         }
+    assertNotNull(build(builderWithout(null)))
+
+    setters.map { setter -> setter.first }.forEach { name ->
+        val failure = assertFailsWith<IllegalArgumentException> { build(builderWithout(name)) }
+        assertEquals("$name is required", failure.message)
     }
 }

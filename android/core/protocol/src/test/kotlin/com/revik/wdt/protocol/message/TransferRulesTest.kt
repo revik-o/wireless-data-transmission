@@ -2,6 +2,7 @@ package com.revik.wdt.protocol.message
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 class TransferRulesTest {
     @Test
@@ -122,13 +123,19 @@ class TransferRulesTest {
 
     private fun separateRanges(count: Int) =
         List(count) { position -> "[${2 * position},${2 * position}]" }.joinToString(",", "[", "]")
-
-    private fun assertValid(vararg bodies: String) =
-        assertEquals(emptyList(), bodies.indices.filterNot { position -> isValid(bodies[position]) })
-
-    private fun assertMalformed(vararg bodies: String) =
-        assertEquals(emptyList(), bodies.indices.filter { position -> isValid(bodies[position]) })
-
-    private fun isValid(text: String) =
-        ControlMessageDecoder.decode(text.encodeToByteArray()) is ReceivedControlMessage.Valid
 }
+
+internal fun assertValid(vararg bodies: String) =
+    assertEquals(emptyList(), bodies.indices.filterNot { position -> isValid(bodies[position]) })
+
+internal fun assertMalformed(vararg bodies: String) =
+    assertEquals(emptyList(), bodies.indices.filter { position -> isValid(bodies[position]) })
+
+internal fun assertKept(vararg bodies: String) =
+    bodies.forEach { sent ->
+        val received = assertIs<ReceivedControlMessage.Valid>(ControlMessageDecoder.decode(sent.encodeToByteArray()))
+        assertEquals(sent, ControlMessageEncoder.encode(received.message).decodeToString())
+    }
+
+private fun isValid(text: String) =
+    ControlMessageDecoder.decode(text.encodeToByteArray()) is ReceivedControlMessage.Valid

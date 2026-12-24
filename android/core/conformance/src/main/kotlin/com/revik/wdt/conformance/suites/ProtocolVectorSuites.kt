@@ -1,8 +1,6 @@
 package com.revik.wdt.conformance.suites
 
 object ProtocolVectorSuites {
-    val typesNotYetDecoded: List<String> get() = ControlMessageVectorSuite.typesNotYetDecoded
-
     fun run(): List<VectorSuiteReport> =
         RecordVectorSuite.run() +
             ConnectionIntentVectorSuite.run() +

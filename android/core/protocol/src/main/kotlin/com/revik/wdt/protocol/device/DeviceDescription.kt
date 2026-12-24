@@ -68,11 +68,7 @@ class DeviceDescription private constructor(
         fun builder() = Builder()
 
         internal fun read(members: MemberReader): DeviceDescription {
-            val deviceName = members.optionalText("deviceName")
-            deviceName?.let { name ->
-                val codePointCount = name.codePointCount(0, name.length)
-                members.refuseUnless(codePointCount in 1..ProtocolLimits.MAXIMUM_DEVICE_NAME_CODE_POINTS)
-            }
+            val deviceName = members.optionalDeviceName("deviceName")
             val versionBytes = 1..ProtocolLimits.MAXIMUM_VERSION_TEXT_BYTES
             val applicationVersion = members.text("applicationVersion", versionBytes)
             members.refuseUnless(applicationVersionPattern.matches(applicationVersion))

@@ -25,8 +25,4 @@ sealed interface ReceivedControlMessage {
                 null
             }
     }
-
-    class NotImplemented(
-        val type: ControlMessageType,
-    ) : ReceivedControlMessage
 }
