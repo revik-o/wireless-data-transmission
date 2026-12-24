@@ -33,7 +33,7 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
-- WP-1.2o, wdt-test-engineer, fixing round 1: findings 1 to 5, N1 to N6 and the architect's sequences a to f, all in `reviews/WP-1.2o.md`, in one pass. The architect's text is committed. Next: narrow code confirmation, wdt-security-reviewer, count pins in Rust and Kotlin, one push of all local commits since a2152f4. Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`, `docs/testing/TRANSFER_RELIABILITY.md`. Do not push before the pins are in.
+- WP-1.2o, review round 2 (narrow confirmation by wdt-code-reviewer), then wdt-security-reviewer (also judges FU-106), count pins in Rust and Kotlin (listed in `reviews/WP-1.2o.md`), one push of all local commits since a2152f4. Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`, `docs/testing/TRANSFER_RELIABILITY.md`. Do not push before the pins are in.
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
 - PROTOCOL revision "2026-12-23, FU-93" (D-82), one agent at a time, pushed together because CI stays red until the vectors match:

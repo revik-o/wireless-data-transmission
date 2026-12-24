@@ -54,3 +54,7 @@ Text only, revision stays "2026-12-24, FU-103"; D-85 point 9 extended, point 13 
 - f. Sender gets `transferPause` storageUnavailable, insufficientStorage, storageUnavailable: records [S], [S,I], [S,I], each with `transferPaused`.
 
 The walk must accept `[]` for b and d and still demand the error in `offering` and `deciding`. `tests/field_content_checks.py:242` sorts `reasons`, so it cannot see a swap.
+
+## Engineer round 2 summary (wdt-test-engineer, 2026-12-24)
+
+Findings 1 to 5 and N1 to N6 fixed; sequences a to f added, derived independently, no conflict with the architect. No existing output changed; steps with empty output added to three sequences (`entryCreated` step 12 twice, `connectFailed` step 22). 194 reliability sequences. `ledger_open_waits.py` split into sender waits, receiver waits, storage repeats and digest requests; `SenderChunks` split. Undoing each fix in a scratch copy (13 mutations) made a test fail every time. One older expectation changed: `test_a_second_outcome_of_one_entry_is_refused` is now refused by the table before the ledger. Rust and Kotlin fail only the count pins; pins unchanged from round 1. Interop not run.
