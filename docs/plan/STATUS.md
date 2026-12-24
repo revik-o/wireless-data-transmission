@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: CI of the D-84 push, then WP-1.3j (lane B, brief written, D-83), then FU-103 (architect, then lane E; BLOCKS WP-1.6), then WP-1.4b (crypto, brief needed) and WP-1.4c (session); one agent at a time (OR-5)
+- Next ready: FU-103 (architect, running; BLOCKS WP-1.6), then its vectors (lane E), WP-1.3j (lane B, brief written, D-83), WP-1.4b (crypto, brief needed) and WP-1.4c (session); one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: A none, B none, E none, docs none; all D-84 commits are pushed together with WP-1.4a4, watch every workflow
+- In progress by lane: docs wdt-architect on FU-103 (interrupted by the usage limit on 2026-12-24 and resumed; uncommitted in `docs/protocol/`, `docs/architecture/`), A none, B none, E none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -216,7 +216,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
-- 2026-12-24: WP-1.4a4 approved (code and security); Kotlin `core/protocol` has all 32 message types; D-84 group pushed.
+- 2026-12-24: WP-1.4a4 approved (code and security); Kotlin `core/protocol` has all 32 message types; D-84 group pushed (59aa9c8), CI green.
 - 2026-12-24: WP-1.2n and WP-1.3k approved, committed locally; WP-1.4a4 part 1 started.
 - 2026-12-24: WP-1.2m approved after 3 rounds, committed locally; WP-1.3k started.
 - 2026-12-24: WP-1.4a3 CI green (10de174). D-84 committed locally: rules for `resumeState`, offer limits, commit before `manifestBatch`.
