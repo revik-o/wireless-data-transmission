@@ -5,10 +5,10 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
 - Next ready: WP-1.2p (decision first, then vectors; BLOCKS WP-1.6 and WP-1.7), then WP-1.3j (lane B, brief written, D-83), WP-1.4b (crypto, brief needed) and WP-1.4c (session); one agent at a time (OR-5)
-- Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
+- Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload; Q-69 (free space reserve, default: keep 128 MiB)
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B none, docs WP-1.2p (D-86 text in security review)
+- In progress by lane: E WP-1.2p (wdt-test-engineer), A none, B none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -34,8 +34,8 @@ The owner prefers slower progress over hitting usage limits. On 2026-12-21 (OR-5
 Rewritten by the orchestrator after every delegation, report, verdict and commit. One line per open item: item, agent type, stage, uncommitted paths, next action.
 
 - WP-1.2o e71f78b, count pins 4c2b203: done, pushed, CI green on all seven workflows that ran for 4c2b203 (Supply chain was not among them).
-- WP-1.2p, security approved (round 2). wdt-architect applies the Q-68 answer and the store rules S1 to S4 (`reviews/WP-1.2p.md`) in one text pass. D-86 is committed locally, NOT pushed (the `--check` of the vectors fails until they follow). Then brief WP-1.2p (lane E, wdt-test-engineer, with FU-107), reviews, one push.
-- Q-68 answered by the owner 2026-12-24 ("Let's use limit ..."). Orchestrator reading: (1) take the tighter limit, so that the hostile worst case stays inside the 24 MiB legacy budget (512 and 1,024 entries, or a better way the architect finds); (2) the limit counts unfinished files, never the size of a file: a file of any size is accepted when it fits the free space and the file system, and one that does not fit gets a clear "file too large" message. The architect checks what the documents already say about (2) and names the gap for the UI work packages.
+- WP-1.2p, wdt-test-engineer, implementing (brief `work-packages/WP-1.2p.md`). Uncommitted: `tools/vector-generator/`, `docs/protocol/vectors/`, possibly the two count pin files. D-86 is committed locally, NOT pushed. Next: verify the report, wdt-code-reviewer, then wdt-security-reviewer (also the departures on S2 and S3 and the new limits), one push of all local commits since 4c2b203, watch every workflow.
+- Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 open (free space reserve), default applies.
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
 - PROTOCOL revision "2026-12-23, FU-93" (D-82), one agent at a time, pushed together because CI stays red until the vectors match:
@@ -477,6 +477,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-106 (from WP-1.2o, architect and security review): WP-1.2p, BLOCKS WP-1.6 and WP-1.7. Directories have no chunks, end, digest, publish or restart; plus S1 to S7 and P1 to P3 of the security reviews in `reviews/WP-1.2o.md`. First one decision by wdt-architect with PROTOCOL.md text, then vectors together with FU-107.
 - FU-107 (from WP-1.2o review round 2, N7 and N8): two gaps of the reliability walk (restart count of sender row 45; `createEntry` repeated for an entry that nothing stopped). With the next vector WP.
 - FU-108: `:core:interop-tests` has one test, which only asks the JVM peer for its version and never starts wdt-cli, so a green interop run proves nothing yet. A real Kotlin to Rust test is needed with the first WP that has both sides (session, after WP-1.4c).
+- FU-109 (from WP-1.2p, architect): `docs/features/RECEIVING_FILES.md` goes into the briefs of WP-1.6, 1.7, 2.3 to 2.7, 2.11, 3.2, 3.4, 3.5 and 3.9; wdt-researcher finds which platform call tells the file size limit of a folder; the FAT32 row in TRANSFER_RELIABILITY.md section 7 offers "Save to internal storage" and "Skip", which do not exist (docs batch).
 - FU-102 (from WP-1.4a3 N3): the WP-1.6 and Android source briefs handle an unknown file size (-1) before a manifest entry is built. The WP-1.6 brief also takes S3 (only the deciding side writes its trust store), S4 (checked sum of sizes) and logging a bad path by entry index. The driver brief also needs a named test for the hold of 7.14 rule 1 (WP-1.2m N8). Drivers answer every `openSession` exactly once and read the journal only after all commits issued before (D-84). Receiver driver: one commit queue per transfer, which recognises a repeated commit by its equal records; named driver tests for a stop between a failed commit and its repeat, with a chunk, an outcome and an `entryProgressLost` behind it (D-84 point 13). Duties with an accepted resume page: N2 of `reviews/WP-1.3k.md`; the store takes only names mapped by 7.9 (N4). T3 (the state machine takes only an accepted page, one check per request). T4: the WP that writes the 7.9 mapping builds a path type of its own, and the destination store accepts only that type (Windows: `C:\\Windows\\x` is one valid component by 7.8). WP-1.7 also takes N2 and N5 of `reviews/WP-1.4a4.md`. Acknowledged ranges are intersected with the unacknowledged window, never expanded (N3 of WP-1.4a4 part 2).
 - FU-99: settled by D-83; Rust part is WP-1.3j (BLOCKS the first WP that opens presence sessions), Kotlin part goes into the WP-1.4c brief.
 - FU-98: settled by D-83 (PROTOCOL 4.3, ARCHITECTURE.md section 4). The WP-1.4c brief takes B1 and R2 to R5 of `reviews/WP-1.3i.md` as test cases; the WP-1.6 and WP-1.7 briefs cite ARCHITECTURE.md section 4 (trust store and consumer duties). Accepted default: after a removal the sender may reconnect for up to 15 minutes with a control session that carries only `transferCancel`; a change would need a new 7.14 row and vectors, cheapest before WP-1.6.

@@ -77,3 +77,15 @@ Run: one read-only scan over the committed vectors; everything else is from read
 - For the vectors: the new sequences of section 11 item 12 are the only cover of B1 and B2, so all of them must be built.
 
 Orchestrator direction: wdt-architect settles S1 to S4 and the owner's answer to Q-68 in one text pass before the vectors, because the Q-68 limits stand in the vectors README and in section 8.
+
+## wdt-architect, Q-68 and store rules (2026-12-24): D-86 points 2, 14 and 16
+
+From reading and arithmetic; nothing was run. No row or sequence changed against the earlier reports.
+
+- Limits, the same on every platform, replacing 2,048, 1,024 and 1,523 above: the receiver allows 1,024 unfinished entries; the sender lists at most 200 entries at a time, only while fewer than 768 have no outcome, so an honest sender has at most 767 + 200 = 967 (margin 57). The wire limit of 500 entries for one `manifestBatch` stays.
+- Memory (computed, rests on an estimate of 700 bytes for each entry): 1,024 x 8,892 bytes = 8.7 MiB. Kotlin 11.3 + 8.7 + 2.4 = 22.4 of 24 MiB, Rust 46.4 of 64 MiB. Measure on API 19 with the first engine.
+- File size: no limit refuses a file for its size (7.6 step 8). User-facing texts in the new `docs/features/RECEIVING_FILES.md`. Two proposed behaviours: the incoming request marks items too large for the save folder before Accept, where the platform tells the limit; choosing another folder during a storage pause restarts the unfinished files there.
+- Hole closed: a file with no verified chunk was in no check, so after a card swap its chunks failed again after every pause. The check answer now names such files too.
+- S1 and S4 as proposed. S2, departure: a new part file gets a name that the entry has not used before, so `createEntry` never waits for a late delete. S3, departure: no file identity in the note; when it is open whether a file moved, `publishEntry` reads the file once, follows no link and compares it with the journaled digests; no match leaves the file untouched.
+
+Orchestrator direction: the departures on S2 and S3 and the new limits are checked in the security review of this package.
