@@ -173,6 +173,40 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1004,
+        "result": "committed",
+        "uptimeMilliseconds": 2001002
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 2,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1005,
+        "result": "committed",
+        "uptimeMilliseconds": 2001003
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "allWithoutOutcome": true,
           "kind": "deletePartFiles"
         },
@@ -200,9 +234,9 @@
           "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
           "type": "entryRestart"
         },
-        "monotonicMilliseconds": 1004,
+        "monotonicMilliseconds": 1006,
         "sessionIdentifier": "control-1",
-        "uptimeMilliseconds": 2001002
+        "uptimeMilliseconds": 2001004
       }
     },
     {
@@ -237,9 +271,9 @@
       "input": {
         "commitIdentifier": 3,
         "kind": "journalCommitted",
-        "monotonicMilliseconds": 1005,
+        "monotonicMilliseconds": 1007,
         "result": "committed",
-        "uptimeMilliseconds": 2001003
+        "uptimeMilliseconds": 2001005
       }
     }
   ],

@@ -30,6 +30,8 @@ def entry_restart_size_cases():
         builder = restarted_receiver(identifier, title, stored_records(OFFER_WITHOUT_TOTAL, entries))
         builder.step("sessionOpened", "waitingForSender", [cancel_timer("retention"), cancel_timer("retentionPersist"), builder.commit(record("retentionConsumed", retentionMilliseconds=1000))], sessionIdentifier=CONTROL, streamIndex=0, uptimeMilliseconds=FIRST_RUN_UPTIME + 1000)
         restart_applied(builder, 1, 1, SMALL_BYTES)
+        committed(builder, 1, "waitingForSender")
+        committed(builder, 2, "waitingForSender")
         cases.append(builder)
     failing, stale = cases
     final = failed_with_limit(failing)

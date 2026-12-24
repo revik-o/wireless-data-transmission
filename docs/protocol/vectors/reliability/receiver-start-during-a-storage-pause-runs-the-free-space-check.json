@@ -1,0 +1,286 @@
+{
+  "configuration": {
+    "automaticAccept": true,
+    "maximumParallelStreams": 4,
+    "peerMaximumParallelStreams": 4,
+    "retentionMilliseconds": 900000,
+    "senderTrust": "pairing",
+    "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+  },
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "name": "The receiver starts from records without the entry whose commit failed and with the storage pause: the free space check runs, the report has the lower count and nothing about that entry, and the pause lifts without a repeated commit",
+  "protocolRevision": "2026-12-24, FU-100",
+  "role": "receiver",
+  "steps": [
+    {
+      "expectedOutputs": [
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 900000,
+          "kind": "startTimer",
+          "timerName": "retention"
+        },
+        {
+          "clock": "uptime",
+          "delayMilliseconds": 60000,
+          "kind": "startTimer",
+          "timerName": "retentionPersist"
+        },
+        {
+          "clock": "monotonic",
+          "delayMilliseconds": 10000,
+          "kind": "startTimer",
+          "timerName": "freeSpaceCheck"
+        }
+      ],
+      "input": {
+        "kind": "started",
+        "monotonicMilliseconds": 1001,
+        "records": [
+          {
+            "kind": "offerReceived",
+            "offer": {
+              "clipboardContentKind": "none",
+              "itemCount": 2,
+              "items": [
+                {
+                  "displayName": "a.jpg",
+                  "itemIndex": 0,
+                  "itemKind": "file",
+                  "sizeBytes": 2048
+                },
+                {
+                  "displayName": "b.jpg",
+                  "itemIndex": 1,
+                  "itemKind": "file",
+                  "sizeBytes": 4096
+                }
+              ],
+              "manifestStreaming": false,
+              "sentAtEpochMilliseconds": 1766400000000,
+              "title": "Holiday photos",
+              "totalEntryCountEstimate": 2,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "type": "transferOffer"
+            }
+          },
+          {
+            "decision": {
+              "decision": "accepted",
+              "maximumParallelStreams": 4,
+              "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+              "trustSender": false,
+              "type": "transferDecision"
+            },
+            "kind": "decisionSent"
+          },
+          {
+            "entries": [
+              {
+                "entryIndex": 0,
+                "entryKind": "file",
+                "itemIndex": 0,
+                "modifiedAtEpochMilliseconds": 1766400000000,
+                "relativePath": "a.jpg",
+                "sizeBytes": 2048
+              }
+            ],
+            "kind": "manifestEntriesReceived",
+            "manifestComplete": false
+          },
+          {
+            "kind": "pauseChanged",
+            "pausedBy": "receiver",
+            "reasons": [
+              "insufficientStorage"
+            ]
+          }
+        ],
+        "uptimeMilliseconds": 2000000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "cancelTimer",
+          "timerName": "retention"
+        },
+        {
+          "kind": "cancelTimer",
+          "timerName": "retentionPersist"
+        },
+        {
+          "commitIdentifier": 1,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "retentionConsumed",
+              "retentionMilliseconds": 1000
+            }
+          ]
+        }
+      ],
+      "input": {
+        "kind": "sessionOpened",
+        "monotonicMilliseconds": 1002,
+        "sessionIdentifier": "control-1",
+        "streamIndex": 0,
+        "uptimeMilliseconds": 2001000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 1,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1003,
+        "result": "committed",
+        "uptimeMilliseconds": 2001001
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "entryIndexes": [],
+          "kind": "checkPartialEntries"
+        }
+      ],
+      "input": {
+        "kind": "controlMessageReceived",
+        "message": {
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "type": "transferResumeRequest"
+        },
+        "monotonicMilliseconds": 1004,
+        "sessionIdentifier": "control-1",
+        "uptimeMilliseconds": 2001002
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "reason": "insufficientStorage",
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "transferPause"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "completedEntryIndexRanges": [],
+            "failedEntryIndexRanges": [],
+            "manifestEntryCount": 1,
+            "partialEntries": [],
+            "resumeStateComplete": true,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "resumeState"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "event": "transferResumed",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "kind": "partialEntriesChecked",
+        "lostEntryIndexes": [],
+        "monotonicMilliseconds": 1005,
+        "uptimeMilliseconds": 2001003
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "kind": "checkFreeSpace"
+        }
+      ],
+      "input": {
+        "kind": "timerFired",
+        "monotonicMilliseconds": 11001,
+        "timerName": "freeSpaceCheck",
+        "uptimeMilliseconds": 2010999
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "availableBytes": 134219776,
+          "event": "storageChecked",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        },
+        {
+          "commitIdentifier": 2,
+          "kind": "commitJournal",
+          "records": [
+            {
+              "kind": "pauseChanged",
+              "pausedBy": "receiver",
+              "reasons": []
+            }
+          ]
+        },
+        {
+          "kind": "sendControlMessage",
+          "message": {
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
+            "type": "transferContinue"
+          },
+          "sessionIdentifier": "control-1"
+        },
+        {
+          "event": "transferContinued",
+          "kind": "emitTrace",
+          "pausedBy": "receiver",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "availableBytes": 134219776,
+        "bytesStillToAllocate": 2048,
+        "kind": "freeSpaceChecked",
+        "monotonicMilliseconds": 11002,
+        "uptimeMilliseconds": 2011000
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 2,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 11003,
+        "result": "committed",
+        "uptimeMilliseconds": 2011001
+      }
+    }
+  ],
+  "tableRows": [
+    "receiver:2",
+    "receiver:12",
+    "receiver:16",
+    "receiver:20",
+    "receiver:29",
+    "receiver:41",
+    "receiver:44"
+  ],
+  "vectorSet": "reliability"
+}

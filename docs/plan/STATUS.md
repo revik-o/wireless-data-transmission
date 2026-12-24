@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-24
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.2m (running), then WP-1.3k (lane B) and WP-1.4a4 (lane A), then push all D-84 commits together (NOT before, CI would be red), then WP-1.3j (lane B, brief written); one agent at a time (OR-5)
+- Next ready: WP-1.3k (running), then WP-1.4a4 (lane A, brief needed), then push all D-84 commits together (NOT before, CI would be red), then WP-1.3j (lane B, brief written), then FU-103; one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E WP-1.2m amendment 2 (`review round 3`, uncommitted in `tools/vector-generator/` and `docs/protocol/vectors/`), A none, B none, docs none
+- In progress by lane: B WP-1.3k (wdt-rust-engineer, uncommitted in `desktop/crates/wdt-protocol/`), A none, E none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -144,7 +144,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2l | Vectors for the PROTOCOL revision "2026-12-23, FU-93" (D-82) | test | D-82 | done | | lane E |
 | 1.3i | Rust follows D-82: backpressure without session loss, first record, encoder checks, redacting `Debug` | rust | 1.2l | done | | lane B |
 | 1.3j | Rust session layer follows D-83: graceful close and abort, revocation, presence check | desktop | 1.3i | ready | | lane B; brief written; blocks WP-1.6 |
-| 1.3k | Rust `wdt-protocol` follows D-84: `resumeState` rules, page check against the journal, offer minimums, chunk maximum | desktop | 1.2m | todo | | lane B; about 350 lines; brief needed; includes FU-101 |
+| 1.3k | Rust `wdt-protocol` follows D-84: `resumeState` rules, page check against the journal, offer minimums, chunk maximum | desktop | 1.2m | in-progress | | lane B; about 350 lines; brief written; includes FU-101 |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
 | 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | done | see log | lane A; split at the size cap; code review 3 rounds, security approve (opus); D-81 |
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework, 14 session, call and alert messages, discovery decoding, `connectionIntent` encoding | android | 1.4a | done | see log | code review 2 rounds (opus); about 2,550 lines, over the cap, accepted; D-82; FU-95 |
@@ -215,6 +215,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 Newest first. One line per event: date, WP, what happened.
 
+- 2026-12-24: WP-1.2m approved after 3 rounds, committed locally; WP-1.3k started.
 - 2026-12-24: WP-1.4a3 CI green (10de174). D-84 committed locally: rules for `resumeState`, offer limits, commit before `manifestBatch`.
 - 2026-12-24: WP-1.4a3 committed and pushed; architect started on FU-100.
 - 2026-12-24: D-83 (closing a session, readable revocation, presence only while trusted); WP-1.3j added; WP-1.4a3 started.
@@ -461,6 +462,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-93 settled in D-82. Left for later WPs: WP-1.4c takes the 17 to 4,113 byte first frame, the refused result and blocked delivery (queue of 16); WP-1.5 the datagram parsing limit, sending to both group and broadcast address, and a cost measurement on API 19; WP-1.6 and WP-1.7 the driver order; before the first UI WP one text cleaning function per language and the 1,024 px photo rule; the clipboard WP a pixel limit for clipboard images. Docs batch: PAIRING.md:35, CLIPBOARD.md:52 and MESSAGES.md:46 name the old character set.
 - FU-100: settled by D-84, revision "2026-12-24, FU-100". Vectors WP-1.2m, Rust WP-1.3k, Kotlin WP-1.4a4; the four are pushed together. The WP-1.6 and WP-1.7 briefs take: commit before `manifestBatch` and `entryRestart` are written, committed restart counts, the page check, at most 4 `hashChunk` outstanding, byte caps, directory count, `schedule`. Accepted limit: a hostile receiver can make the sender keep about 16 bytes per entry, above 800,000 entries more than the 24 MiB legacy budget.
 - FU-101 (from WP-1.4a3 B1): Rust `transfer_offer.rs` accepts an `image` offer with 0 entries; part of WP-1.3k.
+- FU-103 (from WP-1.2m round 3, `reviews/WP-1.2m.md`, BLOCKS WP-1.6): architect settles S4 to S7 and the two readings; then lane E corrects the 13 sequences that answer commits out of order, enforces the order for every commit and completes the README. New revision label; no Rust or Kotlin code follows.
 - FU-102 (from WP-1.4a3 N3): the WP-1.6 and Android source briefs handle an unknown file size (-1) before a manifest entry is built. The WP-1.6 brief also takes S3 (only the deciding side writes its trust store), S4 (checked sum of sizes) and logging a bad path by entry index. The driver brief also needs a named test for the hold of 7.14 rule 1 (WP-1.2m N8). Drivers answer every `openSession` exactly once and read the journal only after all commits issued before (D-84). Receiver driver: one commit queue per transfer, which recognises a repeated commit by its equal records; named driver tests for a stop between a failed commit and its repeat, with a chunk, an outcome and an `entryProgressLost` behind it (D-84 point 13).
 - FU-99: settled by D-83; Rust part is WP-1.3j (BLOCKS the first WP that opens presence sessions), Kotlin part goes into the WP-1.4c brief.
 - FU-98: settled by D-83 (PROTOCOL 4.3, ARCHITECTURE.md section 4). The WP-1.4c brief takes B1 and R2 to R5 of `reviews/WP-1.3i.md` as test cases; the WP-1.6 and WP-1.7 briefs cite ARCHITECTURE.md section 4 (trust store and consumer duties). Accepted default: after a removal the sender may reconnect for up to 15 minutes with a control session that carries only `transferCancel`; a change would need a new 7.14 row and vectors, cheapest before WP-1.6.

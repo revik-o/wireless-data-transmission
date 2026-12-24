@@ -29,6 +29,7 @@ def acknowledge_chunks(builder, lengths_by_entry, stream_index=0, session=CONTRO
 def publish_entry(builder, entry_index, size_bytes, wait_for_completion=True):
     builder.message(entry_ends((entry_index, size_bytes)), "receiving", [
         builder.commit(record("entryEndRecorded", entryIndex=entry_index, sizeBytes=size_bytes, chunkCount=1, entryDigest=DIGEST)), trace("entryEnded", entryIndex=entry_index), plain("computeEntryDigest", entryIndex=entry_index)])
+    committed(builder, builder.commits, "receiving")
     builder.step("entryDigestComputed", "receiving", [plain("publishEntry", entryIndex=entry_index)], entryIndex=entry_index, entryDigest=DIGEST, via="equal")
     commit_output = builder.commit(record("entryOutcomeRecorded", entryIndex=entry_index, outcome="verified", savedRelativePath=PUBLISHED_PATHS[entry_index]))
     builder.step("entryPublished", "receiving", [commit_output, trace("entryCompleted", entryIndex=entry_index)], entryIndex=entry_index, savedRelativePath=PUBLISHED_PATHS[entry_index], via="with a path")
@@ -114,6 +115,7 @@ def file_too_large():
     accept_automatically(builder)
     outputs = [builder.commit(record("manifestEntriesReceived", entries=[FIRST_ENTRY, SECOND_ENTRY], manifestComplete=True)), trace("manifestBatchReceived", entryIndex=0, batchEntryCount=2), plain("createEntry", entryIndex=0), plain("createEntry", entryIndex=1)]
     builder.message(manifest_batch((FIRST_ENTRY, SECOND_ENTRY)), "receiving", outputs, via="otherwise")
+    committed(builder, builder.commits, "receiving")
     failure = builder.commit(record("entryOutcomeRecorded", entryIndex=0, outcome="failed", errorCode="fileTooLargeForDestination"))
     builder.step("entryCreated", "receiving", [plain("deletePartFiles", entryIndexes=[0]), failure, trace("entryFailed", entryIndex=0, errorCode="fileTooLargeForDestination")], entryIndex=0, result="fileTooLargeForDestination", via="pathRejected")
     builder.step("entryCreated", "receiving", [], entryIndex=1, result="created", via="a file")

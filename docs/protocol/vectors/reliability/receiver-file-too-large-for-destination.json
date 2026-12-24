@@ -231,6 +231,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 3,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1005,
+        "result": "committed",
+        "uptimeMilliseconds": 501005
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "entryIndexes": [
             0
           ],
@@ -259,9 +276,9 @@
       "input": {
         "entryIndex": 0,
         "kind": "entryCreated",
-        "monotonicMilliseconds": 1005,
+        "monotonicMilliseconds": 1006,
         "result": "fileTooLargeForDestination",
-        "uptimeMilliseconds": 501005
+        "uptimeMilliseconds": 501006
       }
     },
     {
@@ -269,9 +286,9 @@
       "input": {
         "entryIndex": 1,
         "kind": "entryCreated",
-        "monotonicMilliseconds": 1006,
+        "monotonicMilliseconds": 1007,
         "result": "created",
-        "uptimeMilliseconds": 501006
+        "uptimeMilliseconds": 501007
       }
     },
     {
@@ -292,9 +309,9 @@
       "input": {
         "commitIdentifier": 4,
         "kind": "journalCommitted",
-        "monotonicMilliseconds": 1007,
+        "monotonicMilliseconds": 1008,
         "result": "committed",
-        "uptimeMilliseconds": 501007
+        "uptimeMilliseconds": 501008
       }
     },
     {
@@ -317,9 +334,9 @@
       ],
       "input": {
         "kind": "timerFired",
-        "monotonicMilliseconds": 1257,
+        "monotonicMilliseconds": 1258,
         "timerName": "entryBatch",
-        "uptimeMilliseconds": 501257
+        "uptimeMilliseconds": 501258
       }
     }
   ],

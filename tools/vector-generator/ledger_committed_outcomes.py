@@ -4,6 +4,9 @@ from resume_reference import merged_ranges
 OUTCOME_RECORD = "entryOutcomeRecorded"
 OUTCOME_ARRAYS = (("completedEntryIndexRanges", "verified"), ("failedEntryIndexRanges", "failed"))
 UNAVAILABLE = "entryUnavailable"
+PROGRESS_LOST_RECORD = "entryProgressLost"
+RETURN_STATES = ("waitingForSender", "paused")
+CHECK_STATES = ("resuming", *RETURN_STATES)
 
 
 class CommittedOutcomes(LedgerPart):
@@ -16,8 +19,14 @@ class CommittedOutcomes(LedgerPart):
     def clear(self):
         self.recorded, self.committed, self.open = set(), {}, {}
         self.pages = []
+        self.lost = None
+
+    def lost_without_outcome(self, step_input):
+        return [index for index in step_input["lostEntryIndexes"] if index not in self.recorded]
 
     def required(self, step_input, state):
+        if self.role_name == "receiver" and step_input["kind"] == "partialEntriesChecked" and state in RETURN_STATES:
+            return {"lost": "some" if self.lost_without_outcome(step_input) else "none"}
         message = step_input.get("message", {})
         if self.role_name != "receiver" or message.get("type") != UNAVAILABLE or state not in ("receiving", "paused"):
             return {}
@@ -25,6 +34,7 @@ class CommittedOutcomes(LedgerPart):
 
     def observe_input(self, step_input, state_before, sessions):
         kind = step_input["kind"]
+        self.lost = self.lost_without_outcome(step_input) if kind == "partialEntriesChecked" and state_before in CHECK_STATES else None
         if kind == "started":
             self.clear()
             self.committed = {record["entryIndex"]: record["outcome"] for record in step_input["records"] if record["kind"] == OUTCOME_RECORD}
@@ -37,6 +47,9 @@ class CommittedOutcomes(LedgerPart):
     def observe_outputs(self, step_input, outputs, required):
         if self.role_name != "receiver":
             return
+        given = [record["entryIndex"] for output in outputs if output["kind"] == "commitJournal" for record in output["records"] if record["kind"] == PROGRESS_LOST_RECORD]
+        if self.lost is not None and given != self.lost:
+            raise LedgerViolation(f"entryProgressLost names the entries {given} and the lost entries without an outcome are {self.lost}")
         for output in outputs:
             if output["kind"] == "commitJournal":
                 outcomes = {record["entryIndex"]: record["outcome"] for record in output["records"] if record["kind"] == OUTCOME_RECORD}

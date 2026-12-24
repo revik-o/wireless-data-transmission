@@ -55,3 +55,15 @@ Open, amendment 2:
 - Not enforced: 11 sequences leave a `pauseChanged` or `retentionConsumed` commit unanswered and answer a later one.
 - Readings to confirm: a `chunksVerified` issued after the repeated commit just queues behind it; with two storage reasons, commits repeat when the reason of their own failure lifts.
 - Planted defects: 24 new, all caught; 114 of 114 in total. 327 generator tests, `--check`, style gate pass; failing Rust and Kotlin lists unchanged.
+
+## wdt-code-reviewer (opus), round 3: APPROVE
+Points 13 and 14 close S3. A, B, C1, C2 and C3 recomputed: no difference. Six existing files gained only `journalCommitted` steps (not five: also `receiver-stale-entry-restart-is-ignored-before-the-size-check`, missing in the README).
+
+Before WP-1.6 (FU-103), none changes a present expected value:
+- S4, can block forever: a read of the journal waits for all earlier commits, and a held commit counts as open. If `checkPartialEntries` follows that, it waits for the held commits, they wait for the repeat, and the repeat waits for `storageUnavailable` to lift, which needs `partialEntriesChecked`. Say that `checkPartialEntries` reads committed chunks and never waits for a held commit.
+- S5, no bound: in `paused` the receiver still takes `manifestBatch` and keeps every record until the repeat, up to 10,000,000 entries from a hostile sender. An honest sender also goes on listing batches of directories, because `schedule` (3) runs in `paused`. Proposed: list only in `sending`; `limitExceeded` past a fixed number of held records.
+- S6: `storageUnavailable` can come from a commit result or three write failures with the storage never gone; the driver must look again at intervals while that pause is in force, not only at `started`.
+- S7: held commits are dropped once `transferEnded` is issued.
+- Reading 1: a `chunksVerified` issued before the repeat ends at once; issued after it, it waits behind it and gets its storage result if the repeat fails too.
+- Reading 2: in `removePause`, "then, also when another own reason remains, ... for what this reason stopped".
+- 13 sequences answer commits out of order (also `sender-journal-commit-failure-fails-the-transfer` and `sender-stalled-data-stream-is-closed-and-reopened`): add the missing answers, then enforce the order for every commit in both roles.

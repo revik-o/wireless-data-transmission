@@ -450,6 +450,23 @@
     {
       "expectedOutputs": [
         {
+          "chunkCount": 0,
+          "event": "journalCommitted",
+          "kind": "emitTrace",
+          "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+        }
+      ],
+      "input": {
+        "commitIdentifier": 5,
+        "kind": "journalCommitted",
+        "monotonicMilliseconds": 1263,
+        "result": "committed",
+        "uptimeMilliseconds": 501263
+      }
+    },
+    {
+      "expectedOutputs": [
+        {
           "entryIndex": 0,
           "kind": "publishEntry"
         }
@@ -458,8 +475,8 @@
         "entryDigest": "1fcdb5244fe137083c3221763cd75307698a811e2434feb6e9522a617e2563ef",
         "entryIndex": 0,
         "kind": "entryDigestComputed",
-        "monotonicMilliseconds": 1263,
-        "uptimeMilliseconds": 501263
+        "monotonicMilliseconds": 1264,
+        "uptimeMilliseconds": 501264
       }
     },
     {
@@ -486,9 +503,9 @@
       "input": {
         "entryIndex": 0,
         "kind": "entryPublished",
-        "monotonicMilliseconds": 1264,
+        "monotonicMilliseconds": 1265,
         "savedRelativePath": "a.jpg",
-        "uptimeMilliseconds": 501264
+        "uptimeMilliseconds": 501265
       }
     },
     {
@@ -501,9 +518,9 @@
           "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b",
           "type": "entryUnavailable"
         },
-        "monotonicMilliseconds": 1265,
+        "monotonicMilliseconds": 1266,
         "sessionIdentifier": "control-1",
-        "uptimeMilliseconds": 501265
+        "uptimeMilliseconds": 501266
       }
     },
     {
@@ -524,9 +541,9 @@
       "input": {
         "commitIdentifier": 6,
         "kind": "journalCommitted",
-        "monotonicMilliseconds": 1266,
+        "monotonicMilliseconds": 1267,
         "result": "committed",
-        "uptimeMilliseconds": 501266
+        "uptimeMilliseconds": 501267
       }
     },
     {
@@ -548,9 +565,9 @@
       ],
       "input": {
         "kind": "timerFired",
-        "monotonicMilliseconds": 1516,
+        "monotonicMilliseconds": 1517,
         "timerName": "entryBatch",
-        "uptimeMilliseconds": 501516
+        "uptimeMilliseconds": 501517
       }
     }
   ],

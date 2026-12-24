@@ -1,4 +1,5 @@
 from ledger_chunk_batches import ChunkBatches
+from ledger_commit_order import CommitOrder
 from ledger_committed_outcomes import CommittedOutcomes
 from ledger_committed_restarts import CommittedRestarts
 from ledger_done_entries import DoneEntries
@@ -31,7 +32,8 @@ class WalkLedger:
         self.restarts = CommittedRestarts(role_name)
         self.outcomes = CommittedOutcomes(role_name, self.batches, self.restarts)
         self.free_space = FreeSpace(role_name)
-        self.parts = (self.sessions, self.pauses, self.batches, self.writes, self.manifest, self.streams, self.records, self.opens, self.done, self.report, self.restarts, self.outcomes, self.free_space)
+        self.commits = CommitOrder(role_name)
+        self.parts = (self.sessions, self.pauses, self.batches, self.writes, self.manifest, self.streams, self.records, self.opens, self.done, self.report, self.restarts, self.outcomes, self.free_space, self.commits)
 
     def is_stale(self, step_input):
         return self.sessions.is_stale(step_input)
