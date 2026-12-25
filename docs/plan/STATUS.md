@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B none, docs FU-112 (D-88 in security review); CI of WP-1.3j pending
+- In progress by lane: E none, A none, B none, docs FU-112 (wdt-architect, D-88 fixes)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -36,8 +36,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.2o e71f78b, count pins 4c2b203: done, pushed, CI green on all seven workflows that ran for 4c2b203 (Supply chain was not among them).
 - WP-1.2p 6035f50: done, pushed, CI green on all six workflows that ran for it (Android, Android emulator, Conformance vectors, Desktop Linux, Desktop Windows, Style gate).
 - WP-1.2q eee05cf: done, pushed, CI green on all six workflows that ran for it.
-- WP-1.3j, both reviewers approved, committed as "WP-1.3j: Rust session layer follows D-83" and pushed 2026-12-25; CI pending: check every workflow of that push (loop step 11). Watch item: a session test run that hangs in CI (one unexplained timeout with a planted defect); keep its output.
-- FU-112 settled as D-88 (`reviews/FU-112.md`), text and regenerated vectors committed locally; wdt-security-reviewer checks the text, then push. Next: FU-114 with FU-113 as WP-1.3l (lane B, brief needed), then WP-1.4b.
+- WP-1.3j 65c2c07: done, pushed, CI green on all four workflows that ran for it (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Watch item stays: a session test run that hangs in CI; keep its output.
+- FU-112 settled as D-88 (`reviews/FU-112.md`), committed locally, NOT pushed: wdt-architect fixes B1 and N1 to N4 of the security review in the text (same revision string, vectors stay). Then push. Next: FU-114 with FU-113 as WP-1.3l (lane B, brief needed, with N4), then WP-1.4b.
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
@@ -149,7 +149,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3h | Rust follows the PROTOCOL revision (D-81): surrogate names, readable identifier, check order, stream 0 | rust | 1.2k | done | see log | code and security approve (opus); 0 differences to Kotlin on 320,000 generated inputs; FU-93, FU-94 |
 | 1.2l | Vectors for the PROTOCOL revision "2026-12-23, FU-93" (D-82) | test | D-82 | done | | lane E |
 | 1.3i | Rust follows D-82: backpressure without session loss, first record, encoder checks, redacting `Debug` | rust | 1.2l | done | | lane B |
-| 1.3j | Rust session layer follows D-83: graceful close and abort, revocation, presence check | desktop | 1.3i | done | see log | code review 2 rounds, security approve (opus); a hanging graceful close found and fixed; FU-113, FU-114 |
+| 1.3j | Rust session layer follows D-83: graceful close and abort, revocation, presence check | desktop | 1.3i | done | 65c2c07 | code review 2 rounds, security approve (opus); a hanging graceful close found and fixed; FU-113, FU-114 |
 | 1.2n | Shared cases that WP-1.3k showed to be missing | tools | 1.2m | done | | lane E; brief written; before WP-1.4a4 |
 | 1.3k | Rust `wdt-protocol` follows D-84: `resumeState` rules, page check against the journal, offer minimums, chunk maximum | desktop | 1.2m | done | | lane B; about 350 lines; brief written; includes FU-101 |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
