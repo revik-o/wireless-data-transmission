@@ -37,3 +37,11 @@ Non-blocking:
 - The three survivors are equivalent; the replaced tests are justified and none is loosened.
 
 Orchestrator direction: the engineer fixes 1 to 6 and 8 in one pass; 7 is accepted and recorded here; 9 is fixed only if it is a few lines, otherwise it becomes a follow-up.
+
+## Engineer round 2 summary (wdt-rust-engineer, 2026-12-25)
+
+- Findings 1 to 6 and 8 fixed, each with a test; 7 accepted, 9 left (needs two reader paths, a failure kind and a panicking-sink test). Finding 1 with the reviewer's fix (`CloseSignal::while_open` and `try_recv`), plain and with a later `abort()`; both tests failed before the fix.
+- Same shape as finding 3 found and fixed for a replaced session: `a_replaced_session_stays_aborted_although_its_owner_closes_before_the_reader_runs`.
+- Relatives of finding 1: no other wait without a limit in the writer, the reader or `close_down`. Outside them: `SessionListener`'s `established.send` waits for its consumer (read only). The reader's `try_send` for a Pong or a reply skips `while_open`: a thread race could queue one after the request; no hang.
+- Planted 59, caught 55, 3 survive: `peer close keeps the queue` and `lost notification not compared` (equivalent), and `send not guarded by the open check` (a thread race only, so `while_open` in `send_record` is not proven by a test). The first survivor of round 1 now makes the full suite hang (a busy loop); its unit test alone fails at once.
+- 704 workspace tests pass; session tests 200 of 200 runs (242 each) with 1 to 64 threads; clippy, fmt, cargo deny, fuzz build and style gate clean. Size 1,414 added, 337 deleted (test files 891 and 112).
