@@ -45,3 +45,15 @@ Orchestrator direction: the engineer fixes 1 to 6 and 8 in one pass; 7 is accept
 - Relatives of finding 1: no other wait without a limit in the writer, the reader or `close_down`. Outside them: `SessionListener`'s `established.send` waits for its consumer (read only). The reader's `try_send` for a Pong or a reply skips `while_open`: a thread race could queue one after the request; no hang.
 - Planted 59, caught 55, 3 survive: `peer close keeps the queue` and `lost notification not compared` (equivalent), and `send not guarded by the open check` (a thread race only, so `while_open` in `send_record` is not proven by a test). The first survivor of round 1 now makes the full suite hang (a busy loop); its unit test alone fails at once.
 - 704 workspace tests pass; session tests 200 of 200 runs (242 each) with 1 to 64 threads; clippy, fmt, cargo deny, fuzz build and style gate clean. Size 1,414 added, 337 deleted (test files 891 and 112).
+
+Orchestrator rerun of round 2: 704 workspace tests pass, clippy, fmt and style gate clean, changed paths match.
+
+## wdt-code-reviewer (opus), round 2 (narrow): APPROVE
+
+Findings 1 to 6 and 8 fixed; probes repeated on the new code (0 tasks left in all four close cases). By reading: `while_open` cannot deadlock and loses no accepted record; the reader's `try_send` for a Pong or a reply is harmless, because the queue is closed before the first `try_recv`; no busy loop is reachable; the replaced-session fix matches the abort row. 242 session tests in 12 runs pass.
+
+Non-blocking:
+
+- `close_signal.rs`, `graceful_mode_now`: removing the arm `Some(CloseMode::Abort) => CloseMode::Abort` survives all tests; it matters only for accepted finding 7.
+- Optional unit test for the `while_open` guard: a `request` from a second thread must not return while the action runs.
+- One unexplained timeout: with the defect "early refusal removed" planted, one `cargo test` run, build included, passed a 180 s limit; no output was kept. 12 of 12 further runs with that defect failed cleanly in 13 to 15 s, 12 of 12 runs of the shipped code passed in 14 to 16 s. No sign that the shipped code hangs; watch CI for it.
