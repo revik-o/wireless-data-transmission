@@ -37,8 +37,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.2p 6035f50: done, pushed, CI green on all six workflows that ran for it (Android, Android emulator, Conformance vectors, Desktop Linux, Desktop Windows, Style gate).
 - WP-1.2q eee05cf: done, pushed, CI green on all six workflows that ran for it.
 - WP-1.3j 65c2c07: done, pushed, CI green on all four workflows that ran for it (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Watch item stays: a session test run that hangs in CI; keep its output.
-- FU-112 settled as D-88, both security rounds done (`reviews/FU-112.md`), pushed 2026-12-25; CI pending: check every workflow of that push.
-- WP-1.3l, wdt-rust-engineer, implementing (brief `work-packages/WP-1.3l.md`): limit of 8 closing sessions of strangers (FU-114) and the writer panic (FU-113). Uncommitted paths belong to `desktop/crates/wdt-session/` and `desktop/crates/wdt-protocol/src/`. Then wdt-code-reviewer, wdt-security-reviewer, push. After it WP-1.4b.
+- FU-112 settled as D-88, pushed (dfd180d). CI: Desktop Linux, Desktop Windows, Conformance vectors and Android emulator green; Android (run 51707063354) failed on a download, HTTP 429 from Maven Central, no test failed; its failed job was restarted once. If it happens again, a lane E WP for dependency caching.
+- WP-1.3l: code and tests written (about 1,130 lines, accepted), `reviews/WP-1.3l.md`. wdt-rust-engineer now does the planted defects and the 200 session runs; then wdt-code-reviewer, wdt-security-reviewer, commit, push. Uncommitted: `desktop/crates/wdt-session/` (5 or more new files), `desktop/crates/wdt-protocol/src/protocol_limits.rs`. After it WP-1.4b.
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).
