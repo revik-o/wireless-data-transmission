@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-25
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.3l, then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
+- Next ready: WP-0.5f after WP-1.3l, then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B WP-1.3l (wdt-rust-engineer), docs none; CI of D-88 pending
+- In progress by lane: E none (WP-0.5f waits for lane B), A stopped until Android CI is green, B WP-1.3l (wdt-rust-engineer), docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -37,7 +37,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.2p 6035f50: done, pushed, CI green on all six workflows that ran for it (Android, Android emulator, Conformance vectors, Desktop Linux, Desktop Windows, Style gate).
 - WP-1.2q eee05cf: done, pushed, CI green on all six workflows that ran for it.
 - WP-1.3j 65c2c07: done, pushed, CI green on all four workflows that ran for it (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Watch item stays: a session test run that hangs in CI; keep its output.
-- FU-112 settled as D-88, pushed (dfd180d). CI: Desktop Linux, Desktop Windows, Conformance vectors and Android emulator green; Android (run 51707063354) failed on a download, HTTP 429 from Maven Central, no test failed; its failed job was restarted once. If it happens again, a lane E WP for dependency caching.
+- FU-112 settled as D-88, pushed (dfd180d). CI: Desktop Linux, Desktop Windows, Conformance vectors and Android emulator green; Android RED (run 51707063354, two attempts): Maven Central refused one Robolectric file with HTTP 429, no test failed, the run stopped there. Do not restart it again and again; the fix is WP-0.5f.
+- WP-0.5f (lane E, brief written): Gradle caches in CI; runs right after WP-1.3l is committed, before any WP in lane A.
 - WP-1.3l: code and tests written (about 1,130 lines, accepted), `reviews/WP-1.3l.md`. wdt-rust-engineer now does the planted defects and the 200 session runs; then wdt-code-reviewer, wdt-security-reviewer, commit, push. Uncommitted: `desktop/crates/wdt-session/` (5 or more new files), `desktop/crates/wdt-protocol/src/protocol_limits.rs`. After it WP-1.4b.
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
@@ -92,6 +93,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.6a-fix | Frontend unit tests leak a loaded locale between spec files | devops | 0.6a | done | see log | `isolate: true` for unit tests; cause predates WP-0.6a (Angular caches translated templates per worker); confirmed by diff |
 | 0.6c | Android launcher icons from the owner's logo (OR-6) | android | 0.4h, 0.6b | done | see log | code review approve; design review 2 rounds (sizing to the owner's proportions), approve (sonnet) |
 | 0.5e | CI hardening: package policy checks (FU-58), shared Android SDK setup action (FU-59) | devops | 0.5c, 0.5d, 0.FU60 | done | see log | code review round 1 changes; security review round 1 changes (allowlist model), round 2 approve (sonnet); FU-58, FU-59 closed; FU-62 |
+| 0.5f | Gradle caches in CI hold what each workflow needs (Android run 51707063354, HTTP 429) | devops | 1.3l | todo | | lane E; brief written |
 | 0.FU60 | Flaky API 19 instrumented tests (activity destroy about 46 s) | android | 0.6c | done | see log | cause: ActivityScenario `EmptyActivity` in the test APK's secondary dex on legacy multidex; one keep rule; code review approve (sonnet); FU-60 closed |
 | 0.6d | Design and performance docs catch-up; DS1 ends at windowShown on Linux | devops | 0.6c, docs 3d464a1 | done | see log | code review 2 rounds (speculative trace platform removed), confirmed by tests and grep (sonnet); FU-57 closed |
 | 0.6b | Design tokens: icons for Android and Angular | devops | 0.6a | done | see log | 2 engineer rounds; code review (round 1 changes: SVG validator bypass; round 2 confirmed by tests and grep), design review approve (sonnet); includes FU-61; `:design-fonts` renamed to `:design-resources` |
