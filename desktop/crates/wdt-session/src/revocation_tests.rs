@@ -2,17 +2,22 @@ use std::time::Duration;
 
 use futures::{FutureExt, StreamExt};
 use tokio::time::{sleep, timeout};
-use wdt_crypto::NoiseRole;
+use wdt_crypto::{DeviceFingerprint, NoiseRole};
 use wdt_protocol::{ErrorCode, Record};
 
 use crate::conformance_tests::scripted_peer::{DuplexEnd, EVENT_LIMIT, Fixtures, RESPONDER_ANSWER, ScriptedPeer};
 use crate::session_harness::*;
 use crate::test_support::{DEVICE_HELLO_JSON, key_pair};
 use crate::{
-    ConnectionIntent, EstablishedHandshake, ExpectedPeer, PeerStanding, SessionEndReason, SessionError, SessionInbound,
+    ConnectionIntent, ConnectionPurpose, EstablishedHandshake, ExpectedPeer, PeerStanding, SessionEndReason,
+    SessionError, SessionInbound, StreamIndex,
 };
 
 const REVOCATIONS_BEYOND_THE_BROADCAST_CAPACITY: std::ops::Range<u8> = 20..29;
+
+fn called_peer() -> DeviceFingerprint {
+    key_pair(2).fingerprint()
+}
 
 fn untrusted() -> SessionEndReason {
     SessionEndReason::RefusedLocally(ErrorCode::UntrustedPeer)
@@ -96,7 +101,7 @@ async fn a_trust_change_outranks_a_local_close() {
     settle().await;
 
     fixtures.trust_view.set_standing(peer(), PeerStanding::Unknown);
-    session.connection.close();
+    session.connection.close_gracefully();
 
     assert_eq!(drain_to_end(&mut session.inbound).await, (Vec::new(), untrusted()));
     let written = records_until_closed(&mut session).await;
@@ -146,15 +151,23 @@ async fn a_device_that_was_removed_before_the_handshake_keeps_its_new_session() 
     assert_eq!(number_of(&next_item(&mut outgoing.inbound).await.unwrap()), Some(0));
 }
 
+struct OutgoingAttempt {
+    outcome: Result<EstablishedHandshake, SessionError>,
+    device: DuplexEnd,
+    _script: ScriptedPeer,
+    has_sent_message_three: bool,
+}
+
 async fn connect_out_while_the_trust_changes(
     fixtures: &Fixtures,
     intent: ConnectionIntent,
     before_message_two: impl FnOnce(),
     before_device_hello: impl FnOnce(),
-) -> (Result<EstablishedHandshake, SessionError>, DuplexEnd, ScriptedPeer) {
+) -> OutgoingAttempt {
     let (mut device, peer_end) = DuplexEnd::pair();
     let mut script = ScriptedPeer::new(peer_end, &key_pair(2), NoiseRole::Responder);
     let expected_peer = ExpectedPeer::Fingerprint(key_pair(2).fingerprint());
+    let mut has_sent_message_three = false;
     let answering = async {
         script.end.read_preamble().await;
         script.end.write_bytes(&RESPONDER_ANSWER).await;
@@ -166,6 +179,7 @@ async fn connect_out_while_the_trust_changes(
             .await
             .is_ok()
         {
+            has_sent_message_three = true;
             script.finish_handshake();
             before_device_hello();
             let device_hello = script.device_hello_frame(DEVICE_HELLO_JSON);
@@ -177,7 +191,12 @@ async fn connect_out_while_the_trust_changes(
     })
     .await
     .expect("the handshake did not end");
-    (outcome, device, script)
+    OutgoingAttempt {
+        outcome,
+        device,
+        _script: script,
+        has_sent_message_three,
+    }
 }
 
 fn fixtures_trusting_the_called_peer() -> Fixtures {
@@ -203,7 +222,7 @@ fn is_refused_as_untrusted(outcome: &Result<EstablishedHandshake, SessionError>)
 async fn a_peer_removed_during_the_outgoing_handshake_gets_no_session() {
     let fixtures = fixtures_trusting_the_called_peer();
 
-    let (outcome, _device, _script) = connect_out_while_the_trust_changes(
+    let attempt = connect_out_while_the_trust_changes(
         &fixtures,
         presence_intent(),
         || fixtures.trust_view.remove_device(key_pair(2).fingerprint()),
@@ -211,14 +230,14 @@ async fn a_peer_removed_during_the_outgoing_handshake_gets_no_session() {
     )
     .await;
 
-    assert!(is_refused_as_untrusted(&outcome));
+    assert!(is_refused_as_untrusted(&attempt.outcome));
 }
 
 #[tokio::test(start_paused = true)]
 async fn a_lagged_removal_during_the_outgoing_handshake_gets_no_session() {
     let fixtures = fixtures_trusting_the_called_peer();
 
-    let (outcome, _device, _script) = connect_out_while_the_trust_changes(
+    let attempt = connect_out_while_the_trust_changes(
         &fixtures,
         presence_intent(),
         || remove_the_called_peer_behind_other_removals(&fixtures),
@@ -226,15 +245,14 @@ async fn a_lagged_removal_during_the_outgoing_handshake_gets_no_session() {
     )
     .await;
 
-    assert!(is_refused_as_untrusted(&outcome));
+    assert!(is_refused_as_untrusted(&attempt.outcome));
 }
 
 async fn assert_a_change_after_the_second_message_ends_the_session(change: impl Fn(&Fixtures)) {
     let fixtures = fixtures_trusting_the_called_peer();
 
-    let (outcome, device, _script) =
-        connect_out_while_the_trust_changes(&fixtures, presence_intent(), || {}, || change(&fixtures)).await;
-    let mut connection = fixtures.start_connection(outcome.unwrap(), device);
+    let attempt = connect_out_while_the_trust_changes(&fixtures, presence_intent(), || {}, || change(&fixtures)).await;
+    let mut connection = fixtures.start_connection(attempt.outcome.unwrap(), attempt.device);
     let mut inbound = connection.subscribe().unwrap();
 
     assert_eq!(drain_to_end(&mut inbound).await, (Vec::new(), untrusted()));
@@ -261,15 +279,138 @@ async fn a_pairing_session_to_an_unknown_peer_opens_while_another_device_is_remo
     let fixtures = Fixtures::everyone_visible();
     fixtures.trust_view.remove_device(key_pair(2).fingerprint());
 
-    let (outcome, device, _script) = connect_out_while_the_trust_changes(
+    let attempt = connect_out_while_the_trust_changes(
         &fixtures,
         ConnectionIntent::control(),
         || fixtures.trust_view.remove_device(peer()),
         || {},
     )
     .await;
-    let _connection = fixtures.start_connection(outcome.unwrap(), device);
+    let _connection = fixtures.start_connection(attempt.outcome.unwrap(), attempt.device);
     settle().await;
 
     assert_eq!(fixtures.session_registry.session_count(&key_pair(2).fingerprint()), 1);
+}
+
+fn transfer_data_intent() -> ConnectionIntent {
+    ConnectionIntent::builder()
+        .connection_purpose(ConnectionPurpose::TransferData)
+        .transfer_identifier(wdt_protocol::UuidIdentifier::new(TRANSFER.to_owned()).unwrap())
+        .stream_index(StreamIndex::new(1).unwrap())
+        .build()
+}
+
+#[tokio::test(start_paused = true)]
+async fn presence_gets_message_three_only_for_a_peer_that_is_paired_at_that_moment() {
+    let paired = PeerStanding::TrustedByPairing;
+    for (at_the_start, at_message_three) in [
+        (PeerStanding::Unknown, PeerStanding::Unknown),
+        (PeerStanding::TrustedFromOffer, PeerStanding::TrustedFromOffer),
+        (paired, PeerStanding::TrustedFromOffer),
+        (paired, PeerStanding::Unknown),
+        (PeerStanding::Unknown, paired),
+        (paired, paired),
+    ] {
+        let fixtures = Fixtures::everyone_visible();
+        fixtures.trust_view.set_standing(called_peer(), at_the_start);
+
+        let attempt = connect_out_while_the_trust_changes(
+            &fixtures,
+            presence_intent(),
+            || fixtures.trust_view.set_standing(called_peer(), at_message_three),
+            || {},
+        )
+        .await;
+
+        let is_allowed = at_message_three == paired;
+        assert_eq!(
+            attempt.has_sent_message_three, is_allowed,
+            "{at_the_start:?} {at_message_three:?}"
+        );
+        assert_eq!(attempt.outcome.is_ok(), is_allowed);
+        assert!(is_allowed || is_refused_as_untrusted(&attempt.outcome));
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_removal_since_the_attempt_began_stops_message_three_for_every_purpose() {
+    for intent in [presence_intent(), ConnectionIntent::control(), transfer_data_intent()] {
+        let fixtures = fixtures_trusting_the_called_peer();
+
+        let attempt = connect_out_while_the_trust_changes(
+            &fixtures,
+            intent,
+            || {
+                fixtures.trust_view.remove_device(called_peer());
+                fixtures
+                    .trust_view
+                    .set_standing(called_peer(), PeerStanding::TrustedByPairing);
+            },
+            || {},
+        )
+        .await;
+
+        assert!(!attempt.has_sent_message_three);
+        assert!(is_refused_as_untrusted(&attempt.outcome));
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_peer_trusted_from_an_offer_only_still_gets_control_and_transfer_data_sessions() {
+    for intent in [ConnectionIntent::control(), transfer_data_intent()] {
+        let fixtures = Fixtures::everyone_visible();
+        fixtures
+            .trust_view
+            .set_standing(called_peer(), PeerStanding::TrustedFromOffer);
+
+        let attempt = connect_out_while_the_trust_changes(&fixtures, intent, || {}, || {}).await;
+
+        assert!(attempt.has_sent_message_three);
+        assert!(attempt.outcome.is_ok());
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn restoring_the_earlier_trust_ends_only_the_sessions_that_the_attempt_had_allowed() {
+    let fixtures = Fixtures::everyone_visible();
+    fixtures.trust_view.set_standing(peer(), PeerStanding::TrustedFromOffer);
+    let transfer = open_unknown_session_with_an_offer(&fixtures).await;
+    let mut pairing = open(&fixtures, &ConnectionIntent::control()).await;
+    send(&mut pairing, &control_record(r#"{"type":"pairingRequest"}"#)).await;
+    fixtures.trust_view.set_standing(peer(), PeerStanding::TrustedByPairing);
+    let mut presence = open(&fixtures, &presence_intent()).await;
+    settle().await;
+
+    fixtures
+        .trust_view
+        .restore_standing(peer(), PeerStanding::TrustedFromOffer);
+    settle().await;
+
+    assert_eq!(drain_to_end(&mut presence.inbound).await, (Vec::new(), untrusted()));
+    assert_eq!(fixtures.session_registry.session_count(&peer()), 2);
+    assert!(presence.connection.is_trust_removed());
+    for session in [&transfer, &pairing] {
+        assert!(!session.connection.is_trust_removed());
+        send_record(session, Record::Pong).await.unwrap();
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_query_tells_a_removal_and_a_reset_at_once_and_after_the_session_closed() {
+    for is_identity_reset in [false, true] {
+        let fixtures = trusting_fixtures();
+        let session = open(&fixtures, &presence_intent()).await;
+        assert!(!session.connection.is_trust_removed());
+
+        if is_identity_reset {
+            fixtures.trust_view.reset_identity();
+        } else {
+            fixtures.trust_view.remove_device(peer());
+        }
+        fixtures.trust_view.set_standing(peer(), PeerStanding::TrustedByPairing);
+
+        assert!(session.connection.is_trust_removed());
+        settle().await;
+        assert!(session.connection.is_trust_removed());
+    }
 }

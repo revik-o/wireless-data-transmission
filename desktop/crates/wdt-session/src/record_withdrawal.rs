@@ -1,14 +1,13 @@
 use tokio::sync::broadcast::{self, error::RecvError};
-use tokio::sync::watch;
 use wdt_protocol::ErrorCode;
 
-use crate::{DisplacementSignal, SessionDisplacement, SessionEndReason, SessionStanding, TrustRevocation};
+use crate::{CloseSignal, DisplacementSignal, SessionDisplacement, SessionEndReason, SessionStanding, TrustRevocation};
 
 #[derive(Clone, bon::Builder)]
 pub(crate) struct RecordWithdrawal {
     standing: SessionStanding,
     displacement: Option<DisplacementSignal>,
-    close_request: watch::Receiver<bool>,
+    close: CloseSignal,
 }
 
 impl RecordWithdrawal {
@@ -20,11 +19,9 @@ impl RecordWithdrawal {
         if self.standing.is_lost() {
             return Some(untrusted());
         }
-        self.is_close_requested().then_some(SessionEndReason::ClosedLocally)
-    }
-
-    pub(crate) fn is_close_requested(&self) -> bool {
-        *self.close_request.borrow()
+        self.close
+            .is_asked_by_owner()
+            .then_some(SessionEndReason::ClosedLocally)
     }
 
     pub(crate) fn reason_of_displacement(displacement: SessionDisplacement) -> SessionEndReason {
@@ -40,22 +37,22 @@ impl RecordWithdrawal {
     ) -> SessionEndReason {
         let woken_by = tokio::select! {
             biased;
-            () = Self::trust_revoked(revocations, &self.standing) => {
+            () = Self::trust_removed(revocations, &self.standing) => {
                 SessionEndReason::RefusedLocally(ErrorCode::UntrustedPeer)
             }
             displacement = Self::displaced(&mut self.displacement) => Self::reason_of_displacement(displacement),
-            () = Self::close_requested(&mut self.close_request) => SessionEndReason::ClosedLocally,
+            () = self.close.requested() => SessionEndReason::ClosedLocally,
         };
         self.reason().unwrap_or(woken_by)
     }
 
-    async fn trust_revoked(revocations: &mut broadcast::Receiver<TrustRevocation>, standing: &SessionStanding) {
+    async fn trust_removed(revocations: &mut broadcast::Receiver<TrustRevocation>, standing: &SessionStanding) {
         loop {
-            match revocations.recv().await {
-                Ok(revocation) if revocation.applies_to(standing.remote_fingerprint()) => return,
-                Err(RecvError::Lagged(_)) if standing.is_lost() => return,
-                Ok(_) | Err(RecvError::Lagged(_)) => {}
-                Err(RecvError::Closed) => std::future::pending::<()>().await,
+            if matches!(revocations.recv().await, Err(RecvError::Closed)) {
+                std::future::pending::<()>().await;
+            }
+            if standing.is_lost() {
+                return;
             }
         }
     }
@@ -65,9 +62,5 @@ impl RecordWithdrawal {
             Some(signal) => signal.displaced().await,
             None => std::future::pending().await,
         }
-    }
-
-    async fn close_requested(close_request: &mut watch::Receiver<bool>) {
-        let _ = close_request.wait_for(|is_requested| *is_requested).await;
     }
 }

@@ -11,13 +11,12 @@ use tokio::time::{advance, timeout};
 use wdt_protocol::{ControlMessage, DataSegment, ErrorCode, PresenceVisibility, Record, UuidIdentifier};
 
 use crate::conformance_tests::scripted_peer::{DuplexEnd, Fixtures, InitiatorScript, ScriptedPeer};
-use crate::session_writer::PriorityClose;
 use crate::test_support::{FakeInterfaceSource, FakeTrustView, finished_sessions, key_pair, sample_device_hello};
 use crate::{
-    ConnectionIntent, ConnectionPurpose, ExpectedPeer, HandshakeFailureKind, PeerStanding, RunningSessionListener,
-    SessionActivity, SessionClosedTrace, SessionConnection, SessionConnector, SessionEndReason, SessionError,
-    SessionInbound, SessionInboundStream, SessionListener, SessionPhase, SessionPhaseChanged, SessionStanding,
-    SessionWriter, TransportFailure,
+    CloseMode, CloseSignal, ConnectionIntent, ConnectionPurpose, ExpectedPeer, HandshakeFailureKind, PeerStanding,
+    RunningSessionListener, SessionActivity, SessionBinding, SessionClosedTrace, SessionConnection, SessionConnector,
+    SessionEndReason, SessionError, SessionInbound, SessionInboundStream, SessionListener, SessionPhase,
+    SessionPhaseChanged, SessionStanding, SessionWriter, TransportFailure,
 };
 
 const PRESENCE_STATUS: &str = r#"{"type":"presenceStatus","visibility":"everyone"}"#;
@@ -521,7 +520,7 @@ async fn two_devices_connect_over_loopback_tcp_and_exchange_a_message() {
         next_inbound(&mut inbound).await,
         SessionInbound::Message(ControlMessage::PresenceStatus(_))
     ));
-    initiator.close();
+    initiator.close_gracefully();
     assert_eq!(
         next_inbound(&mut inbound).await,
         SessionInbound::Ended(SessionEndReason::PeerClosed)
@@ -674,30 +673,30 @@ async fn an_aborted_session_writer_resets_the_tcp_connection() {
     });
     let (read_half, write_half) = client.into_split();
     let (_command_sender, command_receiver) = mpsc::channel(1);
-    let (priority_sender, priority_receiver) = watch::channel(None);
     let (_activity_sender, activity_receiver) = watch::channel(SessionActivity::Idle);
-    let (failure_sender, _failure_receiver) = watch::channel(None);
+    let (end_sender, _end_receiver) = watch::channel(None);
     let (initiator_ciphers, _) = finished_sessions();
+    let standing = SessionStanding::builder()
+        .trust_view(trusted_view())
+        .remote_fingerprint(key_pair(2).fingerprint())
+        .admitted_standing(PeerStanding::TrustedByPairing)
+        .identity_generation(0)
+        .revocation_count(0)
+        .build();
+    let close = CloseSignal::builder().standing(standing.clone()).build();
     let writer = SessionWriter::builder()
         .sink(write_half)
         .cipher(initiator_ciphers.0)
         .commands(command_receiver)
-        .priority_close(priority_receiver)
+        .close(close.clone())
+        .binding(SessionBinding::new(None, None))
         .activity(activity_receiver)
-        .failure(failure_sender)
-        .standing(
-            SessionStanding::builder()
-                .trust_view(trusted_view())
-                .remote_fingerprint(key_pair(2).fingerprint())
-                .admitted_standing(PeerStanding::TrustedByPairing)
-                .identity_generation(0)
-                .revocation_count(0)
-                .build(),
-        )
+        .end(end_sender)
+        .standing(standing)
         .build();
     let running = tokio::spawn(writer.run());
 
-    PriorityClose::Abort.request(&priority_sender);
+    close.request(CloseMode::Abort);
     timeout(Duration::from_secs(5), running).await.unwrap().unwrap();
     drop(read_half);
 
@@ -828,24 +827,6 @@ async fn a_revocation_is_seen_while_the_application_is_not_taking_messages() {
             ErrorCode::UntrustedPeer
         )))
     );
-}
-
-#[tokio::test(start_paused = true)]
-async fn closing_a_session_skips_its_queued_records() {
-    let (connection, _inbound, mut script) =
-        responder_against_script_over(DuplexEnd::pair_with_capacity(512), trusted_view(), &presence_intent()).await;
-    for _ in 0..70 {
-        connection.send_record(Record::Pong).await.unwrap();
-    }
-
-    connection.close();
-    tokio::task::yield_now().await;
-
-    let mut pongs = 0;
-    while script.read_record_until_closed().await.is_some() {
-        pongs += 1;
-    }
-    assert!(pongs < 40, "{pongs} queued records were written after close");
 }
 
 #[tokio::test]

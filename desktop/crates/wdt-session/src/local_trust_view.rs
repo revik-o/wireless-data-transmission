@@ -17,15 +17,6 @@ pub enum TrustRevocation {
     IdentityReset,
 }
 
-impl TrustRevocation {
-    pub fn applies_to(self, fingerprint: &DeviceFingerprint) -> bool {
-        match self {
-            Self::Device(revoked) => &revoked == fingerprint,
-            Self::IdentityReset => true,
-        }
-    }
-}
-
 pub trait LocalTrustView: Send + Sync {
     fn standing_of(&self, fingerprint: &DeviceFingerprint) -> PeerStanding;
     fn accepted_unfinished_transfers(&self, fingerprint: &DeviceFingerprint) -> Vec<UuidIdentifier>;
@@ -47,23 +38,11 @@ impl dyn LocalTrustView + '_ {
 
 #[cfg(test)]
 mod tests {
-    use wdt_crypto::DeviceFingerprint;
-
-    use super::{PeerStanding, TrustRevocation};
+    use super::PeerStanding;
 
     #[test]
     fn standings_order_from_unknown_to_paired() {
         assert!(PeerStanding::Unknown < PeerStanding::TrustedFromOffer);
         assert!(PeerStanding::TrustedFromOffer < PeerStanding::TrustedByPairing);
-    }
-
-    #[test]
-    fn a_device_revocation_names_one_peer_and_an_identity_reset_names_all() {
-        let removed = DeviceFingerprint::of_public_key(&[1; 32]);
-        let other = DeviceFingerprint::of_public_key(&[2; 32]);
-
-        assert!(TrustRevocation::Device(removed).applies_to(&removed));
-        assert!(!TrustRevocation::Device(removed).applies_to(&other));
-        assert!(TrustRevocation::IdentityReset.applies_to(&other));
     }
 }

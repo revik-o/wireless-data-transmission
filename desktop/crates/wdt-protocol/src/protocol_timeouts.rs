@@ -13,6 +13,9 @@ impl ProtocolTimeouts {
     pub const SILENCE_DURING_TRANSFER: Duration = Duration::from_secs(60);
     pub const SILENCE_WHEN_IDLE: Duration = Duration::from_secs(120);
     pub const WRITE_STALL: Duration = Duration::from_secs(60);
+    pub const RECORD_WRITE_AFTER_CLOSE_REQUEST: Duration = Duration::from_secs(5);
+    pub const ALL_WRITING_AFTER_CLOSE_REQUEST: Duration = Duration::from_secs(30);
+    pub const PEER_END_AFTER_OWN_END: Duration = Duration::from_secs(5);
     pub const DATA_STREAM_WITHOUT_PROGRESS: Duration = Duration::from_secs(30);
     pub const CONNECT_ATTEMPT: Duration = Duration::from_secs(5);
     pub const RECONNECT_BACKOFF_START: Duration = Duration::from_secs(1);

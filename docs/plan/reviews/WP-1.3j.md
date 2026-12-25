@@ -57,3 +57,14 @@ Non-blocking:
 - `close_signal.rs`, `graceful_mode_now`: removing the arm `Some(CloseMode::Abort) => CloseMode::Abort` survives all tests; it matters only for accepted finding 7.
 - Optional unit test for the `while_open` guard: a `request` from a second thread must not return while the action runs.
 - One unexplained timeout: with the defect "early refusal removed" planted, one `cargo test` run, build included, passed a 180 s limit; no output was kept. 12 of 12 further runs with that defect failed cleanly in 13 to 15 s, 12 of 12 runs of the shipped code passed in 14 to 16 s. No sign that the shipped code hangs; watch CI for it.
+
+## wdt-security-reviewer (opus), round 1: APPROVE
+
+Run: 6 own probes in a scratch copy and the S1 probe on HEAD. Not run: the workspace suite, cargo deny, Windows, planted defects. No blocking finding.
+
+- S1, made worse by this change: `session_reader.rs:47-51`, `session_connection.rs:241-249`. Closing sessions count toward no limit, and one can be held about 6 times longer (30 + 5 s at worst). A stranger (visibility "everyone") floods Pings without reading, gets `rateLimited`, then takes a little every 4 s: 50 such sessions kept 100 tasks alive for 29.5 s (4.5 s on HEAD) while the unknown-session count and the registry showed 0. Bound: 10 connections per 10 s for each address, so about 35 closing sessions for each address (computed); no total. Follow-up, text first: a cap on closing sessions in total and for each address, with an abort above it; or 5 s for all writing to unknown devices. Do not hold the admission permit longer, because that lets strangers block the 4 slots.
+- S2, there before: `session_writer.rs:87-112`. A removal drops our queue, not what the kernel already holds: a peer that resumed reading right after its removal still got 2.8 MB, then the closing record. Say so in section 10; consider `TCP_NOTSENT_LOWAT` in `tcp_socket_options.rs`.
+- S3, there before: `record_withdrawal.rs:14-18` (finding 7), acceptable until WP-1.6. The WP-1.6 brief needs a test: on `Superseded`, ask `is_trust_removed()` and compare the revocation count before moving a transfer to the new session.
+- S4, there before: FU-113, acceptable until WP-1.6; no peer input found that panics the writer (read).
+- Holds: revocation (28 cases and 400 rounds on 4 threads: at most the one record being written went out, 0 delivered), presence (no message 3 to a peer not paired at that moment), the bounds of each session, the registry, secrets on every close path. An outgoing attempt refused for trust ends with FIN, a wrong key with a reset; only the holder of the expected key sees the FIN.
+- For the architect: (a) section 8 needs a limit on closing sessions; (b) section 10 "drops what is queued for it at once" should except bytes already given to the operating system. WP-1.4c needs both.

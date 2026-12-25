@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use futures::StreamExt;
 use tokio::io::AsyncWriteExt;
+use tokio::runtime::Handle;
 use tokio::time::{Instant, sleep, sleep_until, timeout};
 use wdt_crypto::{DeviceFingerprint, NoiseRole};
 use wdt_protocol::{ControlMessage, DataSegment, ErrorCode, PairingToken, Record};
@@ -16,6 +17,8 @@ use crate::{
 pub const QUEUE_CAPACITY: usize = 64;
 pub const MORE_THAN_THE_QUEUE: usize = QUEUE_CAPACITY + 6;
 pub const SMALL_SOCKET_BYTES: usize = 512;
+pub const LARGER_THAN_THE_SMALL_SOCKET: usize = 600;
+pub const TRANSFER: &str = "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b";
 pub const TOKEN: &str = "JBSWY3DPEHPK3PXPJBSWY3DPEE";
 pub const OFFER: &str = r#"{"type":"transferOffer","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","title":"t","itemCount":1,"items":[{"itemIndex":0,"displayName":"a","itemKind":"file","sizeBytes":1}],"manifestStreaming":false,"clipboardContentKind":"none","sentAtEpochMilliseconds":1}"#;
 
@@ -115,6 +118,52 @@ pub fn segment_of(payload_bytes: usize) -> Record {
     )
 }
 
+pub fn numbered_segment(number: usize) -> Record {
+    Record::DataSegment(
+        DataSegment::builder()
+            .entry_index(u32::try_from(number).unwrap())
+            .chunk_index(0)
+            .segment_offset(0)
+            .payload(vec![0; LARGER_THAN_THE_SMALL_SOCKET])
+            .build(),
+    )
+}
+
+pub fn numbered_segments(count: usize) -> Vec<Record> {
+    (0..count).map(numbered_segment).collect()
+}
+
+pub async fn queue_segments(session: &Session, count: usize) {
+    for number in 0..count {
+        send_record(session, numbered_segment(number)).await.unwrap();
+        if number == 0 {
+            settle().await;
+        }
+    }
+}
+
+pub async fn open_small(fixtures: &Fixtures, intent: &ConnectionIntent) -> Session {
+    open_over(fixtures, DuplexEnd::pair_with_capacity(SMALL_SOCKET_BYTES), intent).await
+}
+
+pub fn alive_tasks() -> usize {
+    Handle::current().metrics().num_alive_tasks()
+}
+
+pub async fn assert_tasks_end_at(start: Instant, end: Duration) {
+    sleep_until(start + end.checked_sub(Duration::from_millis(1)).unwrap()).await;
+    assert!(alive_tasks() > 0, "no task left before {end:?}");
+    sleep_until(start + end + Duration::from_millis(1)).await;
+    assert_eq!(alive_tasks(), 0, "tasks left after {end:?}");
+}
+
+pub async fn assert_socket_dropped(session: &mut Session) {
+    let written = timeout(EVENT_LIMIT, session.script.end.writer.write_all(b"late"))
+        .await
+        .expect("the write did not end");
+    assert!(written.is_err(), "the session still holds its socket");
+}
+
 pub async fn send(session: &mut Session, record: &Record) {
     let frame = session.script.seal_frame(record);
     session.script.end.write_bytes(&frame).await;
@@ -209,8 +258,12 @@ pub async fn next_sent_record(session: &mut Session) -> Record {
 }
 
 pub async fn records_until_closed(session: &mut Session) -> Vec<Record> {
+    records_written_to(&mut session.script).await
+}
+
+pub async fn records_written_to(script: &mut ScriptedPeer) -> Vec<Record> {
     let mut records = Vec::new();
-    while let Some(record) = timeout(Duration::from_secs(1), session.script.read_record_until_closed())
+    while let Some(record) = timeout(Duration::from_secs(1), script.read_record_until_closed())
         .await
         .expect("the connection did not close")
     {

@@ -6,7 +6,7 @@ use wdt_protocol::{DeviceHello, ErrorCode};
 
 use crate::{
     ConnectionIntent, ConnectionPurpose, EstablishedHandshake, FrameReader, HandshakeChannel, HandshakeFailureKind,
-    HandshakeMessage, LocalTrustView, Preamble, SessionError, SessionScope, TrustObservation,
+    HandshakeMessage, LocalTrustView, PeerStanding, Preamble, SessionError, SessionScope, TrustObservation,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -103,7 +103,10 @@ impl InitiatorHandshake {
         }
 
         let identity_generation = self.trust_observation.identity_generation;
-        if self.trust_view.identity_generation() != identity_generation
+        let is_presence_to_an_unpaired_peer = self.connection_intent.connection_purpose == ConnectionPurpose::Presence
+            && admitted_standing != PeerStanding::TrustedByPairing;
+        if is_presence_to_an_unpaired_peer
+            || self.trust_view.identity_generation() != identity_generation
             || self.trust_view.revocation_count(&remote_fingerprint) != revocation_count
         {
             return Err(SessionError::RefusedLocally(ErrorCode::UntrustedPeer));

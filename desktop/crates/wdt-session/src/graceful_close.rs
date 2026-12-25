@@ -1,15 +1,36 @@
-use std::time::Duration;
-
 use tokio::io::{AsyncRead, copy, sink};
+use tokio::sync::watch;
 use tokio::time::timeout;
+use wdt_protocol::ProtocolTimeouts;
 
-const DRAIN_PERIOD: Duration = Duration::from_secs(5);
+use crate::{CloseMode, CloseSignal, WriterEnd};
 
 pub(crate) struct GracefulClose;
 
 impl GracefulClose {
     pub(crate) async fn drain_until_peer_closes<Source: AsyncRead + Unpin>(source: &mut Source) {
-        let _ = timeout(DRAIN_PERIOD, copy(source, &mut sink())).await;
+        let _ = timeout(ProtocolTimeouts::PEER_END_AFTER_OWN_END, copy(source, &mut sink())).await;
+    }
+
+    pub(crate) async fn drain_while_the_writer_closes<Source: AsyncRead + Unpin>(
+        source: &mut Source,
+        close: &CloseSignal,
+        writer_end: &mut watch::Receiver<Option<WriterEnd>>,
+    ) {
+        let mut discarded = sink();
+        let mut reading = std::pin::pin!(copy(source, &mut discarded));
+        let writing = async { writer_end.wait_for(Option::is_some).await.ok().and_then(|end| *end) };
+        tokio::select! {
+            biased;
+            read = &mut reading => {
+                close.request(if read.is_ok() { CloseMode::PeerEnded } else { CloseMode::Abort });
+            }
+            end = writing => {
+                if end == Some(WriterEnd::DirectionEnded) {
+                    let _ = timeout(ProtocolTimeouts::PEER_END_AFTER_OWN_END, reading).await;
+                }
+            }
+        }
     }
 }
 

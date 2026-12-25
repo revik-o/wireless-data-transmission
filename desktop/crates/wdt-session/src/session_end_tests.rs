@@ -2,7 +2,6 @@ use std::time::Duration;
 
 use futures::{FutureExt, StreamExt};
 use tokio::io::AsyncWriteExt;
-use tokio::runtime::Handle;
 use tokio::time::{Instant, advance, sleep, timeout};
 use wdt_protocol::{ControlMessage, ErrorCode, PairingFailureReason, PairingResult, Record};
 
@@ -13,7 +12,6 @@ use crate::{ConnectionIntent, SessionActivity, SessionEndReason, SessionInbound,
 const WRITE_STALL_SOCKET_BYTES: usize = 16_384;
 const TOO_LARGE_FOR_THE_SOCKET: usize = 40_000;
 const BUFFERED_RECORDS: usize = 40;
-const LARGER_THAN_THE_SMALL_SOCKET: usize = 600;
 
 fn write_stall() -> SessionEndReason {
     SessionEndReason::Failed(TransportFailure::WriteStall)
@@ -41,10 +39,6 @@ async fn open_with_a_stalling_writer(fixtures: &Fixtures) -> Session {
         .await
         .unwrap();
     session
-}
-
-fn alive_tasks() -> usize {
-    Handle::current().metrics().num_alive_tasks()
 }
 
 #[tokio::test(start_paused = true)]
@@ -282,7 +276,7 @@ async fn the_consumer_learns_the_end_before_the_late_bytes_of_the_peer_are_drain
 async fn a_closed_session_drains_the_late_bytes_of_the_peer() {
     let fixtures = trusting_fixtures();
     let mut session = open(&fixtures, &presence_intent()).await;
-    session.connection.close();
+    session.connection.close_gracefully();
     settle().await;
 
     let late = vec![0; 3 << 20];
@@ -349,26 +343,6 @@ async fn a_revoked_peer_that_does_not_read_holds_the_writer_for_five_seconds() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn a_peer_that_closes_and_does_not_read_holds_the_writer_for_five_seconds() {
-    let fixtures = trusting_fixtures();
-    let mut session = open_over(
-        &fixtures,
-        DuplexEnd::pair_with_capacity(SMALL_SOCKET_BYTES),
-        &presence_intent(),
-    )
-    .await;
-    for _ in 0..40 {
-        send_record(&session, Record::Pong).await.unwrap();
-    }
-    settle().await;
-    let start = Instant::now();
-
-    close_from_the_peer(&mut session).await;
-
-    assert_the_writer_ends_five_seconds_after_the_close_request(&fixtures, start).await;
-}
-
-#[tokio::test(start_paused = true)]
 async fn a_peer_that_reads_again_in_time_still_gets_the_last_record() {
     let fixtures = trusting_fixtures();
     let mut session = open_over(
@@ -404,32 +378,4 @@ async fn a_writer_failure_ends_a_pairing_session_before_its_later_pairing_deadli
     assert_open_until(&fixtures, start, Duration::from_secs(65)).await;
     let (_records, reason) = drain_to_end(&mut session.inbound).await;
     assert_eq!(reason, write_stall());
-}
-
-#[tokio::test(start_paused = true)]
-async fn the_five_seconds_after_a_close_request_cover_all_queued_records_together() {
-    let fixtures = trusting_fixtures();
-    let mut session = open_over(
-        &fixtures,
-        DuplexEnd::pair_with_capacity(SMALL_SOCKET_BYTES),
-        &presence_intent(),
-    )
-    .await;
-    for _ in 0..20 {
-        send_record(&session, segment_of(LARGER_THAN_THE_SMALL_SOCKET))
-            .await
-            .unwrap();
-    }
-    close_from_the_peer(&mut session).await;
-    let start = Instant::now();
-
-    for _ in 0..4 {
-        sleep(Duration::from_secs(1)).await;
-        assert_eq!(
-            next_sent_record(&mut session).await,
-            segment_of(LARGER_THAN_THE_SMALL_SOCKET)
-        );
-    }
-
-    assert_the_writer_ends_five_seconds_after_the_close_request(&fixtures, start).await;
 }

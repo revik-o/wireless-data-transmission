@@ -126,6 +126,11 @@ impl FakeTrustView {
         let _ = self.revocations.send(TrustRevocation::Device(fingerprint));
     }
 
+    pub fn restore_standing(&self, fingerprint: DeviceFingerprint, standing: PeerStanding) {
+        self.set_standing(fingerprint, standing);
+        let _ = self.revocations.send(TrustRevocation::Device(fingerprint));
+    }
+
     pub fn reset_identity(&self) {
         let mut state = self.state();
         state.standings.clear();

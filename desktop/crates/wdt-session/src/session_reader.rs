@@ -13,11 +13,10 @@ use wdt_protocol::{
     UuidIdentifier,
 };
 
-use crate::session_writer::PriorityClose;
 use crate::{
-    Admission, AdmissionPermit, ConnectionPurpose, FrameFailure, FrameReader, GracefulClose, RecordCodec,
-    RecordWithdrawal, SessionActivity, SessionBinding, SessionEndReason, SessionGuard, SessionInbound,
-    TransportFailure, TrustRevocation, WriterCommand,
+    Admission, AdmissionPermit, CloseMode, CloseSignal, ConnectionPurpose, FrameFailure, FrameReader, GracefulClose,
+    RecordCodec, RecordWithdrawal, SessionActivity, SessionBinding, SessionEndReason, SessionGuard, SessionInbound,
+    TransportFailure, TrustRevocation, WriterEnd,
 };
 
 const READING_AFTER_WRITER_FAILURE: Duration = Duration::from_secs(5);
@@ -29,10 +28,10 @@ pub(crate) struct SessionReader<Source> {
     guard: SessionGuard,
     purpose: ConnectionPurpose,
     inbound: mpsc::Sender<SessionInbound>,
-    writer: mpsc::Sender<WriterCommand>,
-    priority_close: watch::Sender<Option<PriorityClose>>,
+    writer: mpsc::Sender<Record>,
+    close: CloseSignal,
     activity: watch::Receiver<SessionActivity>,
-    writer_failure: watch::Receiver<Option<TransportFailure>>,
+    writer_end: watch::Receiver<Option<WriterEnd>>,
     revocations: broadcast::Receiver<TrustRevocation>,
     withdrawal: RecordWithdrawal,
     refusal: Option<ErrorCode>,
@@ -48,38 +47,12 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
         let reason = self.read_until_end().await;
         self.guard.binding().release_registration();
         drop(self.admission_permit.take());
-        self.close_writer(&reason);
-        PriorityClose::AfterQueued.request(&self.priority_close);
-        let is_drained = !matches!(reason, SessionEndReason::Failed(_));
+        self.close.request(CloseMode::after(&reason));
         drop(self.inbound);
         let _ = end.send(reason);
-        if is_drained {
-            GracefulClose::drain_until_peer_closes(self.frames.source_mut()).await;
-        }
-    }
-
-    fn close_writer(&self, reason: &SessionEndReason) {
-        let is_queued = match reason {
-            SessionEndReason::ClosedLocally if self.withdrawal.is_close_requested() => {
-                PriorityClose::Finish.request(&self.priority_close);
-                return;
-            }
-            SessionEndReason::Failed(_) => false,
-            SessionEndReason::RefusedLocally(ErrorCode::UntrustedPeer) => {
-                if let Ok(record) = RecordCodec::error_record(ErrorCode::UntrustedPeer) {
-                    PriorityClose::Refuse(record).request(&self.priority_close);
-                }
-                return;
-            }
-            SessionEndReason::RefusedLocally(code) => {
-                RecordCodec::error_record(*code)
-                    .is_ok_and(|record| self.writer.try_send(WriterCommand::Send(record)).is_ok())
-                    && self.writer.try_send(WriterCommand::Finish).is_ok()
-            }
-            _ => self.writer.try_send(WriterCommand::Finish).is_ok(),
-        };
-        if !is_queued {
-            PriorityClose::Abort.request(&self.priority_close);
+        if matches!(self.close.mode(), Some(CloseMode::Graceful(_) | CloseMode::Revocation)) {
+            GracefulClose::drain_while_the_writer_closes(self.frames.source_mut(), &self.close, &mut self.writer_end)
+                .await;
         }
     }
 
@@ -101,7 +74,7 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
                 reason = self.withdrawal.occurred(&mut self.revocations) => return reason,
                 reason = Self::reached(deadline) => return self.withdrawal.reason().unwrap_or(reason),
                 () = self.guard.binding().pairing_finished() => return SessionEndReason::PairingFinished,
-                _ = Self::writer_failed(&mut self.writer_failure), if self.writer_failure_end.is_none() => {}
+                _ = Self::writer_failed(&mut self.writer_end), if self.writer_failure_end.is_none() => {}
                 frame = self.frames.next_frame(&allowed_lengths) => match frame {
                     Ok(frame) => {
                         if let Some(reason) = self.handle_frame(&frame).await {
@@ -122,7 +95,7 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
 
     fn note_writer_failure(&mut self) {
         if self.writer_failure_end.is_none()
-            && let Some(failure) = *self.writer_failure.borrow()
+            && let Some(WriterEnd::Reset(Some(failure))) = *self.writer_end.borrow()
         {
             let reading_ends_at = Instant::now() + READING_AFTER_WRITER_FAILURE;
             self.writer_failure_end = Some((reading_ends_at, SessionEndReason::Failed(failure)));
@@ -158,24 +131,24 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
 
     async fn own_side_ended(
         binding: &SessionBinding,
-        writer_failure: &mut watch::Receiver<Option<TransportFailure>>,
+        writer_end: &mut watch::Receiver<Option<WriterEnd>>,
     ) -> SessionEndReason {
         tokio::select! {
             biased;
             () = binding.pairing_finished() => SessionEndReason::PairingFinished,
-            failure = Self::writer_failed(writer_failure) => SessionEndReason::Failed(failure),
+            failure = Self::writer_failed(writer_end) => SessionEndReason::Failed(failure),
         }
     }
 
-    async fn writer_failed(writer_failure: &mut watch::Receiver<Option<TransportFailure>>) -> TransportFailure {
-        let failure = writer_failure
-            .wait_for(Option::is_some)
+    async fn writer_failed(writer_end: &mut watch::Receiver<Option<WriterEnd>>) -> TransportFailure {
+        let failure = writer_end
+            .wait_for(|end| matches!(end, Some(WriterEnd::Reset(Some(_)))))
             .await
             .ok()
-            .and_then(|failure| *failure);
+            .and_then(|end| *end);
         match failure {
-            Some(failure) => failure,
-            None => std::future::pending().await,
+            Some(WriterEnd::Reset(Some(failure))) => failure,
+            _ => std::future::pending().await,
         }
     }
 
@@ -198,7 +171,7 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
         }
         match record {
             Record::Ping => {
-                let _ = self.writer.try_send(WriterCommand::Send(Record::Pong));
+                let _ = self.writer.try_send(Record::Pong);
                 None
             }
             Record::Pong => None,
@@ -274,14 +247,13 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
 
     fn send_reply(&mut self, reply: &ControlMessage) -> Option<SessionEndReason> {
         let record = RecordCodec::control_record(reply).ok()?;
-        match self.writer.try_send(WriterCommand::Send(record)) {
+        match self.writer.try_send(record) {
             Ok(()) => None,
             Err(TrySendError::Full(_)) => Some(SessionEndReason::Failed(TransportFailure::WriteStall)),
-            Err(TrySendError::Closed(_)) => self
-                .writer_failure
-                .borrow()
-                .is_none()
-                .then_some(SessionEndReason::ClosedLocally),
+            Err(TrySendError::Closed(_)) => {
+                let has_failed = matches!(*self.writer_end.borrow(), Some(WriterEnd::Reset(Some(_))));
+                (!has_failed).then_some(SessionEndReason::ClosedLocally)
+            }
         }
     }
 
@@ -295,7 +267,7 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
                     biased;
                     reason = self.withdrawal.occurred(&mut self.revocations) => return Some(reason),
                     reason = Self::reached(deadline) => return Some(self.withdrawal.reason().unwrap_or(reason)),
-                    reason = Self::own_side_ended(self.guard.binding(), &mut self.writer_failure) => return Some(reason),
+                    reason = Self::own_side_ended(self.guard.binding(), &mut self.writer_end) => return Some(reason),
                     permit = self.inbound.reserve() => match permit {
                         Ok(permit) => permit,
                         Err(_) => return Some(SessionEndReason::ClosedLocally),

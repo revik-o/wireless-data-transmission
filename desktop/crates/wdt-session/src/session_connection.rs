@@ -6,10 +6,10 @@ use wdt_crypto::{DeviceFingerprint, NoiseRole, SasCode};
 use wdt_protocol::{ControlMessage, DeviceHello, ErrorCode, Record};
 
 use crate::{
-    AbortableSink, ConnectionIntent, ConnectionPurpose, DisplacementSignal, DuplicateKey, EstablishedHandshake,
-    FrameReader, PairingResultDirection, RecordCodec, RecordWithdrawal, SessionActivity, SessionBinding,
-    SessionContext, SessionEndReason, SessionError, SessionGuard, SessionInbound, SessionInboundStream, SessionPhase,
-    SessionPhaseTracker, SessionReader, SessionRegistration, SessionStanding, SessionWriter, WriterCommand,
+    AbortableSink, CloseMode, CloseSignal, ConnectionIntent, ConnectionPurpose, DisplacementSignal, DuplicateKey,
+    EstablishedHandshake, FrameReader, PairingResultDirection, RecordCodec, RecordWithdrawal, SessionActivity,
+    SessionBinding, SessionContext, SessionEndReason, SessionError, SessionGuard, SessionInbound, SessionInboundStream,
+    SessionPhase, SessionPhaseTracker, SessionReader, SessionRegistration, SessionStanding, SessionWriter,
 };
 
 const QUEUE_CAPACITY: usize = 64;
@@ -20,9 +20,10 @@ pub struct SessionConnection {
     pub remote_device_hello: DeviceHello,
     pub connection_intent: ConnectionIntent,
     pub sas_code: SasCode,
-    commands: mpsc::Sender<WriterCommand>,
+    commands: mpsc::Sender<Record>,
     activity: watch::Sender<SessionActivity>,
-    close_request: watch::Sender<bool>,
+    close: CloseSignal,
+    standing: SessionStanding,
     inbound: Option<SessionInboundStream>,
     binding: SessionBinding,
     is_token_session: bool,
@@ -60,10 +61,8 @@ impl SessionConnection {
         let (command_sender, command_receiver) = mpsc::channel(QUEUE_CAPACITY);
         let (inbound_sender, inbound_receiver) = mpsc::channel::<SessionInbound>(QUEUE_CAPACITY);
         let (end_sender, end_receiver) = oneshot::channel();
-        let (close_sender, close_receiver) = watch::channel(false);
         let (activity_sender, activity_receiver) = watch::channel(SessionActivity::Idle);
-        let (priority_sender, priority_receiver) = watch::channel(None);
-        let (failure_sender, failure_receiver) = watch::channel(None);
+        let (writer_end_sender, writer_end_receiver) = watch::channel(None);
         let standing = SessionStanding::builder()
             .trust_view(context.trust_view().clone())
             .remote_fingerprint(remote_fingerprint)
@@ -78,11 +77,12 @@ impl SessionConnection {
         let establishment_key = DuplicateKey::at_establishment(&connection_intent);
         let (registration, displacement, refusal) =
             Self::register(context, remote_fingerprint, initiator, establishment_key.clone());
+        let close = Self::close_signal(standing.clone(), displacement.clone(), refusal);
         let binding = SessionBinding::new(establishment_key, registration);
         let withdrawal = RecordWithdrawal::builder()
             .standing(standing.clone())
             .maybe_displacement(displacement)
-            .close_request(close_receiver)
+            .close(close.clone())
             .build();
         let is_token_session = admitted_pairing_token.is_some();
         let guard = SessionGuard::builder()
@@ -101,9 +101,9 @@ impl SessionConnection {
             .purpose(connection_intent.connection_purpose)
             .inbound(inbound_sender)
             .writer(command_sender.clone())
-            .priority_close(priority_sender)
+            .close(close.clone())
             .activity(activity_receiver.clone())
-            .writer_failure(failure_receiver)
+            .writer_end(writer_end_receiver)
             .revocations(revocations)
             .withdrawal(withdrawal.clone())
             .maybe_refusal(refusal)
@@ -113,10 +113,11 @@ impl SessionConnection {
             .sink(sink)
             .cipher(send_cipher)
             .commands(command_receiver)
-            .priority_close(priority_receiver)
+            .close(close.clone())
+            .binding(binding.clone())
             .activity(activity_receiver)
-            .failure(failure_sender)
-            .standing(standing)
+            .end(writer_end_sender)
+            .standing(standing.clone())
             .build();
         let inbound = SessionInboundStream::builder()
             .records(inbound_receiver)
@@ -132,7 +133,8 @@ impl SessionConnection {
             sas_code,
             commands: command_sender,
             activity: activity_sender,
-            close_request: close_sender,
+            close,
+            standing,
             inbound: Some(inbound),
             binding,
             is_token_session,
@@ -158,6 +160,21 @@ impl SessionConnection {
         }
     }
 
+    fn close_signal(
+        standing: SessionStanding,
+        displacement: Option<DisplacementSignal>,
+        refusal: Option<ErrorCode>,
+    ) -> CloseSignal {
+        let close = CloseSignal::builder()
+            .standing(standing)
+            .maybe_displacement(displacement)
+            .build();
+        if let Some(code) = refusal {
+            close.request(CloseMode::after(&SessionEndReason::RefusedLocally(code)));
+        }
+        close
+    }
+
     fn spawn_tasks<Source, Sink>(
         reader: SessionReader<Source>,
         writer: SessionWriter<Sink>,
@@ -181,14 +198,21 @@ impl SessionConnection {
 
     pub async fn send_record(&self, record: Record) -> Result<(), SessionError> {
         record.check_limits().map_err(|_| SessionError::EncodingFailed)?;
-        self.commands
-            .send(WriterCommand::Send(record))
-            .await
-            .map_err(|_| SessionError::SessionClosed)
+        let room = tokio::select! {
+            biased;
+            () = self.close.requested() => return Err(SessionError::SessionClosed),
+            room = self.commands.reserve() => room.map_err(|_| SessionError::SessionClosed)?,
+        };
+        self.close
+            .while_open(|| room.send(record))
+            .ok_or(SessionError::SessionClosed)
     }
 
     pub async fn send_message(&self, message: &ControlMessage) -> Result<(), SessionError> {
         let record = RecordCodec::control_record(message)?;
+        if self.close.is_requested() {
+            return Err(SessionError::SessionClosed);
+        }
         let binds_on_send = self.role == NoiseRole::Initiator
             && self.connection_intent.connection_purpose == ConnectionPurpose::Control;
         if binds_on_send {
@@ -210,7 +234,24 @@ impl SessionConnection {
         self.activity.send_replace(activity);
     }
 
-    pub fn close(&self) {
-        self.close_request.send_replace(true);
+    pub fn is_trust_removed(&self) -> bool {
+        self.standing.is_lost()
+    }
+
+    pub fn close_gracefully(&self) {
+        self.binding.release_registration();
+        self.close.request_by_owner(CloseMode::Graceful(None));
+    }
+
+    pub fn abort(&self) {
+        self.binding.release_registration();
+        self.close.request_by_owner(CloseMode::Abort);
+    }
+}
+
+impl Drop for SessionConnection {
+    fn drop(&mut self) {
+        self.binding.release_registration();
+        self.close.request(CloseMode::Graceful(None));
     }
 }

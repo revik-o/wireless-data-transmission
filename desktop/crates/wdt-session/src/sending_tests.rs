@@ -54,7 +54,7 @@ async fn a_refused_message_does_not_bind_the_session() {
         error_code_of(Some(&next_sent_record(&mut session).await)),
         Some(ErrorCode::UnexpectedMessage)
     );
-    session.connection.close();
+    session.connection.close_gracefully();
     let (records, _reason) = drain_to_end(&mut session.inbound).await;
     assert_eq!(records, Vec::<SessionInbound>::new());
 }

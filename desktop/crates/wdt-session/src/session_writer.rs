@@ -1,96 +1,61 @@
-use std::future::Future;
-use std::time::Duration;
-
 use tokio::io::AsyncWriteExt;
 use tokio::sync::{mpsc, watch};
 use tokio::time::{Instant, sleep_until};
 use wdt_crypto::TransportCipher;
-use wdt_protocol::{ErrorCode, Record};
+use wdt_protocol::{ControlMessage, ErrorCode, Record, TransferCancel, TransferCancelReason};
 
 use crate::{
-    AbortableSink, FrameWriter, RecordCodec, SessionActivity, SessionError, SessionStanding, TransportFailure,
+    AbortableSink, Binding, CloseMode, CloseSignal, FrameWriter, RecordCodec, SessionActivity, SessionBinding,
+    SessionError, SessionStanding, TransportFailure,
 };
 
-const WRITING_AFTER_CLOSE_REQUEST: Duration = Duration::from_secs(5);
-
-pub(crate) enum WriterCommand {
-    Send(Record),
-    Finish,
-}
-
-#[derive(Clone)]
-pub(crate) enum PriorityClose {
-    AfterQueued,
-    Abort,
-    Finish,
-    Refuse(Record),
-}
-
-impl PriorityClose {
-    fn rank(&self) -> u8 {
-        match self {
-            Self::AfterQueued => 0,
-            Self::Finish => 1,
-            Self::Abort => 2,
-            Self::Refuse(_) => 3,
-        }
-    }
-
-    pub(crate) fn request(self, signal: &watch::Sender<Option<Self>>) {
-        signal.send_if_modified(|current| {
-            let is_stronger = current.as_ref().is_none_or(|current| self.rank() > current.rank());
-            if is_stronger {
-                *current = Some(self);
-            }
-            is_stronger
-        });
-    }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum WriterEnd {
+    DirectionEnded,
+    Reset(Option<TransportFailure>),
 }
 
 #[derive(bon::Builder)]
 pub(crate) struct SessionWriter<Sink> {
     sink: Sink,
     cipher: TransportCipher,
-    commands: mpsc::Receiver<WriterCommand>,
-    priority_close: watch::Receiver<Option<PriorityClose>>,
+    commands: mpsc::Receiver<Record>,
+    close: CloseSignal,
+    binding: SessionBinding,
     activity: watch::Receiver<SessionActivity>,
-    failure: watch::Sender<Option<TransportFailure>>,
+    end: watch::Sender<Option<WriterEnd>>,
     standing: SessionStanding,
     #[builder(skip)]
-    closing_deadline: Option<Instant>,
+    has_cut_a_write: bool,
 }
 
 impl<Sink: AbortableSink> SessionWriter<Sink> {
     pub(crate) async fn run(mut self) {
-        if let Err(error) = self.write_until_finished().await {
-            self.failure.send_replace(Some(error.transport_failure()));
+        let end = match self.write_until_closed().await {
+            Ok(end) => end,
+            Err(error) => WriterEnd::Reset(Some(error.transport_failure())),
+        };
+        self.end.send_replace(Some(end));
+        if end != WriterEnd::DirectionEnded {
             self.sink.abort();
         }
     }
 
-    async fn write_until_finished(&mut self) -> Result<(), SessionError> {
+    async fn write_until_closed(&mut self) -> Result<WriterEnd, SessionError> {
+        let close = self.close.clone();
         let mut last_sent_at = Instant::now();
         loop {
             let ping_deadline = last_sent_at + self.activity.borrow().ping_interval();
             tokio::select! {
                 biased;
-                Ok(()) = self.priority_close.changed() => {
-                    self.closing_deadline.get_or_insert_with(|| Instant::now() + WRITING_AFTER_CLOSE_REQUEST);
-                    let requested = self.priority_close.borrow_and_update().clone();
-                    match requested {
-                        Some(PriorityClose::AfterQueued) | None => {}
-                        Some(close) => return self.close_with(close).await,
-                    }
-                }
-                command = self.commands.recv() => match command {
-                    Some(WriterCommand::Send(record)) => {
-                        if self.standing.is_lost() {
-                            return self.close_with(PriorityClose::Refuse(RecordCodec::error_record(ErrorCode::UntrustedPeer)?)).await;
-                        }
+                () = close.requested() => return self.close_down().await,
+                record = self.commands.recv() => match record {
+                    Some(_) if self.standing.is_lost() => close.request(CloseMode::Revocation),
+                    Some(record) => {
                         self.write(&record).await?;
                         last_sent_at = Instant::now();
                     }
-                    Some(WriterCommand::Finish) | None => return self.finish(None).await,
+                    None => close.request(CloseMode::Graceful(None)),
                 },
                 () = sleep_until(ping_deadline) => {
                     self.write(&Record::Ping).await?;
@@ -98,70 +63,186 @@ impl<Sink: AbortableSink> SessionWriter<Sink> {
                 }
                 changed = self.activity.changed() => {
                     if changed.is_err() {
-                        return self.finish(None).await;
+                        close.request(CloseMode::Graceful(None));
                     }
                 }
             }
         }
     }
 
-    async fn close_with(&mut self, close: PriorityClose) -> Result<(), SessionError> {
-        match close {
-            PriorityClose::Abort => Err(SessionError::ProtocolViolation),
-            PriorityClose::AfterQueued | PriorityClose::Finish => self.finish(None).await,
-            PriorityClose::Refuse(record) => self.finish(Some(record)).await,
-        }
-    }
-
-    async fn finish(&mut self, final_record: Option<Record>) -> Result<(), SessionError> {
-        if let Some(record) = final_record {
-            self.write(&record).await?;
-        }
-        self.sink.shutdown().await?;
-        Ok(())
-    }
-
-    async fn write(&mut self, record: &Record) -> Result<(), SessionError> {
-        let frame = RecordCodec::seal(&mut self.cipher, record)?;
-        let written = FrameWriter::write_frame(&mut self.sink, &frame);
-        Self::before_closing_deadline(self.priority_close.clone(), &mut self.closing_deadline, written).await
-    }
-
-    async fn before_closing_deadline(
-        mut close_requests: watch::Receiver<Option<PriorityClose>>,
-        closing_deadline: &mut Option<Instant>,
-        writing: impl Future<Output = Result<(), SessionError>>,
-    ) -> Result<(), SessionError> {
-        let deadline_passed = async {
-            if closing_deadline.is_none() && close_requests.wait_for(Option::is_some).await.is_err() {
-                std::future::pending::<()>().await;
+    async fn close_down(&mut self) -> Result<WriterEnd, SessionError> {
+        self.commands.close();
+        loop {
+            match self.close.mode() {
+                Some(CloseMode::Graceful(last_record)) => {
+                    let queued = self.commands.try_recv().ok();
+                    if self.standing.is_lost() {
+                        self.close.request(CloseMode::Revocation);
+                    } else if let Some(record) = queued {
+                        self.write(&record).await?;
+                    } else if self.write_all_of(last_record).await? {
+                        return self.end_direction().await;
+                    }
+                }
+                Some(CloseMode::Revocation) => {
+                    if self.write_closing_records().await? {
+                        return self.end_direction().await;
+                    }
+                }
+                Some(CloseMode::PeerEnded) if !self.has_cut_a_write => return self.end_direction().await,
+                Some(CloseMode::PeerEnded | CloseMode::Abort) | None => return Ok(WriterEnd::Reset(None)),
             }
-            sleep_until(*closing_deadline.get_or_insert_with(|| Instant::now() + WRITING_AFTER_CLOSE_REQUEST)).await;
-        };
-        tokio::select! {
-            biased;
-            written = writing => written,
-            () = deadline_passed => Err(SessionError::WriteStall),
         }
+    }
+
+    async fn write_closing_records(&mut self) -> Result<bool, SessionError> {
+        if let (true, Binding::Transfer(transfer_identifier)) =
+            (self.close.is_transfer_cancel_due(), self.binding.current())
+        {
+            let cancel = TransferCancel {
+                transfer_identifier,
+                reason: TransferCancelReason::UserRequested,
+            };
+            let record = RecordCodec::control_record(&ControlMessage::TransferCancel(cancel))?;
+            if !self.write(&record).await? {
+                return Ok(false);
+            }
+        }
+        let error = RecordCodec::error_record(ErrorCode::UntrustedPeer)?;
+        self.write(&error).await
+    }
+
+    async fn write_all_of(&mut self, last_record: Option<Record>) -> Result<bool, SessionError> {
+        match last_record {
+            Some(record) => self.write(&record).await,
+            None => Ok(true),
+        }
+    }
+
+    async fn end_direction(&mut self) -> Result<WriterEnd, SessionError> {
+        self.sink.shutdown().await?;
+        Ok(WriterEnd::DirectionEnded)
+    }
+
+    async fn write(&mut self, record: &Record) -> Result<bool, SessionError> {
+        let frame = RecordCodec::seal(&mut self.cipher, record)?;
+        let started_at = Instant::now();
+        let is_written = tokio::select! {
+            biased;
+            () = self.close.cuts_the_write() => false,
+            () = self.close.write_time_passed(started_at) => return Err(SessionError::WriteStall),
+            written = FrameWriter::write_frame(&mut self.sink, &frame) => {
+                written?;
+                true
+            }
+        };
+        self.has_cut_a_write |= !is_written;
+        Ok(is_written)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use tokio::sync::watch;
+    use std::pin::Pin;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::task::{Context, Poll};
+    use std::time::Duration;
+
+    use tokio::io::{AsyncWrite, DuplexStream, duplex};
+    use tokio::sync::{mpsc, watch};
+    use tokio::time::{sleep, timeout};
     use wdt_protocol::Record;
 
-    use super::PriorityClose;
+    use super::{SessionWriter, WriterEnd};
+    use crate::test_support::{FakeTrustView, fingerprint_of_key_seed, finished_sessions};
+    use crate::{
+        AbortableSink, CloseMode, CloseSignal, PeerStanding, SessionActivity, SessionBinding, SessionStanding,
+        TransportFailure,
+    };
 
-    #[test]
-    fn a_refusal_replaces_a_pending_finish_and_a_later_finish_or_abort_never_replaces_the_refusal() {
-        let (signal, receiver) = watch::channel(None);
+    struct RecordingSink {
+        stream: DuplexStream,
+        is_aborted: Arc<AtomicBool>,
+    }
 
-        PriorityClose::Finish.request(&signal);
-        PriorityClose::Refuse(Record::Pong).request(&signal);
-        PriorityClose::Finish.request(&signal);
-        PriorityClose::Abort.request(&signal);
+    impl AsyncWrite for RecordingSink {
+        fn poll_write(
+            mut self: Pin<&mut Self>,
+            context: &mut Context<'_>,
+            bytes: &[u8],
+        ) -> Poll<std::io::Result<usize>> {
+            Pin::new(&mut self.stream).poll_write(context, bytes)
+        }
 
-        assert!(matches!(*receiver.borrow(), Some(PriorityClose::Refuse(_))));
+        fn poll_flush(mut self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<std::io::Result<()>> {
+            Pin::new(&mut self.stream).poll_flush(context)
+        }
+
+        fn poll_shutdown(mut self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<std::io::Result<()>> {
+            Pin::new(&mut self.stream).poll_shutdown(context)
+        }
+    }
+
+    impl AbortableSink for RecordingSink {
+        fn abort(self) {
+            self.is_aborted.store(true, Ordering::SeqCst);
+        }
+    }
+
+    async fn end_of_a_writer(is_stalled: bool, mode: CloseMode) -> (WriterEnd, bool) {
+        let (stream, _peer) = duplex(if is_stalled { 4 } else { 4_096 });
+        let is_aborted = Arc::new(AtomicBool::new(false));
+        let standing = SessionStanding::builder()
+            .trust_view(FakeTrustView::arc())
+            .remote_fingerprint(fingerprint_of_key_seed(1))
+            .admitted_standing(PeerStanding::Unknown)
+            .identity_generation(0)
+            .revocation_count(0)
+            .build();
+        let close = CloseSignal::builder().standing(standing.clone()).build();
+        let (commands, command_receiver) = mpsc::channel(4);
+        let (_activity, activity_receiver) = watch::channel(SessionActivity::Idle);
+        let (end, mut end_receiver) = watch::channel(None);
+        let writer = SessionWriter::builder()
+            .sink(RecordingSink {
+                stream,
+                is_aborted: Arc::clone(&is_aborted),
+            })
+            .cipher(finished_sessions().0.0)
+            .commands(command_receiver)
+            .close(close.clone())
+            .binding(SessionBinding::new(None, None))
+            .activity(activity_receiver)
+            .end(end)
+            .standing(standing)
+            .build();
+        commands.send(Record::Pong).await.unwrap();
+        let running = tokio::spawn(writer.run());
+        sleep(Duration::from_millis(1)).await;
+
+        close.request(mode);
+        timeout(Duration::from_secs(60), running).await.unwrap().unwrap();
+
+        let ended = end_receiver.borrow_and_update().unwrap();
+        (ended, is_aborted.load(Ordering::SeqCst))
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn the_sink_is_reset_when_a_limit_passes_a_write_is_cut_or_an_abort_is_asked() {
+        let stalled = Some(TransportFailure::WriteStall);
+        for (is_stalled, mode, end) in [
+            (false, CloseMode::Graceful(None), WriterEnd::DirectionEnded),
+            (false, CloseMode::PeerEnded, WriterEnd::DirectionEnded),
+            (false, CloseMode::Abort, WriterEnd::Reset(None)),
+            (true, CloseMode::Abort, WriterEnd::Reset(None)),
+            (true, CloseMode::PeerEnded, WriterEnd::Reset(None)),
+            (true, CloseMode::Graceful(None), WriterEnd::Reset(stalled)),
+            (true, CloseMode::Revocation, WriterEnd::Reset(stalled)),
+        ] {
+            let is_reset = end != WriterEnd::DirectionEnded;
+
+            assert_eq!(end_of_a_writer(is_stalled, mode).await, (end, is_reset));
+        }
     }
 }

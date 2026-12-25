@@ -1,4 +1,5 @@
 mod abortable_sink;
+mod close_signal;
 mod connection_intent;
 mod connection_limits;
 mod duplicate_key;
@@ -63,6 +64,8 @@ mod admission_tests;
 #[cfg(test)]
 mod blocked_delivery_tests;
 #[cfg(test)]
+mod closing_tests;
+#[cfg(test)]
 mod conformance_tests;
 #[cfg(test)]
 mod loopback_tests;
@@ -104,6 +107,7 @@ pub use session_registry::SessionRegistry;
 pub use transport_failure::TransportFailure;
 
 pub(crate) use abortable_sink::AbortableSink;
+pub(crate) use close_signal::{CloseMode, CloseSignal};
 pub(crate) use connection_limits::AdmissionPermit;
 pub(crate) use duplicate_key::DuplicateKey;
 pub(crate) use established_handshake::EstablishedHandshake;
@@ -128,6 +132,6 @@ pub(crate) use session_guard::{Admission, SessionGuard};
 pub(crate) use session_reader::SessionReader;
 pub(crate) use session_registry::{DisplacementSignal, SessionRegistration};
 pub(crate) use session_standing::SessionStanding;
-pub(crate) use session_writer::{SessionWriter, WriterCommand};
+pub(crate) use session_writer::{SessionWriter, WriterEnd};
 pub(crate) use tcp_socket_options::TcpSocketOptions;
 pub(crate) use trust_observation::TrustObservation;

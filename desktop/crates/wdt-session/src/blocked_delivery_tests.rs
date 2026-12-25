@@ -207,7 +207,7 @@ async fn closing_a_blocked_session_ends_the_session_at_once_and_drops_its_queued
     let mut session = open(&fixtures, &presence_intent()).await;
     send_numbered(&mut session, 0..MORE_THAN_THE_QUEUE).await;
 
-    session.connection.close();
+    session.connection.close_gracefully();
 
     settle().await;
     assert!(!is_registered(&fixtures));
@@ -267,7 +267,7 @@ async fn closing_a_session_that_waits_for_a_frame_reports_a_local_close() {
     let mut session = open(&fixtures, &presence_intent()).await;
     settle().await;
 
-    session.connection.close();
+    session.connection.close_gracefully();
     settle().await;
 
     assert!(!is_registered(&fixtures));
@@ -283,7 +283,7 @@ async fn closing_a_session_whose_writer_queue_is_full_still_shuts_down_gracefull
     let mut session = open_over(&fixtures, DuplexEnd::pair_with_capacity(512), &presence_intent()).await;
     fill_the_writer_queue(&session).await;
 
-    session.connection.close();
+    session.connection.close_gracefully();
     settle().await;
     let closed_at = Instant::now();
     records_until_closed(&mut session).await;
