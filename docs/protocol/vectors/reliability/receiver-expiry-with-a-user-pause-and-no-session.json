@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A user pause does not stop retention time while no session is open: the paused transfer expires after 15 minutes",
-  "protocolRevision": "2026-12-24, FU-111",
+  "protocolRevision": "2026-12-25, FU-112",
   "role": "receiver",
   "steps": [
     {

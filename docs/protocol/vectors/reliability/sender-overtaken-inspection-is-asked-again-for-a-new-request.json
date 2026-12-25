@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A new restart request arrives while the inspectSource from before the restart is unanswered: it is kept, the overtaken answer counts for nothing and asks again, and the second answer restarts",
-  "protocolRevision": "2026-12-24, FU-111",
+  "protocolRevision": "2026-12-25, FU-112",
   "role": "sender",
   "steps": [
     {

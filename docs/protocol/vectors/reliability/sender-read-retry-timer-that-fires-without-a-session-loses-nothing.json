@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The timer of a read retry fires while the control session is lost and is ignored: the report of the next session frees the held chunk and it is started again",
-  "protocolRevision": "2026-12-24, FU-111",
+  "protocolRevision": "2026-12-25, FU-112",
   "role": "sender",
   "steps": [
     {

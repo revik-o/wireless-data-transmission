@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A transferPause with a reason that is in force already writes the record again with the reasons in the order in which they were added (7.14 records)",
-  "protocolRevision": "2026-12-24, FU-111",
+  "protocolRevision": "2026-12-25, FU-112",
   "role": "sender",
   "steps": [
     {

@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The data session of an openSession from before the control session was lost opens in resuming: it is closed, and the stream is opened again after the last page",
-  "protocolRevision": "2026-12-24, FU-111",
+  "protocolRevision": "2026-12-25, FU-112",
   "role": "sender",
   "steps": [
     {

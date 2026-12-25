@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Every known entry is saved but the last manifest batch has not arrived: the receiver cannot know what is missing, so the transfer expires",
-  "protocolRevision": "2026-12-24, FU-111",
+  "protocolRevision": "2026-12-25, FU-112",
   "role": "receiver",
   "steps": [
     {

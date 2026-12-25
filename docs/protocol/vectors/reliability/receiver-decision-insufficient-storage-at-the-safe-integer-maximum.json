@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An offer of 2^53 - 1 bytes: requiredBytes would be 128 MiB larger and is sent as 2^53 - 1",
-  "protocolRevision": "2026-12-24, FU-111",
+  "protocolRevision": "2026-12-25, FU-112",
   "role": "receiver",
   "steps": [
     {

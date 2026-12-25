@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The first entry digest mismatch asks for a restart; after the restart and the new chunk a second one fails the entry with entryDigestMismatch",
-  "protocolRevision": "2026-12-24, FU-111",
+  "protocolRevision": "2026-12-25, FU-112",
   "role": "receiver",
   "steps": [
     {

@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A full disk pauses the transfer and the session is lost: the free-space check runs every 10 seconds while retention time runs, and the transfer expires after 15 minutes",
-  "protocolRevision": "2026-12-24, FU-111",
+  "protocolRevision": "2026-12-25, FU-112",
   "role": "receiver",
   "steps": [
     {

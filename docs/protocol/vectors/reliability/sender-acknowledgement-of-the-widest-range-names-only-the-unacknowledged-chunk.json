@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An acknowledgement with the chunk range [0, 1073741823] counts for the one chunk of that entry that is unacknowledged on its stream, and the range is never expanded",
-  "protocolRevision": "2026-12-24, FU-111",
+  "protocolRevision": "2026-12-25, FU-112",
   "role": "sender",
   "steps": [
     {

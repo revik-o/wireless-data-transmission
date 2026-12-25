@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The control session is lost while the commit of an outcome is open: the report lists the entry as partial, not as completed, and the outcome follows in entryCompletionBatch after the commit",
-  "protocolRevision": "2026-12-24, FU-111",
+  "protocolRevision": "2026-12-25, FU-112",
   "role": "receiver",
   "steps": [
     {
