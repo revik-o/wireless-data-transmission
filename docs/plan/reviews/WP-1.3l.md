@@ -10,3 +10,11 @@ Stopped at the size cap: about 1,130 lines (222 added and 130 deleted in tracked
 - The paused-clock tests model a reset in memory (`observed_transport.rs`); the kernel part is one real TCP test in `abortable_source.rs`; no end-to-end TCP eviction test.
 - Choices for the reviewers: (a) a first close request that is an abort or follows the peer's end takes no place, because the socket closes at once; (b) version and busy refusals come before the responder check and do not count, their 5 s drain holds a pending-handshake permit; (c) a slow consumer now loses sessions beyond 16.
 - 717 workspace tests pass; clippy, fmt, cargo deny, fuzz build and style gate clean.
+
+## Engineer round 2 summary (proofs, 2026-12-25)
+
+- Planted 33, caught 31. Two survivors judged equivalent: `evicted writer ends its direction only` (the reader resets the socket anyway) and `outgoing sessions count` (an outgoing session's scope is always FullTrust, so the role check is redundant). The first pass also let two others through; `of_nine_strangers_that_take_their_last_records_slowly...` now also closes by removal and catches both.
+- New tests: reader panic with a place held (path "readerPanic" in `a_place_is_free_again_on_every_path_that_closes_the_socket`); `the_ninth_closing_stranger_resets_the_first_one_over_tcp` in `loopback_tests.rs` (first and ninth are real sessions, the seven places between are taken from `ConnectionLimits`).
+- 200 of 200 session runs, 256 tests each, 1 to 64 threads.
+- Choice (c): a trusted peer's session can be lost when 16 sessions wait for the consumer. The peer completes the handshake and `deviceHello`, then sees the stream end without an error record; anything it had sent is never processed; a token pairing session would be lost the same way.
+- 718 workspace tests pass; clippy, fmt, cargo deny, fuzz build and style gate clean. Size 294 added, 136 deleted in 15 tracked files, 797 lines in 6 new files.
