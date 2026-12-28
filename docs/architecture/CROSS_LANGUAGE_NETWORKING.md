@@ -260,7 +260,7 @@ The last row writes at file offset 513 × 8,388,608 + 65,506 = 4,303,421,410, wh
 
 Each step must be green before the next one is trusted.
 
-1. Codec vectors in both languages: frames, records, every control message (parse, re-encode, compare as structures), discovery datagrams, SAS, BLAKE3, entry digests, name mapping.
+1. Codec vectors in both languages: frames, records, every control message (parse, re-encode, compare as structures), discovery datagrams, the commitment and the SAS (PROTOCOL.md 4.4), BLAKE3, entry digests, name mapping.
 2. Noise: the official vectors for `Noise_XX_25519_ChaChaPoly_SHA256`, the hostile public key vectors (`docs/protocol/vectors/noise/hostile-public-keys.json`, D-06 rule 1: same failure kind at the same step in both languages), the tamper tests of D-06 rule 2, then fixed-key handshake vectors. With given static keys, ephemeral keys and payload bytes, both implementations must produce byte-identical handshake messages and first transport records. `snow` supports fixed ephemeral keys for tests; the Kotlin implementation gets a test-only factory for the same.
 3. Loopback interop in CI: `android/core/jvm-peer` and `wdt-cli` over `127.0.0.1` in all four pairings (Kotlin to Rust, Rust to Kotlin, Rust to Rust, Kotlin to Kotlin) on Ubuntu and Windows runners.
 4. Fault lab: the same pairings under the faults of `docs/testing/TRANSFER_RELIABILITY.md`.

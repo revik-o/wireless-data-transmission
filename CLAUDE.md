@@ -22,7 +22,7 @@ This file is loaded by every agent. Keep it short. Details live in `docs/`.
 - Android is pure Kotlin. No Rust or NDK on Android.
 - One wire protocol, two native implementations (Kotlin and Rust), kept identical by shared conformance vectors and interop tests. The spec is `docs/protocol/PROTOCOL.md`. How the Kotlin and Rust sockets meet on the wire: `docs/architecture/CROSS_LANGUAGE_NETWORKING.md`.
 - Transfers must survive network loss, crashes, full disks and sleep without corrupting or losing data. Invariants, failure catalog and the test lab: `docs/testing/TRANSFER_RELIABILITY.md`.
-- Secure channel: Noise `XX` handshake (`Noise_XX_25519_ChaChaPoly_SHA256`) over TCP. Pairing by QR code, or by confirming a six-digit short authentication string derived from the handshake hash.
+- Secure channel: Noise `XX` handshake (`Noise_XX_25519_ChaChaPoly_SHA256`) over TCP. Pairing by QR code, or by comparing a six-digit short authentication string derived from the handshake hash and two random values exchanged by commitment (D-91).
 - Product: display name "Wireless Data Transmission", "WDT" in identifiers (D-27); English, Russian and Ukrainian with every string externalized (D-33); dark theme only in v2.0 (D-34); no relay in v2.0 (D-30).
 - Dependency injection: Metro (compile-time) on Android, an explicit composition root built with builders in Rust, and Angular DI in the frontend.
 
