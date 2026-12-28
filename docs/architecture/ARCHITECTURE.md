@@ -135,6 +135,19 @@ Duties of a record consumer:
 4. It never waits for the peer or for a user without a timer of its own, because a session whose delivery is blocked does not time out. The 120 seconds for the decision on an offer and the 120 seconds of a pairing attempt are its timers.
 5. It ends every session with an explicit graceful close, also right after its last message, and uses the abort only where PROTOCOL.md 7.14 names it. It never drops a session in order to close it.
 
+### Listener and its consumer (D-89)
+
+The session listener (`wdt-session`, `core/session`) produces one event stream: the established incoming sessions, in a hand-over queue of 16 (PROTOCOL.md 4.6). It has exactly one consumer, the node of section 5. The consumer gives each session to the record consumer that its `connectionPurpose` and its first message ask for.
+
+Duties of the listener's consumer:
+
+1. It takes each session at once. Between two sessions it awaits no peer, no user and no storage, the journal included, and nothing that can wait for one of them: no lock that is held during such a wait, and no `send` into a queue that can be full. It starts one task or coroutine for the session and takes the next session.
+2. Everything that can wait runs in that task: the first message, a look into the journal, the question to the user, the answer to the peer.
+3. It refuses a session by a graceful close in the session's own task, never by leaving it in the queue. The limits on connections and sessions belong to the session layer.
+4. It also takes sessions that have ended while they waited. Their task handles the records that came before the end (PROTOCOL.md section 5, "Blocked delivery") and lets the session go, because an ended session keeps its inbound queue until then.
+
+A consumer that stands still costs two things. 16 sessions in the queue and 16 pending handshakes are all that the listener holds, so it then closes every new connection, those of trusted devices included. And each waiting session keeps its inbound queue: 32 sessions from unknown devices hold up to 32 MiB in Rust and 2 MiB in Kotlin, and a session of a trusted device up to 4 MiB and 1 MiB. Even the smaller figures pass the engine budget of 64 MiB and 24 MiB, because the worst case with this duty already takes 53.4 MiB and 23.6 MiB of it (all computed, D-89 point 4).
+
 ## 5. Threading and lifecycle
 
 - Android: one application-scoped `CoroutineScope` owned by the node in the foreground service. Presentation scopes are tied to screens. All IO on `Dispatchers.IO`. The UI collects state with lifecycle awareness.
