@@ -81,7 +81,7 @@ async fn a_record_that_gets_room_after_the_binding_deadline_is_dropped() {
 
     let (records, reason) = drain_to_end(&mut session.inbound).await;
     assert_eq!(number_of(&first), Some(0));
-    assert_eq!(numbers_of(&records), (1..QUEUE_CAPACITY).collect::<Vec<_>>());
+    assert_eq!(numbers_of(&records), (1..STRANGER_QUEUE_CAPACITY).collect::<Vec<_>>());
     assert_eq!(reason, SessionEndReason::BindingDeadlineMissed);
 }
 

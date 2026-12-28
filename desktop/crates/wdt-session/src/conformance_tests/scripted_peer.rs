@@ -10,9 +10,9 @@ use wdt_protocol::Record;
 
 use crate::test_support::{DEVICE_HELLO_JSON, FakeTrustView, key_pair, sample_device_hello};
 use crate::{
-    ConnectionIntent, ConnectionLimits, EstablishedHandshake, ExpectedPeer, FrameReader, InitiatorHandshake,
-    LocalTrustView, Preamble, RecordCodec, ResponderHandshake, SessionConnection, SessionContext, SessionError,
-    SessionRegistry, TrustObservation,
+    AbortableSink, AbortableSource, ConnectionIntent, ConnectionLimits, EstablishedHandshake, ExpectedPeer,
+    FrameReader, InitiatorHandshake, LocalTrustView, Preamble, RecordCodec, ResponderHandshake, SessionConnection,
+    SessionContext, SessionError, SessionRegistry, TrustObservation,
 };
 
 pub const RESPONDER_ANSWER: [u8; 8] = *b"WDT2\x01\0\0\0";
@@ -240,9 +240,18 @@ impl Fixtures {
     }
 
     pub fn start_connection(&self, established: EstablishedHandshake, device: DuplexEnd) -> SessionConnection {
+        self.start_connection_over(established, device.reader, device.writer)
+    }
+
+    pub fn start_connection_over<Source: AbortableSource, Sink: AbortableSink>(
+        &self,
+        established: EstablishedHandshake,
+        frames: FrameReader<Source>,
+        sink: Sink,
+    ) -> SessionConnection {
         let context = self.context();
         let phase_tracker = Arc::new(context.new_phase_tracker());
-        SessionConnection::start(established, device.reader, device.writer, &context, phase_tracker)
+        SessionConnection::start(established, frames, sink, &context, phase_tracker)
     }
 
     pub fn spawn_responder(
@@ -303,6 +312,18 @@ impl Fixtures {
         expected_peer: ExpectedPeer,
         intent: ConnectionIntent,
     ) -> Result<EstablishedHandshake, SessionError> {
+        self.initiator(static_key_pair, ephemeral_private_key, expected_peer, intent)
+            .run(&mut end.reader, &mut end.writer)
+            .await
+    }
+
+    pub fn initiator(
+        &self,
+        static_key_pair: Option<StaticKeyPair>,
+        ephemeral_private_key: Option<Vec<u8>>,
+        expected_peer: ExpectedPeer,
+        intent: ConnectionIntent,
+    ) -> InitiatorHandshake {
         let trust_view: Arc<dyn LocalTrustView> = self.trust_view.clone();
         let trust_observation = TrustObservation::starting_now(&*trust_view, expected_peer);
         InitiatorHandshake::builder()
@@ -314,8 +335,6 @@ impl Fixtures {
             .trust_observation(trust_observation)
             .maybe_ephemeral_private_key(ephemeral_private_key)
             .build()
-            .run(&mut end.reader, &mut end.writer)
-            .await
     }
 
     pub async fn run_responder_against_script(

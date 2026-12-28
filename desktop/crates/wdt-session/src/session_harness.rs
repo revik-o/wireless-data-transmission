@@ -10,11 +10,12 @@ use wdt_protocol::{ControlMessage, DataSegment, ErrorCode, PairingToken, Record}
 use crate::conformance_tests::scripted_peer::{DuplexEnd, EVENT_LIMIT, Fixtures, InitiatorScript, ScriptedPeer};
 use crate::test_support::key_pair;
 use crate::{
-    ConnectionIntent, ConnectionPurpose, ExpectedPeer, PeerStanding, SessionConnection, SessionEndReason, SessionError,
-    SessionInbound, SessionInboundStream,
+    AbortableSink, AbortableSource, ConnectionIntent, ConnectionPurpose, ExpectedPeer, FrameReader, PeerStanding,
+    SessionConnection, SessionEndReason, SessionError, SessionInbound, SessionInboundStream,
 };
 
 pub const QUEUE_CAPACITY: usize = 64;
+pub const STRANGER_QUEUE_CAPACITY: usize = 16;
 pub const MORE_THAN_THE_QUEUE: usize = QUEUE_CAPACITY + 6;
 pub const SMALL_SOCKET_BYTES: usize = 512;
 pub const LARGER_THAN_THE_SMALL_SOCKET: usize = 600;
@@ -77,19 +78,33 @@ pub async fn open(fixtures: &Fixtures, intent: &ConnectionIntent) -> Session {
 }
 
 pub async fn open_initiator(fixtures: &Fixtures, intent: ConnectionIntent) -> Session {
-    let (mut device, peer_end) = DuplexEnd::pair();
+    let (device, peer_end) = DuplexEnd::pair();
+    open_initiator_over(fixtures, device.reader, device.writer, peer_end, intent).await
+}
+
+pub async fn open_initiator_over<Source: AbortableSource, Sink: AbortableSink>(
+    fixtures: &Fixtures,
+    mut frames: FrameReader<Source>,
+    mut sink: Sink,
+    peer_end: DuplexEnd,
+    intent: ConnectionIntent,
+) -> Session {
     let mut script = ScriptedPeer::new(peer_end, &key_pair(2), NoiseRole::Responder);
     let expected_peer = ExpectedPeer::Fingerprint(key_pair(2).fingerprint());
+    let handshake = fixtures.initiator(Some(key_pair(1)), None, expected_peer, intent);
     let (outcome, ()) = timeout(EVENT_LIMIT, async {
-        tokio::join!(
-            fixtures.run_initiator(&mut device, expected_peer, intent),
-            script.play_responder()
-        )
+        tokio::join!(handshake.run(&mut frames, &mut sink), script.play_responder())
     })
     .await
     .expect("the handshake did not end");
     let _device_hello = script.read_record().await;
-    started(fixtures, outcome.unwrap(), device, script)
+    let mut connection = fixtures.start_connection_over(outcome.unwrap(), frames, sink);
+    let inbound = connection.subscribe().unwrap();
+    Session {
+        connection,
+        inbound,
+        script,
+    }
 }
 
 pub async fn settle() {

@@ -13,9 +13,9 @@ use wdt_protocol::{
 };
 
 use crate::{
-    AbortableSource, Admission, AdmissionPermit, CloseMode, CloseSignal, ConnectionPurpose, FrameFailure, FrameReader,
-    GracefulClose, RecordCodec, RecordWithdrawal, SessionActivity, SessionBinding, SessionEndReason, SessionGuard,
-    SessionInbound, TransportFailure, TrustRevocation, WriterEnd,
+    AbortableSource, Admission, CloseMode, CloseSignal, ConnectionPurpose, FrameFailure, FrameReader, GracefulClose,
+    RecordCodec, RecordWithdrawal, SessionActivity, SessionBinding, SessionEndReason, SessionGuard, SessionInbound,
+    TransportFailure, TrustRevocation, WriterEnd,
 };
 
 const READING_AFTER_WRITER_FAILURE: Duration = Duration::from_secs(5);
@@ -34,7 +34,6 @@ pub(crate) struct SessionReader<Source> {
     revocations: broadcast::Receiver<TrustRevocation>,
     withdrawal: RecordWithdrawal,
     refusal: Option<ErrorCode>,
-    admission_permit: Option<AdmissionPermit>,
     #[builder(skip = Instant::now())]
     last_record_at: Instant,
     #[builder(skip)]
@@ -46,7 +45,6 @@ impl<Source: AbortableSource> SessionReader<Source> {
         let reason = self.read_until_end().await;
         let is_failed = matches!(reason, SessionEndReason::Failed(_));
         self.guard.binding().release_registration();
-        drop(self.admission_permit.take());
         self.close.request(CloseMode::after(&reason));
         drop(self.inbound);
         let _ = end.send(reason);
@@ -55,7 +53,7 @@ impl<Source: AbortableSource> SessionReader<Source> {
                 .await;
         }
         let is_writer_lost = self.writer_end.has_changed().is_err() && self.writer_end.borrow().is_none();
-        if is_failed || is_writer_lost || self.close.is_evicted() {
+        if is_failed || is_writer_lost || self.close.is_of_a_stranger() {
             self.frames.source_mut().reset_when_closed();
         }
     }

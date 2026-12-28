@@ -73,6 +73,7 @@ pub struct FakeTrustView {
     state: Mutex<TrustState>,
     revocations: broadcast::Sender<TrustRevocation>,
     listening_allowed: watch::Sender<bool>,
+    identity_generation_observer: Mutex<Option<Box<dyn Fn() + Send>>>,
 }
 
 impl Default for FakeTrustView {
@@ -90,6 +91,7 @@ impl Default for FakeTrustView {
             }),
             revocations: broadcast::channel(8).0,
             listening_allowed: watch::channel(true).0,
+            identity_generation_observer: Mutex::default(),
         }
     }
 }
@@ -111,6 +113,14 @@ impl FakeTrustView {
 
     pub fn standing_of_key_seed(&self, seed: u8) -> PeerStanding {
         self.standing_of(&fingerprint_of_key_seed(seed))
+    }
+
+    pub fn observe_identity_generation_reads(&self, observer: impl Fn() + Send + 'static) {
+        let mut slot = self
+            .identity_generation_observer
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        *slot = Some(Box::new(observer));
     }
 
     pub fn set_standing(&self, fingerprint: DeviceFingerprint, standing: PeerStanding) {
@@ -223,6 +233,13 @@ impl LocalTrustView for FakeTrustView {
     }
 
     fn identity_generation(&self) -> u64 {
+        let observer = self
+            .identity_generation_observer
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if let Some(observer) = observer.as_ref() {
+            observer();
+        }
         self.state().identity_generation
     }
 

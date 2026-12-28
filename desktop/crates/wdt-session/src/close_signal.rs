@@ -128,6 +128,10 @@ impl CloseSignal {
             .is_some_and(|state| state.is_asked_by_owner)
     }
 
+    pub(crate) fn is_of_a_stranger(&self) -> bool {
+        self.stranger.is_some()
+    }
+
     pub(crate) fn is_evicted(&self) -> bool {
         self.stranger.as_ref().is_some_and(ClosingStranger::is_evicted)
     }

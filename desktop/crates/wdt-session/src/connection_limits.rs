@@ -149,6 +149,11 @@ impl ConnectionLimits {
         self.lock().closing_strangers.len()
     }
 
+    #[cfg(test)]
+    pub(crate) fn pending_handshake_count(&self) -> usize {
+        self.lock().pending_handshakes.values().sum()
+    }
+
     pub fn token_session_count(&self) -> usize {
         self.lock().token_sessions.len()
     }

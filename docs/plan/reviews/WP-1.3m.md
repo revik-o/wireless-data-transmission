@@ -40,3 +40,15 @@ Checks run: 270 session tests, clippy on the workspace, fmt, style gate, `cargo 
 ## Code review round 2, narrow confirmation (wdt-code-reviewer, opus, 2026-12-28): APPROVE
 
 All seven findings fixed, no new ones. Five defects planted, five caught, the two of finding 1 by two tests each. The production change of finding 2: the consumer still gets `Failed(Unexpected)`, no abort on a normal end, no deadlock found, by reading. `pending_handshake_count()` and the observer are compiled for tests only. Checks run: 271 session tests, style gate, fmt, workspace clippy. Windows is for CI to judge.
+
+## Security review round 1 (wdt-security-reviewer, opus, 2026-12-28): APPROVE
+
+No blocking finding. The kernel memory hole (N1 of WP-1.3l) and B1 of the D-89 review are closed in this crate on every path traced. Non-blocking, tracked as FU-122:
+
+- N1. `session_reader.rs:56`: the reset is set only when `run` returns normally. A reader that panics while draining, after the writer has ended its direction, closes a stranger's socket without a reset. By reading; no panic found that a peer can trigger. Fix: for a stranger, call `reset_when_closed()` before the drain.
+- N2. `session_inbound_stream.rs:46-53`: `Drop` calls `LocalTrustView`. A trust view that panics on a poisoned lock during an unwind aborts the process, and dropping a session under a non-reentrant trust-store lock deadlocks. WP-1.6: recover poisoned locks, never drop a session or stream under that lock.
+- N3. `record_codec.rs:14`: `open` briefly holds one 64 KiB buffer more than the memory row counts, so about 53.9 of 64 MiB (computed). For the WP-1.6 measurement.
+- For WP-1.6, or B1 reopens: one task owns the stream and the record in work, and keeps the stream until that work has returned, blocking work included (a journal write in `spawn_blocking` that is cancelled by a timeout must not free the place); no second queue, no records kept after the end, at most 4 undecided offers. Test with item 34: journal hangs, consumer task cancelled, place still held.
+- For the architect: ARCHITECTURE.md section 4, consumer duty 6, add "It lets a session go only when no work on its last record still runs, blocking work included." Name as accepted: while a consumer hangs, each newly shown token allows one more session, but the 0.28 MiB row counts one.
+
+Measured (Linux, loopback, real TCP, one run per case, scratch copy): no socket of a stranger left in `/proc/net/tcp` in 8 of 8 cases; a trusted device kept a FIN-WAIT-1 socket with 0.71 MB, as accepted. Soak with 1,800 connections from 60 keys: at most 4 places in use, every counter, task and socket back to 0. Computed memory of strangers' sessions 5.04 MiB, matches the row. Process memory not measured. Checks: 271 session tests, fmt, style gate; not run: clippy, workspace tests, fuzz build, Windows.

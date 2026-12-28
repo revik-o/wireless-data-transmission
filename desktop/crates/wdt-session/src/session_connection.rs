@@ -13,6 +13,7 @@ use crate::{
 };
 
 const QUEUE_CAPACITY: usize = 64;
+const INBOUND_QUEUE_CAPACITY_OF_A_STRANGER: usize = 16;
 
 pub struct SessionConnection {
     pub role: NoiseRole,
@@ -45,6 +46,10 @@ impl SessionConnection {
         let establishment_key = DuplicateKey::at_establishment(&established.connection_intent);
         let (registration, displacement, refusal) = Self::register(context, &established, establishment_key.clone());
         let stranger = Self::stranger(context, &established);
+        let inbound_capacity = match stranger {
+            Some(_) => INBOUND_QUEUE_CAPACITY_OF_A_STRANGER,
+            None => QUEUE_CAPACITY,
+        };
         let close = Self::close_signal(standing.clone(), displacement.clone(), refusal, stranger);
         let EstablishedHandshake {
             role,
@@ -61,7 +66,7 @@ impl SessionConnection {
             ..
         } = established;
         let (command_sender, command_receiver) = mpsc::channel(QUEUE_CAPACITY);
-        let (inbound_sender, inbound_receiver) = mpsc::channel::<SessionInbound>(QUEUE_CAPACITY);
+        let (inbound_sender, inbound_receiver) = mpsc::channel::<SessionInbound>(inbound_capacity);
         let (end_sender, end_receiver) = oneshot::channel();
         let (activity_sender, activity_receiver) = watch::channel(SessionActivity::Idle);
         let (writer_end_sender, writer_end_receiver) = watch::channel(None);
@@ -94,7 +99,6 @@ impl SessionConnection {
             .revocations(revocations)
             .withdrawal(withdrawal.clone())
             .maybe_refusal(refusal)
-            .maybe_admission_permit(admission_permit)
             .build();
         let writer = SessionWriter::builder()
             .sink(sink)
@@ -110,6 +114,9 @@ impl SessionConnection {
             .records(inbound_receiver)
             .end(end_receiver)
             .withdrawal(withdrawal)
+            .close(close.clone())
+            .binding(binding.clone())
+            .maybe_admission_permit(admission_permit)
             .build();
         SessionSupervisor::builder()
             .reader(reader)

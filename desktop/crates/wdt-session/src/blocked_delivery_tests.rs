@@ -18,7 +18,10 @@ async fn assert_request_then_numbered_records(session: &mut Session) {
         records.first(),
         Some(SessionInbound::Message(ControlMessage::PairingRequest(_)))
     ));
-    assert_eq!(numbers_of(&records), (0..QUEUE_CAPACITY - 1).collect::<Vec<_>>());
+    assert_eq!(
+        numbers_of(&records),
+        (0..STRANGER_QUEUE_CAPACITY - 1).collect::<Vec<_>>()
+    );
     assert_eq!(reason, SessionEndReason::PairingFinished);
 }
 
@@ -301,7 +304,7 @@ async fn the_binding_deadline_closes_a_blocked_session_of_an_unknown_device_at_t
     assert_open_until(&fixtures, start, Duration::from_secs(10)).await;
 
     let (records, reason) = drain_to_end(&mut session.inbound).await;
-    assert_eq!(numbers_of(&records), (0..QUEUE_CAPACITY).collect::<Vec<_>>());
+    assert_eq!(numbers_of(&records), (0..STRANGER_QUEUE_CAPACITY).collect::<Vec<_>>());
     assert_eq!(reason, SessionEndReason::BindingDeadlineMissed);
 }
 
@@ -372,4 +375,44 @@ async fn a_message_that_cannot_be_encoded_is_refused_locally_and_the_session_goe
     assert_eq!(next_sent_record(&mut session).await, Record::Pong);
     settle().await;
     assert!(is_registered(&fixtures));
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_queue_blocks_after_16_records_of_a_stranger_and_64_of_a_trusted_device_and_loses_none() {
+    for (is_trusted, capacity) in [(false, STRANGER_QUEUE_CAPACITY), (true, QUEUE_CAPACITY)] {
+        let fixtures = if is_trusted {
+            trusting_fixtures()
+        } else {
+            Fixtures::everyone_visible()
+        };
+        let mut session = open(&fixtures, &ConnectionIntent::control()).await;
+        send(&mut session, &control_record(OFFER)).await;
+        send_numbered(&mut session, 0..capacity - 1).await;
+        send(&mut session, &Record::Ping).await;
+        settle().await;
+        assert_eq!(session.script.read_buffered_record().await, Some(Record::Pong));
+
+        send_numbered(&mut session, [capacity - 1]).await;
+        send(&mut session, &Record::Ping).await;
+        settle().await;
+        assert_eq!(session.script.read_buffered_record().await, None, "capacity {capacity}");
+
+        sleep(Duration::from_secs(301)).await;
+        assert!(is_registered(&fixtures));
+        for _ in 0..10 {
+            assert_eq!(next_sent_record(&mut session).await, Record::Ping);
+        }
+        let first = next_item(&mut session.inbound).await.unwrap();
+        let taken_at = Instant::now();
+        settle().await;
+        assert!(matches!(
+            first,
+            SessionInbound::Message(ControlMessage::TransferOffer(_))
+        ));
+        assert_eq!(session.script.read_buffered_record().await, Some(Record::Pong));
+        assert_open_until(&fixtures, taken_at, Duration::from_secs(120)).await;
+        let (records, reason) = drain_to_end(&mut session.inbound).await;
+        assert_eq!(numbers_of(&records), (0..capacity).collect::<Vec<_>>());
+        assert_eq!(reason, SessionEndReason::Failed(TransportFailure::SilenceTimeout));
+    }
 }

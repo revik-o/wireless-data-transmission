@@ -5,7 +5,10 @@ use std::task::{Context, Poll, ready};
 use tokio::sync::{mpsc, oneshot};
 use tokio_stream::Stream;
 
-use crate::{RecordWithdrawal, SessionEndReason, SessionInbound, TransportFailure};
+use crate::{
+    AdmissionPermit, CloseMode, CloseSignal, RecordWithdrawal, SessionBinding, SessionEndReason, SessionInbound,
+    TransportFailure,
+};
 
 #[derive(bon::Builder)]
 #[builder(start_fn(vis = "pub(crate)"))]
@@ -13,6 +16,9 @@ pub struct SessionInboundStream {
     records: mpsc::Receiver<SessionInbound>,
     end: Option<oneshot::Receiver<SessionEndReason>>,
     withdrawal: RecordWithdrawal,
+    close: CloseSignal,
+    binding: SessionBinding,
+    admission_permit: Option<AdmissionPermit>,
 }
 
 impl Stream for SessionInboundStream {
@@ -29,7 +35,20 @@ impl Stream for SessionInboundStream {
         };
         let reason = ready!(Pin::new(end).poll(context));
         self.end = None;
-        let reason = reason.unwrap_or(SessionEndReason::Failed(TransportFailure::Unexpected));
+        let reason = reason.unwrap_or_else(|_| {
+            self.close.request(CloseMode::Abort);
+            SessionEndReason::Failed(TransportFailure::Unexpected)
+        });
+        self.admission_permit = None;
         Poll::Ready(Some(SessionInbound::Ended(reason)))
+    }
+}
+
+impl Drop for SessionInboundStream {
+    fn drop(&mut self) {
+        if self.admission_permit.is_some() {
+            self.binding.release_registration();
+            self.close.request(CloseMode::Graceful(None));
+        }
     }
 }

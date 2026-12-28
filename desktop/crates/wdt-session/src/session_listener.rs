@@ -17,7 +17,7 @@ use crate::{
 
 const ACCEPT_FAILURE_PAUSE: Duration = Duration::from_millis(100);
 const BIND_RETRY_PAUSE: Duration = Duration::from_secs(1);
-const ESTABLISHED_QUEUE_CAPACITY: usize = 16;
+pub(crate) const ESTABLISHED_QUEUE_CAPACITY: usize = 16;
 
 #[derive(bon::Builder)]
 pub struct SessionListener {

@@ -76,6 +76,8 @@ mod conformance_tests;
 #[cfg(test)]
 mod loopback_tests;
 #[cfg(test)]
+mod reset_over_tcp_tests;
+#[cfg(test)]
 mod revocation_tests;
 #[cfg(test)]
 mod sending_tests;
@@ -83,6 +85,10 @@ mod sending_tests;
 mod session_end_tests;
 #[cfg(test)]
 mod session_harness;
+#[cfg(test)]
+mod stranger_place_tests;
+#[cfg(test)]
+mod stranger_reset_tests;
 #[cfg(test)]
 mod stranger_tests;
 #[cfg(test)]

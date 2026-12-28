@@ -15,7 +15,7 @@ pub(crate) struct IncomingConnection<Source, Sink> {
     local_device_hello: DeviceHello,
     frames: FrameReader<Source>,
     sink: Sink,
-    permit: Option<PendingHandshakePermit>,
+    permit: PendingHandshakePermit,
     established: mpsc::Sender<SessionConnection>,
 }
 
@@ -64,7 +64,8 @@ impl<Source: AbortableSource, Sink: AbortableSink> IncomingConnection<Source, Si
             let _ = sink.shutdown().await;
             GracefulClose::drain_until_peer_closes(frames.source_mut()).await;
         };
-        if ClosingStranger::unless_evicted(Some(stranger), closing).await.is_none() {
+        let _ = ClosingStranger::unless_evicted(Some(stranger), closing).await;
+        if stranger.has_begun() {
             sink.abort();
         }
     }
