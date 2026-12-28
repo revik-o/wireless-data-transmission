@@ -28,3 +28,7 @@ Non-blocking, taken now:
 - F-N2 and the section 7 row "Peer unreachable after 30 minutes": older error, PROTOCOL.md 7.3 step 4 and D-35 say 15. Replace "30 minutes" with "15 minutes" in both.
 
 The orchestrator confirms the fixes by `git diff` (OR-4 rule 3).
+
+## Confirmed (orchestrator, 2026-12-28): APPROVE
+
+All replacement texts checked as exact strings in the file, no "30 minutes" left. Left open as FU-121: row F-R3 names `entryRestart` where PROTOCOL.md 7.2 item 4 says `entryRestartRequest`.

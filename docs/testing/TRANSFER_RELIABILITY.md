@@ -15,7 +15,7 @@ Every test in every layer checks these. A violation of I1, I2 or I5 is a release
 | I3 Automatic recovery | After any transient fault (network loss, process kill, reboot, sleep, address change) the transfer continues from the last acknowledged chunk without user action, as long as both devices run WDT and can reach each other. Exception: Android force-stop waits until the user opens the app. | Scenario deadline reached in a terminal state; re-sent bytes within the bound in section 8 |
 | I4 No leaks | After every terminal state, open files, sockets, threads and coroutines return to the baseline; no temporary files remain except paused transfers; memory does not grow across transfers. | Resource counts from `/proc/<pid>` or the peer's `--json` status before and after; soak drift |
 | I5 Safety | No write outside the save folder; no existing file modified or replaced; links never followed; no data accepted from an unauthenticated peer. | Canary files with known digests in the destination; path audit of every created file |
-| I6 Clear outcome | Each side reaches exactly one terminal state, the same one: completed, completed with failed items (each with a reason), cancelled, or failed (with a reason). Every waiting state names its cause and offers an action. No waiting state lasts forever without a timeout or a user choice. | Trace has one terminal event per side and they agree; UI tests for every waiting state |
+| I6 Clear outcome | Each side reaches exactly one terminal state, the same on both sides except in the four cases of PROTOCOL.md 7.5 step 9: completed, completed with failed items (each with a reason), cancelled, or failed (with a reason). Every waiting state names its cause and offers an action. No waiting state lasts forever without a timeout or a user choice. | Trace has one terminal event per side and they agree outside those cases; UI tests for every waiting state |
 
 ## 2. Design rules that make this testable
 
@@ -35,7 +35,7 @@ Lab layers: L1 deterministic simulation, L2 fault-injection lab on Linux, L3 pla
 | ID | Failure | Required behavior | Layers |
 |---|---|---|---|
 | F-N1 | Wi-Fi or link drops for seconds | Reconnect with backoff and resume from the acknowledged chunks. Never restart from zero. | L1 L2 L3 L4 |
-| F-N2 | Outage of minutes or hours | Timed attempts for 30 minutes, then "Waiting for <device>"; resume at once when discovery sees the device again or the user taps Retry. The receiver keeps partial data for the retention period. | L1 L2 L4 |
+| F-N2 | Outage of minutes or hours | Timed attempts for 15 minutes, then "Waiting for <device>"; resume at once when discovery sees the device again or the user taps Retry. The receiver keeps partial data for the retention period. | L1 L2 L4 |
 | F-N3 | Silent blackhole or half-open connection (no reset arrives) | Detected within 60 seconds by the receive timeout or the write stall timeout, then reconnect. | L1 L2 |
 | F-N4 | Connection reset | Immediate reconnect attempt. | L1 L2 |
 | F-N5 | High latency, jitter, low bandwidth | Completes without spurious timeouts, because timeouts measure silence, not duration. | L2 |
@@ -50,7 +50,7 @@ Lab layers: L1 deterministic simulation, L2 fault-injection lab on Linux, L3 pla
 | F-N14 | Android Wi-Fi without internet, system prefers mobile data | Sockets bound to the Wi-Fi `Network` keep LAN traffic on Wi-Fi (API 21+). | L3 L4 |
 | F-N15 | The phone is the hotspot | Discovery and sessions on the tethering interface with unbound sockets. | L4 |
 | F-N16 | Wi-Fi power saving with the screen off (KitKat sleep policy, Doze) | Foreground service, partial wake lock and Wi-Fi lock while a transfer is active; none while idle. | L3 L4 |
-| F-N17 | Old half-open sessions still registered when the sender reconnects | Newest session for a transfer wins; older ones are closed; session limits never block a reconnect. | L1 L2 |
+| F-N17 | Old half-open sessions still registered when the sender reconnects | Newest session for a transfer wins; older ones are closed; session limits never block the reconnect of a trusted device; a device unknown to the receiver can get `limitExceeded` (transient) until its earlier session is done. | L1 L2 |
 
 ### 3.2 Processes and power
 
@@ -116,8 +116,9 @@ The engine classifies every failure before it acts. A test checks the class of e
 |---|---|---|
 | Transient | Timeouts, resets, unreachable peer, network change, process restart | Retry automatically (PROTOCOL.md reliability rules) |
 | Needs the user | Storage full, storage removed, permission missing, share grant lost, peer not found after the timed window | Pause, explain, offer an action, continue automatically when the cause disappears where that can be detected |
-| Per entry | Too large for the destination, source unreadable, source keeps changing | Fail that entry only, continue the rest |
-| Permanent | Version mismatch, untrusted peer, malformed messages, repeated digest failures | Stop with a clear reason; never retry in a loop |
+| Per entry | Too large for the destination, source unreadable, source keeps changing, repeated digest failures of one entry | Fail that entry only, continue the rest; the transfer never sends a failed entry again |
+| Permanent | Malformed messages | Stop with a clear reason; never retry in a loop |
+| Permanent, for the session or the attempt only | Version mismatch, untrusted peer, over the rate for unknown devices | End that session or attempt. A transfer tries again with backoff in its timed window, then waits for the device, and meanwhile shows the reason and offers the cancel (PROTOCOL.md section 9 and 7.14) |
 
 ## 5. The lab
 
@@ -181,7 +182,7 @@ Provisional copy; the designer finalizes it (DESIGN_INVENTORY.md gaps).
 | Situation | Message | Actions |
 |---|---|---|
 | Peer unreachable, retrying | "Waiting for Pixel 8. The transfer continues on its own." | Cancel |
-| Peer unreachable after 30 minutes | "Pixel 8 is not reachable. Open WDT on it and check that both devices are on the same network." | Retry, Cancel |
+| Peer unreachable after 15 minutes | "Pixel 8 is not reachable. Open WDT on it and check that both devices are on the same network." | Retry, Cancel |
 | Storage full | "Not enough space on this device: 2.1 GB more needed. The transfer continues when space is free." | Choose another folder, Cancel |
 | File too large for the card | "Video.mkv is larger than 4 GB. This SD card (FAT32) cannot store it." | Save to internal storage, Skip |
 | Storage removed | "The SD card was removed. Insert it to continue." | Choose another folder, Cancel |
@@ -189,7 +190,9 @@ Provisional copy; the designer finalizes it (DESIGN_INVENTORY.md gaps).
 | Source changed | "Report.docx changed while sending. Sending it again." | none |
 | Source unreadable | "notes.db could not be read. It may be open in another app or deleted." | Retry item, Skip |
 | Share grant lost (Android) | "Share these files again to finish sending them." | Share again, Cancel |
-| Version mismatch | "ThinkPad uses an older WDT. Update it to continue." | none |
+| Version mismatch | "ThinkPad uses an older WDT. Update it to continue." | Cancel |
+| Peer refuses as untrusted | "Pixel 8 does not accept this device. Check its visibility setting, or pair the devices again." | Cancel |
+| Refused for the rate | "Pixel 8 has had too many requests from new devices. The transfer is offered again on its own." | Cancel |
 | Network isolates devices | "This network does not let devices talk to each other. Use a hotspot or another network." | Run network test |
 | Windows Public network | "Windows blocks incoming transfers on Public networks." | Open network settings, Allow WDT |
 | Repeated verification failure | "photo.jpg failed verification three times. The storage may be failing." | Copy diagnostics |
