@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.4b (crypto, brief being written), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
+- Next ready: WP-1.4b1 (Kotlin crypto part 1, running), then WP-1.4b2 (transport cipher in place, nonces, run on API 19; brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B none, docs none
+- In progress by lane: E none, A WP-1.4b1 (wdt-android-engineer), B none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -43,6 +43,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.2r 08a5e4c with D-89: done, pushed (12a1ae2), CI green on all five workflows that ran (Android, Android emulator, Conformance vectors, Desktop Linux, Desktop Windows).
 - WP-0.8h a324841 (FU-116): done. rustsec/advisory-db#3841 was merged 2026-12-28 10:43 UTC; the failed job of Supply chain run 52270087637 was started once more after that and is green. All workflows green, no ignore entry.
 - WP-1.3m 212d6d6: committed and pushed 2026-12-28, both reviews approved, CI pending. Watch `reset_over_tcp_tests` on Desktop Windows: first proof of a reset there. Owner cleanup: `~/.cache/wdt-wp13m` (768 MB).
+- WP-1.4b1, wdt-android-engineer, lane A, implementing since 2026-12-28; uncommitted: `android/core/crypto/`, `android/config/detekt/detekt.yml`, perhaps `android/core/conformance/`. Next: code review, then security review (both opus), commit, push.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -164,6 +165,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2n | Shared cases that WP-1.3k showed to be missing | tools | 1.2m | done | | lane E; brief written; before WP-1.4a4 |
 | 1.3k | Rust `wdt-protocol` follows D-84: `resumeState` rules, page check against the journal, offer minimums, chunk maximum | desktop | 1.2m | done | | lane B; about 350 lines; brief written; includes FU-101 |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
+| 1.4b1 | Kotlin `core/crypto` part 1: keys, Noise XX handshake, fingerprint, SAS | android | 1.4a4, 1.2r | in-progress | | lane A; brief written; blocks 1.4b2, 1.4c |
+| 1.4b2 | Kotlin `core/crypto` part 2: transport cipher, decryption in place, nonces, crypto tests on the API 19 emulator | android | 1.4b1 | todo | | lane A; brief needed; D-89 point 4 |
 | 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | done | see log | lane A; split at the size cap; code review 3 rounds, security approve (opus); D-81 |
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework, 14 session, call and alert messages, discovery decoding, `connectionIntent` encoding | android | 1.4a | done | see log | code review 2 rounds (opus); about 2,550 lines, over the cap, accepted; D-82; FU-95 |
 | 1.2m | Conformance vectors for D-84 | tools | 1.4a3 | in-progress | | lane E; brief written |
