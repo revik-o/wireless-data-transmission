@@ -49,3 +49,11 @@ Checks run by the reviewer: 256 session library tests, clippy and fmt on both cr
 - 200 of 200 session runs, 258 tests each, 1 to 64 threads. 720 workspace tests pass; clippy, fmt, fuzz build and style gate clean. Size 389 added, 139 deleted in 15 tracked files, 892 lines in 6 new files.
 - `cargo deny --locked check` fails on advisories only: RUSTSEC-2026-0724, zbus 5.19.0 through tauri-plugin-single-instance 2.5.5, fixed in zbus 6.9.0. Confirmed by the orchestrator. Not caused by this WP, which changes no dependency; tracked as FU-116.
 - Open: PROTOCOL.md 4.6 says a pending handshake ends with the peer's `deviceHello`; with fix 1 it stays counted until the hand-over (FU-117).
+
+## Code review round 2, narrow confirmation (wdt-code-reviewer, 2026-12-28): APPROVE
+
+- All five findings fixed, each with a test that proves it, except that reset behaviour on Windows stays unproven.
+- The wider reset (finding 3) is safe: no path that must end gracefully is a `Failed` end, and a writer gone without reporting means only a panic. One theoretical race: the peer violates the protocol in the same reader poll in which the owner's close is already fully written; section 5 demands an abort for a violation, so acceptable.
+- The held permit neither leaks nor deadlocks. By reading only, except the dropped receiver, which is tested. A session that ends while waiting keeps its permit until the consumer takes it, bounded at 16; no test, optional.
+- Windows: no dead code or unused import found by reading; a cross-target clippy run was not possible (`ml64.exe` missing). The first proof is the Windows CI run.
+- Checks run: 258 session library tests, clippy on Linux, fmt, style gate, all clean. The 200 runs, planted defects and full workspace tests rest on the engineer's report.
