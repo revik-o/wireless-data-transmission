@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.4b1 (security review, running), then WP-0.S7 (probe of D-90; Desktop Windows is red), then WP-1.4b2 (brief needed), the lane B WP for D-90, then WP-1.4c (session, brief needed); one agent at a time (OR-5)
+- Next ready: FU-125 (wdt-architect, SAS fault, running), then WP-0.S7 (probe of D-90; Desktop Windows is red), then WP-1.4b2 (brief needed), the lane B WP for D-90, the packages of FU-125, then WP-1.4c (session, brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none (WP-0.S7 waits for lane A), A WP-1.4b1 (in review), B stopped until Desktop Windows is green, docs none
+- In progress by lane: E none (WP-0.S7 next), A none, B stopped until Desktop Windows is green, docs FU-125 (wdt-architect)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -46,7 +46,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.3n 0dd14f5: pushed; Desktop Linux, Desktop extended and Style gate green, Desktop Windows RED (run 52300996556), and now with a clear cause: Windows sends no reset for a close with zero linger after the end of our direction. A stranger that never reads leaves data in the kernel there. Production fault on Windows, not a test fault. Evidence and candidates in `reviews/WP-1.3n.md`. No rerun, no gate on the test. Lane B stays stopped.
 - FU-123 decided as D-90 (8572d81), not pushed yet: a probe on Windows CI chooses between the ways a to d; expected b (end our direction only when everything is acknowledged, otherwise reset). PROTOCOL.md and vectors unchanged. If way b is built, the security reviewer says whether "no reset once everything is acknowledged" changes rule 8.
 - WP-0.S7 (lane E, brief written, wdt-test-engineer): the probe; starts when WP-1.4b1 is committed. After its run: the architect or the table of D-90 chooses, then one `security` WP in lane B, which also takes N1 of FU-122 and deletes the spike.
-- WP-1.4b1, lane A: engineer done, report in `reviews/WP-1.4b1.md`; uncommitted: `android/core/crypto/` (26 main and 10 test files, `build.gradle.kts`). Stage: code review approved (round 2), security review round 1 (wdt-security-reviewer, opus). Next: commit, push. Owner cleanup: `~/.cache/wdt-wp14b1-planted`.
+- WP-1.4b1 db76eba: committed and pushed 2026-12-28, code review (2 rounds) and security review approved; CI being watched. Owner cleanup: `~/.cache/wdt-wp14b1-planted`.
+- FU-125, docs task, wdt-architect, running since 2026-12-28: the six-digit code (SAS) can be forged by a device in the middle within seconds (S1 in `reviews/WP-1.4b1.md`); uncommitted: `docs/architecture/`, `docs/protocol/`. Next: security review of the text (opus), commit as `docs:`, then vectors, Rust and Kotlin. No SAS pairing or SAS UI work before that.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -170,7 +171,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2n | Shared cases that WP-1.3k showed to be missing | tools | 1.2m | done | | lane E; brief written; before WP-1.4a4 |
 | 1.3k | Rust `wdt-protocol` follows D-84: `resumeState` rules, page check against the journal, offer minimums, chunk maximum | desktop | 1.2m | done | | lane B; about 350 lines; brief written; includes FU-101 |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
-| 1.4b1 | Kotlin `core/crypto` part 1: keys, Noise XX handshake, fingerprint, SAS | android | 1.4a4, 1.2r | in-review | | lane A; brief written; blocks 1.4b2, 1.4c |
+| 1.4b1 | Kotlin `core/crypto` part 1: keys, Noise XX handshake, fingerprint, SAS | android | 1.4a4, 1.2r | done | db76eba | lane A; brief written; blocks 1.4b2, 1.4c |
 | 1.4b2 | Kotlin `core/crypto` part 2: transport cipher, decryption in place, nonces, crypto tests on the API 19 emulator | android | 1.4b1 | todo | | lane A; brief needed; D-89 point 4; takes the list for WP-1.4b2 in `reviews/WP-1.4b1.md`, `shortDisplayForm` to `core/protocol` and the detekt `ForbiddenMethodCall` rule of 1.4b1 scope 7 |
 | 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | done | see log | lane A; split at the size cap; code review 3 rounds, security approve (opus); D-81 |
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework, 14 session, call and alert messages, discovery decoding, `connectionIntent` encoding | android | 1.4a | done | see log | code review 2 rounds (opus); about 2,550 lines, over the cap, accepted; D-82; FU-95 |
@@ -514,6 +515,8 @@ Newest first. One line per event: date, WP, what happened.
 - FU-122 (security review of WP-1.3m, details in `reviews/WP-1.3m.md`): before or with WP-1.6: reset set before the drain for a stranger (N1, one line, lane B); the store recovers poisoned locks and never drops a session under the trust-store lock (N2); the consumer keeps the stream until blocking work on its last record has returned, test with item 34. The architect part is done with D-90.
 - FU-123: decided in D-90; probe WP-0.S7, then a lane B WP. Stops lane B; before WP-1.6 and before any public desktop build.
 - FU-124 (review of WP-1.4b1): the next architect batch names the edge `core/crypto` to `core/protocol` in the `core/crypto` row of ARCHITECTURE.md. WP-1.4c: a handshake is closed by watchdogs from other coroutines, so its brief names that `close()` may run at any moment.
+- FU-125 (security review of WP-1.4b1, S1): the SAS of PROTOCOL.md is not "1 in 1,000,000": the writer of message 3 can search for a matching code offline (measured, 5 of 5). Needs a decision, a corrected section 10, new messages and `sas/` vectors, Rust and Kotlin. Blocks SAS pairing, "Trust this device" and their UI.
+- FU-126 (same review): refuse an all-zero private key, in Kotlin (WP-1.4b2) and Rust (lane B WP for D-90); a session refuses a peer with our own fingerprint, and WP-1.4c aborts on any exception of the cipher; WP-1.4b2 also takes non-blocking 2 and 3.
 - FU-115: done in D-89.
 - FU-113: done in WP-1.3l (8732394).
 - FU-114: done in WP-1.3l (8732394). Still open from it: the WP-1.6 brief takes the test of S3 (`Superseded` and `is_trust_removed()`).
