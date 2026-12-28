@@ -18,3 +18,21 @@ For the architect: status note on D-59 point 6 ("Status note (2026-12-28, D-90):
 - Workspace: 745 passed, 4 failed, exactly the four of WP-1.2s. No flaky test seen.
 - clippy for Linux and for `x86_64-pc-windows-msvc` (tcp-acknowledgement, session, crypto, platform-clock), fmt, `cargo deny`, fuzz build with `--locked`, style gate: clean.
 - 1,099 changed lines. One more path: `desktop/fuzz/Cargo.lock` (9 lines for the new crate).
+
+## Code review round 1 (wdt-code-reviewer, opus, 2026-12-28): REQUEST_CHANGES
+
+Blocking:
+
+- `wdt-tcp-acknowledgement/src/send_progress.rs:9` (filled at `windows_send_progress_query.rs:51`): `bytes_out >= written_bytes` can say yes while bytes are unsent, because `BytesOut` also counts repeated bytes. Evidence in run 52338509423, `windows-latest`, peer `reads-slowly-then-stops`, ms=4836: `in_flight=0 out=36882 retransmitted=18 window=0`, with only 36,864 different bytes sent. The surplus is never taken back, an ordinary slow reader builds it up, and a peer that withholds acknowledgements can probably raise it to the whole buffer (inferred). Fix: read `BytesRetrans` too and require `bytes_out - bytes_retransmitted >= written_bytes`, saturating; its offset (68) in the layout assertion; a test row (0 in flight, 118 out, 18 repeated, 100 written: no). In the counter lines of both runners this difference never exceeded the bytes really sent and was exactly 128,248 for the honest peer.
+
+Non-blocking:
+
+- `tcp_sink.rs:81`: a failed setting of the send buffer is harmless on Linux, but on Windows the buffer is the only bound on an early yes. Remember the failure and let `is_everything_acknowledged` return an error.
+- `tcp_sink.rs:159`: the trusted case waits only `QUIET_PERIOD` (200 ms) for the end; use `EVENT_LIMIT` there, keep 200 ms for the stranger.
+- `session_writer.rs:129`: an owner abort also cuts the acknowledgement wait; allowed by rule 3, but Linux and Windows differ for at most 5 s. For the architect.
+- `graceful_close.rs:38`: in a refused connection reading is polled before the 5 s limit, so a source that is always ready starves the limit (artificial source: still open after 12 s; a real flood of 2.9 GB/s closed after 5.01 s). Put `timeout_at` around the whole select.
+- `stranger_end_tests.rs`: no case has a slow last write, so a limit counted from the close request would pass; no refused connection is closed over real TCP.
+
+Judgements: every ending of a stranger leaves nothing, provided the yes is right; an honest stranger gets its last record and a normal end if it reads within 5 s; errors mean no; one deadline; trusted and own connections make the same calls as before; the `unsafe` block has the shape of D-59 point 5; the three choices beyond the brief are right except the ignored buffer failure; the all-zero key is correct. By the numbers of the probe the TCP preconditions fit both Windows runners (computed, not run).
+
+Directions of the orchestrator: fix all except `session_writer.rs:129`, which goes to FU-128 with the status note on `BytesOut`.
