@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-0.5f (running), then the wdt-architect batch FU-117, FU-118, FU-119 (with FU-115), then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
+- Next ready: wdt-architect batch FU-115, FU-117, FU-118, FU-119 (running), then its small lane B WP, then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E WP-0.5f (wdt-devops-engineer), A stopped until Android CI is green, B none, docs none
+- In progress by lane: E none, A stopped until Android CI is green, B none, docs wdt-architect batch
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -93,7 +93,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.6a-fix | Frontend unit tests leak a loaded locale between spec files | devops | 0.6a | done | see log | `isolate: true` for unit tests; cause predates WP-0.6a (Angular caches translated templates per worker); confirmed by diff |
 | 0.6c | Android launcher icons from the owner's logo (OR-6) | android | 0.4h, 0.6b | done | see log | code review approve; design review 2 rounds (sizing to the owner's proportions), approve (sonnet) |
 | 0.5e | CI hardening: package policy checks (FU-58), shared Android SDK setup action (FU-59) | devops | 0.5c, 0.5d, 0.FU60 | done | see log | code review round 1 changes; security review round 1 changes (allowlist model), round 2 approve (sonnet); FU-58, FU-59 closed; FU-62 |
-| 0.5f | Gradle caches in CI hold what each workflow needs (Android run 51707063354, HTTP 429) | devops | 1.3l | in-progress | | lane E; brief written |
+| 0.5f | Gradle caches in CI hold what each workflow needs (Android run 51707063354, HTTP 429) | devops | 1.3l | done | 1f21efa | lane E; review approved; CI and two proof runs pending; FU-120 |
 | 0.FU60 | Flaky API 19 instrumented tests (activity destroy about 46 s) | android | 0.6c | done | see log | cause: ActivityScenario `EmptyActivity` in the test APK's secondary dex on legacy multidex; one keep rule; code review approve (sonnet); FU-60 closed |
 | 0.6d | Design and performance docs catch-up; DS1 ends at windowShown on Linux | devops | 0.6c, docs 3d464a1 | done | see log | code review 2 rounds (speculative trace platform removed), confirmed by tests and grep (sonnet); FU-57 closed |
 | 0.6b | Design tokens: icons for Android and Angular | devops | 0.6a | done | see log | 2 engineer rounds; code review (round 1 changes: SVG validator bypass; round 2 confirmed by tests and grep), design review approve (sonnet); includes FU-61; `:design-fonts` renamed to `:design-resources` |
@@ -493,6 +493,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-117 (from WP-1.3l): PROTOCOL.md 4.6 says a pending handshake ends with the peer's `deviceHello`; the committed Rust listener keeps it counted until the session is in the hand-over queue. wdt-architect aligns the wording; the security review proposes the text and says Kotlin must do the same (`reviews/WP-1.3l.md`). Also section 10: four local addresses can fill the 16 pending places (accepted risk).
 - FU-118 (security review of WP-1.3l, N1 and N3): a stranger that never reads can leave unsent data in the kernel after the graceful close, outside every limit. wdt-architect decides on a reset after the 5 s wait for strangers (section 5 rule 3), for Rust and Kotlin; then a small lane B WP that also makes the listener permit required. Before WP-1.6.
 - FU-119 (security review of WP-1.3l, N2): ARCHITECTURE.md section 4 gets the duty that the listener's consumer takes each session at once and never awaits a peer, a user or storage between two; into the WP-1.6 brief.
+- FU-120 (review of WP-0.5f): known limits of the CI caches. The two emulator legs share one Gradle entry; the Robolectric key does not follow the SDK level in the tests; a failed first run saves a partial entry; only about 270 MiB of the 10 GiB stay spare (calculated). Take them with the next lane E cache change, or when a 429 returns.
 - FU-115 (from D-88 round 2): the error table calls `untrustedPeer` "permanent", but by 7.14 the sender retries. wdt-architect aligns the wording with the next protocol revision, before WP-1.6. Same batch: the two clarifications (a) and (b) for 7.6 step 7 from round 2 in `reviews/FU-112.md`. The WP-1.6 and WP-1.7 briefs take its notes on the naming step.
 - FU-113: done in WP-1.3l (8732394).
 - FU-114: done in WP-1.3l (8732394). Still open from it: the WP-1.6 brief takes the test of S3 (`Superseded` and `is_trust_removed()`).
