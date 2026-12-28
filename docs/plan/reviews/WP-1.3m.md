@@ -29,3 +29,10 @@ Non-blocking:
 Judgements: `has_begun()` alone is right. The place is correct apart from finding 2; the order in `Drop` is guaranteed by Rust. Strangers only is the right reading of CROSS_LANGUAGE_NETWORKING.md. Releasing the registration of 4.7 early is correct. The TCP test proves the reset, has no fixed sleep that decides the result, and would fail visibly on Windows if 48 KB does not fit the send buffer. Items 31 to 33 hold except findings 1 and 5.
 
 Checks run: 270 session tests, clippy on the workspace, fmt, style gate, `cargo deny` (all ok). Not rerun: workspace tests, fuzz build, 200 runs.
+
+## Engineer round 2 summary (fixes of code review round 1, 2026-12-28)
+
+- 1: case "removed during the session" in the table of `stranger_reset_tests.rs`; the assertion in `stranger_tests.rs` now follows the close. 2: a reader panic requests the abort before the permit is freed, provoked deterministically by a new test. 3: the order is pinned by an observer in a fake trust view. 4 and 6 as described. 5: asserts a test-only `pending_handshake_count()` in `connection_limits.rs`, because `admits()` would be true with the places still held. 7: shared `open_initiator_over`.
+- Assertions that were true by construction, found and removed: an `Instant::now()` equality, a loopback address check in the TCP test, `|| number == 15`. Kept as a pin of the specification: `ESTABLISHED_QUEUE_CAPACITY == 16`.
+- Planted defects of findings 1 (two), 2 and 3: all caught. The one for 3 first aborted the test process on a poisoned mutex; test fixed, planted again, fails cleanly.
+- 50 of 50 session runs, 271 tests each. 733 workspace tests pass; clippy, fmt, fuzz build, style gate and `cargo deny` clean. Size 932 lines: 337 added and 68 deleted in 15 tracked files, 527 in 3 new files.
