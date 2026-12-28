@@ -18,3 +18,11 @@
 - Fix the detekt and style gate findings; split `NoiseVectorTest` by vector set instead of suppressing a rule.
 - Plant the defects of the brief; run every acceptance command.
 - For WP-1.4c: the 45 session-layer limit cases, and `handshakePayloadInvalid` for a message 3 payload that does not parse. For the key storage WP: an export of the private key.
+
+## Engineer round 2 summary (finishing round, 2026-12-28)
+
+- Scope 1 to 6 done, scope 7 left to WP-1.4b2. 1,483 new lines (828 main, 652 tests, 3 Gradle) of 1,600; 25 main files, 9 test files, `build.gradle.kts`.
+- A closed `StaticKeyPair` fails a handshake with `CryptoException(KEY_PAIR_CLOSED)`, tested in both roles. `NoiseVectorTest` is split by vector set. No rule suppressed.
+- Planted 24, caught 24 (scope 3: 5, scope 4: 12, scope 5: 7).
+- Every acceptance command passes: crypto 20, protocol 130, conformance 40 tests; lint, detekt, ktlint, animalsniffer, `checkLicenses`; both release builds; style gate on 35 files.
+- Scratch copy left: `~/.cache/wdt-wp14b1-planted`.
