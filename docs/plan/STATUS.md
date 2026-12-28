@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.2r (running), FU-116 (Supply chain is red; wdt-researcher), lane B WP for D-89 in Rust (brief needed), then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
+- Next ready: FU-116 (Supply chain is red; wdt-researcher, running), its lane B WP, lane B WP for D-89 in Rust (brief needed), then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E WP-1.2r (wdt-test-engineer), A and B idle while E runs, docs none
+- In progress by lane: E none, A none, B none, docs FU-116 (wdt-researcher)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -39,8 +39,9 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.3j 65c2c07: done, pushed, CI green on all four workflows that ran for it (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Watch item stays: a session test run that hangs in CI; keep its output.
 - FU-112 settled as D-88, pushed (dfd180d). CI: Desktop Linux, Desktop Windows, Conformance vectors and Android emulator green; Android RED (run 51707063354, two attempts): Maven Central refused one Robolectric file with HTTP 429, no test failed, the run stopped there. Do not restart it again and again; the fix is WP-0.5f.
 - WP-0.5f 1f21efa: done, review approved, pushed (ecab159). Android and Android emulator green. Proof 1 passed: a new Gradle entry and `robolectric-7f3d931c...` saved by run 52258567738. Proof 2 is open: the next Android run without a Gradle file change must restore both. Supply chain run 52258567693 is RED only because of RUSTSEC-2026-0724 (FU-116); licenses and npm are green.
-- D-89 fc89143, 7f3ce53, 9f01182, 71ec8e7, PROTOCOL revision "2026-12-28, FU-118": closed, security approved, NOT pushed (CI would be red until the vectors match). Reviews and code list in `reviews/D-89.md`.
-- WP-1.2r (lane E, wdt-test-engineer), fixing round 1 (wording in `docs/testing/TRANSFER_RELIABILITY.md`), findings in `reviews/WP-1.2r.md`, the orchestrator confirms by `git diff`; uncommitted: `docs/protocol/vectors/`, `docs/testing/TRANSFER_RELIABILITY.md`, perhaps `tools/vector-generator/`. Next: commit, push all together, watch every workflow (the Android run is also proof 2 of WP-0.5f). After it: FU-116 (wdt-researcher), then the lane B WP for the Rust part of D-89.
+- D-89 fc89143, 7f3ce53, 9f01182, 71ec8e7, PROTOCOL revision "2026-12-28, FU-118": closed, security approved, pushed together with WP-1.2r. Reviews and code list in `reviews/D-89.md`.
+- WP-1.2r 08a5e4c: committed and pushed 2026-12-28 with D-89, review approved, CI pending. The Android run of this push is also proof 2 of WP-0.5f: its log must show the Gradle entry and `robolectric-7f3d931c...` restored.
+- FU-116, docs task, wdt-researcher, running since 2026-12-28: is there a release of tauri-plugin-single-instance on zbus 6.9.0 or later, or another way out; writes `docs/research/`. Next: commit as `docs:`, brief a lane B WP that takes the update, then the lane B WP for the Rust part of D-89.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -167,7 +168,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2o | Conformance vectors for D-85: waits, order of commits in both roles | tools | 1.4a4 | done | e71f78b | lane E; brief written; BLOCKS WP-1.6 |
 | 1.2p | Protocol and vectors: directories without chunks, bounds on outstanding work, late results, counts in the outcome record (FU-106, FU-107, S1 to S7, P1 to P3) | architect, test | 1.2o | done | 6035f50 | D-86; code review 3 rounds plus a frozen final round after the architect's verdict, security 2 rounds on the text plus a final review (opus); about 4,200 generator lines |
 | 1.2q | Vectors for D-87: free space not told to an unknown sender | test | 1.2p | done | eee05cf | code review 1 round (one older wrong clipboard value fixed), security approve (opus) |
-| 1.2r | Vectors for the protocol revision of D-89, two documents in line with it | test | D-89 | in-progress | | lane E; brief written; blocks the push of D-89 |
+| 1.2r | Vectors for the protocol revision of D-89, two documents in line with it | test | D-89 | done | 08a5e4c | lane E; code review 1 round (sonnet), confirmed by diff; CI pending; FU-121 |
 | 1.4a4 | Kotlin `core/protocol` part 4: D-84 on the existing types (part 1), then 9 chunk, entry and clipboard messages (part 2) | android | 1.4a3, 1.2n, 1.3k | done | | lane A; brief written, two parts of at most 1,500 lines; empties `typesNotYetDecoded` |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
 | 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
@@ -498,6 +499,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-118: text done in D-89; code open: lane B WP (Rust), WP-1.4c (Kotlin), before WP-1.6. Reset behaviour on Windows and Android is unverified until item 32 has run there.
 - FU-119: text done in D-89 (ARCHITECTURE.md section 4); its test, item 34, goes into the WP-1.6 brief.
 - FU-120 (review of WP-0.5f): known limits of the CI caches. The two emulator legs share one Gradle entry; the Robolectric key does not follow the SDK level in the tests; a failed first run saves a partial entry; only about 270 MiB of the 10 GiB stay spare (calculated). Take them with the next lane E cache change, or when a 429 returns.
+- FU-121 (from WP-1.2r): `docs/testing/TRANSFER_RELIABILITY.md` row F-R3 says the receiver sends `entryRestart` for `entryDigestMismatch`; PROTOCOL.md 7.2 item 4 says `entryRestartRequest`. One word, with the next lane E change of that file.
 - FU-115: done in D-89.
 - FU-113: done in WP-1.3l (8732394).
 - FU-114: done in WP-1.3l (8732394). Still open from it: the WP-1.6 brief takes the test of S3 (`Superseded` and `is_trust_removed()`).
