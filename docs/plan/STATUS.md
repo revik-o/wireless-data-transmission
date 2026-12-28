@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.3r (Windows reset, code review approved, security review running; Desktop Windows is red), WP-1.3o, WP-1.4d, one push, then WP-0.5g, WP-1.4b2 (brief needed), WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
+- Next ready: WP-1.3r (Windows reset, both reviews approved, commit waits for the notes of FU-128; Desktop Windows is red), WP-1.3o, WP-1.4d, one push, then WP-0.5g, WP-1.4b2 (brief needed), WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B WP-1.3r (wdt-rust-engineer), docs none (open: `docs/research/spike-S7-stranger-close.md`, status notes in D-59 and D-90)
+- In progress by lane: E none, A none, B WP-1.3r (wdt-rust-engineer), docs FU-128 (wdt-architect; then open: `docs/research/spike-S7-stranger-close.md`)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -49,7 +49,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.4b1 db76eba: committed and pushed 2026-12-28, code review (2 rounds) and security review approved; Style gate and Supply chain green; Android run 52320763521 failed on a download (429) before any test ran, its failed job was rerun once and is green. Owner cleanup: `~/.cache/wdt-wp14b1-planted`.
 - FU-125 decided as D-91 and D-92 (37714e5), security review approved in round 3 (`reviews/FU-125.md`). NOT pushed on purpose: with the new revision label the Conformance vectors workflow and the Rust and Kotlin suites fail until WP-1.2s, WP-1.3o and WP-1.4d exist. Push all four together. No SAS pairing or SAS UI work before that.
 - WP-1.2s 4fce3fc: committed, review approved, NOT pushed (goes with WP-1.3o and WP-1.4d; both failure lists are in `reviews/WP-1.2s.md`).
-- WP-1.3r, lane B, engineer done, report in `reviews/WP-1.3r.md`; stage: code review approved (round 2), security review running (wdt-security-reviewer, opus); uncommitted: `desktop/`. Next: code and security review (both opus), commit. Its proof is Desktop Windows, which needs a push, and a push now takes D-91 and WP-1.2s along: so WP-1.3o and WP-1.4d come first, then one push.
+- WP-1.3r, lane B, engineer done, report in `reviews/WP-1.3r.md`; stage: both reviews approved; the architect writes FU-128, because the security review wants the note on D-59 and the ARCHITECTURE.md row in the same commit; uncommitted: `desktop/`. Next: commit it with `docs/architecture/`. Its proof is Desktop Windows, which needs a push, and a push now takes D-91 and WP-1.2s along: so WP-1.3o and WP-1.4d come first, then one push.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.

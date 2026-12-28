@@ -53,3 +53,17 @@ Directions of the orchestrator: fix all except `session_writer.rs:129`, which go
 - `unconstrained` is needed and covers only the wait for the writer's end; reading stays under tokio's budget. With an endless source: open at 4.999 s, closed at 5.001 s. Trusted connections keep their calls and limits.
 - 8 defects planted one at a time, all caught. Three crates tested, only the expected `trust_scenario_vectors` fails; clippy Linux and msvc, fmt, style gate clean. Nothing ran on Windows.
 - Size 1,330 lines: accepted by the orchestrator. `stranger_tests.rs` (one constant made visible) and `bon` in the new crate are in scope.
+
+## Security review (wdt-security-reviewer, opus, 2026-12-28): APPROVE, with a condition for the commit
+
+Condition: the status note on D-59 point 6 and the row in the "Unsafe code" table of ARCHITECTURE.md go into the same commit as the longer guard list. (Orchestrator: the architect writes them now, with the rest of FU-128.)
+
+Non-blocking:
+- N1 (inferred) `send_progress.rs:11`: a raw peer that withholds or only selectively acknowledges could get an early yes if Windows then reports `BytesInFlight` 0. At most the 8 KiB buffer plus the last write stay. Name it in D-90 as an accepted remainder; measure once with a lossy or raw peer on real Windows.
+- N2 `tcp_socket_options.rs:7`: keepalive starts after 30 s idle, and how Windows counts its byte is unknown. If only in `BytesRetrans`, an honest idle stranger always gets a reset after 5 s. A Windows test with a keepalive of 1 s that still expects the yes answers it. (To WP-1.3o.)
+- N3 `unsafe_exception_guard.rs`: nothing checks that `unsafe` in the new crate stays in its Windows file; a text check would do. (To WP-1.3o.)
+- N4: `BytesRetrans` is a u32 and wraps after 4 GiB; not realistic, bounded as N1.
+
+Answers: no way found past D-88 to D-90 if the yes is right; every ending of a stranger goes through zero linger; errors never give a yes; `BytesOut - BytesRetrans` was the distinct bytes sent in every counter line of both runners. The `unsafe` call is sound and alone. The reset tells only that the peer was a stranger. Trusted connections unchanged. The zero-key refusal is complete; a loader of stored keys must use `from_private_key`. No new external package; guards as strict as before.
+
+Verified by running: the four crates (only known vector failures); the Windows rule emulated on Linux; 18 hostile rounds over real TCP, no socket with data left, all gone within 5.1 s; clippy msvc; wrong offset, size or version breaks the build. Not run: Windows, lossy links, `cargo deny`. `desktop-windows.yml` runs on `windows-latest` only, so ARM rests on the probe.

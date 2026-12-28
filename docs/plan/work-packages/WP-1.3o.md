@@ -28,6 +28,8 @@ D-91 points 1 to 3 and D-06 rule 10; PROTOCOL.md 4.4 (formulas, rules 1 to 4, 6 
 4. `wdt-session`: the three messages belong to `control` sessions and have a direction (`MessageFamily`, `MessageDirection`). Today an unknown message falls into the family `Presence` through `_`; list the variants so that a new message does not compile until somebody decides.
 5. The harness of the scenario vectors: `sendSas`, `sasMessage`, `localState.shownCode` (README, "code exchange"), so that `trust_scenario_vectors` passes again and the pairing cases that the session decides stay at 21. A failed check of the reveal fails the case. Expected by an emulation, not run: 43 decided trust cases. Report the real numbers and explain a difference; never lower an assertion only to pass.
 
+6. Two leftovers of the security review of WP-1.3r (`reviews/WP-1.3r.md`): N2, a Windows test over real TCP with a keepalive of 1 s and an idle stranger that still expects the yes and a normal end; N3, a guard test that `unsafe` in `wdt-tcp-acknowledgement` stays in its Windows file. Path scope for these: `crates/wdt-tcp-acknowledgement/`, `crates/wdt-platform-clock/tests/`.
+
 Not here (WP-1.3p and WP-1.3q): the order and place of the messages on a session, one exchange for each session, timers, rates, the pairing place, the pause, the gate of the sender, the refusal of our own key. Name in the report what a peer can do with the three messages until then.
 
 ## Tests
