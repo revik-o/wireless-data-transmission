@@ -134,6 +134,8 @@ Duties of a record consumer:
 3. It subscribes to `TrustRevocation` itself, because a transfer or a request can exist without an open session. It keeps the revocation count and the identity generation from the start of each piece of work. At each event, and after lost ones, it ends the work for which one of them differs, a transfer through `userCommand` `cancel` with `userRequested` (PROTOCOL.md 7.14). A restored trust changes neither, so it cancels no transfer. The consumer does not send the `transferCancel` of an open session; the session layer does.
 4. It never waits for the peer or for a user without a timer of its own, because a session whose delivery is blocked does not time out. The 120 seconds for the decision on an offer and the 120 seconds of a pairing attempt are its timers.
 5. It ends every session with an explicit graceful close, also right after its last message, and uses the abort only where PROTOCOL.md 7.14 names it. It never drops a session in order to close it.
+6. It takes the records of a session until it receives the end, also while a user decides and after it has asked for the close itself, or it lets the session go. A session from an unknown device keeps its place among the four until then (PROTOCOL.md section 5, "Closing a session", rule 6), so a consumer that forgets a session keeps strangers out.
+7. What it keeps of a record beyond that needs a limit of its own. For strangers that is the offer that waits for its decision: the receiving side of the transfer engine keeps at most 4 of them and refuses the next one (PROTOCOL.md section 8).
 
 ### Listener and its consumer (D-89)
 
@@ -144,9 +146,9 @@ Duties of the listener's consumer:
 1. It takes each session at once. Between two sessions it awaits no peer, no user and no storage, the journal included, and nothing that can wait for one of them: no lock that is held during such a wait, and no `send` into a queue that can be full. It starts one task or coroutine for the session and takes the next session.
 2. Everything that can wait runs in that task: the first message, a look into the journal, the question to the user, the answer to the peer.
 3. It refuses a session by a graceful close in the session's own task, never by leaving it in the queue. The limits on connections and sessions belong to the session layer.
-4. It also takes sessions that have ended while they waited. Their task handles the records that came before the end (PROTOCOL.md section 5, "Blocked delivery") and lets the session go, because an ended session keeps its inbound queue until then.
+4. It also takes sessions that have ended while they waited. Their task handles the records that came before the end (PROTOCOL.md section 5, "Blocked delivery") and then receives the end, because an ended session keeps its inbound queue, and that of a stranger its place too, until then.
 
-A consumer that stands still costs two things. 16 sessions in the queue and 16 pending handshakes are all that the listener holds, so it then closes every new connection, those of trusted devices included. And each waiting session keeps its inbound queue: 32 sessions from unknown devices hold up to 32 MiB in Rust and 2 MiB in Kotlin, and a session of a trusted device up to 4 MiB and 1 MiB. Even the smaller figures pass the engine budget of 64 MiB and 24 MiB, because the worst case with this duty already takes 53.4 MiB and 23.6 MiB of it (all computed, D-89 point 4).
+A consumer that stands still costs two things. 16 sessions in the queue and 16 pending handshakes are all that the listener holds, so it then closes every new connection, those of trusted devices included. And each waiting session of a trusted device keeps its inbound queue, up to 4 MiB in Rust and 1 MiB in Kotlin, which passes the engine budget of 64 MiB and 24 MiB, because the worst case with this duty already takes 53.6 MiB and 23.9 MiB of it (all computed, D-89 point 4). The sessions of strangers stay inside the budget also then, because they keep their places: no more than 4, and one for a pairing token, exist at a time, in the queue and in tasks together.
 
 ## 5. Threading and lifecycle
 
