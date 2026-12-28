@@ -15,3 +15,23 @@
 Nothing blocking. A pass without a reset is very unlikely. "No write in progress" is proven on both systems; "data still on our side" is measured on Linux and rests on the factor of four on Windows, because a peek may show only part of the queued bytes there (from memory). The production path that sets the reset runs unchanged, only the accept wiring of the listener is left out. No time limit decides the result on a busy machine. clippy for `x86_64-pc-windows-msvc`, all targets, is clean (nothing linked or run). Simulated explanation 2 fails with the right message.
 
 How to read CI, corrected: "all four pass" proves that the reset works on Windows; that the old test missed its precondition stays an inference, because the measured capacity is not printed on a pass. The message about the linger (line 253) also fires when only reading it back failed, so check the printed value before calling it a production fault. Line 298 also covers a hang in the measurement or the handshake.
+
+## Result on Desktop Windows (run 52300996556, commit ccda333, 2026-12-28): explanation 2
+
+270 session tests passed, 2 failed: both stranger cases, the session that we close and the one whose peer ends its direction first. Both trusted cases passed. Same message in both failures:
+
+```
+no reset, although a zero linger was set while bytes were still on our side: the peer takes at most 32062 bytes
+and held 7798 before the close, we wrote 128248, it read 128248, then Ok(128248)
+```
+
+What this shows: after `shutdown(SD_SEND)`, a close with zero linger sends no reset on Windows; the peer that starts to read later gets everything and a normal end. So data of a stranger stays with the system after our close, and the hole that D-89 closes on Linux is open on Windows. That bytes were on our side rests on the measured capacity times four. How long Windows keeps the data for a peer that never reads, and how much, is not measured. An abort without the end of the direction before it does reset on Windows (`abortable_sink` test, green).
+
+Candidates for the architect, none tried on Windows:
+
+- a: zero linger set before `shutdown(SD_SEND)` (pitfall 17 of CROSS_LANGUAGE_NETWORKING.md warns about an early linger);
+- b: for a stranger, end the direction only when the peer has taken everything that we wrote, and abort without the end of the direction when the 5 s run out. Needs a way to ask Windows for data that is not acknowledged yet;
+- c: a smaller send buffer for connections of strangers, which bounds the amount instead of removing it;
+- d: accept a bounded amount on Windows.
+
+A small probe with plain sockets, run once in the Desktop Windows workflow, can test a and b and measure how long and how much Windows keeps.
