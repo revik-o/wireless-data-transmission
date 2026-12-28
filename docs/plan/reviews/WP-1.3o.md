@@ -10,3 +10,13 @@
 - Planted 15 of 15. clippy Linux and msvc (`CARGO_FEATURE_PURE=1`), fmt, deny, fuzz build, style gate clean.
 - Until WP-1.3p and WP-1.3q a peer can have the three messages delivered any number of times and in any order on a bound control session from the right side; no production code consumes them.
 - Open: `start_sas_exchange` can be called repeatedly (WP-1.3p); only `wdt-crypto` wipes nonces, `SasValue` and encoded records do not; the Windows tests never ran.
+
+## Code review round 1 (wdt-code-reviewer, opus, 2026-12-28): REQUEST_CHANGES
+
+Blocking: `noise_session.rs:23-24`: no test ties the exchange to the session's own handshake hash. With a hash of zeros on both sides everything stays green, and the code ignores the handshake. The old `sasCode` assertion covered this and was removed without a replacement.
+
+Non-blocking: (1) the `test-support` guard misses `[workspace.dependencies]` and a `default` feature; (2) `session_guard.rs:107-109, 415` delivers `sasNonce` on a token session and a test pins it, against 4.4 rule 6; (3) the Windows keepalive test claims a normal end that it makes itself; (4) the harness does not count a delivered `sasNonce`; (5) duplicate hex writer and conversions.
+
+Judgements: order and one-time use are right; no `test-support` in the normal dependency tree; a failing generator gives nothing; the unwiped `SasValue` is acceptable (rule 7 covers private keys, and the nonce goes to the peer); family and direction complete; 45 decided cases are right, no assertion weakened; nothing large is needless. 775 passed; 14 of 17 planted defects caught, the three missed are the blocking one and the two manifest edits.
+
+Directions of the orchestrator: fix the blocking one, 1, 3 and 4 now; 2 and 5 go to WP-1.3p. Accepted limitation: `SasValue` is not wiped.
