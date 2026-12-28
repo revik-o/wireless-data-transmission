@@ -45,3 +45,11 @@ Directions of the orchestrator: fix all except `session_writer.rs:129`, which go
 - Beyond the findings: the session path had the same starvation of its limit; the wait in `drain_while_the_writer_closes` is now `unconstrained`.
 - New tests: starved limit (both paths), slow last write (session and refused), refused stranger over TCP (end on yes, reset without), failed buffer. All planted defects, old and new, caught.
 - Session crate 50 of 50 (288 passed, 1 expected failure). Workspace: 749 passed, 4 failed, exactly the four of WP-1.2s. clippy Linux and msvc, fmt, deny, fuzz build, style gate clean. The Windows path was linted only, not run.
+
+## Code review round 2, narrow confirmation (wdt-code-reviewer, opus, 2026-12-28): APPROVE
+
+- The yes rule is right; the row suggested in round 1 was wrong (118 - 18 = 100 is everything written). The probe line of round 1 stays a no (36,882 - 18 = 36,864).
+- Failed buffer setting never gives a yes; `timeout_at` surrounds the whole refused close; eviction stays outside it.
+- `unconstrained` is needed and covers only the wait for the writer's end; reading stays under tokio's budget. With an endless source: open at 4.999 s, closed at 5.001 s. Trusted connections keep their calls and limits.
+- 8 defects planted one at a time, all caught. Three crates tested, only the expected `trust_scenario_vectors` fails; clippy Linux and msvc, fmt, style gate clean. Nothing ran on Windows.
+- Size 1,330 lines: accepted by the orchestrator. `stranger_tests.rs` (one constant made visible) and `bon` in the new crate are in scope.
