@@ -178,7 +178,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.4b1 | Kotlin `core/crypto` part 1: keys, Noise XX handshake, fingerprint, SAS | android | 1.4a4, 1.2r | done | db76eba | lane A; brief written; blocks 1.4b2, 1.4c |
 | 1.2s | Vectors for the new six-digit code: codes, wrong commitments, three messages, existing pairing cases, label (FU-125 package 1) | test | FU-125 | in-review | 4fce3fc | lane E; review approved; push with 1.3o and 1.4d |
 | 1.2t | Vectors: check order, pairing place, rates, pause, crossing starts, release by the sender, restart cases (FU-125 package 2) | test | 1.2s | todo | | lane E; brief needed |
-| 1.3o | Rust: SAS messages and exchange types, old derivation removed (Rust 1 of FU-125) | rust | 1.2s | todo | | lane B; brief needed; `security` |
+| 1.3o | Rust: SAS messages and exchange types, old derivation removed (Rust 1 of FU-125) | rust | 1.2s | todo | | lane B; brief written, starts after 1.3r is committed; `security` |
 | 1.3p | Rust session: place and direction rules, rates, own key, crossing starts (Rust 2 of FU-125) | rust | 1.3o, 1.2t | todo | | lane B; brief needed; `security` |
 | 1.3q | Rust pairing service: place, timers, pause, notice, trust store writes (Rust 3 of FU-125) | rust | 1.3p | todo | | lane B; brief needed; `security` |
 | 1.4d | Kotlin: SAS messages and exchange types, old derivation removed (Kotlin 1 of FU-125) | android | 1.2s, 1.4b1 | todo | | lane A; brief needed; `security`; Kotlin 2 is part of 1.4c |
