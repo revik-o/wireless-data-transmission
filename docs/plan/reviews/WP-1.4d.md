@@ -24,3 +24,7 @@ Non-blocking: three planted defects survive: (1) `HandshakeResult.kt:13` without
 Judgements: no path gives a code, reveal or nonce early, twice, after a mismatch or after `close()`; 5,000 race rounds on each of four steps with two callers and `close()`, never two results and no hang; the three `wipedAfter` sites are right by reading; the rest of the unwiped copies is accepted (they go to the peer, or D-06); own hash and role always used; all internal hooks are needed; one start for each result is right by 4.4 rule 1. All 12 codes recomputed in Python. 17 planted, 14 caught.
 
 Directions: fix the blocking one and 1 to 5 now; 6 goes to WP-1.4c. The orchestrator confirms the diff by reading, as the reviewer suggests.
+
+## Round 2 and confirmation (orchestrator by reading the code, 2026-12-29): APPROVE
+
+`SasAwaitingReveal` has an `internal` builder, and the commitment is copied and checked before the nonce is drawn; one `toLowercaseHexadecimal()` in `core/protocol`; `handshakeHash` is `internal`; survivors 1 to 3 are caught now (engineer's report: 41 of 44 planted, the 3 left are the `wipedAfter` call sites that the reviewer read). 1,027 lines of 1,150, 32 paths; tests 134, 47 and 40, static checks, release builds and style gate pass.
