@@ -7,3 +7,7 @@
 - Planted hang in two cases, a panic and an error: all four reported, the other cases ran, the summary said that no row can be named, exit 1.
 - clippy clean for Linux and `x86_64-pc-windows-msvc`; nothing ran on Windows. On Linux recipe 5 and the counters use `/proc/net/tcp` as a stand-in.
 - Readings of D-90 to confirm: "ended before" is after the writes and before the first step; the 600 s case takes a peer that never ends and one that ended before; after a yes, recipe 5 waits out the 5 s, then zero linger and close; the pool figure includes the unread buffers of the peers.
+
+## Narrow review (wdt-code-reviewer, sonnet, 2026-12-28): APPROVE
+
+The recipes make the calls of D-90 in its order, all four readings are sound; the control code, structure version and layout of `SIO_TCP_INFO`, the `netstat` parsing for IPv4 and the reset kinds are right by reading; unreached preconditions feed no row; the raw lines are enough to decide by hand; the workflow is within its limits (about 13 minutes plus build). Nothing ran on Windows. Sent back as small fixes before the push: `long` discards the `yes` of recipe 5; `counters` has no final line after 150 changes; `row` names recipe 3 although recipe 2 is undecided. By hand: the results of the two runners are combined by us; if `BytesIn` counts repeated bytes (unverified), it could hide an early yes.
