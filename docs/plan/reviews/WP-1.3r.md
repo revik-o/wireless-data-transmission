@@ -36,3 +36,12 @@ Non-blocking:
 Judgements: every ending of a stranger leaves nothing, provided the yes is right; an honest stranger gets its last record and a normal end if it reads within 5 s; errors mean no; one deadline; trusted and own connections make the same calls as before; the `unsafe` block has the shape of D-59 point 5; the three choices beyond the brief are right except the ignored buffer failure; the all-zero key is correct. By the numbers of the probe the TCP preconditions fit both Windows runners (computed, not run).
 
 Directions of the orchestrator: fix all except `session_writer.rs:129`, which goes to FU-128 with the status note on `BytesOut`.
+
+## Engineer round 3 summary (fixes for code review round 1, 2026-12-28)
+
+- All five findings fixed; `session_writer.rs:129` untouched (FU-128). 1,330 changed lines against 1,250, 20 of them lock files. Orchestrator: accepted, the growth is the tests the review asked for.
+- The yes needs `BytesOut - BytesRetrans >= written` (saturating), offset 68 asserted. The review's row 118/18/100 gives exactly 100, so it is a yes; the rows are 118 yes, 117 no, 17 no (18 repeated each).
+- Open: the probe cannot show whether Windows ever counts a repeat in `BytesRetrans` but not in `BytesOut` (no loss, no keepalive in the probe). Then an honest stranger gets a reset after 5 s instead of the end. Fails closed. For FU-128.
+- Beyond the findings: the session path had the same starvation of its limit; the wait in `drain_while_the_writer_closes` is now `unconstrained`.
+- New tests: starved limit (both paths), slow last write (session and refused), refused stranger over TCP (end on yes, reset without), failed buffer. All planted defects, old and new, caught.
+- Session crate 50 of 50 (288 passed, 1 expected failure). Workspace: 749 passed, 4 failed, exactly the four of WP-1.2s. clippy Linux and msvc, fmt, deny, fuzz build, style gate clean. The Windows path was linted only, not run.
