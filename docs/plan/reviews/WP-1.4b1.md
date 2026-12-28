@@ -51,3 +51,13 @@ Non-blocking:
 Judgements: single-threaded behaviour is correct by reading and by vectors; the vector counts are pinned and real; the wipe tests inspect the real arrays except for blocking 2; nothing found that `animalsniffer` would miss; `api(project(":core:protocol"))` fits, ARCHITECTURE.md should name the edge; 25 files are acceptable. Checks run: module tests, detekt, ktlint, animalsniffer, style gate.
 
 Directions of the orchestrator: fix all except 6, which goes to WP-1.4b2. The cap is 1,700 lines.
+
+## Engineer round 3 summary (fixes of code review round 1, 2026-12-28)
+
+- Blocking 1: the entry points of the handshake share one lock; closed symmetric and cipher states throw `CLOSED`, distinct from "not keyed yet". A close from the injected `DiffieHellman` at all three operations in both roles gives a typed failure and wiped arrays. A close from another thread waits for the running step, which returns its normal encrypted result, then everything is wiped.
+- The same pattern elsewhere: a key pair closed during the primitive returned its result, and `TransportKeys` handed out zeroed arrays; both fixed with the new `SecretBytes.kt` (`usingSendKey`, `usingReceiveKey`). Left as is: `HandshakeResult` still shows hash, remote key and SAS after `close()`; closing a `StaticKeyPair` after a handshake's last use of it does not fail that handshake.
+- Blocking 2: the wipe checks include the ephemeral key, the handshake hash and the Diffie-Hellman results, and assert non-zero before. Wipes of `DerivedKeys`, HKDF PRK and `KeyParameter` stay unobservable.
+- Non-blocking 1 to 5 and 7 to 9 fixed, 6 left to WP-1.4b2.
+- Planted 44, caught 44 (3 mutants of the review, 16 for the new rule, 25 earlier). In the first pass `split` without the lock survived; the test was strengthened.
+- The lock tests give a thread 5 s to block, a possible flake on a very loaded machine (engineer's note).
+- Every acceptance command passes: crypto 28, protocol 130, conformance 40 tests, both release builds. Size 1,700 added lines, at the cap; 26 main files, 10 test files.

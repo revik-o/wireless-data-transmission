@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.4b1 (fixing review round 1, running), then WP-0.S7 (probe of D-90; Desktop Windows is red), then WP-1.4b2 (brief needed), the lane B WP for D-90, then WP-1.4c (session, brief needed); one agent at a time (OR-5)
+- Next ready: WP-1.4b1 (code review round 2, running), then WP-0.S7 (probe of D-90; Desktop Windows is red), then WP-1.4b2 (brief needed), the lane B WP for D-90, then WP-1.4c (session, brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none (WP-0.S7 waits for lane A), A WP-1.4b1 (wdt-android-engineer), B stopped until Desktop Windows is green, docs none
+- In progress by lane: E none (WP-0.S7 waits for lane A), A WP-1.4b1 (in review), B stopped until Desktop Windows is green, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -46,7 +46,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.3n 0dd14f5: pushed; Desktop Linux, Desktop extended and Style gate green, Desktop Windows RED (run 52300996556), and now with a clear cause: Windows sends no reset for a close with zero linger after the end of our direction. A stranger that never reads leaves data in the kernel there. Production fault on Windows, not a test fault. Evidence and candidates in `reviews/WP-1.3n.md`. No rerun, no gate on the test. Lane B stays stopped.
 - FU-123 decided as D-90 (8572d81), not pushed yet: a probe on Windows CI chooses between the ways a to d; expected b (end our direction only when everything is acknowledged, otherwise reset). PROTOCOL.md and vectors unchanged. If way b is built, the security reviewer says whether "no reset once everything is acknowledged" changes rule 8.
 - WP-0.S7 (lane E, brief written, wdt-test-engineer): the probe; starts when WP-1.4b1 is committed. After its run: the architect or the table of D-90 chooses, then one `security` WP in lane B, which also takes N1 of FU-122 and deletes the spike.
-- WP-1.4b1, lane A: engineer done, report in `reviews/WP-1.4b1.md`; uncommitted: `android/core/crypto/` (25 main and 9 test files, `build.gradle.kts`). Stage: fixing round 1 (wdt-android-engineer; blocking: a close during a step fails open and can send message 3 in cleartext). Next: narrow code review confirmation, security review (opus), commit, push. Owner cleanup: `~/.cache/wdt-wp14b1-planted`.
+- WP-1.4b1, lane A: engineer done, report in `reviews/WP-1.4b1.md`; uncommitted: `android/core/crypto/` (26 main and 10 test files, `build.gradle.kts`). Stage: code review round 2, narrow (wdt-code-reviewer, opus), of the fixes of round 1 (a close during a step could send message 3 in cleartext). Next: security review (opus), commit, push. Owner cleanup: `~/.cache/wdt-wp14b1-planted`.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
