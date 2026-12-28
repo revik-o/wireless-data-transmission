@@ -67,3 +67,7 @@ Non-blocking:
 Answers: no way found past D-88 to D-90 if the yes is right; every ending of a stranger goes through zero linger; errors never give a yes; `BytesOut - BytesRetrans` was the distinct bytes sent in every counter line of both runners. The `unsafe` call is sound and alone. The reset tells only that the peer was a stranger. Trusted connections unchanged. The zero-key refusal is complete; a loader of stored keys must use `from_private_key`. No new external package; guards as strict as before.
 
 Verified by running: the four crates (only known vector failures); the Windows rule emulated on Linux; 18 hostile rounds over real TCP, no socket with data left, all gone within 5.1 s; clippy msvc; wrong offset, size or version breaks the build. Not run: Windows, lossy links, `cargo deny`. `desktop-windows.yml` runs on `windows-latest` only, so ARM rests on the probe.
+
+## Security look at D-90, D-93 and D-59 (wdt-security-reviewer, opus, 2026-12-28): REQUEST_CHANGES, text only
+
+The committed code stays approved. Leaving N1 until H2 is acceptable if the gate fails closed; no bound now. "No limit on Pongs" is sound, the 13 fit the code. To correct: a bound on unacknowledged writes would use the counters that N1 fools; the 0.5 GB hold for one address and 10 minutes, so it is a rate of about 0.86 MB per second for each address with no known ceiling; "until it gives up" becomes "possibly for as long as the peer wants"; D-89 can have more than one token session. Sent to the architect; the gate is in MASTER_PLAN.md (H2) and FU-129.
