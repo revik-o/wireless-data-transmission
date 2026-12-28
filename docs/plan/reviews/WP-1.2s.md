@@ -12,3 +12,7 @@ For WP-1.3o (`cargo test --workspace --no-fail-fast`, 4 tests fail): `wdt-crypto
 For WP-1.4d: `SasVectorTest` and `FixedKeyHandshakeVectorTest` fail. `core/protocol` passes only because it runs the files it lists: add the three message files and 35 types (now 32).
 
 Neither language has a runner for `commitment-checks.json`. README totals (108 valid, 186 invalid) were added up, not recounted. No unclear sentence found in the specification.
+
+## Code review round 1 (wdt-code-reviewer, sonnet, 2026-12-28): APPROVE
+
+All 12 codes and 12 commitment checks match a script written from 4.4 alone; each refusal changes only its named member; the changed scenario cases follow 4.4 and 4.8; the harness format can be implemented. Planted faults in the reference (nonces exchanged, label missing, empty info, wrong label) are caught. Sent back as small fixes before the commit: the totals 108 and 186 in the README are wrong and are dropped; a test asserts that the exchange follows every accepted request without a token and every offer the user is asked about; `find_initiator_nonce` becomes `find_code_inputs`. For WP-1.3o and WP-1.4d: a runner for `sas/commitment-checks.json`.
