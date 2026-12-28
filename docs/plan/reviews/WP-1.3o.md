@@ -20,3 +20,8 @@ Non-blocking: (1) the `test-support` guard misses `[workspace.dependencies]` and
 Judgements: order and one-time use are right; no `test-support` in the normal dependency tree; a failing generator gives nothing; the unwiped `SasValue` is acceptable (rule 7 covers private keys, and the nonce goes to the peer); family and direction complete; 45 decided cases are right, no assertion weakened; nothing large is needless. 775 passed; 14 of 17 planted defects caught, the three missed are the blocking one and the two manifest edits.
 
 Directions of the orchestrator: fix the blocking one, 1, 3 and 4 now; 2 and 5 go to WP-1.3p. Accepted limitation: `SasValue` is not wiped.
+
+## Engineer round 2 and confirmation (orchestrator by reading the code, 2026-12-28): APPROVE
+
+- `noise_handshake_vectors.rs` starts the exchange from both real sessions in all 6 cases and compares commitment and both codes with the vector's `handshakeHashHex`; the guard reads the root manifest and pins the line `test-support = []`; the Windows test claims only the yes; the harness counts the delivered nonce.
+- Engineer's report: 6 of 6 new planted defects caught (hash replaced on the initiator, the responder, both; two manifest edits; uncounted send); workspace 776 passed, 0 failed; clippy Linux and msvc, fmt, style gate clean; 1,414 lines of 1,430. The Windows test never ran.
