@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-0.S7 (probe of D-90; Desktop Windows is red), then the FU-125 packages WP-1.2s, WP-1.3o, WP-1.4d, then WP-0.5g, WP-1.4b2 (brief needed), the lane B WP for D-90, WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
+- Next ready: WP-0.S7 (probe of D-90, running; Desktop Windows is red), then the FU-125 packages WP-1.2s, WP-1.3o, WP-1.4d, then WP-0.5g, WP-1.4b2 (brief needed), the lane B WP for D-90, WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E WP-0.S7 next, A none, B stopped until Desktop Windows is green (exception: WP-1.3o, which does not touch the end of a connection), docs FU-125 (approved, last wording)
+- In progress by lane: E WP-0.S7 (wdt-test-engineer), A none, B stopped until Desktop Windows is green (exception: WP-1.3o, which does not touch the end of a connection), docs none (FU-125 approved, waits for its commit)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -45,7 +45,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.3m 212d6d6: pushed; Desktop Linux, Desktop extended and Style gate green, Desktop Windows RED (run 52288333206): `reset_over_tcp_tests` failed, a stranger read all 48,093 bytes and a clean end instead of a reset. Either the test does not reach its precondition there or no reset is sent on Windows; not known which. No rerun. Lane B is stopped until WP-1.3n is green. Owner cleanup: `~/.cache/wdt-wp13m` (768 MB).
 - WP-1.3n 0dd14f5: pushed; Desktop Linux, Desktop extended and Style gate green, Desktop Windows RED (run 52300996556), and now with a clear cause: Windows sends no reset for a close with zero linger after the end of our direction. A stranger that never reads leaves data in the kernel there. Production fault on Windows, not a test fault. Evidence and candidates in `reviews/WP-1.3n.md`. No rerun, no gate on the test. Lane B stays stopped.
 - FU-123 decided as D-90 (8572d81), not pushed yet: a probe on Windows CI chooses between the ways a to d; expected b (end our direction only when everything is acknowledged, otherwise reset). PROTOCOL.md and vectors unchanged. If way b is built, the security reviewer says whether "no reset once everything is acknowledged" changes rule 8.
-- WP-0.S7 (lane E, brief written, wdt-test-engineer): the probe; starts when WP-1.4b1 is committed. After its run: the architect or the table of D-90 chooses, then one `security` WP in lane B, which also takes N1 of FU-122 and deletes the spike.
+- WP-0.S7, wdt-test-engineer, lane E, implementing since 2026-12-28; uncommitted: `spikes/S7/desktop/`, `.github/workflows/spike-s7.yml`, `docs/research/spike-S7-stranger-close.md`. Next: narrow review (sonnet, tooling), commit, push, read both Windows runs by the table of D-90; then one `security` WP in lane B, which also takes N1 of FU-122 and the Rust part of FU-126 and deletes the spike.
 - WP-1.4b1 db76eba: committed and pushed 2026-12-28, code review (2 rounds) and security review approved; Style gate and Supply chain green; Android run 52320763521 failed on a download (429) before any test ran, its failed job was rerun once and is green. Owner cleanup: `~/.cache/wdt-wp14b1-planted`.
 - FU-125, docs task: D-91 and D-92, security review approved in round 3 (`reviews/FU-125.md`). Uncommitted on purpose: `docs/architecture/`, `docs/protocol/`, `CLAUDE.md`. The new revision label makes the Conformance vectors workflow fail until WP-1.2s exists, and WP-0.S7 must be pushed before that. Order: commit and push WP-0.S7, then commit this as `docs:`, then WP-1.2s, WP-1.3o and WP-1.4d, pushed together. No SAS pairing or SAS UI work before that.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
@@ -168,7 +168,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3l | Rust limit on closing sessions of strangers (D-88), session ends when its writer panics | desktop | 1.3j | done | 8732394 | code review 2 rounds, security approve; CI green; FU-117, FU-118, FU-119 |
 | 1.3m | Rust session layer follows D-89: reset at the end for strangers, places, shorter queue | desktop | 1.3l, D-89, 1.2r | done | 212d6d6 | lane B; code review 2 rounds, security approve (opus); Desktop Windows RED, fix in 1.3n; FU-122 |
 | 1.3n | The reset over real TCP on Windows (fix for run 52288333206) | desktop | 1.3m | in-review | 0dd14f5 | lane B, stops the lane; code review approve (opus); Desktop Windows RED: no reset after the end of the direction there; FU-123 |
-| 0.S7 | Spike: how Windows ends a stranger's connection (probe of D-90) | test | D-90, 1.4b1 | todo | | lane E; brief written; deleted by the WP that builds the chosen way |
+| 0.S7 | Spike: how Windows ends a stranger's connection (probe of D-90) | test | D-90, 1.4b1 | in-progress | | lane E; brief written; deleted by the WP that builds the chosen way |
 | 1.2n | Shared cases that WP-1.3k showed to be missing | tools | 1.2m | done | | lane E; brief written; before WP-1.4a4 |
 | 1.3k | Rust `wdt-protocol` follows D-84: `resumeState` rules, page check against the journal, offer minimums, chunk maximum | desktop | 1.2m | done | | lane B; about 350 lines; brief written; includes FU-101 |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
