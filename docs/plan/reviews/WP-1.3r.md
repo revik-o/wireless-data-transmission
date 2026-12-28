@@ -71,3 +71,5 @@ Verified by running: the four crates (only known vector failures); the Windows r
 ## Security look at D-90, D-93 and D-59 (wdt-security-reviewer, opus, 2026-12-28): REQUEST_CHANGES, text only
 
 The committed code stays approved. Leaving N1 until H2 is acceptable if the gate fails closed; no bound now. "No limit on Pongs" is sound, the 13 fit the code. To correct: a bound on unacknowledged writes would use the counters that N1 fools; the 0.5 GB hold for one address and 10 minutes, so it is a rate of about 0.86 MB per second for each address with no known ceiling; "until it gives up" becomes "possibly for as long as the peer wants"; D-89 can have more than one token session. Sent to the architect; the gate is in MASTER_PLAN.md (H2) and FU-129.
+
+Corrected by the architect in `DECISIONS.md` and checked in the diff by the orchestrator (2026-12-28).
