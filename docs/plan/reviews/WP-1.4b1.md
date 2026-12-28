@@ -26,3 +26,28 @@
 - Planted 24, caught 24 (scope 3: 5, scope 4: 12, scope 5: 7).
 - Every acceptance command passes: crypto 20, protocol 130, conformance 40 tests; lint, detekt, ktlint, animalsniffer, `checkLicenses`; both release builds; style gate on 35 files.
 - Scratch copy left: `~/.cache/wdt-wp14b1-planted`.
+
+## Code review round 1 (wdt-code-reviewer, opus, 2026-12-28): REQUEST_CHANGES
+
+Paths under `android/core/crypto/src/{main,test}/kotlin/com/revik/wdt/crypto/`.
+
+Blocking:
+
+1. `NoiseXxHandshake.kt:67-85`, `NoiseCipherState.kt:35-38`, `NoiseSymmetricState.kt:33-45`: `close()` during a running step fails open. `close()` sets `hasKey = false`, which `encryptAndHash` and `decryptAndHash` read as "not keyed yet, pass through"; nothing is synchronized, although `X25519KeyPair` is. A close from another coroutine is plausible (watchdogs, scope cancellation). Measured in a scratch copy with the close timed to land just after `se`: 317 of 57,082 `writeThirdMessage` calls returned success with the `connectionIntent` in cleartext; in production that payload can carry the pairing token. With `close()` called deterministically inside `se`, the write returned 95 bytes as success, and the chaining key and cipher key were not zero afterwards. Fix: `close`, `closingOnFailure`, `split`, `nextMessage` and `remoteStaticPublicKey` under one lock, and a closed symmetric or cipher state throws instead of passing data through. A deterministic test closes from the injected `DiffieHellman` and expects a typed failure and wiped arrays.
+2. `HandshakeRulesTest.kt:139`: the wipe of the ephemeral key after `split()` is never checked. After message 3 `nextMessage` is null, so `assertWiped` silently leaves it out; the same at line 49 after the payload limit failure. A mutant whose `split()` leaves the ephemeral key passes the whole suite. Fix: take the array reference when `Side` is built, always include it, and assert that every array is non-zero before the action.
+
+Non-blocking:
+
+1. `TransportKeys.kt:5-13`: after `close()`, `sendKey` and `receiveKey` return 32 zero bytes without a refusal (measured). Refuse with a typed failure, as `X25519KeyPair` does.
+2. `NoiseXxHandshake.kt:153`: a constant key in place of the default ephemeral source survives all tests. Test that two `InitiatorHandshake.start` calls with the same static key give different first messages.
+3. `NoiseXxHandshake.kt:24`: removing `copyOf()` survives. Add an assertion.
+4. `InitiatorHandshake.kt:8`: `readSecondMessage` returns nothing, so the trust check point is easy to miss. Return the `DeviceFingerprint` (PROTOCOL.md 4.3).
+5. `SasCode.kt:20`: `fromHandshakeHash` can be `internal`.
+6. `PublicKeyFingerprint.kt:25`: `shortDisplayForm` belongs beside `DeviceFingerprint` in `core/protocol` (outside this scope).
+7. `InitiatorHandshake.kt:16`, `ResponderHandshake.kt:15`: the builder chains differ only in the role; the order check exists twice (`NoiseHandshake.kt:34`, `NoiseXxHandshake.kt:28,37`), and `closingOnFailure` is nested. Simplify with blocking 1.
+8. `build.gradle.kts:6`: no BouncyCastle type is in the public API, `implementation` would do.
+9. `HandshakeRulesTest.kt:27-31`: `second` and `retry` are misleading names; split the prologue failure from the successful handshake.
+
+Judgements: single-threaded behaviour is correct by reading and by vectors; the vector counts are pinned and real; the wipe tests inspect the real arrays except for blocking 2; nothing found that `animalsniffer` would miss; `api(project(":core:protocol"))` fits, ARCHITECTURE.md should name the edge; 25 files are acceptable. Checks run: module tests, detekt, ktlint, animalsniffer, style gate.
+
+Directions of the orchestrator: fix all except 6, which goes to WP-1.4b2. The cap is 1,700 lines.
