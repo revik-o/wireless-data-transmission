@@ -25,6 +25,8 @@ A change of `Cargo.lock` or of a Gradle file no longer pushes the Gradle and Rob
 4. The two emulator legs share one Gradle entry, and the Robolectric key does not follow the SDK level of the tests: fix it if it costs little, otherwise say why not.
 5. Leftover: the cache of the spike `windows-shell-spike` and its workflow, if it still exists: say whether anything needs it.
 
+6. `desktop-windows.yml` and `desktop-linux.yml`: `cargo test` runs with `--no-fail-fast`, so that one failing crate does not hide the results of the others (run 52401782044). The job still fails.
+
 No retry that hides a 429, no pinned action without a full commit SHA, no new third-party action without a reason, and no secret in a key.
 
 ## Acceptance
