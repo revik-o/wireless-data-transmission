@@ -57,8 +57,10 @@ class WireNameTest {
     @Test
     fun `message types have the names of the specification`() {
         assertNames(
-            "error deviceHello pairingRequest pairingConfirmation pairingResult transferOffer transferDecision " +
-                "manifestBatch chunkAcknowledgementBatch chunkRejection entryEndBatch entryCompletionBatch " +
+            "error deviceHello pairingRequest pairingConfirmation pairingResult " +
+                "sasCommitment sasNonce sasReveal " +
+                "transferOffer transferDecision manifestBatch chunkAcknowledgementBatch chunkRejection " +
+                "entryEndBatch entryCompletionBatch " +
                 "entryRestart entryRestartRequest entryUnavailable transferPause transferContinue " +
                 "transferResumeRequest resumeState transferCancel transferCompleted clipboardItem " +
                 "clipboardFilesRequest presenceStatus callStateChanged callCommand callCommandResult " +

@@ -25,7 +25,8 @@ class HandshakeRulesTest {
         responder.readThirdMessage(initiator.writeThirdMessage(controlPayload))
 
         assertEquals(responderKeyPair.fingerprint, responderFingerprint)
-        assertEquals(initiator.split().sasCode().digits, responder.split().sasCode().digits)
+        val (initiatorCode, responderCode) = exchangedCodes(initiator.split(), responder.split())
+        assertEquals(initiatorCode, responderCode)
     }
 
     @Test

@@ -2,26 +2,46 @@ package com.revik.wdt.crypto
 
 import com.revik.wdt.protocol.identity.DeviceFingerprint
 import java.io.Closeable
+import java.security.SecureRandom
 
 class HandshakeResult private constructor(
     val transportKeys: TransportKeys,
     private val hashBytes: ByteArray,
     private val remoteKeyBytes: ByteArray,
+    private val role: NoiseRole,
 ) : Closeable {
-    val handshakeHash: ByteArray get() = hashBytes.copyOf()
+    private val exchangeHash = SingleUseSecret(hashBytes.copyOf())
+
+    internal val handshakeHash: ByteArray get() = hashBytes.copyOf()
 
     val remoteStaticPublicKey: ByteArray get() = remoteKeyBytes.copyOf()
 
     val remoteFingerprint: DeviceFingerprint get() = PublicKeyFingerprint.of(remoteKeyBytes)
 
-    fun sasCode(): SasCode = SasCode.fromHandshakeHash(hashBytes)
+    fun startSasExchange(): SasExchange = exchangeFrom(SecureRandom())
 
-    override fun close() = transportKeys.close()
+    internal fun startSasExchangeWith(randomSource: SecureRandom): SasExchange = exchangeFrom(randomSource)
+
+    override fun close() {
+        exchangeHash.close()
+        transportKeys.close()
+    }
+
+    private fun exchangeFrom(randomSource: SecureRandom): SasExchange =
+        exchangeHash.spending(discard = SasExchange::close) { handshakeHash ->
+            when (role) {
+                NoiseRole.INITIATOR -> SasInitiator(handshakeHash, randomSource)
+                NoiseRole.RESPONDER -> SasResponder(handshakeHash, randomSource)
+            }
+        }
 
     internal class Builder {
         private var transportKeys: TransportKeys? = null
         private var handshakeHash: ByteArray? = null
         private var remoteStaticPublicKey: ByteArray? = null
+        private var role: NoiseRole? = null
+
+        fun role(role: NoiseRole) = apply { this.role = role }
 
         fun transportKeys(transportKeys: TransportKeys) = apply { this.transportKeys = transportKeys }
 
@@ -35,6 +55,7 @@ class HandshakeResult private constructor(
                 transportKeys = requireNotNull(transportKeys) { "transportKeys is required" },
                 hashBytes = requireNotNull(handshakeHash) { "handshakeHash is required" },
                 remoteKeyBytes = requireNotNull(remoteStaticPublicKey) { "remoteStaticPublicKey is required" },
+                role = requireNotNull(role) { "role is required" },
             )
     }
 

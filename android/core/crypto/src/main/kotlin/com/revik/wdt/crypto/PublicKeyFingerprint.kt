@@ -1,9 +1,9 @@
 package com.revik.wdt.crypto
 
 import com.revik.wdt.protocol.identity.DeviceFingerprint
+import com.revik.wdt.protocol.toLowercaseHexadecimal
 import org.bouncycastle.crypto.digests.SHA256Digest
 
-private const val HEXADECIMAL_RADIX = 16
 private const val SHORT_FORM_BYTES = 8
 private const val CHARACTERS_PER_BYTE = 2
 
@@ -14,11 +14,7 @@ object PublicKeyFingerprint {
         digest.update(publicKey, 0, publicKey.size)
         val hash = ByteArray(digest.digestSize)
         digest.doFinal(hash, 0)
-        val text =
-            hash.joinToString("") { byte ->
-                byte.toUByte().toString(HEXADECIMAL_RADIX).padStart(CHARACTERS_PER_BYTE, '0')
-            }
-        return requireNotNull(DeviceFingerprint.parse(text))
+        return requireNotNull(DeviceFingerprint.parse(hash.toLowercaseHexadecimal()))
     }
 }
 

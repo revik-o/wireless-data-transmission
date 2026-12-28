@@ -66,6 +66,7 @@ internal class NoiseXxHandshake private constructor(
             val result =
                 HandshakeResult
                     .builder()
+                    .role(role)
                     .transportKeys(
                         TransportKeys(
                             sendKey = if (isInitiator) splitKeys.first else splitKeys.second,

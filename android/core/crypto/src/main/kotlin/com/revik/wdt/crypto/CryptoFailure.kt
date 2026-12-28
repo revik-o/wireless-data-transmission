@@ -12,4 +12,8 @@ enum class CryptoFailure(
     HANDSHAKE_OUT_OF_ORDER(null),
     KEY_PAIR_CLOSED(null),
     CLOSED(null),
+    SAS_STEP_ALREADY_USED(null),
+    SAS_VALUE_LENGTH(null),
+    SAS_COMMITMENT_MISMATCH(null),
+    RANDOM_GENERATOR_FAILED(null),
 }

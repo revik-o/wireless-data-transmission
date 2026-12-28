@@ -1,6 +1,8 @@
 package com.revik.wdt.protocol
 
 import com.revik.wdt.conformance.suites.ProtocolVectorSuites
+import com.revik.wdt.conformance.vectors.VectorIndexEntry
+import com.revik.wdt.conformance.vectors.VectorResources
 import com.revik.wdt.protocol.message.ControlMessageType
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,8 +24,19 @@ class ProtocolVectorConformanceTest {
         val unjudged =
             ControlMessageType.entries.filterNot { type -> "messages/${type.wireName}.json" in judged }
 
-        assertEquals(32, ControlMessageType.entries.size)
+        assertEquals(35, ControlMessageType.entries.size)
         assertEquals(emptyList(), unjudged)
+    }
+
+    @Test
+    fun `leaves no message vector file of the index without a suite`() {
+        val listed =
+            VectorIndexEntry
+                .parseIndex(VectorResources.readIndexText())
+                .filter { entry -> entry.folderName == "messages" }
+                .map { entry -> entry.relativePath }
+
+        assertEquals(emptyList(), listed - reports.map { report -> report.relativePath }.toSet())
     }
 
     private val expectedCaseCounts =
@@ -45,6 +58,9 @@ class ProtocolVectorConformanceTest {
             "messages/pairingRequest.json" to 19,
             "messages/pairingConfirmation.json" to 4,
             "messages/pairingResult.json" to 9,
+            "messages/sasCommitment.json" to 15,
+            "messages/sasNonce.json" to 15,
+            "messages/sasReveal.json" to 15,
             "messages/presenceStatus.json" to 7,
             "messages/callCommand.json" to 7,
             "messages/callCommandResult.json" to 6,
