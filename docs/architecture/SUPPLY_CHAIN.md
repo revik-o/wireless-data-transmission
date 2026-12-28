@@ -58,7 +58,7 @@ If cargo-deny refuses `Apache-2.0 WITH LLVM-exception` in `allow`, `target-lexic
 | RUSTSEC-2026-0371 (unmaintained) | `zbus_names` 4 | As above | As above |
 | RUSTSEC-2026-0372 (unmaintained) | `zvariant_derive` 5 | As above | As above |
 
-There is no ban skip. WP-0.5c removed the `zbus@5` skip (FU-56): the lock holds `zbus` 5.19.0 alone, through `tauri-plugin-single-instance` 2.5.5. `ksni` 0.3.9 (tray, D-44) and the first `zbus` 6 consumer arrive in phase 3. The work package that brings `zbus` 6 into the lock next to `zbus` 5 adds the skip again, with a row (D-70 status notes).
+There is no ban skip. WP-0.5c removed the `zbus@5` skip (FU-56): the lock holds `zbus` 5.19.1 alone, through `tauri-plugin-single-instance` 2.5.5. `ksni` 0.3.9 (tray, D-44) and the first `zbus` 6 consumer arrive in phase 3. The work package that brings `zbus` 6 into the lock next to `zbus` 5 adds the skip again, with a row (D-70 status notes).
 
 Only unmaintained advisories may be ignored. A vulnerability advisory is fixed by an update or by removing the crate, or needs its own decision (D-70 point 5). This is a review convention: cargo-deny does not check the kind of an ignored advisory, so the code and security reviewers check every ignore against its row. A `bans.skip` entry exists only while both versions of its pair are in the lock.
 
