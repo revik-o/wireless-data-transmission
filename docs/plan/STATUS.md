@@ -2,7 +2,7 @@
 
 Maintained by `wdt-orchestrator` after every commit. A fresh session must be able to resume from this file alone. All work is on `v2.0.0-AI-agents` (D-24).
 
-- Last updated: 2026-12-25
+- Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
 - Next ready: WP-0.5f after WP-1.3l, then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
@@ -39,7 +39,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.3j 65c2c07: done, pushed, CI green on all four workflows that ran for it (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Watch item stays: a session test run that hangs in CI; keep its output.
 - FU-112 settled as D-88, pushed (dfd180d). CI: Desktop Linux, Desktop Windows, Conformance vectors and Android emulator green; Android RED (run 51707063354, two attempts): Maven Central refused one Robolectric file with HTTP 429, no test failed, the run stopped there. Do not restart it again and again; the fix is WP-0.5f.
 - WP-0.5f (lane E, brief written): Gradle caches in CI; runs right after WP-1.3l is committed, before any WP in lane A.
-- WP-1.3l, code review round 1 (wdt-code-reviewer), then wdt-security-reviewer, commit, push; `reviews/WP-1.3l.md`. Uncommitted: `desktop/crates/wdt-session/` (6 new files), `desktop/crates/wdt-protocol/src/protocol_limits.rs`. After it WP-0.5f, then WP-1.4b.
+- WP-1.3l, fixing round 1 (wdt-rust-engineer, 5 findings of 2026-12-28), then narrow code review confirmation, wdt-security-reviewer, commit, push; `reviews/WP-1.3l.md`. Uncommitted: `desktop/crates/wdt-session/` (6 new files), `desktop/crates/wdt-protocol/src/protocol_limits.rs`. After it WP-0.5f, then WP-1.4b.
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
 - WP-1.3d 65df1d4, done, CI green on all five workflows (506df77).
 - PROTOCOL revision "2026-12-23, WP-1.4a" (D-81) with WP-1.2k, WP-1.4a and WP-1.3h: done, CI green on all eight workflows (75b3648).

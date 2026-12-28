@@ -18,3 +18,22 @@ Stopped at the size cap: about 1,130 lines (222 added and 130 deleted in tracked
 - 200 of 200 session runs, 256 tests each, 1 to 64 threads.
 - Choice (c): a trusted peer's session can be lost when 16 sessions wait for the consumer. The peer completes the handshake and `deviceHello`, then sees the stream end without an error record; anything it had sent is never processed; a token pairing session would be lost the same way.
 - 718 workspace tests pass; clippy, fmt, cargo deny, fuzz build and style gate clean. Size 294 added, 136 deleted in 15 tracked files, 797 lines in 6 new files.
+
+## Code review round 1 (wdt-code-reviewer, 2026-12-28): REQUEST_CHANGES
+
+The D-88 limit itself is right. All findings below go to the engineer in one pass.
+
+Blocking:
+
+1. `incoming_connection.rs:37-40`: `try_send` on a full queue destroys more than the new connection. `SessionConnection::start` registers the session first, so it supersedes the peer's existing session, and only then is it dropped. Reproduced in a scratch copy: a trusted peer with a healthy `presence` session, already taken by the consumer, lost it to its second connection, which was then dropped without an `error`; the peer had no session left. Ended sessions still occupy queue places, so strangers can fill the queue behind a slow consumer. Fix: hold the pending-handshake permit until the hand-over, `let _ = self.established.send(connection).await; drop(self.permit);`, and remove the earlier `drop(self.permit)`. Then at most 16 queued plus 16 waiting sessions are held, and further connections are closed at accept, before they displace anything. In the scratch copy 256 of 257 tests passed with it; the one failure, `a_session_that_no_consumer_takes_from_the_full_listener_queue_is_closed`, asserts the old behaviour. Replace it with a test that asserts: waiting sessions survive and are delivered, the fifth pending connection from one address is refused, a dropped receiver ends the waiting ones.
+2. `abortable_source.rs:54-57` and `loopback_tests.rs:721-728`: both new TCP tests are Linux-only but not gated, and `desktop-windows.yml` runs `cargo test --workspace` (from reading the sources, not run on Windows). mio on Windows sets the error flag only for `POLL_CONNECT_FAIL`, so `ready(Interest::ERROR)` times out with "no reset arrived"; a Winsock reset maps to `ConnectionReset`, not `BrokenPipe`. `abortable_source.rs:54` also uses a fixed 200 ms sleep, forbidden by CODING_STYLE.md line 194. Fix: detect the reset portably, waiting on an event with a timeout and accepting the error kind of each platform; otherwise put these tests behind `cfg(target_os = "linux")` and say that Windows is unproven.
+
+Non-blocking:
+
+3. `session_reader.rs:79-83` and `:56`: after a writer panic the peer sees an ordinary end, not a reset (probe: `is_reset() == false`). PROTOCOL.md section 5 says a failed session is aborted, and the reader panic does reset. Call `reset_when_closed()` here too and assert it in the writer panic test.
+4. `session_reader.rs:261-264`: narrow race, by reading only. If the writer panics while the reader is in `send_reply`, the consumer gets `ClosedLocally` instead of a failure. When `!self.close.is_requested()`, return `Failed(Unexpected)`.
+5. `stranger_tests.rs:259`: `alive_tasks() > 0` is always true there, because the trusted sockets are still open. It proves nothing about the outgoing session; assert that one directly.
+
+Judgements: choice (a) matches the specification. Choice (b) is consistent, refused means refused at the responder check. Choice (c) is not acceptable as written, finding 1 is the smallest correct change; do not keep the admission slot until the consumer takes the session, because rule 7 and D-88 need it free from the close request. Both surviving defects: keep the code, no test needed. Place release is correct on every path traced, no deadlock seen.
+
+Checks run by the reviewer: 256 session library tests, clippy and fmt on both crates, style gate, all clean. Not rerun: full workspace tests, cargo deny, fuzz build, 200 session runs, planted defects.
