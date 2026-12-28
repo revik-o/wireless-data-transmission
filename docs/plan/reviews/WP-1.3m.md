@@ -36,3 +36,7 @@ Checks run: 270 session tests, clippy on the workspace, fmt, style gate, `cargo 
 - Assertions that were true by construction, found and removed: an `Instant::now()` equality, a loopback address check in the TCP test, `|| number == 15`. Kept as a pin of the specification: `ESTABLISHED_QUEUE_CAPACITY == 16`.
 - Planted defects of findings 1 (two), 2 and 3: all caught. The one for 3 first aborted the test process on a poisoned mutex; test fixed, planted again, fails cleanly.
 - 50 of 50 session runs, 271 tests each. 733 workspace tests pass; clippy, fmt, fuzz build, style gate and `cargo deny` clean. Size 932 lines: 337 added and 68 deleted in 15 tracked files, 527 in 3 new files.
+
+## Code review round 2, narrow confirmation (wdt-code-reviewer, opus, 2026-12-28): APPROVE
+
+All seven findings fixed, no new ones. Five defects planted, five caught, the two of finding 1 by two tests each. The production change of finding 2: the consumer still gets `Failed(Unexpected)`, no abort on a normal end, no deadlock found, by reading. `pending_handshake_count()` and the observer are compiled for tests only. Checks run: 271 session tests, style gate, fmt, workspace clippy. Windows is for CI to judge.
