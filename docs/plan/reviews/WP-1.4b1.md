@@ -61,3 +61,15 @@ Directions of the orchestrator: fix all except 6, which goes to WP-1.4b2. The ca
 - Planted 44, caught 44 (3 mutants of the review, 16 for the new rule, 25 earlier). In the first pass `split` without the lock survived; the test was strengthened.
 - The lock tests give a thread 5 s to block, a possible flake on a very loaded machine (engineer's note).
 - Every acceptance command passes: crypto 28, protocol 130, conformance 40 tests, both release builds. Size 1,700 added lines, at the cap; 26 main files, 10 test files.
+
+## Code review round 2, narrow confirmation (wdt-code-reviewer, opus, 2026-12-28): APPROVE
+
+- Blocking 1 fixed. Close inside each Diffie-Hellman operation, both roles: always `CLOSED`, every array zero. Timed close from another thread: 18,674 rounds, and 31,485 with both key pairs closed at the same time: 0 cleartext, 0 undecryptable, 0 unwiped, no thread stuck. `split()` against `close()`: 6,000 rounds, no zero key returned, but `split()` always won, so the other order was not exercised. No deadlock possible as written.
+- Blocking 2 fixed, the mutants of round 1 are caught. Non-blocking 1 to 5 and 7 to 9 done. The lock tests prove the lock.
+
+For WP-1.4b2:
+
+- `SecretBytes.reading` returns a `ByteArray`, but decryption in place returns a length: let each cipher own its `SecretBytes`, or make the result type generic. A cipher never keeps the borrowed array.
+- `InitiatorHandshake.kt:11`: removing `synchronized(exchange)` survives all tests; a close between the read and the fingerprint would give an untyped exception. Add the test.
+- `NoiseXxHandshake.kt:38,49`: the `allowed...Lengths` parameters exist only for the official vectors; never pass them from `src/main`.
+- `HandshakeFixtures.kt:33`: wait until the state is `BLOCKED` or `TERMINATED` without a deadline, `join()` without a limit, one generous test timeout around it.
