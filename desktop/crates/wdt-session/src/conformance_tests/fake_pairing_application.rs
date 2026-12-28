@@ -1,11 +1,13 @@
 use std::sync::Arc;
 
 use futures::StreamExt;
-use tokio::sync::mpsc;
+use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 use tokio::time::timeout;
-use wdt_crypto::DeviceFingerprint;
-use wdt_protocol::{ControlMessage, PairingFailureReason, PairingResult, PairingToken};
+use wdt_crypto::{DeviceFingerprint, SasCode, SasExchangeStart, SasNonceValue, SasResponder};
+use wdt_protocol::{
+    ControlMessage, PairingFailureReason, PairingResult, PairingToken, SasCommitment, SasReveal, SasValue,
+};
 
 use super::scripted_peer::EVENT_LIMIT;
 use crate::test_support::FakeTrustView;
@@ -15,6 +17,7 @@ const DELIVERY_CAPACITY: usize = 64;
 
 pub struct FakePairingApplication {
     delivered: mpsc::Receiver<SessionInbound>,
+    shown_code: watch::Receiver<Option<SasCode>>,
     task: JoinHandle<()>,
 }
 
@@ -22,18 +25,63 @@ impl FakePairingApplication {
     pub fn start(mut connection: SessionConnection, trust_view: Arc<FakeTrustView>) -> Self {
         let mut inbound = connection.subscribe().unwrap();
         let (sender, delivered) = mpsc::channel(DELIVERY_CAPACITY);
+        let (code_sender, shown_code) = watch::channel(None);
         let task = tokio::spawn(async move {
+            let mut responder_exchange = None;
             while let Some(item) = inbound.next().await {
-                if let SessionInbound::Message(ControlMessage::PairingRequest(request)) = &item
-                    && let Some(token) = &request.pairing_token
-                {
-                    let result = Self::answer(&trust_view, connection.remote_fingerprint, token);
-                    let _ = connection.send_message(&ControlMessage::PairingResult(result)).await;
+                match &item {
+                    SessionInbound::Message(ControlMessage::PairingRequest(request)) => match &request.pairing_token {
+                        Some(token) => {
+                            let result = Self::answer(&trust_view, connection.remote_fingerprint, token);
+                            let _ = connection.send_message(&ControlMessage::PairingResult(result)).await;
+                        }
+                        None => responder_exchange = Some(Self::commit(&connection).await),
+                    },
+                    SessionInbound::Message(ControlMessage::TransferOffer(_))
+                        if trust_view.standing_of(&connection.remote_fingerprint) == PeerStanding::Unknown =>
+                    {
+                        responder_exchange = Some(Self::commit(&connection).await);
+                    }
+                    SessionInbound::Message(ControlMessage::SasNonce(body)) => {
+                        if let Some(exchange) = responder_exchange.take() {
+                            code_sender
+                                .send_replace(Some(Self::reveal(&connection, exchange, &body.initiator_nonce).await));
+                        }
+                    }
+                    _ => {}
                 }
                 let _ = sender.send(item).await;
             }
         });
-        Self { delivered, task }
+        Self {
+            delivered,
+            shown_code,
+            task,
+        }
+    }
+
+    pub fn shown_code(&self) -> watch::Receiver<Option<SasCode>> {
+        self.shown_code.clone()
+    }
+
+    async fn commit(connection: &SessionConnection) -> SasResponder {
+        let Ok(SasExchangeStart::Responder { exchange, commitment }) = connection.start_sas_exchange() else {
+            panic!("the device under test is not the responder");
+        };
+        let commitment = SasValue::from_bytes(*commitment.as_bytes());
+        let message = ControlMessage::SasCommitment(SasCommitment { commitment });
+        let _ = connection.send_message(&message).await;
+        exchange
+    }
+
+    async fn reveal(connection: &SessionConnection, exchange: SasResponder, initiator_nonce: &SasValue) -> SasCode {
+        let opening = exchange
+            .reveal(&SasNonceValue::from_bytes(*initiator_nonce.as_bytes()))
+            .unwrap();
+        let responder_nonce = SasValue::from_bytes(*opening.responder_nonce.as_bytes());
+        let message = ControlMessage::SasReveal(SasReveal { responder_nonce });
+        let _ = connection.send_message(&message).await;
+        opening.code
     }
 
     pub async fn next_delivered(&mut self) -> Option<SessionInbound> {

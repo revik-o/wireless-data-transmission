@@ -1,5 +1,5 @@
 use tokio::sync::broadcast;
-use wdt_crypto::{DeviceFingerprint, NoiseRole, SasCode, TransportCipher};
+use wdt_crypto::{DeviceFingerprint, NoiseRole, SasExchangeSeed, TransportCipher};
 use wdt_protocol::{DeviceHello, PairingToken};
 
 use crate::{AdmissionPermit, ConnectionIntent, PeerStanding, SessionScope, TrustRevocation};
@@ -11,7 +11,7 @@ pub struct EstablishedHandshake {
     pub remote_fingerprint: DeviceFingerprint,
     pub remote_device_hello: DeviceHello,
     pub connection_intent: ConnectionIntent,
-    pub sas_code: SasCode,
+    pub sas_exchange_seed: SasExchangeSeed,
     pub send_cipher: TransportCipher,
     pub receive_cipher: TransportCipher,
     pub scope: SessionScope,

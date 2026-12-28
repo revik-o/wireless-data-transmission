@@ -103,6 +103,7 @@ impl NoiseHandshake {
             NoiseRole::Responder => (responder_to_initiator_key, initiator_to_responder_key),
         };
         Ok(NoiseSession::builder()
+            .role(self.role)
             .handshake_hash(handshake_hash)
             .remote_static_public_key(remote_static_public_key)
             .send_cipher(TransportCipher::from_key(send_key)?)
@@ -197,7 +198,7 @@ impl NoiseHandshake {
 #[cfg(test)]
 mod tests {
     use super::NoiseHandshake;
-    use crate::{CryptoError, HandshakePrologue, NoiseRole, StaticKeyPair};
+    use crate::{CryptoError, HandshakePrologue, NoiseRole, SasExchangeStart, StaticKeyPair};
 
     fn generated_pair() -> (NoiseHandshake, NoiseHandshake) {
         let prologue = HandshakePrologue::compose(&[1; 8], &[2; 8]);
@@ -234,7 +235,18 @@ mod tests {
 
         let initiator_session = initiator.into_session().unwrap();
         let responder_session = responder.into_session().unwrap();
-        assert!(initiator_session.sas_code().unwrap() == responder_session.sas_code().unwrap());
+        let SasExchangeStart::Responder { exchange, commitment } =
+            responder_session.sas_exchange_seed().start().unwrap()
+        else {
+            panic!("the responder side does not commit");
+        };
+        let SasExchangeStart::Initiator(initiator_exchange) = initiator_session.sas_exchange_seed().start().unwrap()
+        else {
+            panic!("the initiator side committed");
+        };
+        let awaiting_reveal = initiator_exchange.accept_commitment(commitment).unwrap();
+        let opening = exchange.reveal(awaiting_reveal.initiator_nonce()).unwrap();
+        assert!(awaiting_reveal.check_reveal(&opening.responder_nonce).unwrap() == opening.code);
     }
 
     #[test]

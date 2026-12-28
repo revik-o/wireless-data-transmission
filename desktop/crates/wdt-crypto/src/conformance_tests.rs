@@ -1,6 +1,7 @@
 mod hostile_key_vectors;
 mod noise_handshake_vectors;
 mod official_noise_vectors;
+mod sas_commitment_check_vectors;
 mod sas_vectors;
 mod snow_nonce_comparison;
 mod transport_nonce_vectors;

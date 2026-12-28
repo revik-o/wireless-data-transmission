@@ -92,7 +92,7 @@ impl ResponderHandshake {
             .ok_or(CryptoError::HandshakeOutOfOrder)?;
         let remote_fingerprint = DeviceFingerprint::of_public_key(&remote_public_key);
         let session = noise.into_session()?;
-        let sas_code = session.sas_code()?;
+        let sas_exchange_seed = session.sas_exchange_seed();
         let (mut send_cipher, mut receive_cipher) = session.into_ciphers();
 
         if self.trust_view.identity_generation() != identity_generation {
@@ -139,7 +139,7 @@ impl ResponderHandshake {
             .remote_fingerprint(remote_fingerprint)
             .remote_device_hello(remote_device_hello)
             .connection_intent(connection_intent)
-            .sas_code(sas_code)
+            .sas_exchange_seed(sas_exchange_seed)
             .send_cipher(send_cipher)
             .receive_cipher(receive_cipher)
             .scope(scope)

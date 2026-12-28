@@ -5,7 +5,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use serde_json::Value;
 use tokio::sync::{broadcast, watch};
 use tokio::time::Instant;
-use wdt_crypto::{DeviceFingerprint, HandshakePrologue, NoiseHandshake, NoiseRole, StaticKeyPair, TransportCipher};
+use wdt_crypto::{
+    DeviceFingerprint, HandshakePrologue, NoiseHandshake, NoiseRole, NoiseSession, StaticKeyPair, TransportCipher,
+};
 use wdt_protocol::{ControlMessage, DeviceHello, PairingToken, PresenceVisibility, ProtocolTimeouts, UuidIdentifier};
 
 use crate::{
@@ -34,6 +36,11 @@ pub fn fingerprint_of_key_seed(seed: u8) -> DeviceFingerprint {
 }
 
 pub fn finished_sessions() -> ((TransportCipher, TransportCipher), (TransportCipher, TransportCipher)) {
+    let (initiator, responder) = finished_noise_sessions();
+    (initiator.into_ciphers(), responder.into_ciphers())
+}
+
+pub fn finished_noise_sessions() -> (NoiseSession, NoiseSession) {
     let prologue = HandshakePrologue::compose(&[1; 8], &[2; 8]);
     let (initiator_keys, responder_keys) = (key_pair(1), key_pair(2));
     let build = |role, keys: &StaticKeyPair| {
@@ -52,10 +59,7 @@ pub fn finished_sessions() -> ((TransportCipher, TransportCipher), (TransportCip
     initiator.read_message(&message_two).unwrap();
     let message_three = initiator.write_message(b"{\"connectionPurpose\":\"control\"}").unwrap();
     responder.read_message(&message_three).unwrap();
-    (
-        initiator.into_session().unwrap().into_ciphers(),
-        responder.into_session().unwrap().into_ciphers(),
-    )
+    (initiator.into_session().unwrap(), responder.into_session().unwrap())
 }
 
 struct TrustState {

@@ -5,7 +5,7 @@ use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt, DuplexStream, ReadHalf, WriteHalf, duplex};
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep, sleep_until, timeout};
-use wdt_crypto::{HandshakePrologue, NoiseHandshake, NoiseRole, StaticKeyPair, TransportCipher};
+use wdt_crypto::{HandshakePrologue, NoiseHandshake, NoiseRole, SasExchangeSeed, StaticKeyPair, TransportCipher};
 use wdt_protocol::Record;
 
 use crate::test_support::{DEVICE_HELLO_JSON, FakeTrustView, key_pair, sample_device_hello};
@@ -86,6 +86,7 @@ pub struct ScriptedPeer {
     pub end: DuplexEnd,
     noise: Option<NoiseHandshake>,
     ciphers: Option<(TransportCipher, TransportCipher)>,
+    sas_exchange_seed: Option<SasExchangeSeed>,
 }
 
 impl ScriptedPeer {
@@ -101,6 +102,7 @@ impl ScriptedPeer {
             end,
             noise: Some(noise),
             ciphers: None,
+            sas_exchange_seed: None,
         }
     }
 
@@ -118,7 +120,13 @@ impl ScriptedPeer {
     }
 
     pub fn finish_handshake(&mut self) {
-        self.ciphers = Some(self.noise.take().unwrap().into_session().unwrap().into_ciphers());
+        let session = self.noise.take().unwrap().into_session().unwrap();
+        self.sas_exchange_seed = Some(session.sas_exchange_seed());
+        self.ciphers = Some(session.into_ciphers());
+    }
+
+    pub fn sas_exchange_seed(&self) -> &SasExchangeSeed {
+        self.sas_exchange_seed.as_ref().unwrap()
     }
 
     pub fn device_hello_frame(&mut self, device_hello_json: &str) -> Vec<u8> {

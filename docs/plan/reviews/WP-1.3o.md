@@ -25,3 +25,14 @@ Directions of the orchestrator: fix the blocking one, 1, 3 and 4 now; 2 and 5 go
 
 - `noise_handshake_vectors.rs` starts the exchange from both real sessions in all 6 cases and compares commitment and both codes with the vector's `handshakeHashHex`; the guard reads the root manifest and pins the line `test-support = []`; the Windows test claims only the yes; the harness counts the delivered nonce.
 - Engineer's report: 6 of 6 new planted defects caught (hash replaced on the initiator, the responder, both; two manifest edits; uncounted send); workspace 776 passed, 0 failed; clippy Linux and msvc, fmt, style gate clean; 1,414 lines of 1,430. The Windows test never ran.
+
+## Security review (wdt-security-reviewer, opus, 2026-12-28): APPROVE
+
+- Formulas, labels, order and lengths match 4.4; all 12 codes and 12 checks recomputed in Python. 300 pairs of real handshakes with an attacker between them, through the public API: relayed, reflected and swapped values give no code or are refused. Role and hash come from the finished handshake. Generator of the system, failure typed; `test-support` is not in the normal tree. `SasValue` needs no wiping. The messages do no new harm before WP-1.3p. Nothing of the old derivation is left. 482 tests passed. Windows only read, not run.
+- Non-blocking: `noise_session.rs:15` `handshake_hash()` is public but only tests call it: limit it (WP-1.3p). `sha2` and `hmac` are built without `zeroize`, older than this WP.
+
+Demands for WP-1.3p:
+- One exchange for each session, taken atomically; a failed start uses it up and closes the session. No start when closed, unbound, after a decision or `pairingResult`, or on `presence`, `transferData` or token sessions.
+- `sasNonce` counts only after the own `sasCommitment` is queued, `sasReveal` only after the own `sasNonce`. The first value stays; everything else is `unexpectedMessage` and is not delivered.
+- QR pairing on both sides: the guard knows the token only on the responder (`session_guard.rs:86`), so an initiator that sent a token would get `sasCommitment` delivered. Test both roles, besides inverting the test at `session_guard.rs:415`.
+- The end of the session drops the exchange. The code is shown only after `sasReveal` is queued (WP-1.3q).

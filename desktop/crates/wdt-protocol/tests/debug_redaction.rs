@@ -95,3 +95,27 @@ fn a_manifest_entry_prints_its_indexes_and_no_path() {
         &["UncheckedRelativePath", "length: 25"],
     );
 }
+
+#[test]
+fn the_messages_of_the_code_exchange_print_no_value() {
+    let value = "5ec2e7".repeat(10) + "abcd";
+    for (type_name, member) in [
+        ("sasCommitment", "commitment"),
+        ("sasNonce", "initiatorNonce"),
+        ("sasReveal", "responderNonce"),
+    ] {
+        let body = format!(r#"{{"type":"{type_name}","{member}":"{value}"}}"#);
+        let message = ControlMessage::decode(body.as_bytes()).unwrap();
+        let inner = match &message {
+            ControlMessage::SasCommitment(body) => format!("{body:?}"),
+            ControlMessage::SasNonce(body) => format!("{body:?}"),
+            ControlMessage::SasReveal(body) => format!("{body:?}"),
+            other => panic!("{other:?}"),
+        };
+
+        for shown in [format!("{message:?}"), inner] {
+            assert!(!shown.contains("5ec2e7") && !shown.contains("94, 194, 231"), "{shown}");
+        }
+        assert_eq!(message.encode().unwrap(), body.into_bytes(), "{type_name}");
+    }
+}

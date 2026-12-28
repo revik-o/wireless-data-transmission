@@ -7,8 +7,8 @@ use crate::{
     ClipboardFilesRequest, ClipboardItem, CrossFieldRules, DeviceHello, EntryCompletionBatch, EntryEndBatch,
     EntryRestart, EntryRestartRequest, EntryUnavailable, Error, ManifestBatch, PairingConfirmation, PairingRequest,
     PairingResult, PhoneAlertAcknowledgement, PhoneAlertState, PhoneAlertSubscription, PhoneMessage, PresenceStatus,
-    ProtocolError, ResumeState, TransferCancel, TransferCompleted, TransferContinue, TransferDecision, TransferOffer,
-    TransferPause, TransferResumeRequest,
+    ProtocolError, ResumeState, SasCommitment, SasNonce, SasReveal, TransferCancel, TransferCompleted,
+    TransferContinue, TransferDecision, TransferOffer, TransferPause, TransferResumeRequest,
 };
 
 #[derive(Clone, PartialEq, Eq, Serialize)]
@@ -17,6 +17,9 @@ pub enum ControlMessage {
     Error(Error),
     DeviceHello(DeviceHello),
     PairingRequest(PairingRequest),
+    SasCommitment(SasCommitment),
+    SasNonce(SasNonce),
+    SasReveal(SasReveal),
     PairingConfirmation(PairingConfirmation),
     PairingResult(PairingResult),
     TransferOffer(TransferOffer),
@@ -55,10 +58,13 @@ impl fmt::Debug for ControlMessage {
 }
 
 impl ControlMessage {
-    pub const TYPE_NAMES: [&'static str; 32] = [
+    pub const TYPE_NAMES: [&'static str; 35] = [
         "error",
         "deviceHello",
         "pairingRequest",
+        "sasCommitment",
+        "sasNonce",
+        "sasReveal",
         "pairingConfirmation",
         "pairingResult",
         "transferOffer",
@@ -95,6 +101,9 @@ impl ControlMessage {
             Self::Error(_) => "error",
             Self::DeviceHello(_) => "deviceHello",
             Self::PairingRequest(_) => "pairingRequest",
+            Self::SasCommitment(_) => "sasCommitment",
+            Self::SasNonce(_) => "sasNonce",
+            Self::SasReveal(_) => "sasReveal",
             Self::PairingConfirmation(_) => "pairingConfirmation",
             Self::PairingResult(_) => "pairingResult",
             Self::TransferOffer(_) => "transferOffer",
@@ -132,6 +141,9 @@ impl ControlMessage {
             "error" => serde_json::from_slice(body).map(Self::Error),
             "deviceHello" => serde_json::from_slice(body).map(Self::DeviceHello),
             "pairingRequest" => serde_json::from_slice(body).map(Self::PairingRequest),
+            "sasCommitment" => serde_json::from_slice(body).map(Self::SasCommitment),
+            "sasNonce" => serde_json::from_slice(body).map(Self::SasNonce),
+            "sasReveal" => serde_json::from_slice(body).map(Self::SasReveal),
             "pairingConfirmation" => serde_json::from_slice(body).map(Self::PairingConfirmation),
             "pairingResult" => serde_json::from_slice(body).map(Self::PairingResult),
             "transferOffer" => serde_json::from_slice(body).map(Self::TransferOffer),

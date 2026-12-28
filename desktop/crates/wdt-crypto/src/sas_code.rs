@@ -1,7 +1,10 @@
-use crate::{CryptoError, HkdfSha256};
+use zeroize::Zeroizing;
+
+use crate::noise_handshake_parameters::KEY_LENGTH;
+use crate::{CryptoError, HkdfSha256, SasNonceValue};
 
 const SALT: [u8; 32] = [0; 32];
-const CONTEXT_LABEL: &[u8] = b"WDT SAS v1";
+pub(crate) const SAS_CONTEXT_LABEL: &[u8; 10] = b"WDT SAS v2";
 const OUTPUT_LENGTH: usize = 8;
 const MODULUS: u32 = 1_000_000;
 
@@ -11,8 +14,25 @@ pub struct SasCode {
 }
 
 impl SasCode {
-    pub fn from_handshake_hash(handshake_hash: &[u8]) -> Result<Self, CryptoError> {
-        let sas_bytes = HkdfSha256::derive(handshake_hash, &SALT, CONTEXT_LABEL, OUTPUT_LENGTH)?;
+    pub(crate) fn derive(
+        handshake_hash: &[u8; KEY_LENGTH],
+        responder_nonce: &SasNonceValue,
+        initiator_nonce: &SasNonceValue,
+    ) -> Result<Self, CryptoError> {
+        let input_key_material = Zeroizing::new(
+            [
+                handshake_hash.as_slice(),
+                responder_nonce.as_bytes(),
+                initiator_nonce.as_bytes(),
+            ]
+            .concat(),
+        );
+        let sas_bytes = Zeroizing::new(HkdfSha256::derive(
+            &input_key_material,
+            &SALT,
+            SAS_CONTEXT_LABEL,
+            OUTPUT_LENGTH,
+        )?);
         let leading_bytes: [u8; 4] = sas_bytes[..4]
             .try_into()
             .map_err(|_| CryptoError::KeyDerivationFailed)?;

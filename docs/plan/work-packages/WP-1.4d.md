@@ -13,7 +13,7 @@ Kotlin knows the three messages of the code exchange and can run the exchange as
 
 ## Read first
 
-D-91 points 1 to 3 and D-06 rule 10; PROTOCOL.md 4.4 (formulas, rules 1 to 4, 6 and 7), the three rows in section 6, section 11 item 35; `docs/protocol/vectors/README.md` lines on `sas/` and the three schemas; `docs/plan/reviews/WP-1.2s.md` (the list of what fails today); `docs/plan/reviews/WP-1.4b1.md`, the code review: a race in `close()` was found there.
+D-91 points 1 to 3 and D-06 rule 10; PROTOCOL.md 4.4 (formulas, rules 1 to 4, 6 and 7), the three rows in section 6, section 11 item 35; `docs/protocol/vectors/README.md` lines on `sas/` and the three schemas; `docs/plan/reviews/WP-1.2s.md` (the list of what fails today); `docs/plan/reviews/WP-1.4b1.md`, the code review: a race in `close()` was found there; `docs/plan/reviews/WP-1.3o.md` (the reviews of the Rust half). The Rust code is `desktop/crates/wdt-crypto/src/sas_*.rs`.
 
 ## Scope
 
@@ -24,17 +24,18 @@ D-91 points 1 to 3 and D-06 rule 10; PROTOCOL.md 4.4 (formulas, rules 1 to 4, 6 
    - Kotlin cannot consume a value, so each step works once: a second use is a typed failure and gives nothing, also when two threads call it at the same moment or `close()` runs in between.
    - `HandshakeResult` starts the exchange for its role with its own handshake hash, so that nobody can take the wrong role or a foreign hash.
    - Nonces come from `SecureRandom()` with the default constructor. A generator that throws is a typed failure and gives nothing. A test sets the source through an `internal` constructor parameter, not through a setter; name every `internal` hook that stays in `src/main`, because WP-1.4b2 forbids their use there with detekt.
-   - Nonces are wiped on `close()`, after the last step and after a failure. No nonce, commitment input or code appears in `toString`, an exception or a log.
+   - Hash, nonces and commitment have exactly 32 bytes, otherwise a typed failure. Every `ByteArray` is copied in and out, so that a caller cannot change a commitment before the check.
+   - Nonces are wiped on `close()`, after the last step and after a failure. No nonce, commitment input or code appears in `toString`, an exception or a log. That includes the three message classes of `core/protocol`: a data class would print the value, so redact it and test it.
 3. Removed: `SasCode.fromHandshakeHash`, `HandshakeResult.sasCode()`, the label "WDT SAS v1". `SasCode` keeps its digits and both display forms.
 
 Not here (WP-1.4c and WP-1.4e): the place and order of the messages on a session, timers, rates, the pairing place, the pause, the gate of the sender, the scenario harness.
 
 ## Tests
 
-- `sas/codes.json` (12 cases: commitment, `sasBytes`, number, code, both forms), a new runner for `sas/commitment-checks.json` (2 valid, 10 refused), `FixedKeyHandshakeVectorTest` without the code. Each runner asserts how many cases it ran.
+- `sas/codes.json` (12 cases: commitment, `sasBytes`, number, code, both forms), a new runner for `sas/commitment-checks.json` (2 valid, 10 refused), `FixedKeyHandshakeVectorTest` runs the exchange from both real results with fixed nonces and compares commitment and code with values computed from the vector's `handshakeHashHex`, each role alone. (This gap was the blocking finding of WP-1.3o: with a hash of zeros on both sides every other test stays green.) Each runner asserts how many cases it ran.
 - Item 35 as far as it belongs to the exchange types: a device in the middle in each of its four places with an injected random source, 1,000 exchanges with different nonces, a generator that throws, a second use of each step, two threads on one step.
 - An exchange over a real handshake of both roles gives the same code; two handshakes of the same devices give different codes.
-- Planted defects, one at a time in a scratch copy: nonces exchanged, a label missing or wrong, the hash left out of the commitment, the check skipped or done over a part, the initiator's nonce drawn before the commitment, a code after a mismatch, a step that works twice, a nonce not wiped. Report caught of planted.
+- Planted defects, one at a time in a scratch copy: nonces exchanged, a label missing or wrong, the hash left out of the commitment, a hash of zeros on the initiator, on the responder and on both, a commitment kept by reference, the check skipped or done over a part, the initiator's nonce drawn before the commitment, a code after a mismatch, a step that works twice, a nonce not wiped. Report caught of planted.
 
 ## Acceptance
 

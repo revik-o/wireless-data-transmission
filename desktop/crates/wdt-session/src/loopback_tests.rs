@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::io::ErrorKind;
 use std::net::{Ipv4Addr, SocketAddrV4};
 use std::sync::Arc;
@@ -8,7 +9,11 @@ use tokio::io::AsyncReadExt;
 use tokio::net::TcpStream;
 use tokio::sync::{mpsc, watch};
 use tokio::time::{advance, timeout};
-use wdt_protocol::{ControlMessage, DataSegment, ErrorCode, PresenceVisibility, Record, UuidIdentifier};
+use wdt_crypto::{SasCode, SasCommitmentValue, SasExchangeStart, SasNonceValue};
+use wdt_protocol::{
+    ControlMessage, DataSegment, ErrorCode, PairingRequest, PresenceVisibility, Record, SasCommitment, SasNonce,
+    SasReveal, SasValue, UuidIdentifier,
+};
 
 use crate::conformance_tests::scripted_peer::{DuplexEnd, Fixtures, InitiatorScript, ScriptedPeer};
 use crate::tcp_sink::TcpSink;
@@ -109,7 +114,6 @@ async fn trusted_devices_exchange_a_presence_message_and_both_learn_the_other_fi
     ));
     assert_eq!(responder.remote_fingerprint, key_pair(1).fingerprint());
     assert_eq!(initiator.remote_fingerprint, key_pair(2).fingerprint());
-    assert!(initiator.sas_code == responder.sas_code);
 }
 
 #[tokio::test(start_paused = true)]
@@ -526,6 +530,87 @@ async fn two_devices_connect_over_loopback_tcp_and_exchange_a_message() {
         next_inbound(&mut inbound).await,
         SessionInbound::Ended(SessionEndReason::PeerClosed)
     );
+}
+
+async fn next_message(stream: &mut SessionInboundStream) -> ControlMessage {
+    match next_inbound(stream).await {
+        SessionInbound::Message(message) => message,
+        other => panic!("no message but {other:?}"),
+    }
+}
+
+async fn exchange_code(initiator: &mut SessionConnection, responder: &mut SessionConnection) -> (SasCode, SasCode) {
+    let mut to_initiator = initiator.subscribe().unwrap();
+    let mut to_responder = responder.subscribe().unwrap();
+    let pairing_request = ControlMessage::PairingRequest(PairingRequest { pairing_token: None });
+    initiator.send_message(&pairing_request).await.unwrap();
+    assert_eq!(next_message(&mut to_responder).await, pairing_request);
+
+    let Ok(SasExchangeStart::Responder { exchange, commitment }) = responder.start_sas_exchange() else {
+        panic!("the responder did not commit");
+    };
+    let commitment = SasValue::from_bytes(*commitment.as_bytes());
+    let message = ControlMessage::SasCommitment(SasCommitment { commitment });
+    responder.send_message(&message).await.unwrap();
+
+    let Ok(SasExchangeStart::Initiator(initiator_exchange)) = initiator.start_sas_exchange() else {
+        panic!("the initiator committed");
+    };
+    let ControlMessage::SasCommitment(received) = next_message(&mut to_initiator).await else {
+        panic!("no commitment");
+    };
+    let commitment = SasCommitmentValue::from_bytes(*received.commitment.as_bytes());
+    let awaiting_reveal = initiator_exchange.accept_commitment(commitment).unwrap();
+    let initiator_nonce = SasValue::from_bytes(*awaiting_reveal.initiator_nonce().as_bytes());
+    let message = ControlMessage::SasNonce(SasNonce { initiator_nonce });
+    initiator.send_message(&message).await.unwrap();
+
+    let ControlMessage::SasNonce(received) = next_message(&mut to_responder).await else {
+        panic!("no nonce");
+    };
+    let opening = exchange
+        .reveal(&SasNonceValue::from_bytes(*received.initiator_nonce.as_bytes()))
+        .unwrap();
+    let responder_nonce = SasValue::from_bytes(*opening.responder_nonce.as_bytes());
+    let message = ControlMessage::SasReveal(SasReveal { responder_nonce });
+    responder.send_message(&message).await.unwrap();
+
+    let ControlMessage::SasReveal(received) = next_message(&mut to_initiator).await else {
+        panic!("no reveal");
+    };
+    let code = awaiting_reveal
+        .check_reveal(&SasNonceValue::from_bytes(*received.responder_nonce.as_bytes()))
+        .unwrap();
+    (code, opening.code)
+}
+
+#[tokio::test]
+async fn each_session_over_loopback_tcp_gives_both_devices_one_code_of_its_own() {
+    let view = trusted_view();
+    let (connector, listener) = tcp_fixtures(&view, 0);
+    let (running, address) = started(listener).await;
+    let mut accepted = running.subscribe();
+    let mut codes = HashSet::new();
+
+    for _ in 0..3 {
+        let mut initiator = connector
+            .connect(
+                address,
+                ExpectedPeer::Fingerprint(key_pair(2).fingerprint()),
+                ConnectionIntent::control(),
+            )
+            .await
+            .unwrap();
+        let mut responder = timeout(Duration::from_secs(5), accepted.next()).await.unwrap().unwrap();
+
+        let (initiator_code, responder_code) = exchange_code(&mut initiator, &mut responder).await;
+
+        assert!(initiator_code == responder_code);
+        codes.insert(initiator_code.number());
+        initiator.close_gracefully();
+    }
+
+    assert!(codes.len() > 1, "three sessions gave one code");
 }
 
 #[tokio::test]

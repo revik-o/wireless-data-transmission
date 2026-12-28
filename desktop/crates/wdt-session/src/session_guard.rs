@@ -105,7 +105,8 @@ impl SessionGuard {
         admitted_token: &PairingToken,
     ) -> Admission {
         let is_pairing_message_of_this_direction =
-            family == MessageFamily::Pairing && self.is_carried_in_this_direction(message, family);
+            matches!(family, MessageFamily::Pairing | MessageFamily::CodeExchange)
+                && self.is_carried_in_this_direction(message, family);
         match (self.binding.current(), message) {
             (Binding::Unbound, ControlMessage::PairingRequest(request)) => {
                 if self.is_over_request_limit(message) {
@@ -205,7 +206,8 @@ impl SessionGuard {
         }
         match (self.binding.current(), family) {
             (Binding::Unbound, MessageFamily::Pairing | MessageFamily::Transfer) => self.bind_on_receipt(message),
-            (Binding::Pairing, MessageFamily::Pairing) => Admission::Deliver,
+            (Binding::Pairing, MessageFamily::Pairing)
+            | (Binding::Pairing | Binding::Transfer(_), MessageFamily::CodeExchange) => Admission::Deliver,
             (Binding::Transfer(bound), MessageFamily::Transfer | MessageFamily::StreamFeedback) => {
                 Self::deliver_if(message_transfer == Some(&bound))
             }
@@ -363,6 +365,59 @@ mod tests {
             unbound.admit(&confirmation),
             Admission::Answer(ErrorCode::UnexpectedMessage)
         );
+    }
+
+    fn sas_nonce() -> ControlMessage {
+        decode(&format!(
+            r#"{{"type":"sasNonce","initiatorNonce":"{}"}}"#,
+            "0".repeat(64)
+        ))
+    }
+
+    #[test]
+    fn a_message_of_the_code_exchange_binds_nothing_and_passes_on_a_bound_session() {
+        let view = FakeTrustView::arc();
+        let mut unbound = guard(SessionScope::FullTrust, ConnectionPurpose::Control, &view);
+        assert_eq!(
+            unbound.admit(&sas_nonce()),
+            Admission::Answer(ErrorCode::UnexpectedMessage)
+        );
+        assert_eq!(unbound.admit(&pairing_request()), Admission::Deliver);
+        assert_eq!(unbound.admit(&sas_nonce()), Admission::Deliver);
+
+        let mut transfer = guard(SessionScope::FullTrust, ConnectionPurpose::Control, &view);
+        assert_eq!(transfer.admit(&cancel(TRANSFER)), Admission::Deliver);
+        assert_eq!(transfer.admit(&sas_nonce()), Admission::Deliver);
+
+        let mut presence = guard(SessionScope::FullTrust, ConnectionPurpose::Presence, &view);
+        assert_eq!(
+            presence.admit(&sas_nonce()),
+            Admission::Answer(ErrorCode::UnexpectedMessage)
+        );
+    }
+
+    #[test]
+    fn a_session_opened_for_named_messages_only_refuses_the_code_exchange_as_its_first_message() {
+        let view = FakeTrustView::arc();
+        let mut pairing_only = guard(
+            SessionScope::UnknownPairingScreenOpen,
+            ConnectionPurpose::Control,
+            &view,
+        );
+
+        assert_eq!(
+            pairing_only.admit(&sas_nonce()),
+            Admission::AnswerAndClose(ErrorCode::UntrustedPeer)
+        );
+    }
+
+    #[tokio::test]
+    async fn a_token_session_takes_the_code_exchange_like_a_pairing_confirmation() {
+        let view = FakeTrustView::arc();
+        let mut token = token_session(&view);
+        assert_eq!(token.admit(&request_with_token()), Admission::Deliver);
+
+        assert_eq!(token.admit(&sas_nonce()), Admission::Deliver);
     }
 
     #[test]

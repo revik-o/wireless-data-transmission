@@ -64,6 +64,7 @@ mod tests {
     use std::thread;
     use std::time::{Duration, Instant};
 
+    use socket2::{SockRef, TcpKeepalive};
     use windows_sys::Win32::Networking::WinSock::TCP_INFO_v0;
 
     use super::{TCP_INFORMATION_VERSION, is_everything_acknowledged};
@@ -76,21 +77,45 @@ mod tests {
         assert!(offset_of!(TCP_INFO_v0, BytesRetrans) == 68);
     };
 
-    #[test]
-    fn answers_yes_for_bytes_that_the_peer_has_read_and_no_for_bytes_never_written() {
-        let () = DOCUMENTED_VERSION_AND_LAYOUT;
+    fn connected_pair() -> (TcpStream, TcpStream) {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
-        let mut ours = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
-        let mut peer = listener.accept().unwrap().0;
-        ours.write_all(&[7; 100]).unwrap();
-        peer.read_exact(&mut [0; 100]).unwrap();
+        let ours = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let peer = listener.accept().unwrap().0;
+        (ours, peer)
+    }
 
+    fn wait_for_the_yes(ours: &TcpStream, written_bytes: u64) {
         let started_at = Instant::now();
-        while !is_everything_acknowledged(ours.as_socket(), 100).unwrap() {
+        while !is_everything_acknowledged(ours.as_socket(), written_bytes).unwrap() {
             assert!(started_at.elapsed() < Duration::from_secs(5), "no yes");
             thread::sleep(Duration::from_millis(20));
         }
+    }
+
+    #[test]
+    fn answers_yes_for_bytes_that_the_peer_has_read_and_no_for_bytes_never_written() {
+        let () = DOCUMENTED_VERSION_AND_LAYOUT;
+        let (mut ours, mut peer) = connected_pair();
+        ours.write_all(&[7; 100]).unwrap();
+        peer.read_exact(&mut [0; 100]).unwrap();
+
+        wait_for_the_yes(&ours, 100);
 
         assert!(!is_everything_acknowledged(ours.as_socket(), 1 << 40).unwrap());
+    }
+
+    #[test]
+    fn after_keepalive_probes_to_an_idle_peer_the_answer_is_still_yes() {
+        let (mut ours, mut peer) = connected_pair();
+        let keepalive = TcpKeepalive::new()
+            .with_time(Duration::from_secs(1))
+            .with_interval(Duration::from_secs(1));
+        SockRef::from(&ours).set_tcp_keepalive(&keepalive).unwrap();
+        ours.write_all(&[7; 100]).unwrap();
+        peer.read_exact(&mut [0; 100]).unwrap();
+
+        thread::sleep(Duration::from_secs(5));
+
+        wait_for_the_yes(&ours, 100);
     }
 }

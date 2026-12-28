@@ -6,6 +6,7 @@ use crate::ConnectionPurpose;
 pub enum MessageFamily {
     Error,
     Pairing,
+    CodeExchange,
     Transfer,
     ClipboardFilesRequest,
     StreamFeedback,
@@ -20,6 +21,7 @@ impl MessageFamily {
             Message::Error(_) => Self::Error,
             Message::DeviceHello(_) => Self::DeviceHello,
             Message::PairingRequest(_) | Message::PairingConfirmation(_) | Message::PairingResult(_) => Self::Pairing,
+            Message::SasCommitment(_) | Message::SasNonce(_) | Message::SasReveal(_) => Self::CodeExchange,
             Message::ClipboardFilesRequest(_) => Self::ClipboardFilesRequest,
             Message::ChunkAcknowledgementBatch(_) | Message::ChunkRejection(_) => Self::StreamFeedback,
             Message::TransferOffer(_)
@@ -36,7 +38,16 @@ impl MessageFamily {
             | Message::ResumeState(_)
             | Message::TransferCancel(_)
             | Message::TransferCompleted(_) => Self::Transfer,
-            _ => Self::Presence,
+            Message::ClipboardItem(_)
+            | Message::PresenceStatus(_)
+            | Message::CallStateChanged(_)
+            | Message::CallCommand(_)
+            | Message::CallCommandResult(_)
+            | Message::PhoneAlertState(_)
+            | Message::PhoneAlertSubscription(_)
+            | Message::PhoneMessage(_)
+            | Message::PhoneAlertAcknowledgement(_)
+            | Message::CapabilitiesUpdate(_) => Self::Presence,
         }
     }
 
@@ -46,7 +57,7 @@ impl MessageFamily {
             (self, purpose),
             (Self::Error, _)
                 | (Self::StreamFeedback, TransferData | Control)
-                | (Self::Pairing | Self::Transfer, Control)
+                | (Self::Pairing | Self::CodeExchange | Self::Transfer, Control)
                 | (Self::ClipboardFilesRequest, Control | Presence)
                 | (Self::Presence, Presence)
         )
@@ -107,6 +118,24 @@ mod tests {
         assert!(!carries(MessageFamily::Presence, ConnectionPurpose::Control));
         assert!(carries(MessageFamily::Error, ConnectionPurpose::TransferData));
         assert!(!carries(MessageFamily::DeviceHello, ConnectionPurpose::Control));
+    }
+
+    #[test]
+    fn the_three_messages_of_the_code_exchange_belong_to_control_sessions_only() {
+        for (type_name, member) in [
+            ("sasCommitment", "commitment"),
+            ("sasNonce", "initiatorNonce"),
+            ("sasReveal", "responderNonce"),
+        ] {
+            let message = decode(&format!(r#"{{"type":"{type_name}","{member}":"{}"}}"#, "0".repeat(64)));
+
+            let family = MessageFamily::of(&message);
+
+            assert_eq!(family, MessageFamily::CodeExchange, "{type_name}");
+            assert!(family.is_carried_by(ConnectionPurpose::Control));
+            assert!(!family.is_carried_by(ConnectionPurpose::Presence));
+            assert!(!family.is_carried_by(ConnectionPurpose::TransferData));
+        }
     }
 
     #[test]

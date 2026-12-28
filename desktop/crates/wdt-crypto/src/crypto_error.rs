@@ -22,6 +22,10 @@ pub enum CryptoError {
     ZeroPrivateKey,
     #[error("key derivation failed")]
     KeyDerivationFailed,
+    #[error("the random generator of the operating system failed")]
+    RandomGeneratorFailed,
+    #[error("the revealed value does not match the commitment")]
+    SasCommitmentMismatch,
     #[error("noise protocol failure: {0}")]
     Noise(#[from] snow::Error),
 }

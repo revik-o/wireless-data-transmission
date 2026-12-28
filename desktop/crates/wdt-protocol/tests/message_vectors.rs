@@ -163,8 +163,8 @@ mod message_vectors {
             }
         }
         mismatches.assert_none();
-        assert_eq!(file_names.len(), 36);
-        assert_eq!(checked_cases, 434);
+        assert_eq!(file_names.len(), 39);
+        assert_eq!(checked_cases, 479);
         assert_eq!(checked_identifiers, 47);
     }
 }

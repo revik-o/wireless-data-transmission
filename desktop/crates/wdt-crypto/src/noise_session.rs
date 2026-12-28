@@ -1,9 +1,10 @@
 use crate::noise_handshake_parameters::KEY_LENGTH;
-use crate::{CryptoError, SasCode, TransportCipher};
+use crate::{NoiseRole, SasExchangeSeed, TransportCipher};
 
 #[derive(bon::Builder)]
 #[builder(start_fn(vis = "pub(crate)"))]
 pub struct NoiseSession {
+    role: NoiseRole,
     handshake_hash: [u8; KEY_LENGTH],
     remote_static_public_key: [u8; KEY_LENGTH],
     send_cipher: TransportCipher,
@@ -19,8 +20,8 @@ impl NoiseSession {
         &self.remote_static_public_key
     }
 
-    pub fn sas_code(&self) -> Result<SasCode, CryptoError> {
-        SasCode::from_handshake_hash(&self.handshake_hash)
+    pub fn sas_exchange_seed(&self) -> SasExchangeSeed {
+        SasExchangeSeed::new(self.handshake_hash, self.role)
     }
 
     pub fn into_ciphers(self) -> (TransportCipher, TransportCipher) {

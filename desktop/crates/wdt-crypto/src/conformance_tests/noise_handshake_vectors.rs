@@ -1,6 +1,6 @@
 use super::vector_loader::{bytes_of, hex_to_bytes, read_cases, text_of};
-use crate::{DeviceFingerprint, LowercaseHex};
-use crate::{HandshakePrologue, NoiseHandshake, NoiseRole, SasCode, StaticKeyPair};
+use crate::{DeviceFingerprint, LowercaseHex, SasCode, SasCommitmentValue, SasExchangeStart, SasNonceValue};
+use crate::{HandshakePrologue, NoiseHandshake, NoiseRole, NoiseSession, StaticKeyPair};
 
 fn handshake_for(case: &serde_json::Value, role: NoiseRole, prologue: &[u8]) -> NoiseHandshake {
     let (static_member, ephemeral_member) = match role {
@@ -17,8 +17,41 @@ fn handshake_for(case: &serde_json::Value, role: NoiseRole, prologue: &[u8]) -> 
     .unwrap()
 }
 
+fn assert_the_exchange_uses_the_handshake_hash(
+    initiator_session: &NoiseSession,
+    responder_session: &NoiseSession,
+    handshake_hash: &[u8; 32],
+    name: &str,
+) {
+    let (responder_nonce, initiator_nonce) = ([0x33; 32], [0x44; 32]);
+    let drawn_by_the_responder = SasNonceValue::from_bytes(responder_nonce);
+    let drawn_by_the_initiator = SasNonceValue::from_bytes(initiator_nonce);
+    let expected_commitment = SasCommitmentValue::to(handshake_hash, &drawn_by_the_responder);
+    let expected_code = SasCode::derive(handshake_hash, &drawn_by_the_responder, &drawn_by_the_initiator).unwrap();
+
+    let Ok(SasExchangeStart::Responder { exchange, commitment }) = responder_session
+        .sas_exchange_seed()
+        .start_with_fixed_nonce(responder_nonce)
+    else {
+        panic!("{name}: the responder did not commit");
+    };
+    let Ok(SasExchangeStart::Initiator(initiator)) = initiator_session
+        .sas_exchange_seed()
+        .start_with_fixed_nonce(initiator_nonce)
+    else {
+        panic!("{name}: the initiator committed");
+    };
+    let awaiting_reveal = initiator.accept_commitment(expected_commitment).unwrap();
+
+    assert!(commitment == expected_commitment, "{name}");
+    let responder_code = exchange.reveal(&drawn_by_the_initiator).unwrap().code;
+    assert!(responder_code == expected_code, "{name}");
+    let initiator_code = awaiting_reveal.check_reveal(&drawn_by_the_responder);
+    assert!(initiator_code.is_ok_and(|code| code == expected_code), "{name}");
+}
+
 #[test]
-fn every_fixed_key_handshake_reproduces_its_messages_hash_code_and_transport_frames() {
+fn every_fixed_key_handshake_reproduces_its_messages_hash_and_transport_frames() {
     let cases = read_cases("noise/handshakes.json");
     assert_eq!(cases.len(), 6);
     for case in &cases {
@@ -88,9 +121,12 @@ fn every_fixed_key_handshake_reproduces_its_messages_hash_code_and_transport_fra
             LowercaseHex::encode(responder_session.remote_static_public_key()),
             text_of(case, "initiatorStaticPublicKeyHex")
         );
-        let code: SasCode = initiator_session.sas_code().unwrap();
-        assert_eq!(code.digits(), text_of(case, "sasCode"), "{name}");
-        assert!(responder_session.sas_code().unwrap() == code);
+        assert_the_exchange_uses_the_handshake_hash(
+            &initiator_session,
+            &responder_session,
+            &bytes_of(text_of(case, "handshakeHashHex")),
+            name,
+        );
 
         let (mut initiator_send, mut initiator_receive) = initiator_session.into_ciphers();
         let (mut responder_send, mut responder_receive) = responder_session.into_ciphers();

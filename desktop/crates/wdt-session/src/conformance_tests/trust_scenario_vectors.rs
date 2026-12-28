@@ -9,15 +9,24 @@ use wdt_crypto::{NoiseRole, StaticKeyPair};
 use wdt_protocol::{ControlMessage, PairingToken, PresenceVisibility, Record, UuidIdentifier};
 
 use super::fake_pairing_application::FakePairingApplication;
+use super::harness_code_exchange::HarnessCodeExchange;
 use super::scripted_peer::{DuplexEnd, Fixtures, InitiatorScript, ScriptedPeer};
-use crate::test_support::{read_vector_cases, static_key_pair_from_hex};
+use crate::test_support::{hex_to_bytes, read_vector_cases, static_key_pair_from_hex};
 use crate::{
     ConnectionIntent, ConnectionPurpose, EstablishedHandshake, LocalTrustView, PeerStanding, SessionError,
     SessionInbound, StreamIndex,
 };
 
-const DECIDED_EXPECTATIONS: [&str; 6] = ["error", "sessionClosed", "pong", "noMessage", "message", "localState"];
-const DECIDED_LOCAL_STATES: [&str; 2] = ["unknownSessions", "trust"];
+const DECIDED_EXPECTATIONS: [&str; 7] = [
+    "error",
+    "sessionClosed",
+    "pong",
+    "noMessage",
+    "message",
+    "localState",
+    "sasMessage",
+];
+const DECIDED_LOCAL_STATES: [&str; 3] = ["unknownSessions", "trust", "shownCode"];
 const DECIDED_LOCAL_ACTIONS: [&str; 4] = [
     "setVisibility",
     "removeTrustedDevice",
@@ -160,6 +169,7 @@ struct Link {
     application: Option<FakePairingApplication>,
     script: ScriptedPeer,
     refusal_record: Option<Record>,
+    code_exchange: HarnessCodeExchange,
     sends_not_yet_matched: usize,
 }
 
@@ -229,10 +239,27 @@ impl Scenario {
                 self.send(&key, &record).await;
                 self.links.get_mut(&key).unwrap().sends_not_yet_matched += 1;
             }
+            "sendSas" => self.send_nonce(step, &key).await,
             "ping" => self.send(&key, &Record::Ping).await,
             other => panic!("{}: unsupported peer action {other}", self.name),
         }
         tokio::task::yield_now().await;
+    }
+
+    async fn send_nonce(&mut self, step: &Value, key: &LinkKey) {
+        assert_eq!(
+            step["message"], "sasNonce",
+            "{}: the harness only plays the initiator",
+            self.name
+        );
+        let link = self.links.get_mut(key).unwrap();
+        let nonce = hex_to_bytes(step["nonceHex"].as_str().unwrap()).try_into().unwrap();
+        let message = link.code_exchange.nonce_message(link.script.sas_exchange_seed(), nonce);
+        let record = Record::ControlMessage {
+            body: message.encode().unwrap(),
+        };
+        self.send(key, &record).await;
+        self.links.get_mut(key).unwrap().sends_not_yet_matched += 1;
     }
 
     async fn send(&mut self, key: &LinkKey, record: &Record) {
@@ -290,6 +317,7 @@ impl Scenario {
             application,
             refusal_record,
             script,
+            code_exchange: HarnessCodeExchange::default(),
             sends_not_yet_matched: 0,
         };
         self.links.insert(key, link);
@@ -312,6 +340,18 @@ impl Scenario {
                     Some(expected),
                     "{name}"
                 );
+            }
+            "sasMessage" => {
+                let record = link.next_record(within, &name).await;
+                let Some(Record::ControlMessage { body }) = record else {
+                    panic!("{name}: {record:?} in place of {}", step["sasMessage"]);
+                };
+                let message = ControlMessage::decode(&body).unwrap();
+                assert_eq!(step["sasMessage"], message.type_name(), "{name}");
+                link.code_exchange.receive(&message, &name);
+                if matches!(message, ControlMessage::SasReveal(_)) {
+                    link.match_deliveries_up_to_the_nonce(within, &name).await;
+                }
             }
             "pong" => assert_eq!(link.next_record(within, &name).await, Some(Record::Pong), "{name}"),
             "sessionClosed" => link.expect_closed(within, &name).await,
@@ -345,6 +385,9 @@ impl Scenario {
                 self.name
             );
         }
+        if let Some(shown) = local_state.get("shownCode") {
+            self.expect_shown_code(shown, within).await;
+        }
         if let Some(unknown_sessions) = local_state.get("unknownSessions") {
             let limits = &self.fixtures.connection_limits;
             let expected = (
@@ -365,6 +408,16 @@ impl Scenario {
             .await;
             assert!(reached.is_ok(), "{}: {:?} unknown sessions", self.name, observed());
         }
+    }
+
+    async fn expect_shown_code(&self, shown: &Value, within: Duration) {
+        let link = &self.links[&link_key_of(shown, "peer")];
+        let mut shown_code = link.application.as_ref().unwrap().shown_code();
+        let code = timeout(within, shown_code.wait_for(Option::is_some))
+            .await
+            .unwrap_or_else(|_| panic!("{}: the device shows no code", self.name))
+            .unwrap();
+        assert!(*code == link.code_exchange.computed_code(), "{}", self.name);
     }
 }
 
@@ -395,10 +448,23 @@ impl Link {
     }
 
     async fn expect_delivery(&mut self, within: Duration, name: &str) {
-        if self.sends_not_yet_matched == 0 {
-            return;
+        if self.sends_not_yet_matched > 0 {
+            self.match_next_delivery(within, name).await;
         }
-        self.sends_not_yet_matched -= 1;
+    }
+
+    async fn match_deliveries_up_to_the_nonce(&mut self, within: Duration, name: &str) {
+        while !matches!(
+            self.match_next_delivery(within, name).await,
+            ControlMessage::SasNonce(_)
+        ) {}
+    }
+
+    async fn match_next_delivery(&mut self, within: Duration, name: &str) -> ControlMessage {
+        self.sends_not_yet_matched = self
+            .sends_not_yet_matched
+            .checked_sub(1)
+            .unwrap_or_else(|| panic!("{name}: a delivery that no send accounts for"));
         let application = self
             .application
             .as_mut()
@@ -406,10 +472,10 @@ impl Link {
         let delivered = timeout(within, application.next_delivered())
             .await
             .unwrap_or_else(|_| panic!("{name}: the message was not delivered to the application"));
-        assert!(
-            matches!(delivered, Some(SessionInbound::Message(_))),
-            "{name}: {delivered:?}"
-        );
+        let Some(SessionInbound::Message(message)) = delivered else {
+            panic!("{name}: {delivered:?}");
+        };
+        message
     }
 }
 

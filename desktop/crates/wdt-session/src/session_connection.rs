@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use tokio::sync::{mpsc, oneshot, watch};
-use wdt_crypto::{DeviceFingerprint, NoiseRole, SasCode};
+use wdt_crypto::{CryptoError, DeviceFingerprint, NoiseRole, SasExchangeSeed, SasExchangeStart};
 use wdt_protocol::{ControlMessage, DeviceHello, ErrorCode, Record};
 
 use crate::{
@@ -20,7 +20,7 @@ pub struct SessionConnection {
     pub remote_fingerprint: DeviceFingerprint,
     pub remote_device_hello: DeviceHello,
     pub connection_intent: ConnectionIntent,
-    pub sas_code: SasCode,
+    sas_exchange_seed: SasExchangeSeed,
     commands: mpsc::Sender<Record>,
     activity: watch::Sender<SessionActivity>,
     close: CloseSignal,
@@ -53,7 +53,7 @@ impl SessionConnection {
             remote_fingerprint,
             remote_device_hello,
             connection_intent,
-            sas_code,
+            sas_exchange_seed,
             send_cipher,
             receive_cipher,
             scope,
@@ -129,7 +129,7 @@ impl SessionConnection {
             remote_fingerprint,
             remote_device_hello,
             connection_intent,
-            sas_code,
+            sas_exchange_seed,
             commands: command_sender,
             activity: activity_sender,
             close,
@@ -203,6 +203,10 @@ impl SessionConnection {
             close.request(CloseMode::after(&SessionEndReason::RefusedLocally(code)));
         }
         close
+    }
+
+    pub fn start_sas_exchange(&self) -> Result<SasExchangeStart, CryptoError> {
+        self.sas_exchange_seed.start()
     }
 
     pub fn subscribe(&mut self) -> Option<SessionInboundStream> {

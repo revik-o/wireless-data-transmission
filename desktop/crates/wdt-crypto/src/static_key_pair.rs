@@ -5,6 +5,7 @@ use snow::resolvers::{CryptoResolver, DefaultResolver};
 use zeroize::Zeroizing;
 
 use crate::noise_handshake_parameters::KEY_LENGTH;
+use crate::system_random::SystemRandom;
 use crate::{CryptoError, DeviceFingerprint};
 
 pub struct StaticKeyPair {
@@ -14,9 +15,11 @@ pub struct StaticKeyPair {
 
 impl StaticKeyPair {
     pub fn generate() -> Result<Self, CryptoError> {
-        let mut random_source = DefaultResolver.resolve_rng().ok_or(CryptoError::KeyDerivationFailed)?;
+        let mut random_source = SystemRandom::source()?;
         let mut private_key = Zeroizing::new([0_u8; KEY_LENGTH]);
-        random_source.try_fill_bytes(private_key.as_mut_slice())?;
+        random_source
+            .try_fill_bytes(private_key.as_mut_slice())
+            .map_err(|_| CryptoError::RandomGeneratorFailed)?;
         Self::from_private_key(&private_key)
     }
 
