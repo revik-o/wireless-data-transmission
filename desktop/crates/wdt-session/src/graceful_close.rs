@@ -20,16 +20,23 @@ impl GracefulClose {
         let mut discarded = sink();
         let mut reading = std::pin::pin!(copy(source, &mut discarded));
         let writing = async { writer_end.wait_for(Option::is_some).await.ok().and_then(|end| *end) };
-        tokio::select! {
-            biased;
-            read = &mut reading => {
-                close.request(if read.is_ok() { CloseMode::PeerEnded } else { CloseMode::Abort });
-            }
-            end = writing => {
-                if end == Some(WriterEnd::DirectionEnded) {
-                    let _ = timeout(ProtocolTimeouts::PEER_END_AFTER_OWN_END, reading).await;
+        let draining = async {
+            tokio::select! {
+                biased;
+                read = &mut reading => {
+                    close.request(if read.is_ok() { CloseMode::PeerEnded } else { CloseMode::Abort });
+                }
+                end = writing => {
+                    if end == Some(WriterEnd::DirectionEnded) {
+                        let _ = timeout(ProtocolTimeouts::PEER_END_AFTER_OWN_END, reading).await;
+                    }
                 }
             }
+        };
+        tokio::select! {
+            biased;
+            () = close.evicted() => {}
+            () = draining => {}
         }
     }
 }

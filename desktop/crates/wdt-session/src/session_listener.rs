@@ -4,7 +4,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use socket2::SockRef;
-use tokio::io::AsyncWriteExt;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{mpsc, watch};
 use tokio::task::{AbortHandle, JoinSet};
@@ -12,9 +11,8 @@ use tokio_stream::wrappers::ReceiverStream;
 use wdt_protocol::DeviceHello;
 
 use crate::{
-    AbortableSink, FrameReader, GracefulClose, InterfaceSource, ListenerAddressSelection, ListeningSocket,
-    LocalAddressGate, NetworkInterface, ResponderHandshake, SessionClosedTrace, SessionConnection, SessionContext,
-    SessionPhase, TcpSocketOptions,
+    FrameReader, IncomingConnection, InterfaceSource, ListenerAddressSelection, ListeningSocket, LocalAddressGate,
+    NetworkInterface, SessionConnection, SessionContext, TcpSocketOptions,
 };
 
 const ACCEPT_FAILURE_PAUSE: Duration = Duration::from_millis(100);
@@ -217,38 +215,15 @@ impl SessionListener {
             let _ = stream.set_zero_linger();
             return;
         };
-        tokio::spawn(async move {
-            let phase_tracker = Arc::new(self.context.new_phase_tracker());
-            phase_tracker.advance_to(SessionPhase::Handshaking);
-            let (read_half, mut write_half) = stream.into_split();
-            let mut frames = FrameReader::new(read_half);
-            let handshake = ResponderHandshake::builder()
-                .local_device_hello(self.local_device_hello.clone())
-                .trust_view(Arc::clone(self.context.trust_view()))
-                .connection_limits(Arc::clone(self.context.connection_limits()))
-                .build();
-            let outcome = handshake.run(&mut frames, &mut write_half).await;
-            match outcome {
-                Ok(handshake) => {
-                    drop(permit);
-                    let connection =
-                        SessionConnection::start(handshake, frames, write_half, &self.context, phase_tracker);
-                    let _ = established.send(connection).await;
-                }
-                Err(error) => {
-                    self.context
-                        .event_stream()
-                        .publish(SessionClosedTrace::of_failed_connection(&error, None));
-                    phase_tracker.advance_to(SessionPhase::Closed);
-                    if error.is_closed_gracefully() {
-                        let _ = write_half.shutdown().await;
-                        GracefulClose::drain_until_peer_closes(frames.source_mut()).await;
-                    } else {
-                        write_half.abort();
-                    }
-                    drop(permit);
-                }
-            }
-        });
+        let (read_half, write_half) = stream.into_split();
+        let connection = IncomingConnection::builder()
+            .context(self.context.clone())
+            .local_device_hello(self.local_device_hello.clone())
+            .frames(FrameReader::new(read_half))
+            .sink(write_half)
+            .permit(permit)
+            .established(established)
+            .build();
+        tokio::spawn(connection.serve());
     }
 }

@@ -73,6 +73,9 @@ impl<Sink: AbortableSink> SessionWriter<Sink> {
     async fn close_down(&mut self) -> Result<WriterEnd, SessionError> {
         self.commands.close();
         loop {
+            if self.close.is_evicted() {
+                return Ok(WriterEnd::Reset(None));
+            }
             match self.close.mode() {
                 Some(CloseMode::Graceful(last_record)) => {
                     let queued = self.commands.try_recv().ok();

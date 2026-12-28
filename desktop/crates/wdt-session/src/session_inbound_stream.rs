@@ -5,7 +5,7 @@ use std::task::{Context, Poll, ready};
 use tokio::sync::{mpsc, oneshot};
 use tokio_stream::Stream;
 
-use crate::{RecordWithdrawal, SessionEndReason, SessionInbound};
+use crate::{RecordWithdrawal, SessionEndReason, SessionInbound, TransportFailure};
 
 #[derive(bon::Builder)]
 #[builder(start_fn(vis = "pub(crate)"))]
@@ -29,6 +29,7 @@ impl Stream for SessionInboundStream {
         };
         let reason = ready!(Pin::new(end).poll(context));
         self.end = None;
-        Poll::Ready(reason.ok().map(SessionInbound::Ended))
+        let reason = reason.unwrap_or(SessionEndReason::Failed(TransportFailure::Unexpected));
+        Poll::Ready(Some(SessionInbound::Ended(reason)))
     }
 }

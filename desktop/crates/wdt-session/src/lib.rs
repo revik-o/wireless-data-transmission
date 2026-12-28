@@ -1,5 +1,7 @@
 mod abortable_sink;
+mod abortable_source;
 mod close_signal;
+mod closing_stranger;
 mod connection_intent;
 mod connection_limits;
 mod duplicate_key;
@@ -11,6 +13,7 @@ mod graceful_close;
 mod handshake_channel;
 mod handshake_deadlines;
 mod handshake_failure_kind;
+mod incoming_connection;
 mod initiator_handshake;
 mod interface_source;
 mod listener_address_selection;
@@ -20,6 +23,8 @@ mod local_trust_view;
 mod message_direction;
 mod message_family;
 mod network_interface;
+#[cfg(test)]
+mod observed_transport;
 mod preamble;
 mod process_hardening;
 mod record_codec;
@@ -45,6 +50,7 @@ mod session_phase_tracker;
 mod session_reader;
 mod session_registry;
 mod session_standing;
+mod session_supervisor;
 mod session_writer;
 mod tcp_socket_options;
 mod transport_failure;
@@ -78,6 +84,8 @@ mod session_end_tests;
 #[cfg(test)]
 mod session_harness;
 #[cfg(test)]
+mod stranger_tests;
+#[cfg(test)]
 mod test_support;
 
 pub use connection_intent::{ConnectionIntent, ConnectionPurpose, StreamIndex};
@@ -107,8 +115,10 @@ pub use session_registry::SessionRegistry;
 pub use transport_failure::TransportFailure;
 
 pub(crate) use abortable_sink::AbortableSink;
+pub(crate) use abortable_source::AbortableSource;
 pub(crate) use close_signal::{CloseMode, CloseSignal};
-pub(crate) use connection_limits::AdmissionPermit;
+pub(crate) use closing_stranger::ClosingStranger;
+pub(crate) use connection_limits::{AdmissionPermit, ClosingPlace, PendingHandshakePermit};
 pub(crate) use duplicate_key::DuplicateKey;
 pub(crate) use established_handshake::EstablishedHandshake;
 pub(crate) use frame_reader::{FrameFailure, FrameReader};
@@ -116,6 +126,7 @@ pub(crate) use frame_writer::FrameWriter;
 pub(crate) use graceful_close::GracefulClose;
 pub(crate) use handshake_channel::{HandshakeChannel, HandshakeMessage};
 pub(crate) use handshake_deadlines::HandshakeDeadlines;
+pub(crate) use incoming_connection::IncomingConnection;
 pub(crate) use initiator_handshake::InitiatorHandshake;
 pub(crate) use listening_socket::ListeningSocket;
 pub(crate) use local_address_gate::LocalAddressGate;
@@ -132,6 +143,7 @@ pub(crate) use session_guard::{Admission, SessionGuard};
 pub(crate) use session_reader::SessionReader;
 pub(crate) use session_registry::{DisplacementSignal, SessionRegistration};
 pub(crate) use session_standing::SessionStanding;
+pub(crate) use session_supervisor::SessionSupervisor;
 pub(crate) use session_writer::{SessionWriter, WriterEnd};
 pub(crate) use tcp_socket_options::TcpSocketOptions;
 pub(crate) use trust_observation::TrustObservation;

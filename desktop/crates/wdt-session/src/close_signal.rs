@@ -2,7 +2,7 @@ use tokio::sync::watch;
 use tokio::time::Instant;
 use wdt_protocol::{ErrorCode, ProtocolTimeouts, Record};
 
-use crate::{DisplacementSignal, RecordCodec, RecordWithdrawal, SessionEndReason, SessionStanding};
+use crate::{ClosingStranger, DisplacementSignal, RecordCodec, RecordWithdrawal, SessionEndReason, SessionStanding};
 
 #[derive(Clone)]
 pub(crate) enum CloseMode {
@@ -48,6 +48,7 @@ pub(crate) struct CloseSignal {
     state: watch::Sender<Option<CloseState>>,
     standing: SessionStanding,
     displacement: Option<DisplacementSignal>,
+    stranger: Option<ClosingStranger>,
 }
 
 impl CloseSignal {
@@ -72,6 +73,10 @@ impl CloseSignal {
                 }
             } else {
                 let is_transfer_cancel_due = matches!(mode, CloseMode::Revocation);
+                let is_socket_held = matches!(mode, CloseMode::Graceful(_) | CloseMode::Revocation);
+                if let (true, Some(stranger)) = (is_socket_held, &self.stranger) {
+                    stranger.begin();
+                }
                 *current = Some(CloseState {
                     mode,
                     requested_at: Instant::now(),
@@ -123,20 +128,38 @@ impl CloseSignal {
             .is_some_and(|state| state.is_asked_by_owner)
     }
 
+    pub(crate) fn is_evicted(&self) -> bool {
+        self.stranger.as_ref().is_some_and(ClosingStranger::is_evicted)
+    }
+
+    pub(crate) async fn evicted(&self) {
+        match &self.stranger {
+            Some(stranger) => stranger.evicted().await,
+            None => std::future::pending().await,
+        }
+    }
+
+    pub(crate) fn end_closing(&self) {
+        if let Some(stranger) = &self.stranger {
+            stranger.end();
+        }
+    }
+
     pub(crate) async fn requested(&self) {
         let _ = self.state.subscribe().wait_for(Option::is_some).await;
     }
 
     pub(crate) async fn cuts_the_write(&self) {
-        let _ = self
-            .state
-            .subscribe()
-            .wait_for(|state| {
-                state
-                    .as_ref()
-                    .is_some_and(|state| matches!(state.mode, CloseMode::PeerEnded | CloseMode::Abort))
-            })
-            .await;
+        let mut state = self.state.subscribe();
+        let is_cutting = |state: &Option<CloseState>| {
+            state
+                .as_ref()
+                .is_some_and(|state| matches!(state.mode, CloseMode::PeerEnded | CloseMode::Abort))
+        };
+        tokio::select! {
+            _ = state.wait_for(is_cutting) => {}
+            () = self.evicted() => {}
+        }
     }
 
     pub(crate) async fn write_time_passed(&self, write_started_at: Instant) {

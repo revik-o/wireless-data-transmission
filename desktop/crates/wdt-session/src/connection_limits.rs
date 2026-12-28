@@ -3,9 +3,10 @@ use std::net::Ipv4Addr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
+use tokio::sync::watch;
 use tokio::time::Instant;
 use wdt_crypto::DeviceFingerprint;
-use wdt_protocol::PairingToken;
+use wdt_protocol::{PairingToken, ProtocolLimits};
 
 const CONNECTION_WINDOW: Duration = Duration::from_secs(10);
 const RECENT_ADDRESSES_CAPACITY: usize = 1024;
@@ -27,6 +28,8 @@ struct LimitState {
     unknown_sessions: HashSet<DeviceFingerprint>,
     token_sessions: HashSet<PairingToken>,
     unknown_requests: VecDeque<(Instant, DeviceFingerprint)>,
+    closing_strangers: VecDeque<(u64, watch::Sender<bool>)>,
+    closing_places_taken: u64,
 }
 
 #[derive(Default)]
@@ -37,6 +40,11 @@ pub struct ConnectionLimits {
 pub(crate) struct PendingHandshakePermit {
     limits: Arc<ConnectionLimits>,
     address: Ipv4Addr,
+}
+
+pub(crate) struct ClosingPlace {
+    limits: Arc<ConnectionLimits>,
+    number: u64,
 }
 
 pub(crate) enum AdmissionPermit {
@@ -117,6 +125,30 @@ impl ConnectionLimits {
         })
     }
 
+    pub(crate) fn take_closing_place(self: &Arc<Self>, eviction: watch::Sender<bool>) -> ClosingPlace {
+        let (number, evicted) = {
+            let mut state = self.lock();
+            state.closing_places_taken += 1;
+            let number = state.closing_places_taken;
+            state.closing_strangers.push_back((number, eviction));
+            let is_over =
+                state.closing_strangers.len() > ProtocolLimits::MAXIMUM_CLOSING_CONNECTIONS_OF_UNKNOWN_DEVICES;
+            (number, is_over.then(|| state.closing_strangers.pop_front()).flatten())
+        };
+        if let Some((_, eviction)) = evicted {
+            eviction.send_replace(true);
+        }
+        ClosingPlace {
+            limits: Arc::clone(self),
+            number,
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn closing_stranger_count(&self) -> usize {
+        self.lock().closing_strangers.len()
+    }
+
     pub fn token_session_count(&self) -> usize {
         self.lock().token_sessions.len()
     }
@@ -166,6 +198,15 @@ impl Drop for PendingHandshakePermit {
                 state.pending_handshakes.remove(&self.address);
             }
         }
+    }
+}
+
+impl Drop for ClosingPlace {
+    fn drop(&mut self) {
+        self.limits
+            .lock()
+            .closing_strangers
+            .retain(|(number, _)| *number != self.number);
     }
 }
 

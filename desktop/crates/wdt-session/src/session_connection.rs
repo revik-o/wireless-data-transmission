@@ -1,15 +1,15 @@
 use std::sync::Arc;
 
-use tokio::io::AsyncRead;
 use tokio::sync::{mpsc, oneshot, watch};
 use wdt_crypto::{DeviceFingerprint, NoiseRole, SasCode};
 use wdt_protocol::{ControlMessage, DeviceHello, ErrorCode, Record};
 
 use crate::{
-    AbortableSink, CloseMode, CloseSignal, ConnectionIntent, ConnectionPurpose, DisplacementSignal, DuplicateKey,
-    EstablishedHandshake, FrameReader, PairingResultDirection, RecordCodec, RecordWithdrawal, SessionActivity,
-    SessionBinding, SessionContext, SessionEndReason, SessionError, SessionGuard, SessionInbound, SessionInboundStream,
-    SessionPhase, SessionPhaseTracker, SessionReader, SessionRegistration, SessionStanding, SessionWriter,
+    AbortableSink, AbortableSource, CloseMode, CloseSignal, ClosingStranger, ConnectionIntent, ConnectionPurpose,
+    DisplacementSignal, DuplicateKey, EstablishedHandshake, FrameReader, PairingResultDirection, RecordCodec,
+    RecordWithdrawal, SessionActivity, SessionBinding, SessionContext, SessionEndReason, SessionError, SessionGuard,
+    SessionInbound, SessionInboundStream, SessionPhaseTracker, SessionReader, SessionRegistration, SessionStanding,
+    SessionSupervisor, SessionWriter,
 };
 
 const QUEUE_CAPACITY: usize = 64;
@@ -38,12 +38,16 @@ impl SessionConnection {
         phase_tracker: Arc<SessionPhaseTracker>,
     ) -> Self
     where
-        Source: AsyncRead + Unpin + Send + 'static,
+        Source: AbortableSource,
         Sink: AbortableSink,
     {
+        let standing = Self::standing(context, &established);
+        let establishment_key = DuplicateKey::at_establishment(&established.connection_intent);
+        let (registration, displacement, refusal) = Self::register(context, &established, establishment_key.clone());
+        let stranger = Self::stranger(context, &established);
+        let close = Self::close_signal(standing.clone(), displacement.clone(), refusal, stranger);
         let EstablishedHandshake {
             role,
-            local_fingerprint,
             remote_fingerprint,
             remote_device_hello,
             connection_intent,
@@ -51,33 +55,16 @@ impl SessionConnection {
             send_cipher,
             receive_cipher,
             scope,
-            admitted_standing,
             admission_permit,
             admitted_pairing_token,
-            identity_generation,
-            revocation_count,
             revocations,
+            ..
         } = established;
         let (command_sender, command_receiver) = mpsc::channel(QUEUE_CAPACITY);
         let (inbound_sender, inbound_receiver) = mpsc::channel::<SessionInbound>(QUEUE_CAPACITY);
         let (end_sender, end_receiver) = oneshot::channel();
         let (activity_sender, activity_receiver) = watch::channel(SessionActivity::Idle);
         let (writer_end_sender, writer_end_receiver) = watch::channel(None);
-        let standing = SessionStanding::builder()
-            .trust_view(context.trust_view().clone())
-            .remote_fingerprint(remote_fingerprint)
-            .admitted_standing(admitted_standing)
-            .identity_generation(identity_generation)
-            .revocation_count(revocation_count)
-            .build();
-        let initiator = match role {
-            NoiseRole::Initiator => local_fingerprint,
-            NoiseRole::Responder => remote_fingerprint,
-        };
-        let establishment_key = DuplicateKey::at_establishment(&connection_intent);
-        let (registration, displacement, refusal) =
-            Self::register(context, remote_fingerprint, initiator, establishment_key.clone());
-        let close = Self::close_signal(standing.clone(), displacement.clone(), refusal);
         let binding = SessionBinding::new(establishment_key, registration);
         let withdrawal = RecordWithdrawal::builder()
             .standing(standing.clone())
@@ -124,7 +111,15 @@ impl SessionConnection {
             .end(end_receiver)
             .withdrawal(withdrawal)
             .build();
-        Self::spawn_tasks(reader, writer, end_sender, phase_tracker);
+        SessionSupervisor::builder()
+            .reader(reader)
+            .writer(writer)
+            .end(end_sender)
+            .close(close.clone())
+            .binding(binding.clone())
+            .phase_tracker(phase_tracker)
+            .build()
+            .start();
         Self {
             role,
             remote_fingerprint,
@@ -141,55 +136,61 @@ impl SessionConnection {
         }
     }
 
+    fn standing(context: &SessionContext, established: &EstablishedHandshake) -> SessionStanding {
+        SessionStanding::builder()
+            .trust_view(context.trust_view().clone())
+            .remote_fingerprint(established.remote_fingerprint)
+            .admitted_standing(established.admitted_standing)
+            .identity_generation(established.identity_generation)
+            .revocation_count(established.revocation_count)
+            .build()
+    }
+
     fn register(
         context: &SessionContext,
-        remote_fingerprint: DeviceFingerprint,
-        initiator: DeviceFingerprint,
+        established: &EstablishedHandshake,
         duplicate_key: Option<DuplicateKey>,
     ) -> (
         Option<SessionRegistration>,
         Option<DisplacementSignal>,
         Option<ErrorCode>,
     ) {
+        let initiator = match established.role {
+            NoiseRole::Initiator => established.local_fingerprint,
+            NoiseRole::Responder => established.remote_fingerprint,
+        };
         match context
             .session_registry()
-            .register(remote_fingerprint, initiator, duplicate_key)
+            .register(established.remote_fingerprint, initiator, duplicate_key)
         {
             Ok((registration, displacement)) => (Some(registration), Some(displacement), None),
             Err(code) => (None, None, Some(code)),
         }
     }
 
+    fn stranger(context: &SessionContext, established: &EstablishedHandshake) -> Option<ClosingStranger> {
+        (established.role == NoiseRole::Responder && established.scope.is_unknown_device()).then(|| {
+            ClosingStranger::builder()
+                .limits(Arc::clone(context.connection_limits()))
+                .build()
+        })
+    }
+
     fn close_signal(
         standing: SessionStanding,
         displacement: Option<DisplacementSignal>,
         refusal: Option<ErrorCode>,
+        stranger: Option<ClosingStranger>,
     ) -> CloseSignal {
         let close = CloseSignal::builder()
             .standing(standing)
             .maybe_displacement(displacement)
+            .maybe_stranger(stranger)
             .build();
         if let Some(code) = refusal {
             close.request(CloseMode::after(&SessionEndReason::RefusedLocally(code)));
         }
         close
-    }
-
-    fn spawn_tasks<Source, Sink>(
-        reader: SessionReader<Source>,
-        writer: SessionWriter<Sink>,
-        end: oneshot::Sender<SessionEndReason>,
-        phase_tracker: Arc<SessionPhaseTracker>,
-    ) where
-        Source: AsyncRead + Unpin + Send + 'static,
-        Sink: AbortableSink,
-    {
-        phase_tracker.advance_to(SessionPhase::Established);
-        tokio::spawn(async move {
-            reader.run(end).await;
-            phase_tracker.advance_to(SessionPhase::Closed);
-        });
-        tokio::spawn(writer.run());
     }
 
     pub fn subscribe(&mut self) -> Option<SessionInboundStream> {

@@ -33,7 +33,7 @@ impl DuplexEnd {
         (Self::of(first), Self::of(second))
     }
 
-    fn of(stream: DuplexStream) -> Self {
+    pub fn of(stream: DuplexStream) -> Self {
         let (reader, writer) = tokio::io::split(stream);
         Self {
             reader: FrameReader::new(reader),

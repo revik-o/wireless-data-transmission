@@ -6,8 +6,8 @@ use wdt_protocol::{DeviceHello, ErrorCode};
 
 use crate::preamble::PreambleStatus;
 use crate::{
-    ConnectionIntent, ConnectionLimits, EstablishedHandshake, FrameReader, HandshakeChannel, HandshakeMessage,
-    LocalTrustView, Preamble, RecordCodec, ResponderTrustCheck, SessionError,
+    ClosingStranger, ConnectionIntent, ConnectionLimits, EstablishedHandshake, FrameReader, HandshakeChannel,
+    HandshakeMessage, LocalTrustView, PeerStanding, Preamble, RecordCodec, ResponderTrustCheck, SessionError,
 };
 
 #[derive(bon::Builder)]
@@ -21,6 +21,8 @@ pub struct ResponderHandshake {
     connection_limits: Arc<ConnectionLimits>,
     #[builder(default = true)]
     is_serving: bool,
+    #[builder(setters(vis = "pub(crate)"))]
+    closing_stranger: Option<ClosingStranger>,
 }
 
 impl ResponderHandshake {
@@ -94,7 +96,8 @@ impl ResponderHandshake {
         let (mut send_cipher, mut receive_cipher) = session.into_ciphers();
 
         if self.trust_view.identity_generation() != identity_generation {
-            return Self::refuse(&mut channel, &mut send_cipher, ErrorCode::UntrustedPeer).await;
+            let stranger = self.closing_stranger_of(self.trust_view.standing_of(&remote_fingerprint));
+            return Self::refuse(&mut channel, &mut send_cipher, ErrorCode::UntrustedPeer, stranger).await;
         }
         let revocation_count = self.trust_view.revocation_count(&remote_fingerprint);
         let admitted_standing = self.trust_view.standing_of(&remote_fingerprint);
@@ -105,7 +108,10 @@ impl ResponderHandshake {
             &connection_intent,
         ) {
             Ok(scope) => scope,
-            Err(code) => return Self::refuse(&mut channel, &mut send_cipher, code).await,
+            Err(code) => {
+                let stranger = self.closing_stranger_of(admitted_standing);
+                return Self::refuse(&mut channel, &mut send_cipher, code, stranger).await;
+            }
         };
         let admitted_pairing_token = connection_intent
             .pairing_token
@@ -117,7 +123,8 @@ impl ResponderHandshake {
             (None, true) => Some(self.connection_limits.acquire_unknown_session(remote_fingerprint)),
         };
         let Ok(admission_permit) = admission_permit.transpose() else {
-            return Self::refuse(&mut channel, &mut send_cipher, ErrorCode::LimitExceeded).await;
+            let stranger = self.closing_stranger.as_ref();
+            return Self::refuse(&mut channel, &mut send_cipher, ErrorCode::LimitExceeded, stranger).await;
         };
 
         channel
@@ -149,10 +156,22 @@ impl ResponderHandshake {
         channel: &mut HandshakeChannel<'_, Source, Sink>,
         send_cipher: &mut wdt_crypto::TransportCipher,
         code: ErrorCode,
+        stranger: Option<&ClosingStranger>,
     ) -> Result<EstablishedHandshake, SessionError> {
-        channel
-            .write_record(send_cipher, &RecordCodec::error_record(code)?)
-            .await?;
+        let record = RecordCodec::error_record(code)?;
+        if let Some(stranger) = stranger {
+            stranger.begin();
+        }
+        let writing = channel.write_record(send_cipher, &record);
+        if let Some(written) = ClosingStranger::unless_evicted(stranger, writing).await {
+            written?;
+        }
         Err(SessionError::RefusedLocally(code))
+    }
+
+    fn closing_stranger_of(&self, standing: PeerStanding) -> Option<&ClosingStranger> {
+        self.closing_stranger
+            .as_ref()
+            .filter(|_| standing == PeerStanding::Unknown)
     }
 }

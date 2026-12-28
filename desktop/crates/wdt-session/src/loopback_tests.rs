@@ -13,10 +13,10 @@ use wdt_protocol::{ControlMessage, DataSegment, ErrorCode, PresenceVisibility, R
 use crate::conformance_tests::scripted_peer::{DuplexEnd, Fixtures, InitiatorScript, ScriptedPeer};
 use crate::test_support::{FakeInterfaceSource, FakeTrustView, finished_sessions, key_pair, sample_device_hello};
 use crate::{
-    CloseMode, CloseSignal, ConnectionIntent, ConnectionPurpose, ExpectedPeer, HandshakeFailureKind, PeerStanding,
-    RunningSessionListener, SessionActivity, SessionBinding, SessionClosedTrace, SessionConnection, SessionConnector,
-    SessionEndReason, SessionError, SessionInbound, SessionInboundStream, SessionListener, SessionPhase,
-    SessionPhaseChanged, SessionStanding, SessionWriter, TransportFailure,
+    CloseMode, CloseSignal, ConnectionIntent, ConnectionPurpose, ExpectedPeer, HandshakeFailureKind, LocalTrustView,
+    PeerStanding, RunningSessionListener, SessionActivity, SessionBinding, SessionClosedTrace, SessionConnection,
+    SessionConnector, SessionEndReason, SessionError, SessionInbound, SessionInboundStream, SessionListener,
+    SessionPhase, SessionPhaseChanged, SessionStanding, SessionWriter, TransportFailure,
 };
 
 const PRESENCE_STATUS: &str = r#"{"type":"presenceStatus","visibility":"everyone"}"#;
@@ -451,7 +451,7 @@ fn tcp_fixtures_between(
     interface_source: Arc<FakeInterfaceSource>,
 ) -> (SessionConnector, SessionListener) {
     let context = Fixtures::with_view(Arc::clone(view)).context();
-    let initiator_view: Arc<dyn crate::LocalTrustView> = initiator_view.clone();
+    let initiator_view: Arc<dyn LocalTrustView> = initiator_view.clone();
     let connector = SessionConnector::builder()
         .local_device_hello(sample_device_hello())
         .context(
@@ -1016,4 +1016,77 @@ async fn a_connector_without_the_test_option_refuses_a_loopback_destination() {
         .await;
 
     assert!(matches!(outcome, Err(SessionError::AddressNotLocal)));
+}
+
+#[cfg(target_os = "linux")]
+mod eviction_over_tcp {
+    use tokio::io::Interest;
+    use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
+
+    use super::*;
+    use crate::{FrameReader, InitiatorHandshake, TrustObservation};
+
+    async fn stranger_over_tcp(address: SocketAddrV4, seed: u8) -> (FrameReader<OwnedReadHalf>, OwnedWriteHalf) {
+        let view = FakeTrustView::arc();
+        view.set_static_key_pair(key_pair(seed));
+        let trust_view: Arc<dyn LocalTrustView> = view;
+        let expected_peer = ExpectedPeer::Fingerprint(key_pair(2).fingerprint());
+        let (read_half, mut write_half) = TcpStream::connect(address).await.unwrap().into_split();
+        let mut frames = FrameReader::new(read_half);
+        InitiatorHandshake::builder()
+            .expected_peer(expected_peer)
+            .connection_intent(ConnectionIntent::control())
+            .local_device_hello(sample_device_hello())
+            .trust_observation(TrustObservation::starting_now(&*trust_view, expected_peer))
+            .trust_view(trust_view)
+            .build()
+            .run(&mut frames, &mut write_half)
+            .await
+            .unwrap();
+        (frames, write_half)
+    }
+
+    #[tokio::test]
+    async fn the_ninth_closing_stranger_resets_the_first_one_over_tcp() {
+        let view = FakeTrustView::arc();
+        view.set_visibility(PresenceVisibility::Everyone);
+        let fixtures = Fixtures::with_view(view);
+        let listener = SessionListener::builder()
+            .announced_port(0)
+            .local_device_hello(sample_device_hello())
+            .context(fixtures.context())
+            .interface_source(FakeInterfaceSource::loopback_only())
+            .binds_loopback(true)
+            .build();
+        let (running, address) = started(listener).await;
+        let mut accepted = running.subscribe();
+        let (mut first, _first_sink) = stranger_over_tcp(address, 10).await;
+        let first_session = accepted.next().await.unwrap();
+        let (mut ninth, _ninth_sink) = stranger_over_tcp(address, 11).await;
+        let ninth_session = accepted.next().await.unwrap();
+
+        first_session.close_gracefully();
+        let mut rest = Vec::new();
+        let end_of_the_first = first.source_mut().read_to_end(&mut rest);
+        timeout(Duration::from_secs(3), end_of_the_first)
+            .await
+            .unwrap()
+            .unwrap();
+        let _seven_others: Vec<_> = (0..7)
+            .map(|_| fixtures.connection_limits.take_closing_place(watch::channel(false).0))
+            .collect();
+        ninth_session.close_gracefully();
+
+        let first_stream = AsRef::<TcpStream>::as_ref(first.source_mut());
+        timeout(Duration::from_secs(3), first_stream.ready(Interest::ERROR))
+            .await
+            .expect("no reset arrived")
+            .unwrap();
+        assert_eq!(
+            first_stream.take_error().unwrap().unwrap().kind(),
+            ErrorKind::BrokenPipe
+        );
+        let ninth_stream = AsRef::<TcpStream>::as_ref(ninth.source_mut());
+        assert!(ninth_stream.take_error().unwrap().is_none());
+    }
 }

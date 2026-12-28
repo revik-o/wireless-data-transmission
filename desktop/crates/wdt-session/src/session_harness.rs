@@ -18,6 +18,7 @@ pub const QUEUE_CAPACITY: usize = 64;
 pub const MORE_THAN_THE_QUEUE: usize = QUEUE_CAPACITY + 6;
 pub const SMALL_SOCKET_BYTES: usize = 512;
 pub const LARGER_THAN_THE_SMALL_SOCKET: usize = 600;
+pub const TASKS_PER_SESSION: usize = 3;
 pub const TRANSFER: &str = "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b";
 pub const TOKEN: &str = "JBSWY3DPEHPK3PXPJBSWY3DPEE";
 pub const OFFER: &str = r#"{"type":"transferOffer","transferIdentifier":"6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","title":"t","itemCount":1,"items":[{"itemIndex":0,"displayName":"a","itemKind":"file","sizeBytes":1}],"manifestStreaming":false,"clipboardContentKind":"none","sentAtEpochMilliseconds":1}"#;

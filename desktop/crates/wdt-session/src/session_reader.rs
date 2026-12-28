@@ -1,7 +1,6 @@
 use std::io::ErrorKind;
 use std::time::Duration;
 
-use tokio::io::AsyncRead;
 use tokio::sync::broadcast;
 use tokio::sync::mpsc::{self, error::TrySendError};
 use tokio::sync::oneshot;
@@ -14,9 +13,9 @@ use wdt_protocol::{
 };
 
 use crate::{
-    Admission, AdmissionPermit, CloseMode, CloseSignal, ConnectionPurpose, FrameFailure, FrameReader, GracefulClose,
-    RecordCodec, RecordWithdrawal, SessionActivity, SessionBinding, SessionEndReason, SessionGuard, SessionInbound,
-    TransportFailure, TrustRevocation, WriterEnd,
+    AbortableSource, Admission, AdmissionPermit, CloseMode, CloseSignal, ConnectionPurpose, FrameFailure, FrameReader,
+    GracefulClose, RecordCodec, RecordWithdrawal, SessionActivity, SessionBinding, SessionEndReason, SessionGuard,
+    SessionInbound, TransportFailure, TrustRevocation, WriterEnd,
 };
 
 const READING_AFTER_WRITER_FAILURE: Duration = Duration::from_secs(5);
@@ -42,9 +41,10 @@ pub(crate) struct SessionReader<Source> {
     writer_failure_end: Option<(Instant, SessionEndReason)>,
 }
 
-impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
+impl<Source: AbortableSource> SessionReader<Source> {
     pub(crate) async fn run(mut self, end: oneshot::Sender<SessionEndReason>) {
         let reason = self.read_until_end().await;
+        let is_failed = matches!(reason, SessionEndReason::Failed(_));
         self.guard.binding().release_registration();
         drop(self.admission_permit.take());
         self.close.request(CloseMode::after(&reason));
@@ -53,6 +53,10 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
         if matches!(self.close.mode(), Some(CloseMode::Graceful(_) | CloseMode::Revocation)) {
             GracefulClose::drain_while_the_writer_closes(self.frames.source_mut(), &self.close, &mut self.writer_end)
                 .await;
+        }
+        let is_writer_lost = self.writer_end.has_changed().is_err() && self.writer_end.borrow().is_none();
+        if is_failed || is_writer_lost || self.close.is_evicted() {
+            self.frames.source_mut().reset_when_closed();
         }
     }
 
@@ -74,7 +78,11 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
                 reason = self.withdrawal.occurred(&mut self.revocations) => return reason,
                 reason = Self::reached(deadline) => return self.withdrawal.reason().unwrap_or(reason),
                 () = self.guard.binding().pairing_finished() => return SessionEndReason::PairingFinished,
-                _ = Self::writer_failed(&mut self.writer_end), if self.writer_failure_end.is_none() => {}
+                failure = Self::writer_failed(&mut self.writer_end), if self.writer_failure_end.is_none() => {
+                    if failure.is_none() {
+                        return SessionEndReason::Failed(TransportFailure::Unexpected);
+                    }
+                }
                 frame = self.frames.next_frame(&allowed_lengths) => match frame {
                     Ok(frame) => {
                         if let Some(reason) = self.handle_frame(&frame).await {
@@ -136,19 +144,21 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
         tokio::select! {
             biased;
             () = binding.pairing_finished() => SessionEndReason::PairingFinished,
-            failure = Self::writer_failed(writer_end) => SessionEndReason::Failed(failure),
+            failure = Self::writer_failed(writer_end) => {
+                SessionEndReason::Failed(failure.unwrap_or(TransportFailure::Unexpected))
+            }
         }
     }
 
-    async fn writer_failed(writer_end: &mut watch::Receiver<Option<WriterEnd>>) -> TransportFailure {
-        let failure = writer_end
+    async fn writer_failed(writer_end: &mut watch::Receiver<Option<WriterEnd>>) -> Option<TransportFailure> {
+        let _ = writer_end
             .wait_for(|end| matches!(end, Some(WriterEnd::Reset(Some(_)))))
-            .await
-            .ok()
-            .and_then(|end| *end);
-        match failure {
-            Some(WriterEnd::Reset(Some(failure))) => failure,
-            _ => std::future::pending().await,
+            .await;
+        let end = *writer_end.borrow();
+        match end {
+            Some(WriterEnd::Reset(Some(failure))) => Some(failure),
+            None => None,
+            Some(_) => std::future::pending().await,
         }
     }
 
@@ -250,10 +260,11 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
         match self.writer.try_send(record) {
             Ok(()) => None,
             Err(TrySendError::Full(_)) => Some(SessionEndReason::Failed(TransportFailure::WriteStall)),
-            Err(TrySendError::Closed(_)) => {
-                let has_failed = matches!(*self.writer_end.borrow(), Some(WriterEnd::Reset(Some(_))));
-                (!has_failed).then_some(SessionEndReason::ClosedLocally)
-            }
+            Err(TrySendError::Closed(_)) => match *self.writer_end.borrow() {
+                Some(WriterEnd::Reset(Some(_))) => None,
+                _ if self.close.is_requested() => Some(SessionEndReason::ClosedLocally),
+                _ => Some(SessionEndReason::Failed(TransportFailure::Unexpected)),
+            },
         }
     }
 
@@ -281,5 +292,87 @@ impl<Source: AsyncRead + Unpin + Send> SessionReader<Source> {
         permit.send(item);
         self.last_record_at = Instant::now();
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use tokio::sync::{broadcast, mpsc, oneshot, watch};
+    use tokio::time::timeout;
+    use wdt_crypto::NoiseRole;
+    use wdt_protocol::Record;
+
+    use super::SessionReader;
+    use crate::conformance_tests::scripted_peer::EVENT_LIMIT;
+    use crate::observed_transport::observed_ends;
+    use crate::test_support::{FakeTrustView, fingerprint_of_key_seed, finished_sessions};
+    use crate::{
+        CloseSignal, ConnectionIntent, ConnectionLimits, ConnectionPurpose, FrameWriter, PeerStanding, RecordCodec,
+        RecordWithdrawal, SessionActivity, SessionBinding, SessionEndReason, SessionGuard, SessionScope,
+        SessionStanding, TransportFailure,
+    };
+
+    #[tokio::test(start_paused = true)]
+    async fn a_reply_to_a_writer_that_goes_down_unasked_fails_the_session_and_resets_the_connection() {
+        let (frames, sink, mut peer_end, socket) = observed_ends(4_096);
+        drop(sink);
+        let standing = SessionStanding::builder()
+            .trust_view(FakeTrustView::arc())
+            .remote_fingerprint(fingerprint_of_key_seed(1))
+            .admitted_standing(PeerStanding::Unknown)
+            .identity_generation(0)
+            .revocation_count(0)
+            .build();
+        let close = CloseSignal::builder().standing(standing.clone()).build();
+        let withdrawal = RecordWithdrawal::builder()
+            .standing(standing.clone())
+            .close(close.clone())
+            .build();
+        let guard = SessionGuard::builder()
+            .standing(standing)
+            .local_role(NoiseRole::Responder)
+            .connection_intent(ConnectionIntent::control())
+            .scope(SessionScope::FullTrust)
+            .connection_limits(Arc::new(ConnectionLimits::default()))
+            .binding(SessionBinding::new(None, None))
+            .build();
+        let ((mut peer_cipher, _), (_, receive_cipher)) = finished_sessions();
+        let (writer, commands) = mpsc::channel(1);
+        drop(commands);
+        let (_writer_end, writer_end_receiver) = watch::channel(None);
+        let (_activity, activity_receiver) = watch::channel(SessionActivity::Idle);
+        let (_revocation_sender, revocations) = broadcast::channel(1);
+        let (inbound, _inbound_receiver) = mpsc::channel(1);
+        let (end, end_receiver) = oneshot::channel();
+        let reader = SessionReader::builder()
+            .frames(frames)
+            .cipher(receive_cipher)
+            .guard(guard)
+            .purpose(ConnectionPurpose::Control)
+            .inbound(inbound)
+            .writer(writer)
+            .close(close)
+            .activity(activity_receiver)
+            .writer_end(writer_end_receiver)
+            .revocations(revocations)
+            .withdrawal(withdrawal)
+            .build();
+        let message_of_unknown_type = Record::ControlMessage {
+            body: br#"{"type":"futureMessage"}"#.to_vec(),
+        };
+        let frame = RecordCodec::seal(&mut peer_cipher, &message_of_unknown_type).unwrap();
+        FrameWriter::write_frame(&mut peer_end.writer, &frame).await.unwrap();
+
+        timeout(EVENT_LIMIT, reader.run(end))
+            .await
+            .expect("the reader did not end");
+
+        assert_eq!(
+            end_receiver.await,
+            Ok(SessionEndReason::Failed(TransportFailure::Unexpected))
+        );
+        assert!(socket.is_reset());
     }
 }

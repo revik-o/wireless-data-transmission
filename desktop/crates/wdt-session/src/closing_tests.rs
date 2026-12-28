@@ -364,7 +364,7 @@ async fn an_abort_a_violation_and_a_newer_session_drop_the_queue_and_the_socket_
         }
         settle().await;
 
-        let tasks_of_the_newer_session = if newer.is_some() { 2 } else { 0 };
+        let tasks_of_the_newer_session = if newer.is_some() { TASKS_PER_SESSION } else { 0 };
         assert_eq!(alive_tasks(), tasks_of_the_newer_session, "{cause}");
         assert_socket_dropped(&mut session).await;
         assert_eq!(records_until_closed(&mut session).await, Vec::new(), "{cause}");

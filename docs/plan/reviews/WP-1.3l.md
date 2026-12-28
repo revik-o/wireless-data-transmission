@@ -57,3 +57,17 @@ Checks run by the reviewer: 256 session library tests, clippy and fmt on both cr
 - The held permit neither leaks nor deadlocks. By reading only, except the dropped receiver, which is tested. A session that ends while waiting keeps its permit until the consumer takes it, bounded at 16; no test, optional.
 - Windows: no dead code or unused import found by reading; a cross-target clippy run was not possible (`ml64.exe` missing). The first proof is the Windows CI run.
 - Checks run: 258 session library tests, clippy on Linux, fmt, style gate, all clean. The 200 runs, planted defects and full workspace tests rest on the engineer's report.
+
+## Security review round 1 (wdt-security-reviewer, 2026-12-28): APPROVE
+
+No blocking finding. Non-blocking, tracked in STATUS.md:
+
+- N1 (FU-118), older than this WP and conforming to section 5 rule 3: kernel memory escapes every limit. `graceful_close.rs:31`, `session_reader.rs:57-60`: a stranger floods Pings, never reads, and stops just before our send buffer is full; the writer reports `DirectionEnded`, after 5 s we close without a reset, the place is freed and the kernel keeps the unsent data. Measured with plain Python sockets on loopback, not through WDT: 3 of 3 sockets stayed in FIN-WAIT-1 with 1.8 MB each for 339 s. Computed, not measured: one address could reach about 600 MB. Fix: `reset_when_closed()` when a stranger's 5 s wait for the peer's end runs out, the same in `incoming_connection.rs:63`; trusted sessions unchanged. Changes rule 3 and an assertion at `stranger_tests.rs:167`, so the architect decides first; code before WP-1.6.
+- N2 (FU-119), by reading: ended sessions keep their inbound queue while they wait for the consumer (`incoming_connection.rs:46`, `session_listener.rs:20`), up to 32 sessions and about 128 MiB behind a stalled consumer, above the 64 MiB of D-88. Fix: a duty in ARCHITECTURE.md section 4 that the listener's consumer takes each session at once and never awaits a peer, a user or storage between two; into the WP-1.6 brief.
+- N3 (with FU-118): `incoming_connection.rs:21`, `permit` is an `Option` only for tests, so production code that omits it is unlimited. Make it required, tests take a real permit.
+
+Answers: application sockets of strangers are bounded at about 29 with one pairing token (16 pending, 4 open, 1 per token, 8 closing). Lockout of new incoming connections behind a slow consumer, or by four addresses with 4 silent handshakes each, is possible, acceptable, and not worse than before. Eviction reaches only connections that are already closing; a just removed device never counts. A peer cannot influence its classification. Panics release everything; no profile may set `panic = "abort"`. Disclosure: only that another stranger connected, acceptable.
+
+FU-117: holding the place until the hand-over is the right rule, Kotlin must do the same. Proposed for 4.6: a pending handshake counts from accept until its session is in the bounded hand-over queue (16), also when the session has already ended, or until the socket of a failed or refused connection is closed; the 10 s handshake timer still ends with `deviceHello`; a session registered under 4.7 is never dropped because the queue is full. Section 10 should list as an accepted risk that four local addresses can fill the 16 pending places, and name N1 or the reset that removes it.
+
+Checks run: 258 session library tests. Clippy, cargo deny, fuzz build and the 200 runs not rerun.
