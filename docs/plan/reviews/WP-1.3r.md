@@ -11,3 +11,10 @@
 - Only Windows CI can prove: that the question works on our socket, no early yes, reset and honest end over TCP, the reset of a dropped sink, the capacity measure.
 
 For the architect: status note on D-59 point 6 ("Status note (2026-12-28, D-90): `wdt-tcp-acknowledgement` joins the exception, for its Windows module only: `SIO_TCP_INFO` needs `WSAIoctl`, an `unsafe fn` in `windows-sys`. One block, shape of point 5. The guard list holds it."). ARCHITECTURE.md, crate table: `crates/wdt-tcp-acknowledgement`: asks Windows whether everything written to a TCP socket is acknowledged (D-90), nothing else. "Unsafe code": add "and `wdt-tcp-acknowledgement` (D-90)" and the row: `windows_send_progress_query.rs`, `send_progress`; `WSAIoctl` with `SIO_TCP_INFO`; open socket, input and output buffers of the given sizes, not overlapped; `BorrowedSocket` keeps it open, all pointers are to locals with sizes taken from them, a failure or another length is an error.
+
+## Engineer round 2 summary (acceptance finished, 2026-12-28)
+
+- Planted: all 6 defects of the brief in 11 variants, all caught. 50 of 50 repeated session runs, each 284 passed and only the expected vector test failed.
+- Workspace: 745 passed, 4 failed, exactly the four of WP-1.2s. No flaky test seen.
+- clippy for Linux and for `x86_64-pc-windows-msvc` (tcp-acknowledgement, session, crypto, platform-clock), fmt, `cargo deny`, fuzz build with `--locked`, style gate: clean.
+- 1,099 changed lines. One more path: `desktop/fuzz/Cargo.lock` (9 lines for the new crate).
