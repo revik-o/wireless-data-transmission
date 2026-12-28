@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: FU-116 (Supply chain is red; wdt-researcher, running), its lane B WP, lane B WP for D-89 in Rust (brief needed), then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
+- Next ready: WP-0.8h (running), lane B WP for D-89 in Rust (brief needed), then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B none, docs FU-116 (wdt-researcher)
+- In progress by lane: E WP-0.8h (wdt-devops-engineer), A and B idle while E runs, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -41,7 +41,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-0.5f 1f21efa: done, review approved, pushed (ecab159). Android and Android emulator green. Proof 1 passed: a new Gradle entry and `robolectric-7f3d931c...` saved by run 52258567738. Proof 2 is open: the next Android run without a Gradle file change must restore both. Supply chain run 52258567693 is RED only because of RUSTSEC-2026-0724 (FU-116); licenses and npm are green.
 - D-89 fc89143, 7f3ce53, 9f01182, 71ec8e7, PROTOCOL revision "2026-12-28, FU-118": closed, security approved, pushed together with WP-1.2r. Reviews and code list in `reviews/D-89.md`.
 - WP-1.2r 08a5e4c: committed and pushed 2026-12-28 with D-89, review approved, CI pending. The Android run of this push is also proof 2 of WP-0.5f: its log must show the Gradle entry and `robolectric-7f3d931c...` restored.
-- FU-116, docs task, wdt-researcher, running since 2026-12-28: is there a release of tauri-plugin-single-instance on zbus 6.9.0 or later, or another way out; writes `docs/research/`. Next: commit as `docs:`, brief a lane B WP that takes the update, then the lane B WP for the Rust part of D-89.
+- WP-0.8h (FU-116), wdt-devops-engineer, lane E, implementing since 2026-12-28; uncommitted: `desktop/Cargo.lock`, `docs/architecture/SUPPLY_CHAIN.md`. `zbus` 5.19.1 of today has the fix, but `cargo deny` stays red until rustsec/advisory-db#3841 is merged (open 2026-12-28); no ignore entry. Next: review (sonnet), commit, push, then the lane B WP for the Rust part of D-89.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -112,6 +112,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.8e | Dependency refresh: 14 updates, npm 12, try Gradle 9.9.4, pin rows G5 | devops | 0 exit | done | see log | code review 2 rounds (Gradle 9.9.4 conditional on the CI emulator run of this push); npm 12, Gradle 9.9.4, tauri and style-dictionary no longer exact |
 | 0.8f | Android release builds with R8, unsigned release APKs in CI, legacy single-dex check (D-55, FU-64) | devops | 0 exit | done | see log | R8 release builds, unsigned release APKs in CI, legacy release single-dex check (1 dex, 8,078 refs); code and security review approve (sonnet); FU-64 closed |
 | 0.8g | Package rename uimodern, uilegacy, interoptests (D-53, Q-60 default, FU-65) | android | 0 exit | done | see log | Android part plus the lane E generator change in one commit; code review approve (sonnet); FU-65 closed |
+| 0.8h | Lock update for the zbus advisory and the yanked field-offset | devops | FU-116 | in-progress | | lane E; brief written |
 | 0.7b | Reliability lab: storage faults, netem, trace_diff, FU-63 | test | 0.7a | done | see log | tmpfs and FAT32 storage faults, netem, fault evidence, pending markers that cannot hide lab failures, trace_diff, PR_SET_PDEATHSIG; code review 2 rounds (sonnet); FU-63 closed |
 | 0.7b-fix | netem scenario skipped in CI (runner iproute2 has no netem `seed`) | test | 0.7b | done | see log | netem runs unseeded when `seed` is unsupported and says so; code review approve (sonnet); CI run 50968964867: FAT32 4 GiB scenario ran under sudo with its fault evidence (expectedFailure, pending the engine) |
 | 0.7b-fix2 | netem scenarios local only, `localOnly` in CI (owner answer Q-37; the WP-0.7b brief wrongly put netem in CI) | test | 0.7b-fix | done | see log | `--suite netem` locally before each promotion; CI shows `localOnly`; code review approve after one fix (sonnet) |
@@ -494,7 +495,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-110 (from WP-1.2p, R8, C3, C5, C6): one model of the acknowledgement batches in the vector generator instead of three; refuse `transferContinued` while an own reason remains and a written chunk without its `chunkVerified` trace; the final message on a session that opens in `ending`. Waits until both engines replay the vectors (WP-1.6, WP-1.7), and must reduce the line count. Also: `answers.json` stores decisions with 1 stream for a paired sender, which `decide` would not produce.
 - FU-111: settled by D-87, revision "2026-12-24, FU-111": an unknown sender gets `availableBytes` 0; four additions to the store contract. Vectors WP-1.2q. WP-1.6 and WP-1.7 set the 0 in `decide` and take the new store tests of section 11 item 12.
 - FU-112: settled by D-88. The WP-1.6 and WP-1.7 briefs take S2 to S5 with the tests of section 11 item 12; the WP-1.6 brief also takes the notes on O1 and O2 in `reviews/WP-1.3j.md`. The WP-1.7 brief also takes D-88 point 6 with kill tests on a device (can a provider replace a file under a taken name?).
-- FU-116 (2026-12-28): `cargo deny` fails on RUSTSEC-2026-0724 (zbus 5.19.0 through tauri-plugin-single-instance 2.5.5, fixed in zbus 6.9.0; a D-Bus message with an unknown header field cuts a program off the bus). The Supply chain workflow will be red on its next run. wdt-researcher checks for a plugin release on zbus 6.9 or later; then a small lane B WP. No ignore entry in `deny.toml` without a decision.
+- FU-116: researched (`docs/research/FU-116-zbus-advisory.md`), fix in WP-0.8h. Stays open until rustsec/advisory-db#3841 is merged and Supply chain is green. Risk is low: only the hand-over of a second start is lost.
 - FU-117: text done in D-89; Kotlin follows in WP-1.4c.
 - FU-118: text done in D-89; code open: lane B WP (Rust), WP-1.4c (Kotlin), before WP-1.6. Reset behaviour on Windows and Android is unverified until item 32 has run there.
 - FU-119: text done in D-89 (ARCHITECTURE.md section 4); its test, item 34, goes into the WP-1.6 brief.
