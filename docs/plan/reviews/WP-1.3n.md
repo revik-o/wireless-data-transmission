@@ -9,3 +9,9 @@
 - Smallest candidate fix if explanation 2 holds: zero linger set before `SessionWriter::end_direction` shuts down. Nothing shows that Windows honours that order, and pitfall 17 of CROSS_LANGUAGE_NETWORKING.md warns about an early linger, so the architect decides.
 - Linux: the peer takes at most 10,240 bytes and holds 6,144 before the close, 48,093 written. 736 workspace tests, 50 of 50 session runs, clippy, fmt, style gate, `cargo deny` and fuzz build clean. Planted "no reset for a stranger": caught by both stranger tests.
 - Unproven until CI: the explanation; the measured capacity and the 500 ms wait for "full" on Windows; the trusted cases, which have never run there.
+
+## Narrow code review round 1 (wdt-code-reviewer, opus, 2026-12-28): APPROVE
+
+Nothing blocking. A pass without a reset is very unlikely. "No write in progress" is proven on both systems; "data still on our side" is measured on Linux and rests on the factor of four on Windows, because a peek may show only part of the queued bytes there (from memory). The production path that sets the reset runs unchanged, only the accept wiring of the listener is left out. No time limit decides the result on a busy machine. clippy for `x86_64-pc-windows-msvc`, all targets, is clean (nothing linked or run). Simulated explanation 2 fails with the right message.
+
+How to read CI, corrected: "all four pass" proves that the reset works on Windows; that the old test missed its precondition stays an inference, because the measured capacity is not printed on a pass. The message about the linger (line 253) also fires when only reading it back failed, so check the printed value before calling it a production fault. Line 298 also covers a hang in the measurement or the handshake.

@@ -1,40 +1,192 @@
-use std::io::ErrorKind;
-use std::net::{SocketAddr, SocketAddrV4};
-use std::sync::Arc;
+use std::io::{self, ErrorKind};
+use std::net::Ipv4Addr;
+use std::pin::Pin;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::task::{Context, Poll};
 use std::time::Duration;
 
-use futures::StreamExt;
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::TcpSocket;
+use socket2::SockRef;
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadBuf};
 use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
+use tokio::net::{TcpListener, TcpSocket, TcpStream};
+use tokio::sync::mpsc;
 use tokio::time::{sleep, timeout};
 use wdt_protocol::PresenceVisibility;
 
 use crate::conformance_tests::scripted_peer::Fixtures;
+use crate::incoming_connection::IncomingConnection;
 use crate::session_harness::{alive_tasks, segment_of};
-use crate::test_support::{FakeInterfaceSource, FakeTrustView, key_pair, sample_device_hello};
+use crate::test_support::{FakeTrustView, key_pair, sample_device_hello};
 use crate::{
-    ConnectionIntent, ExpectedPeer, FrameReader, InitiatorHandshake, LocalTrustView, PeerStanding, SessionListener,
-    TrustObservation,
+    AbortableSink, AbortableSource, ConnectionIntent, ExpectedPeer, FrameReader, InitiatorHandshake, LocalTrustView,
+    PeerStanding, SessionConnection, TcpSocketOptions, TrustObservation,
 };
 
-const TIME_LIMIT: Duration = Duration::from_secs(20);
+const TIME_LIMIT: Duration = Duration::from_secs(30);
+const PRECONDITION_LIMIT: Duration = Duration::from_secs(5);
 const CONDITION_CHECK_INTERVAL: Duration = Duration::from_millis(10);
+const FULL_AFTER_NOT_WRITABLE_FOR: Duration = Duration::from_millis(500);
 const STRANGER: u8 = 10;
 const RECEIVE_BUFFER_BYTES: u32 = 4_096;
-const RECORD_COUNT: usize = 3;
+const MEASURING_SEND_BUFFER_BYTES: usize = 4_096;
+const SESSION_SEND_BUFFER_BYTES: usize = 4 << 20;
+const LARGEST_MEASURABLE_PEER_BYTES: usize = 1 << 18;
+const PEER_CAPACITY_MULTIPLE: usize = 4;
 const PAYLOAD_BYTES: usize = 16_000;
 const FRAME_BYTES: usize = 2 + 1 + 12 + PAYLOAD_BYTES + 16;
 
-async fn connect_reading_nothing(address: SocketAddrV4) -> (FrameReader<OwnedReadHalf>, OwnedWriteHalf) {
+#[derive(Default)]
+struct ServerSocketRecord {
+    accepted_bytes: AtomicUsize,
+    linger_when_reset_was_asked: Mutex<Option<io::Result<Option<Duration>>>>,
+}
+
+struct RecordingSink {
+    half: OwnedWriteHalf,
+    record: Arc<ServerSocketRecord>,
+}
+
+impl AsyncWrite for RecordingSink {
+    fn poll_write(mut self: Pin<&mut Self>, context: &mut Context<'_>, bytes: &[u8]) -> Poll<io::Result<usize>> {
+        let written = Pin::new(&mut self.half).poll_write(context, bytes);
+        if let Poll::Ready(Ok(count)) = &written {
+            self.record.accepted_bytes.fetch_add(*count, Ordering::SeqCst);
+        }
+        written
+    }
+
+    fn poll_flush(mut self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<io::Result<()>> {
+        Pin::new(&mut self.half).poll_flush(context)
+    }
+
+    fn poll_shutdown(mut self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<io::Result<()>> {
+        Pin::new(&mut self.half).poll_shutdown(context)
+    }
+}
+
+impl AbortableSink for RecordingSink {
+    fn abort(self) {
+        self.half.abort();
+    }
+}
+
+struct RecordingSource {
+    half: OwnedReadHalf,
+    record: Arc<ServerSocketRecord>,
+}
+
+impl AsyncRead for RecordingSource {
+    fn poll_read(
+        mut self: Pin<&mut Self>,
+        context: &mut Context<'_>,
+        buffer: &mut ReadBuf<'_>,
+    ) -> Poll<io::Result<()>> {
+        Pin::new(&mut self.half).poll_read(context, buffer)
+    }
+}
+
+impl AbortableSource for RecordingSource {
+    fn reset_when_closed(&self) {
+        self.half.reset_when_closed();
+        let linger = SockRef::from(AsRef::<TcpStream>::as_ref(&self.half)).linger();
+        *self
+            .record
+            .linger_when_reset_was_asked
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Some(linger);
+    }
+}
+
+async fn connected_pair() -> (TcpStream, TcpStream) {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
+    let socket = TcpSocket::new_v4().unwrap();
+    socket.set_recv_buffer_size(RECEIVE_BUFFER_BYTES).unwrap();
+    let connecting = socket.connect(listener.local_addr().unwrap());
+    let (client, accepted) = tokio::join!(connecting, listener.accept());
+    (client.unwrap(), accepted.unwrap().0)
+}
+
+async fn most_bytes_a_peer_that_reads_nothing_takes() -> usize {
+    let (_client, server) = connected_pair().await;
+    SockRef::from(&server)
+        .set_send_buffer_size(MEASURING_SEND_BUFFER_BYTES)
+        .unwrap();
+    let chunk = vec![0; FRAME_BYTES];
+    let mut taken = 0;
+    while taken <= LARGEST_MEASURABLE_PEER_BYTES
+        && let Ok(writable) = timeout(FULL_AFTER_NOT_WRITABLE_FOR, server.writable()).await
+    {
+        writable.unwrap();
+        match server.try_write(&chunk) {
+            Ok(count) => taken += count,
+            Err(error) => assert_eq!(error.kind(), ErrorKind::WouldBlock),
+        }
+    }
+    taken
+}
+
+#[derive(bon::Builder)]
+struct Established {
+    session: SessionConnection,
+    record: Arc<ServerSocketRecord>,
+    peer_frames: FrameReader<OwnedReadHalf>,
+    peer_sink: OwnedWriteHalf,
+    tasks_without_a_connection: usize,
+}
+
+async fn establish(is_trusted: bool) -> Established {
+    let view = FakeTrustView::arc();
+    view.set_visibility(PresenceVisibility::Everyone);
+    if is_trusted {
+        view.set_standing(key_pair(STRANGER).fingerprint(), PeerStanding::TrustedByPairing);
+    }
+    let context = Fixtures::with_view(view).context();
+    let (client, server) = connected_pair().await;
+    TcpSocketOptions::configure_session_socket(&server).unwrap();
+    SockRef::from(&server)
+        .set_send_buffer_size(SESSION_SEND_BUFFER_BYTES)
+        .unwrap();
+    let record = Arc::new(ServerSocketRecord::default());
+    let (read_half, write_half) = server.into_split();
+    let (established, mut sessions) = mpsc::channel(1);
+    let incoming = IncomingConnection::builder()
+        .permit(
+            context
+                .connection_limits()
+                .admit_connection(Ipv4Addr::LOCALHOST)
+                .unwrap(),
+        )
+        .context(context)
+        .local_device_hello(sample_device_hello())
+        .frames(FrameReader::new(RecordingSource {
+            half: read_half,
+            record: Arc::clone(&record),
+        }))
+        .sink(RecordingSink {
+            half: write_half,
+            record: Arc::clone(&record),
+        })
+        .established(established)
+        .build();
+    let tasks_without_a_connection = alive_tasks();
+    tokio::spawn(incoming.serve());
+    let (peer_frames, peer_sink) = handshake_as_the_peer(client).await;
+    Established::builder()
+        .session(sessions.recv().await.unwrap())
+        .record(record)
+        .peer_frames(peer_frames)
+        .peer_sink(peer_sink)
+        .tasks_without_a_connection(tasks_without_a_connection)
+        .build()
+}
+
+async fn handshake_as_the_peer(client: TcpStream) -> (FrameReader<OwnedReadHalf>, OwnedWriteHalf) {
     let view = FakeTrustView::arc();
     view.set_static_key_pair(key_pair(STRANGER));
     let trust_view: Arc<dyn LocalTrustView> = view;
     let expected_peer = ExpectedPeer::Fingerprint(key_pair(2).fingerprint());
-    let socket = TcpSocket::new_v4().unwrap();
-    socket.set_recv_buffer_size(RECEIVE_BUFFER_BYTES).unwrap();
-    let stream = socket.connect(SocketAddr::V4(address)).await.unwrap();
-    let (read_half, mut write_half) = stream.into_split();
+    let (read_half, mut write_half) = client.into_split();
     let mut frames = FrameReader::new(read_half);
     InitiatorHandshake::builder()
         .expected_peer(expected_peer)
@@ -49,66 +201,119 @@ async fn connect_reading_nothing(address: SocketAddrV4) -> (FrameReader<OwnedRea
     (frames, write_half)
 }
 
-async fn assert_what_a_peer_reads_after_the_close(is_trusted: bool, ends_before_the_close: bool) {
-    let case = format!("trusted: {is_trusted}, ends before the close: {ends_before_the_close}");
-    let view = FakeTrustView::arc();
-    view.set_visibility(PresenceVisibility::Everyone);
-    if is_trusted {
-        view.set_standing(key_pair(STRANGER).fingerprint(), PeerStanding::TrustedByPairing);
-    }
-    let listener = SessionListener::builder()
-        .announced_port(0)
-        .local_device_hello(sample_device_hello())
-        .context(Fixtures::with_view(view).context())
-        .interface_source(FakeInterfaceSource::loopback_only())
-        .binds_loopback(true)
-        .build();
-    let running = listener.start();
-    let mut listening = running.listening_addresses();
-    let address = listening.wait_for(|addresses| !addresses.is_empty()).await.unwrap()[0];
-    let tasks_without_a_connection = alive_tasks();
-    let mut accepted = running.subscribe();
-    let (mut frames, mut sink) = connect_reading_nothing(address).await;
-    let session = accepted.next().await.unwrap();
-    for _ in 0..RECORD_COUNT {
-        session.send_record(segment_of(PAYLOAD_BYTES)).await.unwrap();
-    }
-    frames.source_mut().peek(&mut [0]).await.unwrap();
+async fn write_to_a_peer_that_reads_nothing(connection: &mut Established, record_count: usize) -> usize {
+    let sent_bytes = record_count * FRAME_BYTES;
+    let accepted_before = connection.record.accepted_bytes.load(Ordering::SeqCst);
+    let accepted = || connection.record.accepted_bytes.load(Ordering::SeqCst) - accepted_before;
+    let all_written = timeout(PRECONDITION_LIMIT, async {
+        for _ in 0..record_count {
+            connection.session.send_record(segment_of(PAYLOAD_BYTES)).await.unwrap();
+        }
+        while accepted() < sent_bytes {
+            sleep(CONDITION_CHECK_INTERVAL).await;
+        }
+    })
+    .await;
+    assert!(
+        all_written.is_ok(),
+        "precondition not reached: a write is still in progress, our system accepted {} of {sent_bytes} bytes",
+        accepted()
+    );
+    let mut peeked = vec![0; sent_bytes];
+    let held_by_the_peer = connection.peer_frames.source_mut().peek(&mut peeked).await.unwrap();
+    assert!(
+        held_by_the_peer < sent_bytes,
+        "precondition not reached: the peer's system already holds all {sent_bytes} bytes"
+    );
+    held_by_the_peer
+}
 
+async fn close_until_the_socket_is_gone(connection: &mut Established, ends_before_the_close: bool) {
     if ends_before_the_close {
-        sink.shutdown().await.unwrap();
+        connection.peer_sink.shutdown().await.unwrap();
     } else {
-        session.close_gracefully();
+        connection.session.close_gracefully();
     }
-    while alive_tasks() > tasks_without_a_connection {
+    while alive_tasks() > connection.tasks_without_a_connection {
         sleep(CONDITION_CHECK_INTERVAL).await;
-    }
-    let mut received = Vec::new();
-    let read = frames.source_mut().read_to_end(&mut received).await;
-
-    if is_trusted {
-        assert!(read.is_ok(), "{case}: {read:?}");
-        assert_eq!(received.len(), RECORD_COUNT * FRAME_BYTES, "{case}");
-    } else {
-        let kind = read.expect_err(&case).kind();
-        assert!(
-            matches!(kind, ErrorKind::ConnectionReset | ErrorKind::ConnectionAborted),
-            "{case}: {kind:?}"
-        );
-        assert!(received.len() < RECORD_COUNT * FRAME_BYTES, "{case}");
     }
 }
 
-#[tokio::test]
-async fn a_stranger_that_reads_nothing_gets_a_reset_over_tcp_and_a_trusted_device_every_byte() {
-    for is_trusted in [false, true] {
-        for ends_before_the_close in [false, true] {
-            timeout(
-                TIME_LIMIT,
-                assert_what_a_peer_reads_after_the_close(is_trusted, ends_before_the_close),
-            )
-            .await
-            .expect("the connection was not closed or the peer did not reach its end");
-        }
+fn assert_whether_a_zero_linger_was_set(record: &ServerSocketRecord, is_trusted: bool) {
+    let linger = record
+        .linger_when_reset_was_asked
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .take();
+    if is_trusted {
+        assert!(linger.is_none(), "a reset was asked for a trusted device: {linger:?}");
+    } else {
+        assert!(
+            matches!(linger, Some(Ok(Some(Duration::ZERO)))),
+            "no reset: our side did not set a zero linger before the close: {linger:?}"
+        );
     }
+}
+
+async fn assert_what_a_peer_reads_after_the_close(is_trusted: bool, ends_before_the_close: bool) {
+    let peer_takes_at_most = most_bytes_a_peer_that_reads_nothing_takes().await;
+    assert!(
+        peer_takes_at_most <= LARGEST_MEASURABLE_PEER_BYTES,
+        "precondition not reached: a peer that reads nothing takes more than {LARGEST_MEASURABLE_PEER_BYTES} bytes"
+    );
+    let record_count = (PEER_CAPACITY_MULTIPLE * peer_takes_at_most).div_ceil(FRAME_BYTES);
+    let sent_bytes = record_count * FRAME_BYTES;
+    let mut connection = establish(is_trusted).await;
+    let held_by_the_peer = write_to_a_peer_that_reads_nothing(&mut connection, record_count).await;
+
+    close_until_the_socket_is_gone(&mut connection, ends_before_the_close).await;
+    assert_whether_a_zero_linger_was_set(&connection.record, is_trusted);
+    let mut received = Vec::new();
+    let read = connection.peer_frames.source_mut().read_to_end(&mut received).await;
+
+    let measured = format!(
+        "the peer takes at most {peer_takes_at_most} bytes and held {held_by_the_peer} before the close, \
+         we wrote {sent_bytes}, it read {}, then {read:?}",
+        received.len()
+    );
+    if is_trusted {
+        assert!(read.is_ok() && received.len() == sent_bytes, "{measured}");
+    } else {
+        let is_reset = read
+            .as_ref()
+            .is_err_and(|error| matches!(error.kind(), ErrorKind::ConnectionReset | ErrorKind::ConnectionAborted));
+        assert!(
+            is_reset && received.len() < sent_bytes,
+            "no reset, although a zero linger was set while bytes were still on our side: {measured}"
+        );
+    }
+}
+
+async fn within_the_time_limit(is_trusted: bool, ends_before_the_close: bool) {
+    timeout(
+        TIME_LIMIT,
+        assert_what_a_peer_reads_after_the_close(is_trusted, ends_before_the_close),
+    )
+    .await
+    .expect("the connection was not closed or the peer did not reach its end");
+}
+
+#[tokio::test]
+async fn a_stranger_that_reads_nothing_gets_a_reset_over_tcp_when_we_close() {
+    within_the_time_limit(false, false).await;
+}
+
+#[tokio::test]
+async fn a_stranger_that_reads_nothing_gets_a_reset_over_tcp_after_ending_the_direction_first() {
+    within_the_time_limit(false, true).await;
+}
+
+#[tokio::test]
+async fn a_trusted_device_reads_every_byte_over_tcp_after_we_close() {
+    within_the_time_limit(true, false).await;
+}
+
+#[tokio::test]
+async fn a_trusted_device_reads_every_byte_over_tcp_after_ending_the_direction_first() {
+    within_the_time_limit(true, true).await;
 }
