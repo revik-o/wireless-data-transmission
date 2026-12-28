@@ -24,7 +24,7 @@ from reliability_catalog import build_reliability
 from scenario_catalog import build_scenarios
 from resume_cases import resume_document
 from resume_journal_digest_cases import journal_digest_document
-from sas_cases import hkdf_document, sas_document
+from sas_cases import commitment_check_document, hkdf_document, sas_document
 from stream_order_cases import stream_order_document
 from text_case_builder import build_text_cases
 from transition_tables import load_tables
@@ -76,6 +76,7 @@ def build_documents(library, statistics):
     documents["text/peer-text.json"] = peer_text_document()
     documents["sas/hkdf-rfc5869.json"] = hkdf_document()
     documents["sas/codes.json"] = sas_document()
+    documents["sas/commitment-checks.json"] = commitment_check_document()
     documents["noise/official-noise-vectors.json"] = official_noise_document()
     documents["noise/hostile-public-keys.json"] = hostile_document()
     documents["noise/handshake-limits.json"] = handshake_limit_document()

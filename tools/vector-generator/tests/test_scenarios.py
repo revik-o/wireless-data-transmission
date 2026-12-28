@@ -1,3 +1,4 @@
+import copy
 import json
 import unittest
 from pathlib import Path
@@ -7,6 +8,87 @@ from scenario_catalog import SCENARIO_SETS, build_scenarios
 from scenario_discovery_cases import FINGERPRINTS_PER_ADDRESS, LIST_LIMIT, REPLIES_PER_SECOND
 
 SCHEMAS = Path(__file__).resolve().parents[3] / "docs" / "protocol" / "schemas"
+
+
+PAIRING_REQUEST = "a pairing request that the device accepts"
+OWN_PAIRING_REQUEST = "a pairing request of the device"
+ASKED_OFFER = "an offer that the user is asked about"
+TRUSTED_OFFER = "an offer of a trusted device"
+EXCHANGE_AS_RESPONDER = [("expect", "sasCommitment"), ("sendSas", "sasNonce"), ("expect", "sasReveal"), ("expect", "shownCode")]
+EXCHANGE_AS_INITIATOR = [("sendSas", "sasCommitment"), ("expect", "sasNonce"), ("sendSas", "sasReveal"), ("expect", "shownCode")]
+
+
+def session_of(step):
+    action, expected = step.get("peer", {}), step.get("expect", {})
+    shown = expected.get("localState", {}).get("shownCode")
+    if shown:
+        return shown["peer"], shown.get("session")
+    return action.get("name", expected.get("peer")), action.get("session", expected.get("session"))
+
+
+def exchange_kind_of(step):
+    action, expected = step.get("peer", {}), step.get("expect", {})
+    if action.get("action") == "sendSas":
+        return "sendSas", action["message"]
+    if "shownCode" in expected.get("localState", {}):
+        return "expect", "shownCode"
+    return ("expect", expected["sasMessage"]) if "sasMessage" in expected else None
+
+
+def is_exchange_at(steps, position, session, exchange):
+    following = steps[position + 1:position + 1 + len(exchange)]
+    return [exchange_kind_of(step) for step in following] == exchange and all(session_of(step) == session for step in following)
+
+
+def is_answered_at_once(steps, position, session, refusals):
+    if position + 1 >= len(steps) or "expect" not in steps[position + 1] or session_of(steps[position + 1]) != session:
+        return False
+    expected = steps[position + 1]["expect"]
+    message = expected.get("message", {})
+    return "error" in expected or "sessionClosed" in expected or (message.get("type"), message.get("failureReason")) in refusals
+
+
+REFUSED_REQUEST = {("pairingResult", "busy"), ("pairingResult", "pairingRejected")}
+ANSWERED_OFFER = {("transferDecision", None), ("transferCancel", None)}
+
+
+def code_triggers(case):
+    fingerprints = {peer["deviceFingerprint"]: peer["name"] for peer in case["setup"].get("peers", [])}
+    trusted = {entry.get("peer") or fingerprints.get(entry.get("deviceFingerprint")) for entry in case["setup"].get("trustStore", [])}
+    steps = case["steps"]
+    for position, step in enumerate(steps):
+        action, local, expected = step.get("peer", {}), step.get("local", {}), step.get("expect", {})
+        session = session_of(step)
+        sent = json.loads(action["json"]) if action.get("action") == "send" else {}
+        if local.get("action") == "removeTrustedDevice":
+            trusted.discard(local["peer"])
+        if local.get("action") == "resetIdentity":
+            trusted.clear()
+        if expected.get("localState", {}).get("trust", {}).get("source") in ("pairing", "incomingOffer"):
+            trusted.add(expected["localState"]["trust"]["peer"])
+        if sent.get("type") == "pairingRequest" and "pairingToken" not in sent and not is_answered_at_once(steps, position, session, REFUSED_REQUEST):
+            yield PAIRING_REQUEST, position, session
+        if expected.get("message", {}).get("type") == "pairingRequest" and "pairingToken" not in expected["message"]:
+            yield OWN_PAIRING_REQUEST, position, session
+        if sent.get("type") == "transferOffer" and session[0] in trusted:
+            yield TRUSTED_OFFER, position, session
+        elif sent.get("type") == "transferOffer" and not is_answered_at_once(steps, position, session, ANSWERED_OFFER):
+            yield ASKED_OFFER, position, session
+
+
+def exchange_problems(documents):
+    problems = []
+    for document in documents.values():
+        for case in document["cases"]:
+            steps = case["steps"]
+            for kind, position, session in code_triggers(case):
+                if kind == TRUSTED_OFFER:
+                    wrong = any(exchange_kind_of(step) == ("expect", "sasCommitment") and session_of(step) == session for step in steps[position + 1:])
+                else:
+                    wrong = not is_exchange_at(steps, position, session, EXCHANGE_AS_INITIATOR if kind == OWN_PAIRING_REQUEST else EXCHANGE_AS_RESPONDER)
+                if wrong:
+                    problems.append((case["name"], kind))
+    return problems
 
 
 class ScenarioVectorTest(unittest.TestCase):
@@ -62,7 +144,7 @@ class ScenarioVectorTest(unittest.TestCase):
                         action = step.get("peer", {})
                         if action.get("action") in ("connect", "listen"):
                             connected.add((action["name"], action.get("session")))
-                        elif action.get("action") in ("send", "ping", "close", "finishHandshake"):
+                        elif action.get("action") in ("send", "sendSas", "ping", "close", "finishHandshake"):
                             self.assertIn((action["name"], action.get("session")), connected)
 
     def test_pairing_covers_each_failure_reason_and_both_roles(self):
@@ -72,6 +154,101 @@ class ScenarioVectorTest(unittest.TestCase):
             self.assertIn(reason, text)
         self.assertIn("rateLimited", text)
         self.assertIn("startPairing", text)
+
+    def exchanges_of(self, case):
+        events = {}
+        for step in case["steps"]:
+            action, expected = step.get("peer", {}), step.get("expect", {})
+            shown = expected.get("localState", {}).get("shownCode")
+            if action.get("action") == "sendSas":
+                events.setdefault((action["name"], action.get("session")), []).append(("harness", action["message"], action["nonceHex"]))
+            elif "sasMessage" in expected:
+                events.setdefault((expected["peer"], expected.get("session")), []).append(("device", expected["sasMessage"], None))
+            elif shown:
+                events.setdefault((shown["peer"], shown.get("session")), []).append(("device", "shownCode", None))
+        return events
+
+    def test_every_code_exchange_has_its_three_messages_in_order_and_then_the_code(self):
+        responder = [("device", "sasCommitment"), ("harness", "sasNonce"), ("device", "sasReveal"), ("device", "shownCode")]
+        initiator = [("harness", "sasCommitment"), ("device", "sasNonce"), ("harness", "sasReveal"), ("device", "shownCode")]
+        roles = set()
+        for document in self.documents.values():
+            for case in document["cases"]:
+                for events in self.exchanges_of(case).values():
+                    order = [event[:2] for event in events]
+                    nonces = [event[2] for event in events if event[2]]
+                    with self.subTest(case=case["name"]):
+                        self.assertIn(order, (responder, initiator))
+                        self.assertEqual(1, len(set(nonces)))
+                        roles.add("responder" if order == responder else "initiator")
+
+        self.assertEqual({"responder", "initiator"}, roles)
+
+    def test_no_two_code_exchanges_share_a_nonce(self):
+        nonces = [{event[2] for event in events if event[2]} for document in self.documents.values() for case in document["cases"] for events in self.exchanges_of(case).values()]
+
+        self.assertEqual(len(nonces), len(set().union(*nonces)))
+
+    def test_a_code_is_shown_before_either_user_confirms_or_refuses_it(self):
+        for name in ("pairing", "trust"):
+            for case in self.documents[f"scenarios/{name}.json"]["cases"]:
+                steps = case["steps"]
+                sent = [json.loads(step["peer"].get("json", "{}")) for step in steps if "peer" in step]
+                started = [step["local"] for step in steps if step.get("local", {}).get("action") == "startPairing"]
+                needs_a_code = any(message.get("type") == "pairingRequest" and "pairingToken" not in message for message in sent) or any("qrToken" not in action for action in started)
+                if not needs_a_code:
+                    continue
+                confirms = [
+                    position for position, step in enumerate(steps)
+                    if step.get("local", {}).get("action") == "answerPairing"
+                    or step.get("expect", {}).get("message", {}).get("type") == "pairingConfirmation"
+                    or (name == "pairing" and json.loads(step.get("peer", {}).get("json", "{}")).get("type") == "pairingConfirmation")
+                ]
+                shown = [position for position, step in enumerate(steps) if "shownCode" in step.get("expect", {}).get("localState", {})]
+                with self.subTest(case=case["name"]):
+                    if confirms:
+                        self.assertTrue(shown and shown[0] < confirms[0])
+
+    def test_no_clock_advance_leaves_a_code_exchange_half_done(self):
+        for document in self.documents.values():
+            for case in document["cases"]:
+                waiting = set()
+                with self.subTest(case=case["name"]):
+                    for step in case["steps"]:
+                        action, expected = step.get("peer", {}), step.get("expect", {})
+                        if expected.get("sasMessage") == "sasCommitment" or (action.get("action") == "sendSas" and action["message"] == "sasCommitment"):
+                            waiting.add(action.get("name", expected.get("peer")))
+                        if "shownCode" in expected.get("localState", {}):
+                            waiting.discard(expected["localState"]["shownCode"]["peer"])
+                        if step.get("local", {}).get("action") == "advanceTestClock":
+                            self.assertEqual(set(), waiting)
+
+    def first_trigger(self, documents, wanted):
+        for document in documents.values():
+            for case in document["cases"]:
+                for kind, position, session in code_triggers(case):
+                    if kind == wanted:
+                        return case, position, session
+        self.fail(f"no scenario has {wanted}")
+
+    def test_a_code_is_exchanged_for_each_accepted_request_and_asked_offer_and_for_no_trusted_offer(self):
+        self.assertEqual([], exchange_problems(self.documents))
+
+    def test_a_missing_exchange_of_each_kind_is_found(self):
+        for kind in (PAIRING_REQUEST, OWN_PAIRING_REQUEST, ASKED_OFFER):
+            documents = copy.deepcopy(self.documents)
+            case, position, _ = self.first_trigger(documents, kind)
+            del case["steps"][position + 1:position + 1 + len(EXCHANGE_AS_RESPONDER)]
+            with self.subTest(kind=kind):
+                self.assertEqual([(case["name"], kind)], exchange_problems(documents))
+
+    def test_an_exchange_for_an_offer_of_a_trusted_device_is_found(self):
+        documents = copy.deepcopy(self.documents)
+        case, position, (label, session) = self.first_trigger(documents, TRUSTED_OFFER)
+        planted = {"expect": {"peer": label, **({"session": session} if session else {}), "sasMessage": "sasCommitment", "withinMilliseconds": 1000}}
+        case["steps"].insert(position + 1, planted)
+
+        self.assertEqual([(case["name"], TRUSTED_OFFER)], exchange_problems(documents))
 
     def test_the_trust_table_has_one_case_for_each_row_and_purpose(self):
         names = {case["name"] for case in self.documents["scenarios/trust.json"]["cases"]}

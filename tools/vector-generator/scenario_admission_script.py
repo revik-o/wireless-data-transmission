@@ -36,7 +36,7 @@ class AdmissionScript:
     def offer(self, label, session=None):
         self.reference.require_open((label, session))
         self.reference.offer((label, session))
-        self.scenario.send(label, OFFER, session).expect(label, session=session, noMessage=True)
+        self.scenario.send(label, OFFER, session).code_exchange_with_the_device_as_responder(label, session).expect(label, session=session, noMessage=True)
         self.scenario.expect(localState={"pendingDecisions": len(self.reference.pending_offers)})
         return self
 
@@ -101,6 +101,7 @@ class AdmissionScript:
         outcome = self.reference.pairing_request(key, token)
         self.scenario.send(label, request(token), session)
         if outcome == PAIRING_WAITING_FOR_USER:
+            self.scenario.code_exchange_with_the_device_as_responder(label, session)
             self.scenario.expect(label, session=session, noMessage=True).expect(localState={"pairingAttempt": "waitingForUser"})
             return self
         trusted = outcome == PAIRING_TRUSTED

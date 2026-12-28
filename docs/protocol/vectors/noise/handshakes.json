@@ -27,8 +27,6 @@
       "responderSendKeyHex": "29a1dd97a52530e8fdceab24aed46f5f0671d6d6648d883ebeaab9f1aa24af31",
       "responderStaticPrivateKeyHex": "14f762b4ca3e51a9f0e0afe5d3c569bcad9c503ebb88f240d43d7b850c6c2783",
       "responderStaticPublicKeyHex": "3c7fa26b40e3795e2dc839b91f74dafb2b1133c4fc35682335d113fd09106227",
-      "sasBytesHex": "79ced3b864396a56",
-      "sasCode": "597752",
       "transportRecords": [
         {
           "direction": "initiatorToResponder",
@@ -83,8 +81,6 @@
       "responderSendKeyHex": "30ce15dad9dfbef5c5993bc68b5e8c2f4ae5da87938e5ad5b65ca92c8891c256",
       "responderStaticPrivateKeyHex": "7f9644001ec877670cc9059ae8a774af176101afea507cd38d7edae00ac90763",
       "responderStaticPublicKeyHex": "f0605fdbbc8b1a5b50a7fa1c33e9ebbf3682971232fb16309e0605fac8c50506",
-      "sasBytesHex": "e1e08dcebe5b8faa",
-      "sasCode": "589966",
       "transportRecords": [
         {
           "direction": "initiatorToResponder",
@@ -139,8 +135,6 @@
       "responderSendKeyHex": "c91a0b316c7708215965b95599756e250e08c98669385e3686107a5416e8ad98",
       "responderStaticPrivateKeyHex": "10e6345ee81a0709c9490595544abfdd88bef1d3d7b0794a2ab280fc2716ef54",
       "responderStaticPublicKeyHex": "248df01cf7ede549708f8e98adbd4c20943117daec7bcf8329b41051270c3e23",
-      "sasBytesHex": "b58ff01ef3c5eca0",
-      "sasCode": "109214",
       "transportRecords": [
         {
           "direction": "initiatorToResponder",
@@ -195,8 +189,6 @@
       "responderSendKeyHex": "a959ab44bcc83d6eafd0c6733b9c38b745a7572dd30a5fb32960a9d528cf87ac",
       "responderStaticPrivateKeyHex": "f32dd6313524d3a9538b058d73d1f46d0d6b9ce9c7c0320ab6e1926a06c6d53d",
       "responderStaticPublicKeyHex": "3100b9dd32798da4791654e88919759397d84a846806d626074952a11b307c4a",
-      "sasBytesHex": "4501accab289142f",
-      "sasCode": "737674",
       "transportRecords": [
         {
           "direction": "initiatorToResponder",
@@ -251,8 +243,6 @@
       "responderSendKeyHex": "b6cde0a99485e01ae22a8afb8a96eb32b6e45044480a74a8c2d7c5a21a27e8bb",
       "responderStaticPrivateKeyHex": "2893b34b92dd818f9d4d4339fbf3ae8dae59e5e1fd251b54bc75e5e6f1cd479e",
       "responderStaticPublicKeyHex": "e27249ede7102a5a9e567a3eadf0936886daa069d991469f90fd726a5842672f",
-      "sasBytesHex": "db60f4fbf2a65870",
-      "sasCode": "564475",
       "transportRecords": [
         {
           "direction": "initiatorToResponder",
@@ -307,8 +297,6 @@
       "responderSendKeyHex": "7fd98474bc9f0b0a27c06a19fe4fed12f32f5ef943376cf9a38874c7e6bb5d5a",
       "responderStaticPrivateKeyHex": "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb",
       "responderStaticPublicKeyHex": "de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f",
-      "sasBytesHex": "10a3e88e6724510f",
-      "sasCode": "177358",
       "transportRecords": [
         {
           "direction": "initiatorToResponder",
@@ -339,7 +327,7 @@
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "protocolName": "Noise_XX_25519_ChaChaPoly_SHA256",
-  "protocolRevision": "2026-12-28, FU-118",
+  "protocolRevision": "2026-12-28, FU-125",
   "specification": "PROTOCOL.md 4.2, 5 and section 11 item 13",
   "vectorSet": "noiseHandshakes"
 }

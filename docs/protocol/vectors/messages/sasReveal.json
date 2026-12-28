@@ -1,0 +1,87 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"sasReveal\",\"responderNonce\":\"f34c0c0337eed5e08aaa32865a899ccb8661fa9bacff32f0e2b0ccb3062ca1ca\"}",
+      "name": "64 lowercase hex characters"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"sasReveal\",\"responderNonce\":\"0000000000000000000000000000000000000000000000000000000000000000\"}",
+      "name": "64 zeros"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"sasReveal\",\"responderNonce\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}",
+      "name": "64 times f"
+    },
+    {
+      "decoded": {
+        "responderNonce": "f34c0c0337eed5e08aaa32865a899ccb8661fa9bacff32f0e2b0ccb3062ca1ca",
+        "type": "sasReveal"
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"sasReveal\",\"responderNonce\":\"f34c0c0337eed5e08aaa32865a899ccb8661fa9bacff32f0e2b0ccb3062ca1ca\",\"extra\":1}",
+      "name": "an unknown member, ignored"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasReveal\",\"responderNonce\":\"f34c0c0337eed5e08aaa32865a899ccb8661fa9bacff32f0e2b0ccb3062ca1\"}",
+      "name": "62 characters"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasReveal\",\"responderNonce\":\"f34c0c0337eed5e08aaa32865a899ccb8661fa9bacff32f0e2b0ccb3062ca1c\"}",
+      "name": "63 characters"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasReveal\",\"responderNonce\":\"f34c0c0337eed5e08aaa32865a899ccb8661fa9bacff32f0e2b0ccb3062ca1caa\"}",
+      "name": "65 characters"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasReveal\",\"responderNonce\":\"f34c0c0337eed5e08aaa32865a899ccb8661fa9bacff32f0e2b0ccb3062ca1caab\"}",
+      "name": "66 characters"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasReveal\",\"responderNonce\":\"\"}",
+      "name": "an empty string"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasReveal\",\"responderNonce\":\"F34C0C0337EED5E08AAA32865A899CCB8661FA9BACFF32F0E2B0CCB3062CA1CA\"}",
+      "name": "uppercase hex"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasReveal\",\"responderNonce\":\"g34c0c0337eed5e08aaa32865a899ccb8661fa9bacff32f0e2b0ccb3062ca1ca\"}",
+      "name": "a character that is not hex"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasReveal\"}",
+      "name": "missing responderNonce"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasReveal\",\"initiatorNonce\":\"f34c0c0337eed5e08aaa32865a899ccb8661fa9bacff32f0e2b0ccb3062ca1ca\"}",
+      "name": "the value in initiatorNonce instead of responderNonce"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasReveal\",\"responderNonce\":null}",
+      "name": "null responderNonce"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasReveal\",\"responderNonce\":1}",
+      "name": "responderNonce a number"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-28, FU-125",
+  "schema": "sasReveal.schema.json",
+  "vectorSet": "controlMessages"
+}

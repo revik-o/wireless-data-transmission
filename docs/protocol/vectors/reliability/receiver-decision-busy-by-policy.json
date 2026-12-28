@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The driver answers busy: failed with busy",
-  "protocolRevision": "2026-12-28, FU-118",
+  "protocolRevision": "2026-12-28, FU-125",
   "role": "receiver",
   "steps": [
     {

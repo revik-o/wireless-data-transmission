@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Retention time stops while a session is open and while the device sleeps, and counts again afterwards",
-  "protocolRevision": "2026-12-28, FU-118",
+  "protocolRevision": "2026-12-28, FU-125",
   "role": "receiver",
   "steps": [
     {

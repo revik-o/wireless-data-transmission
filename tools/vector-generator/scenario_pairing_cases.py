@@ -41,6 +41,11 @@ def opened(identifier, name, *labels, test_clock=False, **changes):
     return scenario
 
 
+def requested(scenario, label, session=None):
+    scenario.send(label, request(), session)
+    return scenario.code_exchange_with_the_device_as_responder(label, session)
+
+
 def qr_cases():
     success = opened("pairing-qr-success", "A scanner with the shown token is trusted: the showing device answers trusted true, the scanner answers with its own result, and the token is used up", FIRST, SECOND)
     success.send(FIRST, request(PAIRING_TOKEN)).expect_message(FIRST, result(True))
@@ -59,44 +64,44 @@ def qr_cases():
 
 def sas_cases():
     remote_first = opened("pairing-sas-success-remote-confirms-first", "SAS pairing where the other device confirms before the local user: both confirmations, then trusted true on both sides", FIRST)
-    remote_first.send(FIRST, request()).send(FIRST, confirmation(True))
+    requested(remote_first, FIRST).send(FIRST, confirmation(True))
     remote_first.local("answerPairing", codesMatch=True)
     remote_first.expect_message(FIRST, confirmation(True)).expect_message(FIRST, result(True))
     remote_first.send(FIRST, result(True)).expect(localState=trust_state(FIRST, "pairing"))
     local_first = opened("pairing-sas-success-local-confirms-first", "SAS pairing where the local user confirms before the other device", FIRST)
-    local_first.send(FIRST, request()).local("answerPairing", codesMatch=True)
+    requested(local_first, FIRST).local("answerPairing", codesMatch=True)
     local_first.expect_message(FIRST, confirmation(True))
     local_first.send(FIRST, confirmation(True)).expect_message(FIRST, result(True))
     local_first.send(FIRST, result(True)).expect(localState=trust_state(FIRST, "pairing"))
     remote_mismatch = opened("pairing-sas-mismatch-from-the-other-device", "The other device answers that the codes do not match: sasMismatch, nothing stored", FIRST)
-    remote_mismatch.send(FIRST, request()).send(FIRST, confirmation(False)).expect_message(FIRST, result(False, "sasMismatch"))
+    requested(remote_mismatch, FIRST).send(FIRST, confirmation(False)).expect_message(FIRST, result(False, "sasMismatch"))
     remote_mismatch.expect(localState=trust_state(FIRST, "none"))
     local_mismatch = opened("pairing-sas-mismatch-from-the-local-user", "The local user answers that the codes do not match: pairingConfirmation false, then sasMismatch", FIRST)
-    local_mismatch.send(FIRST, request()).local("answerPairing", codesMatch=False)
+    requested(local_mismatch, FIRST).local("answerPairing", codesMatch=False)
     local_mismatch.expect_message(FIRST, confirmation(False)).expect_message(FIRST, result(False, "sasMismatch"))
     local_mismatch.expect(localState=trust_state(FIRST, "none"))
     early = opened("pairing-sas-result-before-both-confirmations", "A pairingResult true before both confirmations is unexpectedMessage, and the attempt ends with pairingResult false cancelled", FIRST)
-    early.send(FIRST, request()).send(FIRST, result(True)).expect_error(FIRST, "unexpectedMessage")
+    requested(early, FIRST).send(FIRST, result(True)).expect_error(FIRST, "unexpectedMessage")
     early.expect_message(FIRST, result(False, "cancelled")).expect(localState=trust_state(FIRST, "none"))
     return [remote_first, local_first, remote_mismatch, local_mismatch, early]
 
 
 def cancel_and_timeout_cases():
     remote = opened("pairing-cancel-by-the-other-device", "A pairingResult false cancelled before the local result is answered with the same result", FIRST)
-    remote.send(FIRST, request()).send(FIRST, result(False, "cancelled")).expect_message(FIRST, result(False, "cancelled"))
+    requested(remote, FIRST).send(FIRST, result(False, "cancelled")).expect_message(FIRST, result(False, "cancelled"))
     remote.expect(localState=trust_state(FIRST, "none"))
     local = opened("pairing-cancel-by-the-local-user", "The local user cancels an incoming attempt: pairingResult false cancelled", FIRST)
-    local.send(FIRST, request()).local("cancelPairing").expect_message(FIRST, result(False, "cancelled"))
+    requested(local, FIRST).local("cancelPairing").expect_message(FIRST, result(False, "cancelled"))
     local.send(FIRST, result(False, "cancelled")).expect(localState=trust_state(FIRST, "none"))
     before = opened("pairing-timeout-before-the-result", "The pairing timer fires at 120,000 ms, before the local result: pairingResult false pairingTimedOut", FIRST, test_clock=True)
-    before.send(FIRST, request()).local("advanceTestClock", milliseconds=ATTEMPT_MILLISECONDS)
+    requested(before, FIRST).local("advanceTestClock", milliseconds=ATTEMPT_MILLISECONDS)
     before.expect_message(FIRST, result(False, "pairingTimedOut")).expect(localState=trust_state(FIRST, "none"))
     after = opened("pairing-timeout-after-the-result", "The timer fires at 120,000 ms, after the local result was sent and the other result never came: the attempt ends, the session closes, and the trust that was stored stays", FIRST, test_clock=True)
     after.send(FIRST, request(PAIRING_TOKEN)).expect_message(FIRST, result(True))
     after.local("advanceTestClock", milliseconds=ATTEMPT_MILLISECONDS)
     after.expect_closed(FIRST).expect(localState=trust_state(FIRST, "pairing"))
     boundary = opened("pairing-result-read-at-the-timer-counts-as-after-it", "A pairingResult that is read exactly 120,000 ms after the request is read after the timer fired: the side has sent pairingTimedOut, and the late result changes nothing", FIRST, test_clock=True)
-    boundary.send(FIRST, request()).local("advanceTestClock", milliseconds=ATTEMPT_MILLISECONDS)
+    requested(boundary, FIRST).local("advanceTestClock", milliseconds=ATTEMPT_MILLISECONDS)
     boundary.send(FIRST, result(False, "cancelled")).expect_message(FIRST, result(False, "pairingTimedOut")).expect(FIRST, noMessage=True)
     boundary.expect(localState=trust_state(FIRST, "none"))
     return [remote, local, before, after, boundary]
@@ -104,15 +109,15 @@ def cancel_and_timeout_cases():
 
 def concurrency_cases():
     busy = opened("pairing-busy-for-a-second-attempt", "A request without a token while another attempt waits for the local user gets pairingResult false busy and no trust, and the running attempt goes on", FIRST, SECOND)
-    busy.send(FIRST, request()).connect(SECOND, "control").send(SECOND, request()).expect_message(SECOND, result(False, "busy"))
+    requested(busy, FIRST).connect(SECOND, "control").send(SECOND, request()).expect_message(SECOND, result(False, "busy"))
     busy.expect(localState=trust_state(SECOND, "none"))
     busy.local("answerPairing", codesMatch=True).expect_message(FIRST, confirmation(True))
     takeover = opened("pairing-takeover-by-a-valid-token", "A request with the valid shown token takes over an incoming SAS attempt that the local user has not answered: the old initiator gets busy", FIRST, SECOND)
-    takeover.send(FIRST, request()).connect(SECOND, "control").send(SECOND, request(PAIRING_TOKEN))
+    requested(takeover, FIRST).connect(SECOND, "control").send(SECOND, request(PAIRING_TOKEN))
     takeover.expect_message(FIRST, result(False, "busy")).expect_message(SECOND, result(True))
     takeover.expect(localState=trust_state(SECOND, "pairing"))
     answered = opened("pairing-no-takeover-after-the-local-answer", "A valid token does not take over an attempt whose local user has already answered: busy", FIRST, SECOND)
-    answered.send(FIRST, request()).local("answerPairing", codesMatch=True).expect_message(FIRST, confirmation(True))
+    requested(answered, FIRST).local("answerPairing", codesMatch=True).expect_message(FIRST, confirmation(True))
     answered.connect(SECOND, "control").send(SECOND, request(PAIRING_TOKEN)).expect_message(SECOND, result(False, "busy"))
     return [busy, takeover, answered]
 
@@ -178,11 +183,13 @@ def initiator_cases():
     cancelled = Scenario("pairing-device-under-test-cancels-its-own-sas-attempt", "The user of the initiating device cancels: pairingResult false cancelled, and the other side's answer ends the attempt, after which the initiator closes the session", setup(FIRST, qr_code=False))
     cancelled.local("startPairing", peer=FIRST)
     cancelled.peer(FIRST, "listen", connectionPurpose="control").expect_message(FIRST, request())
+    cancelled.code_exchange_with_the_device_as_initiator(FIRST)
     cancelled.local("cancelPairing").expect_message(FIRST, result(False, "cancelled"))
     cancelled.send(FIRST, result(False, "cancelled")).expect_closed(FIRST).expect(localState=trust_state(FIRST, "none"))
     timed = Scenario("pairing-device-under-test-times-out-its-own-attempt", "The pairing timer of the initiating device fires before any result: pairingTimedOut", setup(FIRST, qr_code=False), test_clock=True)
     timed.local("startPairing", peer=FIRST)
     timed.peer(FIRST, "listen", connectionPurpose="control").expect_message(FIRST, request())
+    timed.code_exchange_with_the_device_as_initiator(FIRST)
     timed.local("advanceTestClock", milliseconds=ATTEMPT_MILLISECONDS).expect_message(FIRST, result(False, "pairingTimedOut"))
     return [scanning, cancelled, timed]
 

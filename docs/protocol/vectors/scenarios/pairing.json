@@ -294,6 +294,38 @@
           }
         },
         {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "b51f68f4fcbd3c1043bfd890157db048c089c50bd54bb5836b3fc5b4c7bc7592"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":true}",
@@ -377,6 +409,38 @@
             "action": "send",
             "json": "{\"type\":\"pairingRequest\"}",
             "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "a69eff53c3b60d1dbb56fafb4c8bc59fc9c61423e36e2baeab308c038da676d7"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -466,6 +530,38 @@
           }
         },
         {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "9d848c2bbf34be4df3127c8aab13f0852baeee337dd258b75cdc2eb41630555a"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":false}",
@@ -527,6 +623,38 @@
             "action": "send",
             "json": "{\"type\":\"pairingRequest\"}",
             "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "357b879a4e7bd4271e1ed891fa764b9339f2193a75f5dced80f86b0eb5954578"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -603,6 +731,38 @@
           }
         },
         {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "1af8ee4fb505e31ca840e2ea67e9df28ce17638363a1e5d156cf543ab5ae274e"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
@@ -676,6 +836,38 @@
           }
         },
         {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "2d49c33b0ea662e31febf0bb5b3e3e5c3331c9c5c2f9f33d1754842a53df8811"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "send",
             "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
@@ -737,6 +929,38 @@
             "action": "send",
             "json": "{\"type\":\"pairingRequest\"}",
             "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "0b875c731667dcaee26442445bec1cb2bee3f435a36a34c9166f89b75a2a4ab5"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -806,6 +1030,38 @@
             "action": "send",
             "json": "{\"type\":\"pairingRequest\"}",
             "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "0241feb9b492992e2caa159c1039386eff41ef5097f9db6dd773ca039ea39469"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -945,6 +1201,38 @@
           }
         },
         {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "ea436cce8585739355fb7a75dcf8a5de79bef34cd2f5e72ed83f87910ebfab2b"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "local": {
             "action": "advanceTestClock",
             "milliseconds": 120000
@@ -1026,6 +1314,38 @@
             "action": "send",
             "json": "{\"type\":\"pairingRequest\"}",
             "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "eababc9ee9af9f2504e132a81ca6dd02b227ca76f0aa44ac38cf6e50730eeace"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -1122,6 +1442,38 @@
           }
         },
         {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "8efea1c82c8241074bc0fb2506b3a5a85aac04f13b8bd47936b7089fe31415e3"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "peer": {
             "action": "connect",
             "connectionPurpose": "control",
@@ -1206,6 +1558,38 @@
             "action": "send",
             "json": "{\"type\":\"pairingRequest\"}",
             "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "9c280b4b93d3bb2d8b51143107e6074cc4209155d015843be5ba1992e91562df"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
           }
         },
         {
@@ -2852,6 +3236,39 @@
           }
         },
         {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "34461fa9bd3e192c928c99f402533ff306690268eedbb5affe0bcd1a4ad936c0"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasNonce",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasReveal",
+            "name": "first device",
+            "nonceHex": "34461fa9bd3e192c928c99f402533ff306690268eedbb5affe0bcd1a4ad936c0"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
           "local": {
             "action": "cancelPairing"
           }
@@ -2931,6 +3348,39 @@
               "type": "pairingRequest"
             },
             "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "1b04fbdc8e3002c459f01052927a71a80a0bf9c22f7ac908ecca1a749dffbd7f"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasNonce",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasReveal",
+            "name": "first device",
+            "nonceHex": "1b04fbdc8e3002c459f01052927a71a80a0bf9c22f7ac908ecca1a749dffbd7f"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
             "withinMilliseconds": 1000
           }
         },
@@ -5795,7 +6245,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-28, FU-118",
+  "protocolRevision": "2026-12-28, FU-125",
   "scenarioSet": "pairing",
   "vectorSet": "scenarios"
 }

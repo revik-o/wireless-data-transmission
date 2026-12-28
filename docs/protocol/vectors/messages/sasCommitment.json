@@ -1,0 +1,87 @@
+{
+  "cases": [
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"sasCommitment\",\"commitment\":\"746e476dd3fab3916718c44e26d1052b07bfd99df5014d6ffc0aeebb126ca386\"}",
+      "name": "64 lowercase hex characters"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"sasCommitment\",\"commitment\":\"0000000000000000000000000000000000000000000000000000000000000000\"}",
+      "name": "64 zeros"
+    },
+    {
+      "expected": "valid",
+      "json": "{\"type\":\"sasCommitment\",\"commitment\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}",
+      "name": "64 times f"
+    },
+    {
+      "decoded": {
+        "commitment": "746e476dd3fab3916718c44e26d1052b07bfd99df5014d6ffc0aeebb126ca386",
+        "type": "sasCommitment"
+      },
+      "expected": "valid",
+      "json": "{\"type\":\"sasCommitment\",\"commitment\":\"746e476dd3fab3916718c44e26d1052b07bfd99df5014d6ffc0aeebb126ca386\",\"extra\":1}",
+      "name": "an unknown member, ignored"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasCommitment\",\"commitment\":\"746e476dd3fab3916718c44e26d1052b07bfd99df5014d6ffc0aeebb126ca3\"}",
+      "name": "62 characters"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasCommitment\",\"commitment\":\"746e476dd3fab3916718c44e26d1052b07bfd99df5014d6ffc0aeebb126ca38\"}",
+      "name": "63 characters"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasCommitment\",\"commitment\":\"746e476dd3fab3916718c44e26d1052b07bfd99df5014d6ffc0aeebb126ca386a\"}",
+      "name": "65 characters"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasCommitment\",\"commitment\":\"746e476dd3fab3916718c44e26d1052b07bfd99df5014d6ffc0aeebb126ca386ab\"}",
+      "name": "66 characters"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasCommitment\",\"commitment\":\"\"}",
+      "name": "an empty string"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasCommitment\",\"commitment\":\"746E476DD3FAB3916718C44E26D1052B07BFD99DF5014D6FFC0AEEBB126CA386\"}",
+      "name": "uppercase hex"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasCommitment\",\"commitment\":\"g46e476dd3fab3916718c44e26d1052b07bfd99df5014d6ffc0aeebb126ca386\"}",
+      "name": "a character that is not hex"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasCommitment\"}",
+      "name": "missing commitment"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasCommitment\",\"responderNonce\":\"746e476dd3fab3916718c44e26d1052b07bfd99df5014d6ffc0aeebb126ca386\"}",
+      "name": "the value in responderNonce instead of commitment"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasCommitment\",\"commitment\":null}",
+      "name": "null commitment"
+    },
+    {
+      "expected": "malformedMessage",
+      "json": "{\"type\":\"sasCommitment\",\"commitment\":1}",
+      "name": "commitment a number"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-28, FU-125",
+  "schema": "sasCommitment.schema.json",
+  "vectorSet": "controlMessages"
+}

@@ -1,5 +1,5 @@
 from json_text import Raw, padded_to_bytes
-from message_bases import DIGEST, MISSING, PAIRING_TOKEN, TOKEN_ENDINGS, TRANSFER_IDENTIFIER, device_hello, variant
+from message_bases import DIGEST, MESSAGE_BASES, MISSING, PAIRING_TOKEN, TOKEN_ENDINGS, TRANSFER_IDENTIFIER, device_hello, variant
 from message_case_spec import INVALID, VALID, nested_objects, spec, uuid_with
 
 PROTOCOL_VIOLATION = "protocolViolation"
@@ -99,6 +99,33 @@ PAIRING_REQUEST = [
     ]),
 ]
 
+def exchange_value_cases(type_name, member, other_member):
+    value = MESSAGE_BASES[type_name][member]
+    return [
+        (type_name, [
+            spec("64 lowercase hex characters"),
+            spec("64 zeros", {member: "0" * 64}),
+            spec("64 times f", {member: "f" * 64}),
+            spec("an unknown member, ignored", {"extra": 1}),
+            spec("62 characters", {member: value[:62]}, INVALID),
+            spec("63 characters", {member: value[:63]}, INVALID),
+            spec("65 characters", {member: value + "a"}, INVALID),
+            spec("66 characters", {member: value + "ab"}, INVALID),
+            spec("an empty string", {member: ""}, INVALID),
+            spec("uppercase hex", {member: value.upper()}, INVALID),
+            spec("a character that is not hex", {member: "g" + value[1:]}, INVALID),
+            spec(f"missing {member}", {member: MISSING}, INVALID),
+            spec(f"the value in {other_member} instead of {member}", {member: MISSING, other_member: value}, INVALID),
+            spec(f"null {member}", {member: None}, INVALID),
+            spec(f"{member} a number", {member: 1}, INVALID),
+        ]),
+    ]
+
+
+SAS_COMMITMENT_CASES = exchange_value_cases("sasCommitment", "commitment", "responderNonce")
+SAS_NONCE_CASES = exchange_value_cases("sasNonce", "initiatorNonce", "responderNonce")
+SAS_REVEAL_CASES = exchange_value_cases("sasReveal", "responderNonce", "initiatorNonce")
+
 PAIRING_CONFIRMATION = [
     ("pairingConfirmation", [
         spec("true", {"sasConfirmed": True}),
@@ -124,6 +151,9 @@ SESSION_FILES = {
     "error": ERROR,
     "deviceHello": DEVICE_HELLO,
     "pairingRequest": PAIRING_REQUEST,
+    "sasCommitment": SAS_COMMITMENT_CASES,
+    "sasNonce": SAS_NONCE_CASES,
+    "sasReveal": SAS_REVEAL_CASES,
     "pairingConfirmation": PAIRING_CONFIRMATION,
     "pairingResult": PAIRING_RESULT,
 }

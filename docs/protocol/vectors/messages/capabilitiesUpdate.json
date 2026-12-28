@@ -48,7 +48,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-28, FU-118",
+  "protocolRevision": "2026-12-28, FU-125",
   "schema": "capabilitiesUpdate.schema.json",
   "vectorSet": "controlMessages"
 }

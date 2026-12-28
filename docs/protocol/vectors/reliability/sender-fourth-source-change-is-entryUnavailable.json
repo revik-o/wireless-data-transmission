@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "After three restarts a fourth source change is reported with entryUnavailable sourceChanged",
-  "protocolRevision": "2026-12-28, FU-118",
+  "protocolRevision": "2026-12-28, FU-125",
   "role": "sender",
   "steps": [
     {

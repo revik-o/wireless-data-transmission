@@ -1,7 +1,7 @@
 from message_bases import MESSAGE_BASES, OTHER_IDENTIFIER, TRANSFER_IDENTIFIER, variant
 from reliability_messages import cancel, error_message, resume_page, simple
 from scenario_builder import Scenario, peer_identity
-from scenario_pairing_cases import request
+from scenario_pairing_cases import request, requested
 
 DEVICE = "remote device"
 OTHER_DEVICE = "other device"
@@ -12,6 +12,7 @@ OFFER = variant("transferOffer")
 PRESENCE_ONLY_TYPES = ("presenceStatus", "capabilitiesUpdate", "clipboardItem", "phoneAlertState", "phoneAlertSubscription", "phoneMessage", "phoneAlertAcknowledgement", "callStateChanged", "callCommand", "callCommandResult")
 TRANSFER_TYPES = ("transferOffer", "transferDecision", "manifestBatch", "chunkAcknowledgementBatch", "chunkRejection", "entryEndBatch", "transferResumeRequest", "resumeState", "transferPause", "transferContinue")
 PAIRING_TYPES = ("pairingRequest", "pairingConfirmation", "pairingResult")
+EXCHANGE_TYPES = ("sasCommitment", "sasNonce", "sasReveal")
 
 
 def setup(*labels, visibility="everyone", trust=(), transfers=(), pairing_screen_open=False, **changes):
@@ -74,15 +75,15 @@ def first_message_cases():
     everyone.connect(DEVICE, "control").send(DEVICE, simple("transferResumeRequest")).expect_message(DEVICE, resume_page(True, count=2))
     cases.append(everyone)
     offer = Scenario("trust-unknown-everyone-offer-asks-the-user", "An offer from an unknown device visible to everyone reaches the user", setup(DEVICE))
-    offer.connect(DEVICE, "control").send(DEVICE, OFFER).expect(DEVICE, noMessage=True).expect(localState={"pendingDecisions": 1})
+    offer.connect(DEVICE, "control").send(DEVICE, OFFER).code_exchange_with_the_device_as_responder(DEVICE).expect(DEVICE, noMessage=True).expect(localState={"pendingDecisions": 1})
     cases.append(offer)
     pairing = Scenario("trust-unknown-everyone-pairing-request-is-allowed", "An unknown device visible to everyone may send a pairing request", setup(DEVICE))
-    pairing.connect(DEVICE, "control").send(DEVICE, request()).expect(DEVICE, noMessage=True).expect(localState={"pairingAttempt": "waitingForUser"})
+    requested(pairing.connect(DEVICE, "control"), DEVICE).expect(DEVICE, noMessage=True).expect(localState={"pairingAttempt": "waitingForUser"})
     cases.append(pairing)
     for visibility in ("trustedOnly", "hidden"):
         screen = {"visibility": visibility, "pairing_screen_open": True}
         allowed = Scenario(f"trust-unknown-{visibility}-with-the-pairing-screen-open-may-pair", f"An unknown device with the pairing screen open and visibility {visibility} may send a pairingRequest", setup(DEVICE, **screen))
-        allowed.connect(DEVICE, "control").send(DEVICE, request()).expect(DEVICE, noMessage=True).expect(localState={"pairingAttempt": "waitingForUser"})
+        requested(allowed.connect(DEVICE, "control"), DEVICE).expect(DEVICE, noMessage=True).expect(localState={"pairingAttempt": "waitingForUser"})
         offer_refused = Scenario(f"trust-unknown-{visibility}-with-the-pairing-screen-open-cannot-offer", f"An unknown device with the pairing screen open and visibility {visibility} that sends a transferOffer gets untrustedPeer, and the session closes", setup(DEVICE, **screen))
         refused(offer_refused.connect(DEVICE, "control").send(DEVICE, OFFER), DEVICE)
         resumed = Scenario(f"trust-unknown-{visibility}-with-the-pairing-screen-open-may-resume", f"An unknown device with the pairing screen open and visibility {visibility} may resume a transfer that this device accepted from it", setup(DEVICE, transfers=[ACCEPTED_TRANSFER], **screen))
@@ -111,7 +112,7 @@ def binding_cases():
         alive(pinged, DEVICE).local("advanceTestClock", milliseconds=BINDING_DEADLINE_MILLISECONDS // 4)
     pinged.expect_closed(DEVICE)
     bound = Scenario("trust-a-bound-control-session-is-not-closed-by-the-deadline", "A control session that sent its first transfer message stays open past 10 seconds", setup(DEVICE), test_clock=True)
-    bound.connect(DEVICE, "control").send(DEVICE, OFFER).local("advanceTestClock", milliseconds=BINDING_DEADLINE_MILLISECONDS * 2)
+    bound.connect(DEVICE, "control").send(DEVICE, OFFER).code_exchange_with_the_device_as_responder(DEVICE).local("advanceTestClock", milliseconds=BINDING_DEADLINE_MILLISECONDS * 2)
     alive(bound, DEVICE)
     return [silent, pinged, bound]
 
@@ -119,7 +120,7 @@ def binding_cases():
 def purpose_cases():
     cases = []
     rows = (
-        ("presence", None, TRANSFER_TYPES + PAIRING_TYPES, "presence"),
+        ("presence", None, TRANSFER_TYPES + PAIRING_TYPES + EXCHANGE_TYPES, "presence"),
         ("pairing-bound-control", request(), PRESENCE_ONLY_TYPES + TRANSFER_TYPES, "control"),
         ("transfer-bound-control", OFFER, PRESENCE_ONLY_TYPES + PAIRING_TYPES, "control"),
     )
@@ -128,6 +129,8 @@ def purpose_cases():
         allowed_connection(scenario, DEVICE, purpose)
         if first:
             scenario.send(DEVICE, first)
+            if first["type"] == "pairingRequest":
+                scenario.code_exchange_with_the_device_as_responder(DEVICE)
             scenario.expect(DEVICE, noMessage=True)
         for type_name in types:
             if type_name == (first or {}).get("type"):
@@ -162,7 +165,7 @@ def revocation_cases():
     reconnect.local("removeTrustedDevice", peer=DEVICE)
     refused(reconnect.connect(DEVICE, "control").send(DEVICE, simple("transferResumeRequest")), DEVICE)
     reset = Scenario("trust-reset-identity-closes-the-sessions-of-two-peers", "Reset identity deletes every trust entry, then ends every session at once, a running pairing attempt included, with transferCancel where a transfer is unfinished, then error untrustedPeer and the close; every queue is dropped, every unfinished transfer ends as cancelled, and a presence connection of a formerly trusted device afterwards is refused as unknown", setup(DEVICE, OTHER_DEVICE, THIRD_DEVICE, pairing_screen_open=True, trust=[(DEVICE, "pairing"), (OTHER_DEVICE, "pairing")], transfers=[ACCEPTED_TRANSFER, {**ACCEPTED_TRANSFER, "peer": OTHER_DEVICE, "transferIdentifier": OTHER_IDENTIFIER}], phoneAlertQueue=[{"peer": DEVICE, "count": 2}, {"peer": OTHER_DEVICE, "count": 1}]))
-    reset.connect(THIRD_DEVICE, "control", "attempt").send(THIRD_DEVICE, request(), "attempt").expect(THIRD_DEVICE, session="attempt", noMessage=True)
+    requested(reset.connect(THIRD_DEVICE, "control", "attempt"), THIRD_DEVICE, "attempt").expect(THIRD_DEVICE, session="attempt", noMessage=True)
     reset.open_presence(DEVICE, "presence").connect(OTHER_DEVICE, "control").send(OTHER_DEVICE, simple("transferResumeRequest", transferIdentifier=OTHER_IDENTIFIER)).expect_message(OTHER_DEVICE, resume_page(True, count=2) | {"transferIdentifier": OTHER_IDENTIFIER})
     reset.local("resetIdentity").expect_message(OTHER_DEVICE, cancel("userRequested") | {"transferIdentifier": OTHER_IDENTIFIER})
     refused(reset, OTHER_DEVICE)

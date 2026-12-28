@@ -1,6 +1,7 @@
 import hashlib
 
-from sas_reference import SAS_INFO, SAS_LENGTH, SAS_SALT, hkdf_sha256, sas_code
+from sas_reference import SAS_COMMITMENT_LABEL, SAS_INFO, SAS_LENGTH, SAS_SALT, hkdf_sha256, reveal_is_accepted, sas_code, sas_commitment
+from vector_mismatch import require_same
 
 RFC_CASES = (
     ("RFC 5869 test case 1, basic", bytes([0x0B] * 22), bytes(range(13)), bytes(range(0xF0, 0xFA)), 42,
@@ -33,43 +34,131 @@ def hkdf_document():
     return {"vectorSet": "hkdfSha256Rfc5869", "hash": "SHA-256", "source": "RFC 5869 appendix A.1 to A.3", "cases": cases}
 
 
-def find_hash(label, accepts):
+EXAMPLE_HANDSHAKE_HASH = bytes(range(0x00, 0x20))
+EXAMPLE_RESPONDER_NONCE = bytes(range(0x20, 0x40))
+EXAMPLE_INITIATOR_NONCE = bytes(range(0x40, 0x60))
+EXAMPLE_INPUTS = (EXAMPLE_HANDSHAKE_HASH, EXAMPLE_RESPONDER_NONCE, EXAMPLE_INITIATOR_NONCE)
+
+
+def labelled_bytes(label):
+    return hashlib.sha256(f"WDT SAS vector {label}".encode()).digest()
+
+
+def with_bit_flipped(value, position, mask):
+    changed = bytearray(value)
+    changed[position] ^= mask
+    return bytes(changed)
+
+
+def find_code_inputs(label, accepts):
+    handshake_hash, responder_nonce = labelled_bytes("handshake hash"), labelled_bytes("responder nonce")
     for counter in range(10000000):
-        candidate = hashlib.sha256(f"WDT SAS vector {label} {counter}".encode()).digest()
-        if accepts(*sas_code(candidate)):
-            return candidate
-    raise ValueError(f"no handshake hash found for {label}")
+        initiator_nonce = labelled_bytes(f"{label} {counter}")
+        if accepts(*sas_code(handshake_hash, responder_nonce, initiator_nonce)):
+            return handshake_hash, responder_nonce, initiator_nonce
+    raise ValueError(f"no initiator nonce found for {label}")
 
 
-def handshake_hashes():
+def code_inputs():
+    handshake_hash, responder_nonce, initiator_nonce = EXAMPLE_INPUTS
     return [
-        ("all zero bytes", bytes(32)),
-        ("bytes 00 to 1f", bytes(range(32))),
-        ("all ff bytes", bytes([0xFF] * 32)),
-        ("a code below 10, five leading zeros", find_hash("below ten", lambda sas_bytes, number: number < 10)),
-        ("a code below 1,000, three leading zeros", find_hash("below thousand", lambda sas_bytes, number: 10 <= number < 1000)),
-        ("a code below 100,000, one leading zero", find_hash("below hundred thousand", lambda sas_bytes, number: 10000 <= number < 100000)),
-        ("first four bytes above 2^31, an unsigned reading", find_hash("unsigned", lambda sas_bytes, number: sas_bytes[0] >= 0x80 and number >= 100000)),
-        ("a code above 999,000", find_hash("high", lambda sas_bytes, number: number > 999000)),
+        ("all zero bytes", (bytes(32), bytes(32), bytes(32))),
+        ("the example of PROTOCOL.md 4.4", EXAMPLE_INPUTS),
+        ("all ff bytes", (bytes([0xFF] * 32), bytes([0xFF] * 32), bytes([0xFF] * 32))),
+        ("a code below 10, five leading zeros", find_code_inputs("below ten", lambda sas_bytes, number: number < 10)),
+        ("a code below 1,000, three leading zeros", find_code_inputs("below thousand", lambda sas_bytes, number: 10 <= number < 1000)),
+        ("a code below 100,000, one leading zero", find_code_inputs("below hundred thousand", lambda sas_bytes, number: 10000 <= number < 100000)),
+        ("first byte 80 or more, an unsigned reading", find_code_inputs("unsigned", lambda sas_bytes, number: sas_bytes[0] >= 0x80 and number >= 100000)),
+        ("a code above 999,000", find_code_inputs("high", lambda sas_bytes, number: number > 999000)),
+        ("the example with one bit of the handshake hash changed", (with_bit_flipped(handshake_hash, -1, 0x01), responder_nonce, initiator_nonce)),
+        ("the example with one bit of the responder nonce changed", (handshake_hash, with_bit_flipped(responder_nonce, -1, 0x01), initiator_nonce)),
+        ("the example with one bit of the initiator nonce changed", (handshake_hash, responder_nonce, with_bit_flipped(initiator_nonce, -1, 0x01))),
+        ("the example with the two nonces swapped", (handshake_hash, initiator_nonce, responder_nonce)),
     ]
 
 
+def code_case(name, inputs):
+    handshake_hash, responder_nonce, initiator_nonce = inputs
+    sas_bytes, sas_number = sas_code(handshake_hash, responder_nonce, initiator_nonce)
+    code = f"{sas_number:06d}"
+    return {
+        "name": name,
+        "handshakeHashHex": handshake_hash.hex(),
+        "responderNonceHex": responder_nonce.hex(),
+        "initiatorNonceHex": initiator_nonce.hex(),
+        "commitmentHex": sas_commitment(handshake_hash, responder_nonce).hex(),
+        "sasBytesHex": sas_bytes.hex(),
+        "sasNumber": sas_number,
+        "code": code,
+        "displayWithSpace": f"{code[:3]} {code[3:]}",
+        "displayWithHyphen": f"{code[:3]}-{code[3:]}",
+    }
+
+
 def sas_document():
-    cases = []
-    for name, handshake_hash in handshake_hashes():
-        sas_bytes, sas_number = sas_code(handshake_hash)
-        code = f"{sas_number:06d}"
-        cases.append({
-            "name": name,
-            "handshakeHashHex": handshake_hash.hex(),
-            "sasBytesHex": sas_bytes.hex(),
-            "sasNumber": sas_number,
-            "code": code,
-            "displayWithSpace": f"{code[:3]} {code[3:]}",
-            "displayWithHyphen": f"{code[:3]}-{code[3:]}",
-        })
+    cases = [code_case(name, inputs) for name, inputs in code_inputs()]
     return {
         "vectorSet": "sasCodes",
-        "derivation": {"hash": "SHA-256", "saltHex": SAS_SALT.hex(), "info": SAS_INFO.decode(), "length": SAS_LENGTH, "reading": "first 4 bytes, unsigned 32-bit big-endian, modulo 1,000,000, six digits with leading zeros"},
+        "derivation": {
+            "hash": "SHA-256",
+            "commitment": "SHA-256(commitmentLabel || handshakeHash || responderNonce)",
+            "commitmentLabel": SAS_COMMITMENT_LABEL.decode(),
+            "commitmentLabelHex": SAS_COMMITMENT_LABEL.hex(),
+            "inputKeyMaterial": "handshakeHash || responderNonce || initiatorNonce",
+            "saltHex": SAS_SALT.hex(),
+            "info": SAS_INFO.decode(),
+            "infoHex": SAS_INFO.hex(),
+            "length": SAS_LENGTH,
+            "reading": "first 4 bytes, unsigned 32-bit big-endian, modulo 1,000,000, six digits with leading zeros",
+        },
         "cases": cases,
     }
+
+
+def commitment_checks():
+    handshake_hash, responder_nonce, initiator_nonce = EXAMPLE_INPUTS
+    commitment = sas_commitment(handshake_hash, responder_nonce)
+    valid = (handshake_hash, responder_nonce, commitment)
+    other_hash = labelled_bytes("another session")
+    other_commitment = sas_commitment(other_hash, responder_nonce)
+    unlabelled = hashlib.sha256(handshake_hash + responder_nonce).digest()
+    accepted = [
+        ("the reveal of the example of PROTOCOL.md 4.4", valid),
+        ("the same nonce in another session, with the commitment of that session", (other_hash, responder_nonce, other_commitment)),
+    ]
+    refused = [
+        ("the last bit of the revealed nonce changed", "responderNonceHex", (handshake_hash, with_bit_flipped(responder_nonce, -1, 0x01), commitment)),
+        ("the first bit of the revealed nonce changed", "responderNonceHex", (handshake_hash, with_bit_flipped(responder_nonce, 0, 0x80), commitment)),
+        ("the initiator nonce revealed in place of the responder nonce", "responderNonceHex", (handshake_hash, initiator_nonce, commitment)),
+        ("the last bit of the commitment changed", "commitmentHex", (handshake_hash, responder_nonce, with_bit_flipped(commitment, -1, 0x01))),
+        ("the first bit of the commitment changed", "commitmentHex", (handshake_hash, responder_nonce, with_bit_flipped(commitment, 0, 0x80))),
+        ("a commitment that another session made for the same nonce", "commitmentHex", (handshake_hash, responder_nonce, other_commitment)),
+        ("a commitment without the label", "commitmentHex", (handshake_hash, responder_nonce, unlabelled)),
+        ("a commitment with the initiator nonce in place of the responder nonce", "commitmentHex", (handshake_hash, responder_nonce, sas_commitment(handshake_hash, initiator_nonce))),
+        ("one bit of the handshake hash of the initiator changed", "handshakeHashHex", (with_bit_flipped(handshake_hash, -1, 0x01), responder_nonce, commitment)),
+        ("the initiator has the handshake hash of another session", "handshakeHashHex", (other_hash, responder_nonce, commitment)),
+    ]
+    return accepted, refused
+
+
+def check_members(handshake_hash, responder_nonce, commitment):
+    return {"handshakeHashHex": handshake_hash.hex(), "responderNonceHex": responder_nonce.hex(), "commitmentHex": commitment.hex()}
+
+
+def commitment_check_document():
+    accepted, refused = commitment_checks()
+    cases = []
+    for name, inputs in accepted:
+        require_same(f"sas commitment: {name}", True, reveal_is_accepted(*inputs))
+        cases.append({"name": name, **check_members(*inputs), "expected": "valid"})
+    for name, changed_member, inputs in refused:
+        require_same(f"sas commitment: {name}", False, reveal_is_accepted(*inputs))
+        cases.append({
+            "name": name,
+            **check_members(*inputs),
+            "expected": "refused",
+            "changedMember": changed_member,
+            "pairingFailureReason": "sasMismatch",
+            "offerFailureCode": "malformedMessage",
+        })
+    return {"vectorSet": "sasCommitmentChecks", "cases": cases}

@@ -1,3 +1,5 @@
+import hashlib
+
 from json_text import compact_text
 from message_bases import TRANSFER_IDENTIFIER
 from noise_session import fingerprint, key_from_label
@@ -33,6 +35,7 @@ class Scenario:
         self.setup = setup or {}
         self.test_clock = test_clock
         self.steps = []
+        self.drawn_nonces = 0
 
     def peer(self, label, action, session=None, **fields):
         self.steps.append({"peer": {"name": label, **({"session": session} if session else {}), "action": action, **fields}})
@@ -51,6 +54,32 @@ class Scenario:
 
     def send(self, label, message, session=None):
         return self.peer(label, "send", session, json=compact_text(message))
+
+    def next_nonce(self):
+        self.drawn_nonces += 1
+        return hashlib.sha256(f"WDT scenario nonce {self.identifier} {self.drawn_nonces}".encode()).digest()
+
+    def send_exchange_value(self, label, message_type, nonce, session=None):
+        return self.peer(label, "sendSas", session, message=message_type, nonceHex=nonce.hex())
+
+    def expect_exchange_message(self, label, message_type, session=None):
+        return self.expect(label, session=session, sasMessage=message_type)
+
+    def expect_shown_code(self, label, session=None):
+        return self.expect(localState={"shownCode": {"peer": label, **({"session": session} if session else {})}})
+
+    def code_exchange_with_the_device_as_responder(self, label, session=None):
+        self.expect_exchange_message(label, "sasCommitment", session)
+        self.send_exchange_value(label, "sasNonce", self.next_nonce(), session)
+        self.expect_exchange_message(label, "sasReveal", session)
+        return self.expect_shown_code(label, session)
+
+    def code_exchange_with_the_device_as_initiator(self, label, session=None):
+        nonce = self.next_nonce()
+        self.send_exchange_value(label, "sasCommitment", nonce, session)
+        self.expect_exchange_message(label, "sasNonce", session)
+        self.send_exchange_value(label, "sasReveal", nonce, session)
+        return self.expect_shown_code(label, session)
 
     def datagram(self, label, kind, payload, source_address):
         body = compact_text(payload).encode("utf-8")

@@ -9,6 +9,7 @@ sys.path.insert(0, str(GENERATOR_DIRECTORY))
 
 from official_vector_checks import verify_official_vectors
 from protocol_revision import read_protocol_revision
+from sas_worked_example import verify_worked_example
 from schema_validator import SchemaLibrary
 from transition_completeness import table_problems, transcription_problems
 from transition_tables import load_tables
@@ -55,6 +56,7 @@ def main(arguments):
     options = parser.parse_args(arguments)
     verify_official_vectors()
     verify_transition_tables(options.protocol.read_text(encoding="utf-8"))
+    verify_worked_example(options.protocol.read_text(encoding="utf-8"))
     library = SchemaLibrary(options.schemas)
     statistics = []
     documents = build_documents(library, statistics)

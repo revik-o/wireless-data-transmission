@@ -6,6 +6,9 @@ TRANSFER_IDENTIFIER = "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
 OTHER_IDENTIFIER = "a3f5c1d2-7e8b-4a9c-8d0e-2f3a4b5c6d7e"
 FINGERPRINT = hashlib.sha256(b"WDT vector fingerprint").hexdigest()
 DIGEST = hashlib.sha256(b"WDT vector digest").hexdigest()
+SAS_COMMITMENT = hashlib.sha256(b"WDT vector commitment").hexdigest()
+INITIATOR_NONCE = hashlib.sha256(b"WDT vector initiator nonce").hexdigest()
+RESPONDER_NONCE = hashlib.sha256(b"WDT vector responder nonce").hexdigest()
 PAIRING_TOKEN = "JBSWY3DPEHPK3PXPJBSWY3DPEE"
 TOKEN_ENDINGS = "AEIMQUY4"
 EPOCH_MILLISECONDS = 1766400000000
@@ -60,6 +63,9 @@ MESSAGE_BASES = {
     "error": {"type": "error", "code": "unexpectedMessage"},
     "deviceHello": device_hello(),
     "pairingRequest": {"type": "pairingRequest"},
+    "sasCommitment": {"type": "sasCommitment", "commitment": SAS_COMMITMENT},
+    "sasNonce": {"type": "sasNonce", "initiatorNonce": INITIATOR_NONCE},
+    "sasReveal": {"type": "sasReveal", "responderNonce": RESPONDER_NONCE},
     "pairingConfirmation": {"type": "pairingConfirmation", "sasConfirmed": True},
     "pairingResult": {"type": "pairingResult", "trusted": True},
     "transferOffer": identified(

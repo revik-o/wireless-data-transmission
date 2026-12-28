@@ -1,0 +1,121 @@
+{
+  "cases": [
+    {
+      "commitmentHex": "d6159970566bccaa29dfdc14464e571a0ccdd8ee6a200820b62f68d692ed703f",
+      "expected": "valid",
+      "handshakeHashHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "name": "the reveal of the example of PROTOCOL.md 4.4",
+      "responderNonceHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    },
+    {
+      "commitmentHex": "83b9e552a866c6c0cbbdacc8d59609cbe4bb7d9c0d3df08a37308a9564a0023e",
+      "expected": "valid",
+      "handshakeHashHex": "a913ca2c56cdcb2bc099cbf51296e1ff137d0864e2a5bdfea5f91ae12cfabc3f",
+      "name": "the same nonce in another session, with the commitment of that session",
+      "responderNonceHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    },
+    {
+      "changedMember": "responderNonceHex",
+      "commitmentHex": "d6159970566bccaa29dfdc14464e571a0ccdd8ee6a200820b62f68d692ed703f",
+      "expected": "refused",
+      "handshakeHashHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "name": "the last bit of the revealed nonce changed",
+      "offerFailureCode": "malformedMessage",
+      "pairingFailureReason": "sasMismatch",
+      "responderNonceHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3e"
+    },
+    {
+      "changedMember": "responderNonceHex",
+      "commitmentHex": "d6159970566bccaa29dfdc14464e571a0ccdd8ee6a200820b62f68d692ed703f",
+      "expected": "refused",
+      "handshakeHashHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "name": "the first bit of the revealed nonce changed",
+      "offerFailureCode": "malformedMessage",
+      "pairingFailureReason": "sasMismatch",
+      "responderNonceHex": "a02122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    },
+    {
+      "changedMember": "responderNonceHex",
+      "commitmentHex": "d6159970566bccaa29dfdc14464e571a0ccdd8ee6a200820b62f68d692ed703f",
+      "expected": "refused",
+      "handshakeHashHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "name": "the initiator nonce revealed in place of the responder nonce",
+      "offerFailureCode": "malformedMessage",
+      "pairingFailureReason": "sasMismatch",
+      "responderNonceHex": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+    },
+    {
+      "changedMember": "commitmentHex",
+      "commitmentHex": "d6159970566bccaa29dfdc14464e571a0ccdd8ee6a200820b62f68d692ed703e",
+      "expected": "refused",
+      "handshakeHashHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "name": "the last bit of the commitment changed",
+      "offerFailureCode": "malformedMessage",
+      "pairingFailureReason": "sasMismatch",
+      "responderNonceHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    },
+    {
+      "changedMember": "commitmentHex",
+      "commitmentHex": "56159970566bccaa29dfdc14464e571a0ccdd8ee6a200820b62f68d692ed703f",
+      "expected": "refused",
+      "handshakeHashHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "name": "the first bit of the commitment changed",
+      "offerFailureCode": "malformedMessage",
+      "pairingFailureReason": "sasMismatch",
+      "responderNonceHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    },
+    {
+      "changedMember": "commitmentHex",
+      "commitmentHex": "83b9e552a866c6c0cbbdacc8d59609cbe4bb7d9c0d3df08a37308a9564a0023e",
+      "expected": "refused",
+      "handshakeHashHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "name": "a commitment that another session made for the same nonce",
+      "offerFailureCode": "malformedMessage",
+      "pairingFailureReason": "sasMismatch",
+      "responderNonceHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    },
+    {
+      "changedMember": "commitmentHex",
+      "commitmentHex": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+      "expected": "refused",
+      "handshakeHashHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "name": "a commitment without the label",
+      "offerFailureCode": "malformedMessage",
+      "pairingFailureReason": "sasMismatch",
+      "responderNonceHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    },
+    {
+      "changedMember": "commitmentHex",
+      "commitmentHex": "602443978bb9352e011587c0faa5bca4a394734f3b00eddd423e8a6a0ae2e7a9",
+      "expected": "refused",
+      "handshakeHashHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "name": "a commitment with the initiator nonce in place of the responder nonce",
+      "offerFailureCode": "malformedMessage",
+      "pairingFailureReason": "sasMismatch",
+      "responderNonceHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    },
+    {
+      "changedMember": "handshakeHashHex",
+      "commitmentHex": "d6159970566bccaa29dfdc14464e571a0ccdd8ee6a200820b62f68d692ed703f",
+      "expected": "refused",
+      "handshakeHashHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1e",
+      "name": "one bit of the handshake hash of the initiator changed",
+      "offerFailureCode": "malformedMessage",
+      "pairingFailureReason": "sasMismatch",
+      "responderNonceHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    },
+    {
+      "changedMember": "handshakeHashHex",
+      "commitmentHex": "d6159970566bccaa29dfdc14464e571a0ccdd8ee6a200820b62f68d692ed703f",
+      "expected": "refused",
+      "handshakeHashHex": "a913ca2c56cdcb2bc099cbf51296e1ff137d0864e2a5bdfea5f91ae12cfabc3f",
+      "name": "the initiator has the handshake hash of another session",
+      "offerFailureCode": "malformedMessage",
+      "pairingFailureReason": "sasMismatch",
+      "responderNonceHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-28, FU-125",
+  "vectorSet": "sasCommitmentChecks"
+}

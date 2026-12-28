@@ -24,8 +24,8 @@ class SchemaValidatorTest(unittest.TestCase):
     def setUpClass(cls):
         cls.library = SchemaLibrary(SCHEMAS)
 
-    def test_loads_all_thirty_seven_schemas(self):
-        self.assertEqual(37, len(self.library.documents))
+    def test_loads_all_forty_schemas(self):
+        self.assertEqual(40, len(self.library.documents))
 
     def test_every_keyword_of_the_schemas_is_supported(self):
         for name, document in self.library.documents.items():

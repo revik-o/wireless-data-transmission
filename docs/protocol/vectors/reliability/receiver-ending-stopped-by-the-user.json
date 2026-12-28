@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The user stops the retries of the transferEnded commit: the outcome is announced as it was, not as a cancel",
-  "protocolRevision": "2026-12-28, FU-118",
+  "protocolRevision": "2026-12-28, FU-125",
   "role": "receiver",
   "steps": [
     {

@@ -16,6 +16,10 @@ The generator needs no dependency and does not call the Kotlin or Rust code. `bl
 
 `official_vectors/noise_xx_25519_chachapoly_sha256_vectors.json` holds the entries named `Noise_XX_25519_ChaChaPoly_SHA256` of the two source files, unchanged, selected once by name; `rfc_7748_and_8439_vectors.json` holds the values of the RFC sections above as lowercase hex. BLAKE3 keyed hash and key derivation are not implemented, because the protocol uses the default hash mode only. The reference also reproduces every case of the architect's hostile public key file of 2026-12-14 byte for byte, which is a second check of X25519 and of the Noise code, and the unchecked X25519 gives the all-zero result for every low-order input, as the file's provenance states.
 
+## Code of the pairing and offer exchange
+
+`sas_reference.py` is PROTOCOL.md 4.4: the commitment, the code and the initiator's check. `sas_worked_example.py` reads the worked example out of PROTOCOL.md, and every run of the generator stops when the reference does not reproduce it. `sas_cases.py` builds `sas/codes.json` and `sas/commitment-checks.json`; `tests/test_sas_vectors.py` recomputes every case on its own and plants a swap of the nonces, a missing label and a wrong label. In the scenarios, `scenario_builder.py` adds the steps of the exchange.
+
 ## Transition tables
 
 `transition_tables.json` holds the PROTOCOL.md 7.14 sender and receiver tables as data: the verbatim source lines, the rows transcribed from them, the procedures they name, and the `(state, input)` pairs that the default rule ignores (`ignoredPairs`, with the reason `ignoredByDefault` or `ambiguous`). `transition_completeness.py` fails on a pair with no row, an undefined state, input, action, timer, trace event, message type or journal record, a terminal state that can be left, and a source line that differs from PROTOCOL.md. `generate_vectors.py` runs it on every run and `--check`. `transition_walker.py` walks a sequence of steps through the tables; the `reliability_*_cases.py` files hold the sequences, and every generated sequence must walk. When PROTOCOL.md 7.14 changes, edit the JSON in the same change.

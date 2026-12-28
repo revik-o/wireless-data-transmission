@@ -5,7 +5,6 @@ from json_text import compact_text, padded_to_bytes
 from message_bases import TRANSFER_IDENTIFIER, device_hello
 from noise_session import fingerprint, frame, handshake_prologue, initiator_preamble, key_from_label, public_keys, responder_preamble, run_handshake
 from noise_symmetric_reference import MAXIMUM_NONCE, chacha_poly_nonce
-from sas_reference import sas_code
 
 CONTROL_RECORD = b"\x01"
 PING_RECORD = b"\x04"
@@ -54,7 +53,6 @@ def handshake_case(name, keys, initiator_bytes, responder_bytes, intent):
     if initiator_send.key != responder_receive.key or initiator_receive.key != responder_send.key:
         raise ValueError(f"handshake {name} splits differently")
     publics = public_keys(keys)
-    sas_bytes, sas_number = sas_code(initiator.handshake_hash)
     message_one, message_two, message_three = result["messages"]
     return {
         "name": name,
@@ -77,8 +75,6 @@ def handshake_case(name, keys, initiator_bytes, responder_bytes, intent):
         "messageThreeHex": message_three.hex(),
         "messageLengths": [len(message_one), len(message_two), len(message_three)],
         "handshakeHashHex": initiator.handshake_hash.hex(),
-        "sasBytesHex": sas_bytes.hex(),
-        "sasCode": f"{sas_number:06d}",
         "initiatorSendKeyHex": initiator_send.key.hex(),
         "responderSendKeyHex": responder_send.key.hex(),
         "transportRecords": transport_records(initiator_send, responder_send),
