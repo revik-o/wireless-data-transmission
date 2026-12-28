@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.3o (Desktop Windows stays red until the shared push), WP-1.4d, one push, then WP-0.5g, WP-1.4b2 (brief needed), WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
+- Next ready: WP-1.4d (Desktop Windows stays red until the shared push), one push, then WP-0.5g, WP-1.4b2 (brief needed), WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B WP-1.3o (wdt-rust-engineer), docs none (open: `docs/research/spike-S7-stranger-close.md`)
+- In progress by lane: E none, A WP-1.4d (wdt-android-engineer), B none, docs none (open: `docs/research/spike-S7-stranger-close.md`)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -50,7 +50,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - FU-125 decided as D-91 and D-92 (37714e5), security review approved in round 3 (`reviews/FU-125.md`). NOT pushed on purpose: with the new revision label the Conformance vectors workflow and the Rust and Kotlin suites fail until WP-1.2s, WP-1.3o and WP-1.4d exist. Push all four together. No SAS pairing or SAS UI work before that.
 - WP-1.2s 4fce3fc: committed, review approved, NOT pushed (goes with WP-1.3o and WP-1.4d; both failure lists are in `reviews/WP-1.2s.md`).
 - WP-1.3r c5091b5: committed with D-93 and the notes on D-59 and D-90, both reviews approved, NOT pushed. Its proof is Desktop Windows, which needs a push, and a push takes D-91 and WP-1.2s along: so WP-1.3o and WP-1.4d come first, then one push. `spikes/S7` and `spike-s7.yml` stay until `docs/research/spike-S7-stranger-close.md` exists.
-- WP-1.3o, lane B, engineer done (`reviews/WP-1.3o.md`), uncommitted: `desktop/`; stage: code review approved, security review running (opus), commit without push, then WP-1.4d (brief written).
+- WP-1.3o 24e4eee: committed, both reviews approved, NOT pushed; the demands for WP-1.3p are in `reviews/WP-1.3o.md`.
+- WP-1.4d, lane A, in progress since 2026-12-28 (wdt-android-engineer, brief `work-packages/WP-1.4d.md`); then code and security review (both opus), commit, then ONE push of everything since 81874a3 and watch all workflows (Desktop Windows must turn green).
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -179,10 +180,10 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.4b1 | Kotlin `core/crypto` part 1: keys, Noise XX handshake, fingerprint, SAS | android | 1.4a4, 1.2r | done | db76eba | lane A; brief written; blocks 1.4b2, 1.4c |
 | 1.2s | Vectors for the new six-digit code: codes, wrong commitments, three messages, existing pairing cases, label (FU-125 package 1) | test | FU-125 | in-review | 4fce3fc | lane E; review approved; push with 1.3o and 1.4d |
 | 1.2t | Vectors: check order, pairing place, rates, pause, crossing starts, release by the sender, restart cases (FU-125 package 2) | test | 1.2s | todo | | lane E; brief needed |
-| 1.3o | Rust: SAS messages and exchange types, old derivation removed (Rust 1 of FU-125) | rust | 1.2s | in-review | | lane B; brief written; `security` |
-| 1.3p | Rust session: place and direction rules, rates, own key, crossing starts (Rust 2 of FU-125) | rust | 1.3o, 1.2t | todo | | lane B; brief needed; `security`; takes 2 and 5 of `reviews/WP-1.3o.md` (`sasNonce` on a token session is `unexpectedMessage`: invert the test at `session_guard.rs:415`) and one exchange for each session |
+| 1.3o | Rust: SAS messages and exchange types, old derivation removed (Rust 1 of FU-125) | rust | 1.2s | done, CI open | 24e4eee | lane B; brief written; `security` |
+| 1.3p | Rust session: place and direction rules, rates, own key, crossing starts (Rust 2 of FU-125) | rust | 1.3o, 1.2t | todo | | lane B; brief needed; `security`; takes 2 and 5 of `reviews/WP-1.3o.md` (`sasNonce` on a token session is `unexpectedMessage`: invert the test at `session_guard.rs:415`) and the demands of the security review there |
 | 1.3q | Rust pairing service: place, timers, pause, notice, trust store writes (Rust 3 of FU-125) | rust | 1.3p | todo | | lane B; brief needed; `security` |
-| 1.4d | Kotlin: SAS messages and exchange types, old derivation removed (Kotlin 1 of FU-125) | android | 1.2s, 1.4b1 | todo | | lane A; brief written, after 1.3o; `security`; Kotlin 2 is part of 1.4c |
+| 1.4d | Kotlin: SAS messages and exchange types, old derivation removed (Kotlin 1 of FU-125) | android | 1.2s, 1.4b1 | in-progress | | lane A; brief written; `security`; Kotlin 2 is part of 1.4c |
 | 1.4e | Kotlin pairing service (Kotlin 3 of FU-125) | android | 1.4c | todo | | lane A; brief needed; `security` |
 | 1.4b2 | Kotlin `core/crypto` part 2: transport cipher, decryption in place, nonces, crypto tests on the API 19 emulator | android | 1.4b1 | todo | | lane A; brief needed; D-89 point 4; takes the list for WP-1.4b2 in `reviews/WP-1.4b1.md`, `shortDisplayForm` to `core/protocol` and the detekt `ForbiddenMethodCall` rule of 1.4b1 scope 7 |
 | 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | done | see log | lane A; split at the size cap; code review 3 rounds, security approve (opus); D-81 |
