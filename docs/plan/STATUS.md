@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: security review of D-89 (running), vectors for its revision, researcher for FU-116 (Supply chain is red), lane B WP for D-89 in Rust, then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
+- Next ready: D-89 security findings (wdt-architect, running), its confirmation, vectors for its revision, researcher for FU-116 (Supply chain is red), lane B WP for D-89 in Rust, then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
 - Waiting for the owner: leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A free (Android CI green 2026-12-28), B none, docs D-89 in security review
+- In progress by lane: E none, A free (Android CI green 2026-12-28), B none, docs D-89 (wdt-architect)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -39,7 +39,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.3j 65c2c07: done, pushed, CI green on all four workflows that ran for it (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Watch item stays: a session test run that hangs in CI; keep its output.
 - FU-112 settled as D-88, pushed (dfd180d). CI: Desktop Linux, Desktop Windows, Conformance vectors and Android emulator green; Android RED (run 51707063354, two attempts): Maven Central refused one Robolectric file with HTTP 429, no test failed, the run stopped there. Do not restart it again and again; the fix is WP-0.5f.
 - WP-0.5f 1f21efa: done, review approved, pushed (ecab159). Android and Android emulator green. Proof 1 passed: a new Gradle entry and `robolectric-7f3d931c...` saved by run 52258567738. Proof 2 is open: the next Android run without a Gradle file change must restore both. Supply chain run 52258567693 is RED only because of RUSTSEC-2026-0724 (FU-116); licenses and npm are green.
-- D-89 fc89143, PROTOCOL revision "2026-12-28, FU-118": committed, NOT pushed (CI would be red until the vectors match). Stage: narrow security review round 1 of the text (wdt-security-reviewer), report in `reviews/D-89.md`. Then: vectors regenerated and `docs/testing/TRANSFER_RELIABILITY.md` line 120 corrected (wdt-test-engineer, lane E), push all together, lane B WP for the Rust part (list in `reviews/D-89.md`).
+- D-89 fc89143, PROTOCOL revision "2026-12-28, FU-118": committed, NOT pushed (CI would be red until the vectors match). Stage: fixing round 1 of the security review (wdt-architect; B1 blocking, N1 to N8), findings in `reviews/D-89.md`; uncommitted: `docs/protocol/PROTOCOL.md`, `docs/architecture/`. Then: narrow confirmation (wdt-security-reviewer); vectors regenerated and `docs/testing/TRANSFER_RELIABILITY.md` line 120 corrected (wdt-test-engineer, lane E), push all together, lane B WP for the Rust part (list in `reviews/D-89.md`).
 - For the briefs, from the architect's report. WP-1.4c (Kotlin session): `Channel(16)` with `send`, never `trySend`; pending place released in `finally` after `send`; `setSoLinger(true, 0)` right before the last `close()` of a stranger's socket; items 32 and 33 are the test list, the TCP reset also on the API 19 emulator. WP-1.6: the duties of the listener's consumer (a pending prompt, a hanging journal or a peer that does not read never delay taking the next session, ended sessions are drained); measure engine memory with four flooding strangers; no driver ends a transfer because of a recovery class; the new 7.6 step 7 tests of item 12 (also WP-1.7). `docs/testing/TRANSFER_RELIABILITY.md` line 120 lists "untrusted peer" as never retried, which contradicts 7.14: correct it with this batch.
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
