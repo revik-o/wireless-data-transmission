@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.3m (running), then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
+- Next ready: WP-1.3m (in review), then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B WP-1.3m (wdt-rust-engineer), docs none
+- In progress by lane: E none, A none, B WP-1.3m (in review), docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -42,7 +42,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - D-89 fc89143, 7f3ce53, 9f01182, 71ec8e7, PROTOCOL revision "2026-12-28, FU-118": closed, security approved, pushed together with WP-1.2r. Reviews and code list in `reviews/D-89.md`.
 - WP-1.2r 08a5e4c with D-89: done, pushed (12a1ae2), CI green on all five workflows that ran (Android, Android emulator, Conformance vectors, Desktop Linux, Desktop Windows).
 - WP-0.8h a324841 (FU-116): committed and pushed 2026-12-28, review approved. CI green on Desktop Linux, Desktop Windows and Desktop extended; Supply chain (run 52270087637) red on RUSTSEC-2026-0724 alone, as expected until rustsec/advisory-db#3841 is merged; any other error there is new. No ignore entry.
-- WP-1.3m, wdt-rust-engineer, lane B, implementing since 2026-12-28; uncommitted: `desktop/crates/wdt-session/`, perhaps `desktop/crates/wdt-protocol/src/protocol_limits.rs`. Next: code review, then security review (both opus), commit, push, watch Desktop Windows (first reset test there).
+- WP-1.3m, lane B, code review round 1 (wdt-code-reviewer, opus), report in `reviews/WP-1.3m.md`; uncommitted: `desktop/crates/wdt-session/` (12 changed, 3 new files). Owner cleanup: `~/.cache/wdt-wp13m` (768 MB). Next: security review (opus), commit, push, watch Desktop Windows (first reset test there).
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
