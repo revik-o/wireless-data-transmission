@@ -37,3 +37,15 @@ Non-blocking:
 Judgements: choice (a) matches the specification. Choice (b) is consistent, refused means refused at the responder check. Choice (c) is not acceptable as written, finding 1 is the smallest correct change; do not keep the admission slot until the consumer takes the session, because rule 7 and D-88 need it free from the close request. Both surviving defects: keep the code, no test needed. Place release is correct on every path traced, no deadlock seen.
 
 Checks run by the reviewer: 256 session library tests, clippy and fmt on both crates, style gate, all clean. Not rerun: full workspace tests, cargo deny, fuzz build, 200 session runs, planted defects.
+
+## Engineer round 3 summary (fixes of code review round 1, wdt-rust-engineer, 2026-12-28)
+
+- Finding 1: the pending-handshake place is held until `send(...).await` completes. Tests `sessions_behind_a_full_listener_queue_wait_for_the_consumer_as_pending_handshakes` and `a_successor_that_finds_the_listener_queue_full_still_reaches_the_consumer`; both fail on the old `try_send`.
+- Finding 2: both TCP reset tests are Linux-only by `cfg(target_os = "linux")`, the fixed sleep is gone. Windows reset behaviour is unproven, no Windows test observes it.
+- Finding 3: `session_reader.rs` resets on any `Failed` end, and when the writer is gone without reporting its end (wider than asked: also a panic while closing). Asserted in the writer panic test and the "writerPanic" place test.
+- Finding 4: closed writer with no close requested gives `Failed(Unexpected)`; test `a_reply_to_a_writer_that_goes_down_unasked_fails_the_session_and_resets_the_connection`.
+- Finding 5: the test now asserts the outgoing socket is held at 5 s less 1 ms and dropped after.
+- Planted 5, caught 5. The first `ClosedLocally` run hung, because the new test had no time limit; limit added, all 5 run again.
+- 200 of 200 session runs, 258 tests each, 1 to 64 threads. 720 workspace tests pass; clippy, fmt, fuzz build and style gate clean. Size 389 added, 139 deleted in 15 tracked files, 892 lines in 6 new files.
+- `cargo deny --locked check` fails on advisories only: RUSTSEC-2026-0724, zbus 5.19.0 through tauri-plugin-single-instance 2.5.5, fixed in zbus 6.9.0. Confirmed by the orchestrator. Not caused by this WP, which changes no dependency; tracked as FU-116.
+- Open: PROTOCOL.md 4.6 says a pending handshake ends with the peer's `deviceHello`; with fix 1 it stays counted until the hand-over (FU-117).
