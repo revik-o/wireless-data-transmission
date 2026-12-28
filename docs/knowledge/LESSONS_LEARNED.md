@@ -48,3 +48,4 @@ One line per lesson: date, area, what went wrong or what worked, and what to do 
 - A direction such as "check every optional output" has no end point: it turned the vector generator's walk into a third implementation with errors of its own (WP-1.2p, 3 rounds, 4,200 lines). Give a review fix a closed list, and test each new check with a correct variant it must accept, not only with planted omissions.
 - One timer or state name with two meanings is misread by every implementer; give each meaning its own name before the engines exist (WP-1.2p, `freeSpaceCheck` and `outcomeRetry`).
 - With a paused tokio clock, a loop that never waits stops time, so test timeouts never fire and the test hangs (WP-1.3j).
+- Run `git push origin v2.0.0-AI-agents` alone, without a redirection: the branch guard once read the `2` of `2>&1` in a longer script as a push target and blocked the whole command (2026-12-28).

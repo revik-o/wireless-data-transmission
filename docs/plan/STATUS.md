@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-0.S7 (probe of D-90, running; Desktop Windows is red), then the FU-125 packages WP-1.2s, WP-1.3o, WP-1.4d, then WP-0.5g, WP-1.4b2 (brief needed), the lane B WP for D-90, WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
+- Next ready: WP-1.2s (running), the result of WP-0.S7 on Windows (Desktop Windows is red), then WP-1.3o, WP-1.4d, then WP-0.5g, the lane B WP for D-90, WP-1.4b2 (brief needed), WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E WP-0.S7 (in review), A none, B stopped until Desktop Windows is green (exception: WP-1.3o, which does not touch the end of a connection), docs none (FU-125 approved, waits for its commit)
+- In progress by lane: E WP-1.2s (wdt-test-engineer), A none, B stopped until Desktop Windows is green (exception: WP-1.3o, which does not touch the end of a connection), docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -47,7 +47,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - FU-123 decided as D-90 (8572d81), not pushed yet: a probe on Windows CI chooses between the ways a to d; expected b (end our direction only when everything is acknowledged, otherwise reset). PROTOCOL.md and vectors unchanged. If way b is built, the security reviewer says whether "no reset once everything is acknowledged" changes rule 8.
 - WP-0.S7 2f98d67: pushed 2026-12-28, review approved. Both runs of "Spike S7 stranger close" being watched. Next: read them by the table of D-90 (combine both runners by hand), write `docs/research/spike-S7-stranger-close.md`; then one `security` WP in lane B, which also takes N1 of FU-122 and the Rust part of FU-126 and deletes the spike and its workflow.
 - WP-1.4b1 db76eba: committed and pushed 2026-12-28, code review (2 rounds) and security review approved; Style gate and Supply chain green; Android run 52320763521 failed on a download (429) before any test ran, its failed job was rerun once and is green. Owner cleanup: `~/.cache/wdt-wp14b1-planted`.
-- FU-125, docs task: D-91 and D-92, security review approved in round 3 (`reviews/FU-125.md`). Uncommitted on purpose: `docs/architecture/`, `docs/protocol/`, `CLAUDE.md`. The new revision label makes the Conformance vectors workflow fail until WP-1.2s exists, and WP-0.S7 must be pushed before that. Order: commit and push WP-0.S7, then commit this as `docs:`, then WP-1.2s, WP-1.3o and WP-1.4d, pushed together. No SAS pairing or SAS UI work before that.
+- FU-125 decided as D-91 and D-92 (37714e5), security review approved in round 3 (`reviews/FU-125.md`). NOT pushed on purpose: with the new revision label the Conformance vectors workflow and the Rust and Kotlin suites fail until WP-1.2s, WP-1.3o and WP-1.4d exist. Push all four together. No SAS pairing or SAS UI work before that.
+- WP-1.2s, wdt-test-engineer, lane E, implementing since 2026-12-28; uncommitted: `docs/protocol/vectors/`, `tools/vector-generator/`. Next: review (wdt-code-reviewer, sonnet), commit without push, then WP-1.3o (brief needed).
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -173,7 +174,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3k | Rust `wdt-protocol` follows D-84: `resumeState` rules, page check against the journal, offer minimums, chunk maximum | desktop | 1.2m | done | | lane B; about 350 lines; brief written; includes FU-101 |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
 | 1.4b1 | Kotlin `core/crypto` part 1: keys, Noise XX handshake, fingerprint, SAS | android | 1.4a4, 1.2r | done | db76eba | lane A; brief written; blocks 1.4b2, 1.4c |
-| 1.2s | Vectors for the new six-digit code: codes, wrong commitments, three messages, existing pairing cases, label (FU-125 package 1) | test | FU-125 | todo | | lane E; brief needed; push with 1.3o and 1.4d |
+| 1.2s | Vectors for the new six-digit code: codes, wrong commitments, three messages, existing pairing cases, label (FU-125 package 1) | test | FU-125 | in-progress | | lane E; brief written; push with 1.3o and 1.4d |
 | 1.2t | Vectors: check order, pairing place, rates, pause, crossing starts, release by the sender, restart cases (FU-125 package 2) | test | 1.2s | todo | | lane E; brief needed |
 | 1.3o | Rust: SAS messages and exchange types, old derivation removed (Rust 1 of FU-125) | rust | 1.2s | todo | | lane B; brief needed; `security` |
 | 1.3p | Rust session: place and direction rules, rates, own key, crossing starts (Rust 2 of FU-125) | rust | 1.3o, 1.2t | todo | | lane B; brief needed; `security` |
