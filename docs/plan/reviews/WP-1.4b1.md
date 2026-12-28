@@ -73,3 +73,20 @@ For WP-1.4b2:
 - `InitiatorHandshake.kt:11`: removing `synchronized(exchange)` survives all tests; a close between the read and the fingerprint would give an untyped exception. Add the test.
 - `NoiseXxHandshake.kt:38,49`: the `allowed...Lengths` parameters exist only for the official vectors; never pass them from `src/main`.
 - `HandshakeFixtures.kt:33`: wait until the state is `BLOCKED` or `TERMINATED` without a deadline, `join()` without a limit, one generous test timeout around it.
+
+## Security review round 1 (wdt-security-reviewer, opus, 2026-12-28): APPROVE for the code, specification fault S1
+
+S1, blocking for the specification, not for this package (Rust uses the same formula). PROTOCOL.md:224-233 and 1281 say "1 in 1,000,000 per attempt" for the SAS; that is false, because whoever writes message 3 can choose `handshakeHash` offline. Attack: M spoofs B's beacon under its own key and completes a session with A, which fixes A's code. M then connects to B, reads message 2 and varies the whitespace of `connectionIntent` until B's code matches; both users see the same code and confirm. Measured with a probe on the compiled classes: 5 of 5 runs matched, 54,419 to 1,670,707 tries, 0.36 to 11.1 s on one thread, 3 of 5 under 5 s; the probe enforced no deadline, and the search splits across cores. Banning whitespace is not enough (reasoned, not tested): M can vary its static key. Proposed fix: commit then reveal: after the handshake the initiator sends SHA-256(label, handshakeHash, nonceI), the responder sends nonceR, the initiator reveals nonceI; the SAS comes from handshakeHash, nonceI and nonceR, and the responder checks the commitment before it shows a code. It must also cover the SAS on offers from unknown devices (PROTOCOL.md:491). Changes messages, `sas/` vectors, `sas_code.rs`, `SasCode.kt`, `HandshakeResult.sasCode()`. QR pairing is not affected.
+
+Non-blocking:
+
+1. `StaticKeyPair.kt:20`, `X25519KeyPair.kt:26`: an all-zero private key is accepted. Refuse it with a typed failure, also in Rust `static_key_pair.rs`, before the key storage WP; that WP also wipes its own input array.
+2. `NoiseXxHandshake.kt:189,191`: the setters `ephemeralKeyPairSource` and `diffieHellman` are in `src/main` (`internal`, no main code calls them). Forbid both in `src/main` with the detekt work of WP-1.4b2.
+3. `NoiseSymmetricState.kt:30-33`, `NoiseKeyDerivation.kt:26-29`, `NoiseXxHandshake.kt:64-76`: derived keys and the `KeyParameter` copy are not wiped if a call in between throws; no hostile input found that reaches this. Use `finally`.
+4. `NoiseCipherState.kt:64-71`: other BouncyCastle runtime exceptions wipe the state but leave untyped. WP-1.4c aborts the connection on any exception.
+
+Judgements: no path found that returns cleartext or uses a wrong or zero key; all 88 hostile key cases fail at the same step and kind as in Rust; no secret in texts; only `SecureRandom()`; timing fine; nothing different from Rust on the wire. Further copies inside BouncyCastle for the accepted limitation: `ChaCha20Poly1305` `key`, `buf`, `initialAAD` and engine key stream, HKDF PRK, `currentT`, `KeyParameter`; a moving garbage collector may leave copies. Not run on API 19 (WP-1.4b2). Section 4.3 has no rule for a peer with our own fingerprint; WP-1.4c and Rust should refuse it.
+
+Not run by the reviewer: lint, detekt, release builds, dependency advisories (engineer's results).
+
+Directions: 1 (Kotlin), 2 and 3 go to WP-1.4b2; 1 (Rust) to the lane B WP for D-90; 4 and the own fingerprint to WP-1.4c; S1 is FU-125.

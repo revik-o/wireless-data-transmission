@@ -3,5 +3,8 @@ plugins {
 }
 
 dependencies {
-    api(libs.bouncycastle)
+    implementation(libs.bouncycastle)
+    api(project(":core:protocol"))
+
+    testImplementation(project(":core:conformance"))
 }
