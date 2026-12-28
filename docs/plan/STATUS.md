@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: FU-125 (SAS fault, architect fixes round 1, running), then WP-0.S7 (probe of D-90; Desktop Windows is red), then WP-1.4b2 (brief needed), the lane B WP for D-90, the packages of FU-125, then WP-1.4c (session, brief needed); one agent at a time (OR-5)
+- Next ready: FU-125 (SAS fault, security review round 2, running), then WP-0.S7 (probe of D-90; Desktop Windows is red), then WP-1.4b2 (brief needed), the lane B WP for D-90, the packages of FU-125, then WP-1.4c (session, brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none (WP-0.S7 next), A none, B stopped until Desktop Windows is green, docs FU-125 (wdt-architect)
+- In progress by lane: E none (WP-0.S7 next), A none, B stopped until Desktop Windows is green, docs FU-125 (in security review)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -47,7 +47,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - FU-123 decided as D-90 (8572d81), not pushed yet: a probe on Windows CI chooses between the ways a to d; expected b (end our direction only when everything is acknowledged, otherwise reset). PROTOCOL.md and vectors unchanged. If way b is built, the security reviewer says whether "no reset once everything is acknowledged" changes rule 8.
 - WP-0.S7 (lane E, brief written, wdt-test-engineer): the probe; starts when WP-1.4b1 is committed. After its run: the architect or the table of D-90 chooses, then one `security` WP in lane B, which also takes N1 of FU-122 and deletes the spike.
 - WP-1.4b1 db76eba: committed and pushed 2026-12-28, code review (2 rounds) and security review approved; Style gate and Supply chain green; Android run 52320763521 failed on a download (429) before any test ran, its failed job was rerun once and is green. Owner cleanup: `~/.cache/wdt-wp14b1-planted`.
-- FU-125, docs task: design written as D-91 and D-92 (report in `reviews/FU-125.md`), uncommitted: `docs/architecture/`, `docs/protocol/`. Stage: wdt-architect fixes security review round 1 (scheme holds; blocking: a send without any code, a stranger holding the pairing place, trusted devices locked out by the rate limit). Next: narrow security confirmation, commit as `docs:`, then the packages in the review file (vectors, Rust 1, Kotlin 1, Rust 2, then WP-1.4c). No SAS pairing or SAS UI work before that. The pairing service needs an owner WP in MASTER_PLAN.md.
+- FU-125, docs task: design written as D-91 and D-92 (report in `reviews/FU-125.md`), uncommitted: `docs/architecture/`, `docs/protocol/`. Stage: round 1 fixed in the text, security review round 2, narrow (wdt-security-reviewer, opus). Next: commit as `docs:`, then the packages in the review file (vectors, Rust 1, Kotlin 1, Rust 2, then WP-1.4c). No SAS pairing or SAS UI work before that. The pairing service needs an owner WP in MASTER_PLAN.md.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
