@@ -1,0 +1,66 @@
+name: Spike S7 stranger close
+
+on:
+  push:
+    branches:
+      - v2.0.0-AI-agents
+    paths:
+      - spikes/S7/**
+      - .github/workflows/spike-s7.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  probe:
+    name: Probe on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - windows-latest
+          - windows-11-arm
+    defaults:
+      run:
+        shell: bash
+        working-directory: spikes/S7/desktop
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust toolchain from rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustup show active-toolchain
+
+      - name: Build the probe
+        timeout-minutes: 6
+        run: cargo build --release --locked
+
+      - name: Run the probe
+        timeout-minutes: 17
+        run: |
+          set -euo pipefail
+          ./target/release/wdt-spike-s7.exe 2>&1 | tee "$RUNNER_TEMP/spike-s7-output.txt"
+
+      - name: Keep the output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: spike-s7-${{ matrix.runner }}
+          path: ${{ runner.temp }}/spike-s7-output.txt
+          if-no-files-found: ignore
+          retention-days: 30

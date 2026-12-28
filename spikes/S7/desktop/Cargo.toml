@@ -1,0 +1,22 @@
+[package]
+name = "wdt-spike-s7"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[dependencies]
+socket2 = "0.6.7"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.101.0", features = [
+    "Win32_Foundation",
+    "Win32_Networking_WinSock",
+    "Win32_System_IO",
+    "Win32_System_ProcessStatus",
+] }
+
+[lints.rust]
+unsafe_code = "deny"
+
+[workspace]
