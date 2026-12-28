@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.3m (in review), then WP-1.4b (crypto, brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
+- Next ready: WP-1.4b (crypto, brief being written), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B WP-1.3m (in review), docs none
+- In progress by lane: E none, A none, B none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -42,7 +42,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - D-89 fc89143, 7f3ce53, 9f01182, 71ec8e7, PROTOCOL revision "2026-12-28, FU-118": closed, security approved, pushed together with WP-1.2r. Reviews and code list in `reviews/D-89.md`.
 - WP-1.2r 08a5e4c with D-89: done, pushed (12a1ae2), CI green on all five workflows that ran (Android, Android emulator, Conformance vectors, Desktop Linux, Desktop Windows).
 - WP-0.8h a324841 (FU-116): done. rustsec/advisory-db#3841 was merged 2026-12-28 10:43 UTC; the failed job of Supply chain run 52270087637 was started once more after that and is green. All workflows green, no ignore entry.
-- WP-1.3m, lane B, code review approved (round 2), security review round 1 (wdt-security-reviewer, opus), all in `reviews/WP-1.3m.md`; uncommitted: `desktop/crates/wdt-session/` (15 changed, 3 new files). Owner cleanup: `~/.cache/wdt-wp13m` (768 MB). Next: commit, push, watch Desktop Windows (first reset test there).
+- WP-1.3m 212d6d6: committed and pushed 2026-12-28, both reviews approved, CI pending. Watch `reset_over_tcp_tests` on Desktop Windows: first proof of a reset there. Owner cleanup: `~/.cache/wdt-wp13m` (768 MB).
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -160,7 +160,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3i | Rust follows D-82: backpressure without session loss, first record, encoder checks, redacting `Debug` | rust | 1.2l | done | | lane B |
 | 1.3j | Rust session layer follows D-83: graceful close and abort, revocation, presence check | desktop | 1.3i | done | 65c2c07 | code review 2 rounds, security approve (opus); a hanging graceful close found and fixed; FU-113, FU-114 |
 | 1.3l | Rust limit on closing sessions of strangers (D-88), session ends when its writer panics | desktop | 1.3j | done | 8732394 | code review 2 rounds, security approve; CI green; FU-117, FU-118, FU-119 |
-| 1.3m | Rust session layer follows D-89: reset at the end for strangers, places, shorter queue | desktop | 1.3l, D-89, 1.2r | in-progress | | lane B; brief written; FU-118; blocks WP-1.6 |
+| 1.3m | Rust session layer follows D-89: reset at the end for strangers, places, shorter queue | desktop | 1.3l, D-89, 1.2r | done | 212d6d6 | lane B; code review 2 rounds, security approve (opus); CI pending; FU-122 |
 | 1.2n | Shared cases that WP-1.3k showed to be missing | tools | 1.2m | done | | lane E; brief written; before WP-1.4a4 |
 | 1.3k | Rust `wdt-protocol` follows D-84: `resumeState` rules, page check against the journal, offer minimums, chunk maximum | desktop | 1.2m | done | | lane B; about 350 lines; brief written; includes FU-101 |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
@@ -499,10 +499,11 @@ Newest first. One line per event: date, WP, what happened.
 - FU-112: settled by D-88. The WP-1.6 and WP-1.7 briefs take S2 to S5 with the tests of section 11 item 12; the WP-1.6 brief also takes the notes on O1 and O2 in `reviews/WP-1.3j.md`. The WP-1.7 brief also takes D-88 point 6 with kill tests on a device (can a provider replace a file under a taken name?).
 - FU-116: done in WP-0.8h (a324841), the advisory names 5.19.1 as fixed.
 - FU-117: text done in D-89; Kotlin follows in WP-1.4c.
-- FU-118: text done in D-89; code open: lane B WP (Rust), WP-1.4c (Kotlin), before WP-1.6. Reset behaviour on Windows and Android is unverified until item 32 has run there.
+- FU-118: text in D-89, Rust in WP-1.3m; Kotlin open in WP-1.4c. Reset behaviour on Windows waits for the CI run of WP-1.3m, on Android for item 32 on the API 19 emulator.
 - FU-119: text done in D-89 (ARCHITECTURE.md section 4); its test, item 34, goes into the WP-1.6 brief.
 - FU-120 (review of WP-0.5f): known limits of the CI caches. The two emulator legs share one Gradle entry; the Robolectric key does not follow the SDK level in the tests; a failed first run saves a partial entry; only about 270 MiB of the 10 GiB stay spare (calculated). Take them with the next lane E cache change, or when a 429 returns.
 - FU-121 (from WP-1.2r): `docs/testing/TRANSFER_RELIABILITY.md` row F-R3 says the receiver sends `entryRestart` for `entryDigestMismatch`; PROTOCOL.md 7.2 item 4 says `entryRestartRequest`. One word, with the next lane E change of that file.
+- FU-122 (security review of WP-1.3m, details in `reviews/WP-1.3m.md`): before or with WP-1.6: reset set before the drain for a stranger (N1, one line, lane B); the store recovers poisoned locks and never drops a session under the trust-store lock (N2); the consumer keeps the stream until blocking work on its last record has returned, test with item 34. Architect batch: ARCHITECTURE.md section 4 duty 6, and the accepted case of more than one shown token.
 - FU-115: done in D-89.
 - FU-113: done in WP-1.3l (8732394).
 - FU-114: done in WP-1.3l (8732394). Still open from it: the WP-1.6 brief takes the test of S3 (`Superseded` and `is_trust_removed()`).
