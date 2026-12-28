@@ -8,3 +8,15 @@
 - Risks: a failed first run still saves a partial entry, cleared only by deleting it or by a build file change. The two emulator legs share one entry.
 - Checks: actionlint 1.7.12, YAML parse, 41 script tests, style gate (0 files checked) clean.
 - Proof 1: Android green, no Gradle entry found, a new key saved, `robolectric-...` saved. Proof 2, no Gradle file change: exact hit on the key of run 1, save skipped, Robolectric cache hit, green.
+
+## Code review round 1 (wdt-code-reviewer, sonnet, 2026-12-28): APPROVE
+
+No blocking finding. The scoping works at the pinned SHA, the workflow name is written safely, no poisoning path from pull requests, only the integration branch saves. Cause checked again in the job logs. actionlint not rerun (not installed for the reviewer).
+
+Non-blocking, tracked as FU-120:
+
+- `action.yml:27`: both emulator legs share one key, so the leg that saves second downloads its own dependencies every run; a 429 is still possible there. Fix: add `strategy.job-index`, at about 1 GiB more cache.
+- `android.yml:60`: the Robolectric key follows the catalog, not the SDK level in the test sources (`sdk=[34]` today). A new level with an unchanged catalog downloads its jar every run.
+- `action.yml:30-34`, older behaviour: a failed first run saves a partial Gradle entry that an exact hit never replaces.
+- Size: about 9968 MiB of 10240 after eviction, about 270 MiB spare; the next entry in line is `virtual-device-37` (1108 MiB). Current Rust entries are in use.
+- Proof 2 must be judged by the two "restored" log lines, because unchanged tests can come from the build cache.

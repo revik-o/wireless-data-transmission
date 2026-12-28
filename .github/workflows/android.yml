@@ -52,9 +52,23 @@ jobs:
       - name: Install the Android SDK without usage metrics
         uses: ./.github/actions/android-sdk-setup
 
+      - name: Restore the Android framework jars that Robolectric downloads while testing
+        id: robolectric-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('android/gradle/libs.versions.toml') }}
+
       - name: Unit tests
         working-directory: android
         run: ./gradlew test
+
+      - name: Save the Android framework jars of Robolectric
+        if: steps.robolectric-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/v2.0.0-AI-agents'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric-cache.outputs.cache-primary-key }}
 
       - name: Static checks
         working-directory: android

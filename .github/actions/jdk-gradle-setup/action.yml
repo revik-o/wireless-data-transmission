@@ -1,5 +1,5 @@
 name: JDK and Gradle setup
-description: Installs JDK 17 and JDK 21, forbids Gradle from downloading further JDKs and sets up Gradle with its basic cache, which only the integration branch writes.
+description: Installs JDK 17 and JDK 21, forbids Gradle from downloading further JDKs and sets up Gradle with its basic cache, which holds one entry for each workflow and which only the integration branch writes.
 
 runs:
   using: composite
@@ -18,6 +18,13 @@ runs:
         set -euo pipefail
         mkdir -p "$HOME/.gradle"
         printf '%s\n' 'org.gradle.java.installations.auto-download=false' 'org.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64' >> "$HOME/.gradle/gradle.properties"
+
+    - name: Give each workflow its own Gradle cache key
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$GITHUB_WORKSPACE/gradle-cache-scope"
+        printf 'workflow=%s\n' "$GITHUB_WORKFLOW" > "$GITHUB_WORKSPACE/gradle-cache-scope/versions.properties"
 
     - name: Set up Gradle with its cache
       uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
