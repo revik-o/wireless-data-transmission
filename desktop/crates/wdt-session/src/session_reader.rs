@@ -48,12 +48,15 @@ impl<Source: AbortableSource> SessionReader<Source> {
         self.close.request(CloseMode::after(&reason));
         drop(self.inbound);
         let _ = end.send(reason);
+        if self.close.is_of_a_stranger() {
+            self.frames.source_mut().reset_when_closed();
+        }
         if matches!(self.close.mode(), Some(CloseMode::Graceful(_) | CloseMode::Revocation)) {
             GracefulClose::drain_while_the_writer_closes(self.frames.source_mut(), &self.close, &mut self.writer_end)
                 .await;
         }
         let is_writer_lost = self.writer_end.has_changed().is_err() && self.writer_end.borrow().is_none();
-        if is_failed || is_writer_lost || self.close.is_of_a_stranger() {
+        if is_failed || is_writer_lost {
             self.frames.source_mut().reset_when_closed();
         }
     }

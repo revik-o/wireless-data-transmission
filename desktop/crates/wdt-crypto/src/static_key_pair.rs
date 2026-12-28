@@ -21,6 +21,9 @@ impl StaticKeyPair {
     }
 
     pub fn from_private_key(private_key: &[u8; KEY_LENGTH]) -> Result<Self, CryptoError> {
+        if private_key == &[0; KEY_LENGTH] {
+            return Err(CryptoError::ZeroPrivateKey);
+        }
         let mut diffie_hellman = DefaultResolver
             .resolve_dh(&DHChoice::Curve25519)
             .ok_or(CryptoError::KeyDerivationFailed)?;
@@ -58,6 +61,7 @@ impl fmt::Debug for StaticKeyPair {
 #[cfg(test)]
 mod tests {
     use super::StaticKeyPair;
+    use crate::CryptoError;
 
     #[test]
     fn debug_output_shows_the_fingerprint_and_never_the_private_key() {
@@ -67,6 +71,13 @@ mod tests {
         assert!(printed.contains(&key_pair.fingerprint().to_lowercase_hex()));
         assert!(!printed.contains("1111"));
         assert!(!printed.contains("17, 17"));
+    }
+
+    #[test]
+    fn refuses_an_all_zero_private_key() {
+        let refused = StaticKeyPair::from_private_key(&[0; 32]);
+
+        assert!(matches!(refused, Err(CryptoError::ZeroPrivateKey)));
     }
 
     #[test]

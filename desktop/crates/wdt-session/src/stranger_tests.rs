@@ -22,7 +22,7 @@ use crate::{
 const FIVE_SECONDS: Duration = Duration::from_secs(5);
 const MILLISECOND: Duration = Duration::from_millis(1);
 const ROOMY: usize = 1 << 20;
-const SMALLER_THAN_AN_ERROR: usize = 32;
+pub(crate) const SMALLER_THAN_AN_ERROR: usize = 32;
 const TRUSTED: u8 = 1;
 const FIRST_STRANGER: u8 = 10;
 const FIRST_NEIGHBOUR: u8 = 20;

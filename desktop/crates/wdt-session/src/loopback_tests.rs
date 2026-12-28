@@ -11,6 +11,7 @@ use tokio::time::{advance, timeout};
 use wdt_protocol::{ControlMessage, DataSegment, ErrorCode, PresenceVisibility, Record, UuidIdentifier};
 
 use crate::conformance_tests::scripted_peer::{DuplexEnd, Fixtures, InitiatorScript, ScriptedPeer};
+use crate::tcp_sink::TcpSink;
 use crate::test_support::{FakeInterfaceSource, FakeTrustView, finished_sessions, key_pair, sample_device_hello};
 use crate::{
     CloseMode, CloseSignal, ConnectionIntent, ConnectionPurpose, ExpectedPeer, HandshakeFailureKind, LocalTrustView,
@@ -685,7 +686,7 @@ async fn an_aborted_session_writer_resets_the_tcp_connection() {
         .build();
     let close = CloseSignal::builder().standing(standing.clone()).build();
     let writer = SessionWriter::builder()
-        .sink(write_half)
+        .sink(TcpSink::builder().half(Some(write_half)).build())
         .cipher(initiator_ciphers.0)
         .commands(command_receiver)
         .close(close.clone())

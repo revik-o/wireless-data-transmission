@@ -16,6 +16,7 @@ wdt-eventstream = { path = "crates/wdt-eventstream" }
 wdt-protocol = { path = "crates/wdt-protocol" }
 wdt-session = { path = "crates/wdt-session" }
 wdt-storage = { path = "crates/wdt-storage" }
+wdt-tcp-acknowledgement = { path = "crates/wdt-tcp-acknowledgement" }
 wdt-clipboard = { path = "crates/wdt-clipboard" }
 wdt-ipc-contract = { path = "crates/wdt-ipc-contract" }
 wdt-platform-clock = { path = "crates/wdt-platform-clock" }

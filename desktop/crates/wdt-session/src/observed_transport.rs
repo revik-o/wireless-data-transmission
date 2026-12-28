@@ -1,17 +1,31 @@
 use std::io;
 use std::pin::Pin;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::task::{Context, Poll};
 
 use tokio::io::DuplexStream;
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf, ReadHalf, WriteHalf, duplex, split};
+use tokio::time::Instant;
 
 use crate::conformance_tests::scripted_peer::DuplexEnd;
 use crate::{AbortableSink, AbortableSource, FrameReader};
 
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Acknowledgement {
+    #[default]
+    Immediately,
+    From(Instant),
+    Never,
+    Failing,
+}
+
 #[derive(Default)]
 pub struct ObservedSocket {
+    acknowledgement: Mutex<Acknowledgement>,
+    direction_ended_at: Mutex<Option<Instant>>,
+    is_prepared_for_a_stranger: AtomicBool,
+    questions: AtomicUsize,
     is_reset_requested: AtomicBool,
     open_halves: AtomicUsize,
     is_reading_broken: AtomicBool,
@@ -25,6 +39,26 @@ impl ObservedSocket {
 
     pub fn is_reset(&self) -> bool {
         self.is_gone() && self.is_reset_requested.load(Ordering::SeqCst)
+    }
+
+    pub fn is_reset_asked(&self) -> bool {
+        self.is_reset_requested.load(Ordering::SeqCst)
+    }
+
+    pub fn set_acknowledgement(&self, acknowledgement: Acknowledgement) {
+        *self.acknowledgement.lock().unwrap_or_else(PoisonError::into_inner) = acknowledgement;
+    }
+
+    pub fn direction_ended_at(&self) -> Option<Instant> {
+        *self.direction_ended_at.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub fn is_prepared_for_a_stranger(&self) -> bool {
+        self.is_prepared_for_a_stranger.load(Ordering::SeqCst)
+    }
+
+    pub fn questions(&self) -> usize {
+        self.questions.load(Ordering::SeqCst)
     }
 
     pub fn break_reading(&self) {
@@ -98,6 +132,11 @@ impl AsyncWrite for ObservedWriter {
     }
 
     fn poll_shutdown(mut self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<io::Result<()>> {
+        self.socket
+            .direction_ended_at
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get_or_insert_with(Instant::now);
         Pin::new(&mut self.half).poll_shutdown(context)
     }
 }
@@ -105,6 +144,25 @@ impl AsyncWrite for ObservedWriter {
 impl AbortableSink for ObservedWriter {
     fn abort(self) {
         self.socket.is_reset_requested.store(true, Ordering::SeqCst);
+    }
+
+    fn prepare_for_a_stranger(&mut self) {
+        self.socket.is_prepared_for_a_stranger.store(true, Ordering::SeqCst);
+    }
+
+    fn is_everything_acknowledged(&self) -> io::Result<bool> {
+        self.socket.questions.fetch_add(1, Ordering::SeqCst);
+        match *self
+            .socket
+            .acknowledgement
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+        {
+            Acknowledgement::Immediately => Ok(true),
+            Acknowledgement::From(instant) => Ok(Instant::now() >= instant),
+            Acknowledgement::Never => Ok(false),
+            Acknowledgement::Failing => Err(io::ErrorKind::Other.into()),
+        }
     }
 }
 

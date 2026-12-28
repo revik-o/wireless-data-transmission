@@ -10,6 +10,7 @@ use tokio::task::{AbortHandle, JoinSet};
 use tokio_stream::wrappers::ReceiverStream;
 use wdt_protocol::DeviceHello;
 
+use crate::tcp_sink::TcpSink;
 use crate::{
     FrameReader, IncomingConnection, InterfaceSource, ListenerAddressSelection, ListeningSocket, LocalAddressGate,
     NetworkInterface, SessionConnection, SessionContext, TcpSocketOptions,
@@ -220,7 +221,7 @@ impl SessionListener {
             .context(self.context.clone())
             .local_device_hello(self.local_device_hello.clone())
             .frames(FrameReader::new(read_half))
-            .sink(write_half)
+            .sink(TcpSink::builder().half(Some(write_half)).build())
             .permit(permit)
             .established(established)
             .build();

@@ -60,13 +60,18 @@ impl<Source: AbortableSource, Sink: AbortableSink> IncomingConnection<Source, Si
             sink.abort();
             return;
         }
+        if stranger.has_begun() {
+            sink.prepare_for_a_stranger();
+            frames.source_mut().reset_when_closed();
+            let closing = GracefulClose::close_a_stranger(frames.source_mut(), &mut sink);
+            let _ = ClosingStranger::unless_evicted(Some(stranger), closing).await;
+            sink.abort();
+            return;
+        }
         let closing = async {
             let _ = sink.shutdown().await;
             GracefulClose::drain_until_peer_closes(frames.source_mut()).await;
         };
-        let _ = ClosingStranger::unless_evicted(Some(stranger), closing).await;
-        if stranger.has_begun() {
-            sink.abort();
-        }
+        closing.await;
     }
 }

@@ -4885,6 +4885,7 @@ dependencies = [
  "wdt-crypto",
  "wdt-eventstream",
  "wdt-protocol",
+ "wdt-tcp-acknowledgement",
 ]
 
 [[package]]
@@ -4904,6 +4905,15 @@ version = "2.0.0"
 dependencies = [
  "rusqlite",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "wdt-tcp-acknowledgement"
+version = "2.0.0"
+dependencies = [
+ "bon",
+ "thiserror 2.0.21",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]

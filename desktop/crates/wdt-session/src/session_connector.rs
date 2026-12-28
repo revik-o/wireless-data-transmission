@@ -7,6 +7,7 @@ use tokio::time::timeout;
 use wdt_eventstream::EventStream;
 use wdt_protocol::{DeviceHello, ProtocolTimeouts};
 
+use crate::tcp_sink::TcpSink;
 use crate::{
     AbortableSink, ConnectionIntent, ExpectedPeer, FrameReader, InitiatorHandshake, InterfaceSource, LocalAddressGate,
     SessionClosedTrace, SessionConnection, SessionContext, SessionError, SessionPhase, SessionPhaseTracker,
@@ -77,7 +78,8 @@ impl SessionConnector {
             .map_err(|_| std::io::Error::from(std::io::ErrorKind::TimedOut))??;
         TcpSocketOptions::configure_session_socket(&stream)?;
         phase_tracker.advance_to(SessionPhase::Handshaking);
-        let (read_half, mut write_half) = stream.into_split();
+        let (read_half, write_half) = stream.into_split();
+        let mut sink = TcpSink::builder().half(Some(write_half)).build();
         let mut frames = FrameReader::new(read_half);
         let handshake = InitiatorHandshake::builder()
             .expected_peer(expected_peer)
@@ -86,19 +88,19 @@ impl SessionConnector {
             .trust_view(Arc::clone(self.context.trust_view()))
             .trust_observation(trust_observation)
             .build();
-        match handshake.run(&mut frames, &mut write_half).await {
+        match handshake.run(&mut frames, &mut sink).await {
             Ok(established) => Ok(SessionConnection::start(
                 established,
                 frames,
-                write_half,
+                sink,
                 &self.context,
                 Arc::clone(phase_tracker),
             )),
             Err(error) => {
                 if error.is_closed_gracefully() {
-                    let _ = write_half.shutdown().await;
+                    let _ = sink.shutdown().await;
                 } else {
-                    write_half.abort();
+                    sink.abort();
                 }
                 Err(error)
             }

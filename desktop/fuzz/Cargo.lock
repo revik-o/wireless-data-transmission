@@ -1158,6 +1158,16 @@ dependencies = [
  "wdt-crypto",
  "wdt-eventstream",
  "wdt-protocol",
+ "wdt-tcp-acknowledgement",
+]
+
+[[package]]
+name = "wdt-tcp-acknowledgement"
+version = "2.0.0"
+dependencies = [
+ "bon",
+ "thiserror",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]

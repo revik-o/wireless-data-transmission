@@ -2,16 +2,16 @@ use tokio::io::AsyncWriteExt;
 use tokio::sync::{mpsc, watch};
 use tokio::time::{Instant, sleep_until};
 use wdt_crypto::TransportCipher;
-use wdt_protocol::{ControlMessage, ErrorCode, Record, TransferCancel, TransferCancelReason};
+use wdt_protocol::{ControlMessage, ErrorCode, ProtocolTimeouts, Record, TransferCancel, TransferCancelReason};
 
 use crate::{
-    AbortableSink, Binding, CloseMode, CloseSignal, FrameWriter, RecordCodec, SessionActivity, SessionBinding,
-    SessionError, SessionStanding, TransportFailure,
+    AbortableSink, Binding, CloseMode, CloseSignal, FrameWriter, GracefulClose, RecordCodec, SessionActivity,
+    SessionBinding, SessionError, SessionStanding, TransportFailure,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum WriterEnd {
-    DirectionEnded,
+    DirectionEnded(Instant),
     Reset(Option<TransportFailure>),
 }
 
@@ -36,7 +36,7 @@ impl<Sink: AbortableSink> SessionWriter<Sink> {
             Err(error) => WriterEnd::Reset(Some(error.transport_failure())),
         };
         self.end.send_replace(Some(end));
-        if end != WriterEnd::DirectionEnded {
+        if !matches!(end, WriterEnd::DirectionEnded(_)) {
             self.sink.abort();
         }
     }
@@ -123,8 +123,21 @@ impl<Sink: AbortableSink> SessionWriter<Sink> {
     }
 
     async fn end_direction(&mut self) -> Result<WriterEnd, SessionError> {
+        let peer_end_deadline = Instant::now() + ProtocolTimeouts::PEER_END_AFTER_OWN_END;
+        if self.close.is_of_a_stranger() {
+            let is_acknowledged = tokio::select! {
+                biased;
+                () = self.close.cuts_the_write() => false,
+                is_acknowledged = GracefulClose::is_acknowledged_by(&mut self.sink, peer_end_deadline) => {
+                    is_acknowledged
+                }
+            };
+            if !is_acknowledged {
+                return Ok(WriterEnd::Reset(None));
+            }
+        }
         self.sink.shutdown().await?;
-        Ok(WriterEnd::DirectionEnded)
+        Ok(WriterEnd::DirectionEnded(peer_end_deadline))
     }
 
     async fn write(&mut self, record: &Record) -> Result<bool, SessionError> {
@@ -154,8 +167,8 @@ mod tests {
 
     use tokio::io::{AsyncWrite, DuplexStream, duplex};
     use tokio::sync::{mpsc, watch};
-    use tokio::time::{sleep, timeout};
-    use wdt_protocol::Record;
+    use tokio::time::{Instant, sleep, timeout};
+    use wdt_protocol::{ProtocolTimeouts, Record};
 
     use super::{SessionWriter, WriterEnd};
     use crate::test_support::{FakeTrustView, fingerprint_of_key_seed, finished_sessions};
@@ -190,6 +203,12 @@ mod tests {
     impl AbortableSink for RecordingSink {
         fn abort(self) {
             self.is_aborted.store(true, Ordering::SeqCst);
+        }
+
+        fn prepare_for_a_stranger(&mut self) {}
+
+        fn is_everything_acknowledged(&self) -> std::io::Result<bool> {
+            Ok(true)
         }
     }
 
@@ -234,16 +253,19 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn the_sink_is_reset_when_a_limit_passes_a_write_is_cut_or_an_abort_is_asked() {
         let stalled = Some(TransportFailure::WriteStall);
-        for (is_stalled, mode, end) in [
-            (false, CloseMode::Graceful(None), WriterEnd::DirectionEnded),
-            (false, CloseMode::PeerEnded, WriterEnd::DirectionEnded),
-            (false, CloseMode::Abort, WriterEnd::Reset(None)),
-            (true, CloseMode::Abort, WriterEnd::Reset(None)),
-            (true, CloseMode::PeerEnded, WriterEnd::Reset(None)),
-            (true, CloseMode::Graceful(None), WriterEnd::Reset(stalled)),
-            (true, CloseMode::Revocation, WriterEnd::Reset(stalled)),
+        let ended = None;
+        for (is_stalled, mode, expected) in [
+            (false, CloseMode::Graceful(None), ended),
+            (false, CloseMode::PeerEnded, ended),
+            (false, CloseMode::Abort, Some(WriterEnd::Reset(None))),
+            (true, CloseMode::Abort, Some(WriterEnd::Reset(None))),
+            (true, CloseMode::PeerEnded, Some(WriterEnd::Reset(None))),
+            (true, CloseMode::Graceful(None), Some(WriterEnd::Reset(stalled))),
+            (true, CloseMode::Revocation, Some(WriterEnd::Reset(stalled))),
         ] {
-            let is_reset = end != WriterEnd::DirectionEnded;
+            let is_reset = expected.is_some();
+            let deadline = Instant::now() + Duration::from_millis(1) + ProtocolTimeouts::PEER_END_AFTER_OWN_END;
+            let end = expected.unwrap_or(WriterEnd::DirectionEnded(deadline));
 
             assert_eq!(end_of_a_writer(is_stalled, mode).await, (end, is_reset));
         }

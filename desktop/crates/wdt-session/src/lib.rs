@@ -31,6 +31,7 @@ mod record_codec;
 mod record_withdrawal;
 mod responder_handshake;
 mod responder_trust_check;
+mod send_acknowledgement;
 mod session_activity;
 mod session_binding;
 mod session_close_reason;
@@ -52,6 +53,7 @@ mod session_registry;
 mod session_standing;
 mod session_supervisor;
 mod session_writer;
+mod tcp_sink;
 mod tcp_socket_options;
 mod transport_failure;
 mod trust_observation;
@@ -60,10 +62,14 @@ mod trust_observation;
 mod linux_listening_socket;
 #[cfg(target_os = "linux")]
 mod linux_process_hardening;
+#[cfg(target_os = "linux")]
+mod linux_send_acknowledgement;
 #[cfg(target_os = "windows")]
 mod windows_listening_socket;
 #[cfg(target_os = "windows")]
 mod windows_process_hardening;
+#[cfg(target_os = "windows")]
+mod windows_send_acknowledgement;
 
 #[cfg(test)]
 mod admission_tests;
@@ -85,6 +91,8 @@ mod sending_tests;
 mod session_end_tests;
 #[cfg(test)]
 mod session_harness;
+#[cfg(test)]
+mod stranger_end_tests;
 #[cfg(test)]
 mod stranger_place_tests;
 #[cfg(test)]

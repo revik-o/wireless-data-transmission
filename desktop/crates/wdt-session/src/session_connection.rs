@@ -34,7 +34,7 @@ impl SessionConnection {
     pub(crate) fn start<Source, Sink>(
         established: EstablishedHandshake,
         frames: FrameReader<Source>,
-        sink: Sink,
+        mut sink: Sink,
         context: &SessionContext,
         phase_tracker: Arc<SessionPhaseTracker>,
     ) -> Self
@@ -46,10 +46,7 @@ impl SessionConnection {
         let establishment_key = DuplicateKey::at_establishment(&established.connection_intent);
         let (registration, displacement, refusal) = Self::register(context, &established, establishment_key.clone());
         let stranger = Self::stranger(context, &established);
-        let inbound_capacity = match stranger {
-            Some(_) => INBOUND_QUEUE_CAPACITY_OF_A_STRANGER,
-            None => QUEUE_CAPACITY,
-        };
+        let inbound_capacity = Self::prepare_for(stranger.as_ref(), &mut sink);
         let close = Self::close_signal(standing.clone(), displacement.clone(), refusal, stranger);
         let EstablishedHandshake {
             role,
@@ -181,6 +178,14 @@ impl SessionConnection {
                 .limits(Arc::clone(context.connection_limits()))
                 .build()
         })
+    }
+
+    fn prepare_for<Sink: AbortableSink>(stranger: Option<&ClosingStranger>, sink: &mut Sink) -> usize {
+        if stranger.is_none() {
+            return QUEUE_CAPACITY;
+        }
+        sink.prepare_for_a_stranger();
+        INBOUND_QUEUE_CAPACITY_OF_A_STRANGER
     }
 
     fn close_signal(

@@ -8,7 +8,7 @@ mod workspace_manifest;
 
 use workspace_manifest::{read_manifest, workspace_directory};
 
-const CRATE_WITH_THE_EXCEPTION: &str = "wdt-platform-clock";
+const CRATES_WITH_THE_EXCEPTION: [&str; 2] = ["wdt-platform-clock", "wdt-tcp-acknowledgement"];
 
 fn package_name(manifest: &Table) -> Result<&str, Box<dyn Error>> {
     manifest
@@ -57,7 +57,7 @@ fn members_outside_the_exception(workspace_manifest: &Table) -> Result<Vec<Strin
     for directory in member_directories(workspace_manifest)? {
         let manifest = read_manifest(&directory.join("Cargo.toml"))?;
         let name = package_name(&manifest)?;
-        if name != CRATE_WITH_THE_EXCEPTION && !inherits_workspace_lints_only(&manifest) {
+        if !CRATES_WITH_THE_EXCEPTION.contains(&name) && !inherits_workspace_lints_only(&manifest) {
             offenders.push(name.to_owned());
         }
     }
@@ -82,7 +82,9 @@ fn the_member_list_contains_the_crate_with_the_exception_and_the_application() -
         names.push(package_name(&read_manifest(&directory.join("Cargo.toml"))?)?.to_owned());
     }
 
-    assert!(names.contains(&CRATE_WITH_THE_EXCEPTION.to_owned()));
+    for expected in CRATES_WITH_THE_EXCEPTION {
+        assert!(names.contains(&expected.to_owned()));
+    }
     assert!(names.contains(&"wdt-desktop".to_owned()));
     Ok(())
 }

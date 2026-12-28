@@ -18,6 +18,8 @@ pub enum CryptoError {
     TransportCipherDisabled,
     #[error("plaintext is empty or longer than the record limit")]
     PlaintextLength,
+    #[error("private key is all zero")]
+    ZeroPrivateKey,
     #[error("key derivation failed")]
     KeyDerivationFailed,
     #[error("noise protocol failure: {0}")]
