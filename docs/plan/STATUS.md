@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-28
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.3n (running), then the finishing round of WP-1.4b1, then WP-1.4b2 (brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
+- Next ready: WP-1.4b1 (finishing round, running), the result of WP-1.3n on Desktop Windows, then WP-1.4b2 (brief needed), then WP-1.4c (session, brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A WP-1.4b1 (paused, work uncommitted), B WP-1.3n (wdt-rust-engineer), docs none
+- In progress by lane: E none, A WP-1.4b1 (wdt-android-engineer), B stopped until Desktop Windows is green, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -43,8 +43,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.2r 08a5e4c with D-89: done, pushed (12a1ae2), CI green on all five workflows that ran (Android, Android emulator, Conformance vectors, Desktop Linux, Desktop Windows).
 - WP-0.8h a324841 (FU-116): done. rustsec/advisory-db#3841 was merged 2026-12-28 10:43 UTC; the failed job of Supply chain run 52270087637 was started once more after that and is green. All workflows green, no ignore entry.
 - WP-1.3m 212d6d6: pushed; Desktop Linux, Desktop extended and Style gate green, Desktop Windows RED (run 52288333206): `reset_over_tcp_tests` failed, a stranger read all 48,093 bytes and a clean end instead of a reset. Either the test does not reach its precondition there or no reset is sent on Windows; not known which. No rerun. Lane B is stopped until WP-1.3n is green. Owner cleanup: `~/.cache/wdt-wp13m` (768 MB).
-- WP-1.3n, lane B, narrow review round 1 (wdt-code-reviewer, opus), report in `reviews/WP-1.3n.md`; test only, so no security review; uncommitted: `desktop/crates/wdt-session/src/reset_over_tcp_tests.rs`. Next: commit, push, read Desktop Windows by the list in the review file. If no reset is sent there, the architect decides the fix.
-- WP-1.4b1, lane A: stopped at the size stop, scope 1 to 6 written, tests pass, uncommitted: `android/core/crypto/` (25 main files, 5 test files, `build.gradle.kts`). Next: finishing round (wdt-android-engineer) with the directions in `reviews/WP-1.4b1.md`, cap 1,600, as soon as the WP-1.3n engineer has reported; then code review and security review (both opus), commit, push.
+- WP-1.3n 0dd14f5: committed and pushed 2026-12-28, review approved, test only. Desktop Windows decides: read it by the corrected list in `reviews/WP-1.3n.md`. All four pass: lane B is free. No reset there: wdt-architect decides the fix, lane B stays stopped.
+- WP-1.4b1, wdt-android-engineer, lane A, finishing round since 2026-12-28 (directions in `reviews/WP-1.4b1.md`, cap 1,600); uncommitted: `android/core/crypto/`. Next: code review, then security review (both opus), commit, push.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -163,7 +163,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3j | Rust session layer follows D-83: graceful close and abort, revocation, presence check | desktop | 1.3i | done | 65c2c07 | code review 2 rounds, security approve (opus); a hanging graceful close found and fixed; FU-113, FU-114 |
 | 1.3l | Rust limit on closing sessions of strangers (D-88), session ends when its writer panics | desktop | 1.3j | done | 8732394 | code review 2 rounds, security approve; CI green; FU-117, FU-118, FU-119 |
 | 1.3m | Rust session layer follows D-89: reset at the end for strangers, places, shorter queue | desktop | 1.3l, D-89, 1.2r | done | 212d6d6 | lane B; code review 2 rounds, security approve (opus); Desktop Windows RED, fix in 1.3n; FU-122 |
-| 1.3n | The reset over real TCP on Windows (fix for run 52288333206) | desktop | 1.3m | in-progress | | lane B, stops the lane; brief written |
+| 1.3n | The reset over real TCP on Windows (fix for run 52288333206) | desktop | 1.3m | in-review | 0dd14f5 | lane B, stops the lane; code review approve (opus); waits for Desktop Windows |
 | 1.2n | Shared cases that WP-1.3k showed to be missing | tools | 1.2m | done | | lane E; brief written; before WP-1.4a4 |
 | 1.3k | Rust `wdt-protocol` follows D-84: `resumeState` rules, page check against the journal, offer minimums, chunk maximum | desktop | 1.2m | done | | lane B; about 350 lines; brief written; includes FU-101 |
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
