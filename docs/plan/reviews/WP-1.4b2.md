@@ -24,3 +24,8 @@ For WP-1.4c: close `TransportCiphers`; `encryptFrame` takes a whole array, which
 For WP-1.4b3: `X25519KeyPair.generate(randomSource)` joins the list; `usingSendKey` and `usingReceiveKey` are used only by tests.
 
 Directions: fix everything in one pass; drop the reflection check.
+
+## Fix round 1 (2026-12-29), confirmed by the orchestrator in the code
+
+- All six findings fixed: `takeCiphers()` builds the ciphers before it gives up the secrets; every refused frame is checked for a wiped key and a disabled cipher. 1,120 changed lines; crypto tests 74.
+- 56 planted, 50 caught. Survivors: the order in `takeCiphers()` (nothing injectable can fail there), a counter raised early (not noticeable for a caller), two wipes that cannot be observed, `split()` without `wipedOnFailure`, `InitiatorHandshake` in two calls.
