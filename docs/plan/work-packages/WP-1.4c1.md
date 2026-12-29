@@ -81,3 +81,4 @@ Cap 1,500 changed lines.
 9. A refusal of the responder's trust point sends its `error` record first (4.3), then closes as 4.3 says; `RefusedLocally` and `RefusedByPeer` get their producers.
 10. `SessionException` and the mapping functions leave SessionFailure.kt (one public top-level type per file). When `HandshakeAttempt` passes about 200 lines, ownership and end move to a class of their own.
 11. One test runs the watchdog on a thread of its own instead of `Dispatchers.Unconfined`.
+12. The refusal in the preamble follows PROTOCOL.md 4.1 rule 4 (2026-12-29): end the own direction, discard at most 5 s and 512 bytes, then always close with a reset, also when the peer has ended first (`HandshakeWire.closeRefused` calls `close()` there today).

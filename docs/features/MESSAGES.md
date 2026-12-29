@@ -48,7 +48,7 @@ Nothing here is measured yet: every cell is D (platform documentation). WP-6.5 r
 
 ## Privacy
 
-- Message text leaves the phone only for trusted computers that both allow it: the phone's "Messages on this computer" and the computer's "Phone alerts" (PROTOCOL.md 6.1). It travels only on encrypted presence sessions.
+- Message text leaves the phone only for trusted computers that both allow it: the phone's "Messages on this computer" and the computer's "Phone alerts" (PROTOCOL.md 6.1). It travels only on encrypted presence sessions. Removing a device deletes its switch on this side together with its entry; after a new pairing "Messages on this computer" is off again (CALLS.md, "Settings").
 - The phone holds an unacknowledged message in memory for at most 10 minutes. The computer holds messages in memory for at most 7 days and 200 per phone. WDT writes no message text to disk on either side; the operating system's notification history is governed by "Message text in notifications".
 - One-time codes are not detected by WDT. From Android 17 the system holds them back from WDT for 3 hours (section "Android side"). Every message that arrives follows the same rules; detection by text patterns is unreliable across languages and senders, and a missed code would give false assurance.
 - Logs never contain message text, sender addresses or phone numbers (ARCHITECTURE.md section 6).
