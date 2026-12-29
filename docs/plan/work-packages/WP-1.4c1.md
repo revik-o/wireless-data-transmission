@@ -59,3 +59,9 @@ Two Kotlin peers, or a Kotlin peer and a scripted one, run the whole start of a 
 - Java 7 level APIs only in `core/*` (API 19, `animalsnifferMain`).
 - No git writes except intent-to-add, no planted defect left in the checkout. `/tmp` is almost full: scratch copies and Gradle folders go to `~/.cache/wdt-wp14c1`.
 - Report under 35 lines: what was built, the shape for part 2, case numbers, planted defects, what a peer can still do, NEW DEPENDENCIES, SHARED FILE CHANGES PROPOSED, CHANGED PATHS.
+
+## Split (orchestrator, 2026-12-29, after the engineer's estimate of about 2,100 lines)
+
+- **WP-1.4c1a, "the wire up to message 3"**, about 1,250 lines, cap 1,500: scope points 1, 2, 3 (without the 4,113-byte cap), 4, and `connectionIntent` of point 5 with `handshakePayloadInvalid`; failure types; close from another coroutine; cancellation; injected dispatcher. Result: a completed exchange that owns `HandshakeResult`, with the remote fingerprint and the intent. The two trust points (initiator after message 2, responder after message 3) are required builder parameters without a default. Vectors: of the 74 limit cases 36 here, 16 tampered already in `core/crypto`, 22 wait for 1.4c1b, all asserted.
+- **WP-1.4c1b, "first record and trust"**, about 1,000 lines: the first record as "hello or refused" with the 4,113-byte cap, `protocolVersion`, `LocalTrustView`, points 6 and 7, `takeCiphers()` only after the check. Seven of the eight planted defects listed above belong here; "phase deadline restarted by a partial frame" belongs to 1.4c1a.
+- Corrections: `own-key.json` counts 5 decided and 1 waiting for WP-1.4c5 (case 4 also needs `pairingRequest`), with a dedicated test of its own-key half in 1.4c1b. The detekt file is `android/config/detekt/detekt.yml`.

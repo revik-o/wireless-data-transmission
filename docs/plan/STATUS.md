@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-29
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: after WP-1.4c1: the architect batch (Resume point), then WP-1.3q or WP-1.4c2 (briefs needed); one agent at a time (OR-5)
+- Next ready: after WP-1.4c1a: WP-1.4c1b, and before the next lane B work the architect batch (Resume point), then WP-1.3q or WP-1.4c2 (briefs needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-73 (a QR code ends after 120 seconds and needs a click for a new one, D-94; default yes); answered: (Q-70, Q-71 and Q-72 answered 2026-12-29 in the file, all three as proposed: D-89 and D-91 stay as they are); leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A WP-1.4c1 (wdt-android-engineer), B none, docs none
+- In progress by lane: E none, A WP-1.4c1a (wdt-android-engineer), B none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -62,7 +62,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.3p bec18f1: committed and pushed 2026-12-29, code and security review approved (`reviews/WP-1.3p.md`, with the demands for WP-1.3q and the points for wdt-architect); CI running.
 - Research for FU-136 and the report of spike S7 are written and committed. Lane E, next slot: delete `spikes/S7/desktop` and `.github/workflows/spike-s7.yml` (D-75).
 - wdt-architect, next batch: last paragraph of the security review in `reviews/WP-1.3p.md`; status note on D-59 (FU-136); FU-128; FU-134 threat line; FU-137 (presence session opened by itself). Before the briefs of WP-1.3q and WP-1.2u.
-- WP-1.4c1, lane A, in progress since 2026-12-29: `android/core/session/`, `android/core/protocol/`, `android/core/conformance/`, `android/detekt.yml`; stage: engineer working, base c2e5be2 plus docs.
+- WP-1.4c1a, lane A, in progress since 2026-12-29: `android/core/session/`, `android/core/protocol/`, `android/core/conformance/`, stage: engineer working, base c2e5be2 plus docs.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -200,8 +200,9 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3q | Rust pairing service: place, timers, pause, notice, trust store writes (Rust 3 of FU-125) | rust | 1.3p | todo | | lane B; brief needed, with the demands in `reviews/WP-1.2t.md` and `reviews/WP-1.3p.md`; `security` |
 | 1.3t | Rust scenario harness with the device as initiator: exchange, order and crossing cases that the session decides (rest of point 7 of WP-1.3p) | rust | 1.3p | todo | | lane B; brief needed; about 300 lines; before or together with WP-1.3q |
 | 1.4d | Kotlin: SAS messages and exchange types, old derivation removed (Kotlin 1 of FU-125) | android | 1.2s, 1.4b1 | done | 5c31611 | lane A; brief written; `security`; Kotlin 2 is part of 1.4c |
-| 1.4c1 | Kotlin session part 1: connection, frames, handshake in both roles, trust decision, own key | android | 1.4b3, 1.4d | in-progress | | lane A; brief written; `security` |
-| 1.4c2 | Kotlin session part 2: reader and writer, queues, binding, message families, keepalive, blocked delivery | android | 1.4c1 | todo | | lane A; brief needed; demands a, c, f, g of `reviews/WP-1.4b2.md` and `WP-1.4b3.md` |
+| 1.4c1a | Kotlin session part 1a: connection, frames, preamble, deadlines, Noise XX and `connectionIntent` in both roles | android | 1.4b3, 1.4d | in-progress | | lane A; brief `WP-1.4c1.md`, section Split; `security` |
+| 1.4c1b | Kotlin session part 1b: first record, trust decision for each purpose, own key, established result | android | 1.4c1a | todo | | lane A; brief `WP-1.4c1.md`, section Split; `security` |
+| 1.4c2 | Kotlin session part 2: reader and writer, queues, binding, message families, keepalive, blocked delivery | android | 1.4c1b | todo | | lane A; brief needed; demands a, c, f, g of `reviews/WP-1.4b2.md` and `WP-1.4b3.md` |
 | 1.4c3 | Kotlin session part 3: every end (D-83, D-88), registry, simultaneous connections, places of strangers, `trust.json` | android | 1.4c2 | todo | | lane A; brief needed; demand e; B1, R2 to R5 of `reviews/WP-1.3i.md` |
 | 1.4c4 | Kotlin session part 4: listener, limits, real sockets, zero linger, 8 KiB send buffer (D-90, D-93), API 19 emulator | android | 1.4c3 | todo | | lane A; brief needed |
 | 1.4c5 | Kotlin session part 5: code exchange, `pairingRequest` checks, rates, `PairingAdmission`, scenarios (Kotlin 2 of FU-125) | android | 1.4c4 | todo | | lane A; brief needed; demand h, `reviews/WP-1.4d.md`, `WP-1.3o.md`, `WP-1.3p.md`; before 1.4e |
