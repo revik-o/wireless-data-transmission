@@ -40,3 +40,32 @@ Vectors beyond the list: screen closes after the token was accepted and before t
 No way found to avoid the count; no hole in the counting; "at most 3" right.
 
 Direction (orchestrator): architect fixes B1, B2 and N1 to N10 in one pass.
+
+## Architect, fix round 1 of the text (2026-12-29)
+
+B1, B2 and N1 to N10 fixed; no finding was wrong. Beyond the proposal: a code no longer renews itself, each opening gives one code for at most 120 s (Q-73, default yes); this replaces the focus rule. Six-digit pairing: the waiting user opens "Show code" too, unless visibility is `everyone`; "Scan code" keeps nothing reachable.
+
+Cases, final list. Change in `place`:
+1. `pairing-pause-6th-request-after-5-attempts-of-each-end`: ends by peer, cancel, timer, mismatch (false never answered), late false after both confirmed; 6th `rateLimited`; screen opens, let in.
+2. `pairing-pause-spares-trusted-devices-and-valid-tokens`, renamed, no `qrCode`: trusted device let in, wrong token `rateLimited`.
+New in `order`:
+3. Token session, screen closes, its token: `pairingRejected`.
+4. The same with the rate used up: `rateLimited`.
+5. New token on a session of the old one: `pairingRejected`; the new token then pairs another device.
+6. Second request after an unanswered false: no answer, not counted.
+New in `place`:
+7. Old token after close, and again after reopening: `pairingRejected` both times.
+8. Old token in `connectionIntent`, 4 places taken: `limitExceeded`.
+9. Screen closes between `trusted` true and the scanner's result: pairing completes.
+10. `trustedOnly`: stranger let in at 119,999 ms, `untrustedPeer` at 120,000 ms.
+11., 12. Start after the own `trusted` true with a silent peer, by code and by QR: the start goes out at once, trust stays.
+13. 5 counted attempts with one without a code in between: `rateLimited`.
+14. A start takes over a shown code, then 4 attempts: the next is let in.
+15. Two exchanges begun before the pause: both get codes; the first ends without trust (new request `rateLimited`), the second with trust (new request let in).
+16. A code shown while open and ended after the close, then 4 more: `rateLimited`.
+17. The reverse, then 4 after the close: let in.
+New in `crossing`: 18., 19. A crossing and a picked attempt end without trust, then 4 more: the next is let in.
+Tests of the app only: every closing event and non-event of 4.5; nothing a peer sends closes the screen; no renewal and no reopening on return; display kept on; the notice; nothing in saved state.
+Harness: `openPairingScreen` takes the token (5, 7); the README sentence on `connectionIntent` without tokens changes. `pairing_reference.py`: close and 120 s end the token, reset after a takeover, own starts never count, a token bound to its session, start after `trusted` true.
+
+For WP-1.3p: `session_guard.rs` lets any valid token skip the rate on a token session; line b allows only the token of that session. FU-127: `docs/features/PAIRING.md` 2.1 still says that a code renews itself.
