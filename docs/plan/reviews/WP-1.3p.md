@@ -24,3 +24,29 @@ Non-blocking: N1 no test for the uncounted `pairingRequest` on a transfer-bound 
 For the brief of WP-1.3q: (a) a delivered request does not say whether line c or the ordinary path let it in; (b) a nonce judged before the own `pairingResult` can be delivered after it when the inbound queue is full; (c) a start can return `NoCodeExchange` before the service has read the peer's `pairingResult`; (d) before it sends `sasNonce` the service ends the expectation in one step under its own lock, and when the request was already claimed it sends no nonce and joins.
 
 Checked without a finding: failed start, refused states, order and first value in both roles, QR on both sides, lines a to d, one counter, trusted outside the 10, own key, 4.7, the long handshake limit only under `cfg(test)`. All 113 cases of the four files run: 28 pass, 85 fail as listed. 320 + 48 + 3 passed, clippy, fmt and style gate clean. Planted 7, caught 2, the five others are the findings above.
+
+## Security review (wdt-security-reviewer, opus, 2026-12-29): REQUEST_CHANGES only because C1 to C3 are open
+
+No second security round when the fix pass touches only C1 to C3, N1 to N7 and S1.
+
+- C1: the removal is safe and two questions are enough; only the pairing service can make "claim or own nonce" one step. Item (d) above is WRONG for the device that goes on with its own attempt, see demand 1. The sentence about the withdrawal for ARCHITECTURE.md is dropped. The planted defect "crossing answer true after the own `sasNonce`" moves to WP-1.3q.
+- S1: keep the `Unbound` check of N4: the public `send_record` notes a `pairingRequest` without binding the session, and it skips the recording of a `pairingResult` on a token session. Make it crate-private for control messages or give it the path of `send_message`.
+- S2: the claim is used up before `bind` can fail (a displaced session delivers nothing, the expectation is gone). Only the holder of the picked key can cause it; demand 3 covers it.
+- S3 on N6: dropping the result of `advance` is acceptable, the types of `wdt-crypto` are consumed.
+- Checked without a finding: rotating keys, trusted devices outside the total, token session before rate and claim, no second exchange or value, constant-time token comparison, removed device, own key also against an identity reset, redaction, no panic on remote input. 320 + 48 passed.
+- Until WP-1.3q (nothing in a shipped app, only tests build a `SessionContext`): four strangers that send one `pairingRequest` and then only ping hold all four stranger places without end; attempts up to the rate without a pause; repeated `pairingResult` and `pairingConfirmation` are delivered.
+
+Demands for WP-1.3q (besides (a) to (c) above; they replace (d)):
+
+1. One state for each start under one lock: expected, claimed, nonce committed, given up. `claim` and "may I send `sasNonce`" are both transitions of it. Not claimed: commit the nonce, then send; every later claim is false, also when the send fails. Claimed: decide by 4.8 rule 1. The device that gives up its own attempt never sends a nonce there. The one that goes on answers `duplicateSession`, starts no exchange on the other session, and sends its one nonce.
+2. "Own `pairingRequest` sent" is a transition under the same lock. After a claim that came first it is not sent. An own session that ended or got `duplicateSession` never sends a nonce.
+3. A claim is not a delivery. The wait for the claimed request has the 10 s crossing timer. With two requests of one device, join at most one, the first delivered; the other gets the ordinary checks (`busy`).
+4. The lock is never held across an await or a call into the session layer. `PairingAdmission` runs on the reader task.
+5. A 120 s pairing timer for every session bound to pairing, in both roles, which closes the session. Test: four strangers that only ping lose their places.
+6. Check the pause again, under the lock, when a delivered request would start an exchange. A claimed request whose start the user has cancelled is judged as an ordinary one.
+7. `SasInitiator::accept_commitment` draws the nonce, so its failure comes after `start_sas_exchange` and does not close the session. The service closes it and sends nothing more.
+8. The service drops `SasInitiator`, `SasAwaitingReveal`, `SasResponder` and the code at the end of the attempt or session.
+9. Check the state of the attempt before using a delivered `sasNonce`. Nothing is revealed or shown after an own result, a cancel or a lost place. A second result or confirmation of the peer changes nothing.
+10. Tests: both fingerprint orders of a crossing, each with claim first and nonce first, at most one code for each start; a race on OS threads; a hostile device that sends `duplicateSession` before and after the nonce.
+
+For wdt-architect: ARCHITECTURE.md section 4: the service makes claim and nonce one step, a claim does not promise a delivery, the answer depends on which attempt goes on. PROTOCOL.md section 8: an offer on a pairing-bound session is `unexpectedMessage` and does not count (the same reading as a `pairingRequest` on a transfer-bound session); implemented so in this fix pass, to be confirmed.
