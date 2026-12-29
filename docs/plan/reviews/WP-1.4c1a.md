@@ -57,3 +57,11 @@ For wdt-architect: 4.1 or 4.2 rule 5 says how status `01` and `02` close, with a
 ## Directions for the fix pass (orchestrator)
 
 B1 to B3, N1 to N7, N9, SB1, SN2, SN3 now. SN1: only the clock check now; the byte limit waits for the architect and then goes to both languages. SN4 in 1.4c1b. Rust gets SN2 and the byte limit in a later lane B package (FU-138). Cap 1,850 lines.
+
+## Engineer, fix pass (2026-12-29)
+
+- 1,847 changed lines, 24 files in `android/core/session/`. All directed findings handled. B1 `abortAndUnblockWithoutThrowing()`, resources closed on all three paths, `connection.close()` tried, the throw suppressed on the failure; `close()` also runs after a successful abort. B2 and B3 as asked. N1 needed a phase check before the trust point. N5 new `SessionFailure.Protocol`; N6 `RefusedLocally` and `RefusedByPeer`. N7 `ownedResources` stays, `abandon` reads it.
+- SB1: required `watchdogDispatcher(NeverBlockedDispatcher)`; `build()` refuses the same instance for both, it cannot see two views that share threads. Cancellation closes from the watchdog side. Clock checked after every read and in the discard loop, the phase before every write. Single-thread tests with a silent and a flooding peer.
+- SN2 required `connectionEstablishedAtMilliseconds`; SN3 class name only. Not done as directed: N8, SN4, byte limit of SN1.
+- Planted 27 of 27, the eight survivors included. `./gradlew test` 402 tests, 0 failed, 0 skipped; static checks, four assembles, `checkLicenses`, dex report (one dex, 8,078) and style gate clean.
+- On record: `CoreSuppressionTest` failed once because its text search for "Suppress" also matches `addSuppressed`; the engineer changed the code (`use {}`), not the check.
