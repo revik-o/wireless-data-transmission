@@ -121,3 +121,10 @@ Demands for WP-1.3q, and the same for WP-1.4c and WP-1.4e:
 Sound: token after use, close and expiry; the first value of commitment and nonce; rotating keys against the total rate; the own key; a confirmation of the peer that comes first.
 
 Architect (2026-12-29): S7 confirmed (4.8 rule 1, section 8), the answer of the user belongs to the shown attempt (4.8 rule 3, ARCHITECTURE.md section 4: an identifier for each attempt), after the own `pairingResult` a `pairingConfirmation` is `unexpectedMessage` (4.8 rule 5), item 19 has S1 to S7. For WP-1.3p: `session_guard.rs` answers a request without a token on a token session with `pairingRejected` today; it must be `untrustedPeer`, before the rate is checked.
+
+## Engineer, fix pass (2026-12-29)
+
+- All findings fixed; 119 cases: exchange 28, order 24, place 45, crossing 16, own key 6. B1, B2 announcements (also in the 2 older cancel and timeout cases of `pairing.json`, the only older cases that changed); B3 and S6 in `pairing-pause-6th-request-after-5-attempts-of-each-end`; B4 with 4,000 ms in place of 5,000, because an unanswered handshake fails at 5,000 ms (4.2); B5; S1, S2, S3 in exchange; S4 in crossing; S5, S7 in order; the QR attempt with a late false and the own start that fails before a session in place.
+- The reference is split by concern (seven `pairing_*.py`), vectors byte-identical after the split.
+- 15 of 15 planted errors caught. 410 generator tests, `--check`, schema test, style gate, Rust 778, Kotlin suites: 0 failed. Generator job 164 s here (limit 10 minutes). About 1,850 hand-written lines.
+- Open: nothing says whether a device opens `presence` by itself when a trusted peer is announced (the B1 cases expect nothing about it).
