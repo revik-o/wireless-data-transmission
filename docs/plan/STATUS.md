@@ -5,7 +5,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Last updated: 2026-12-29
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
 - Next ready: after WP-0.5g: WP-1.4b2 (brief needed), WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
-- Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
+- Waiting for the owner: Q-71 and Q-72 (default: accept both), best before WP-1.6 (Q-70 answered 2026-12-29 in the file: delete the cut-off file, as D-89 point 6 plans); leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
 - In progress by lane: E WP-0.5g (wdt-devops-engineer), A none, B none, docs none (open: `docs/research/spike-S7-stranger-close.md`)
@@ -53,7 +53,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.3o 24e4eee: committed, both reviews approved, NOT pushed; the demands for WP-1.3p are in `reviews/WP-1.3o.md`.
 - WP-1.4d 5c31611: committed, both reviews approved; demands for WP-1.4c and WP-1.4b2 in `reviews/WP-1.4d.md`. Pushed 2026-12-29 as 2dfc24b with everything since 81874a3; all workflows green except Desktop Windows (52401782044): 293 of 294 session tests pass, `a_stranger_that_reads_nothing_gets_a_reset_over_tcp_when_we_close` got a normal end in place of a reset. Not repeated. Either the yes was true and the test expects too much, or Windows said yes too early: WP-1.3s finds out.
 - WP-1.3s e958740: done, all five workflows green (Desktop Windows 52417711636). The evidence shows explanation (a): the peer's system held all 6,580 bytes when we said yes; the old test expected too much. Lane B is free again. FU-129 stays the gate at H2.
-- WP-0.5g, lane E, in progress since 2026-12-29: `.github/`; stage: engineer working.
+- WP-0.5g, lane E, engineer done 2026-12-29 (`reviews/WP-0.5g.md`), uncommitted: `.github/` (two actions, four workflows) and the `gradle/actions` row of VERSION_BASELINE.md; stage: code review.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -538,6 +538,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-130 (reviews of WP-1.4d): WP-1.4c: the session owns the current exchange step and closes it at its end, because closing `HandshakeResult` or `SasInitiator` does not close a step already handed out (4.4 rule 7). WP-1.4b2: the internal hooks to forbid in `src/main` are listed in `reviews/WP-1.4d.md`; production calls inside the module stay allowed.
 - FU-131 (WP-1.3s): the TCP tests of `wdt-session` run the 5 s handshake limits on the real clock and can fail with `HandshakeDeadline` on an overloaded machine. Decide in WP-1.3p whether these tests get a longer limit by configuration; until then a failure is recorded with its load and never repeated until it passes.
 - FU-132 (WP-1.3s): next docs batch of the architect: half a sentence in ARCHITECTURE.md (crate row of `wdt-tcp-acknowledgement`) and in the D-59 note that `test-support` also offers `read_connection_counters`; the half sentence of D-90 for PROTOCOL.md section 5 rule 8.
+- FU-133 (WP-0.5g): (a) the virtual-device cache of the emulator workflow often fails to save, because "Stop the emulator" does not wait for its exit (`snapshot.lock.lock: File removed`, run 52401782603, both legs); (b) the Rust cache keeps old dependency versions and grows again (Linux 857 to 1,234 MiB, Windows 1,298 to 1,860 in two weeks): measure at each phase exit; (c) two Gradle generations at once still pass 10 GiB (calculated 10,481 MiB): the next lever is the supply chain entry of 1,122 MiB.
 - FU-127 (FU-125): `docs/features/PAIRING.md` 2.2, 2.3, 3.3 to 3.6 and 4 with the copy of D-91; CALLS.md and MESSAGES.md: the alert switches of a device go with its removal; a "send anyway" option in `wdt-cli` (WP-1.9) and `jvm-peer` (WP-1.10). WP-1.6 and WP-1.7: the gate before `started`, the mark on removal, the memory of compared codes, the rule for a fifth offer. Before WP-3.6 and the Android pairing screens.
 - FU-115: done in D-89.
 - FU-113: done in WP-1.3l (8732394).
