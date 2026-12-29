@@ -45,3 +45,7 @@
 | Playwright, npm (3), Tauri CLI (2), pip | unchanged | their jobs | 523 | 523 | unchanged |
 
 The new wrapper entry `setup-java-Linux-x64-gradle-wrapper-<hash>` is counted inside the three Gradle entries.
+
+## First run after the push (d6d82f6, 2026-12-29): six workflows green
+
+Measured in MiB: Rust Windows 836, Rust Linux 483, Linux packages 110, Gradle Android 1,433, supply chain 994, emulator 659, wrapper 128, Robolectric 133. All below the estimates. All stored caches together, old generation included: 9,461. The Robolectric key carries the jar list. Two parallel jobs that save the same key: the second says "Unable to reserve cache", which is harmless. Both virtual-device saves failed (known, FU-133 a). Still open: exact hits in the second run, and a failed job that saves nothing.
