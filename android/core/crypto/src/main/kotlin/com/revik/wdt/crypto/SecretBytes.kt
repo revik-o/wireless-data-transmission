@@ -8,11 +8,16 @@ internal class SecretBytes(
 ) : Closeable {
     private var isClosed = false
 
+    fun reading(operation: (ByteArray) -> ByteArray): ByteArray = reading({ outcome -> outcome.fill(0) }, operation)
+
     @Synchronized
-    fun reading(operation: (ByteArray) -> ByteArray): ByteArray {
+    fun <R> reading(
+        discard: (R) -> Unit,
+        operation: (ByteArray) -> R,
+    ): R {
         requireOpen()
         val outcome = operation(bytes)
-        if (isClosed) outcome.fill(0)
+        if (isClosed) discard(outcome)
         requireOpen()
         return outcome
     }

@@ -47,12 +47,13 @@ internal class NoiseXxHandshake private constructor(
         message: HandshakeMessage,
         received: ByteArray,
         allowedMessageLengths: IntRange = message.lengthBytes,
+        outcomeOf: (ByteArray) -> ByteArray = { payload -> payload },
     ): ByteArray =
         advance(message) {
             requireLength(received.size, allowedMessageLengths)
             val reader = HandshakeMessageReader(received)
             message.tokens.forEach { token -> readToken(token, reader) }
-            symmetricState.decryptAndHash(reader.takeRemaining())
+            outcomeOf(symmetricState.decryptAndHash(reader.takeRemaining()))
         }
 
     @Synchronized
@@ -61,20 +62,16 @@ internal class NoiseXxHandshake private constructor(
             val remoteKey = remoteStaticKey
             val isComplete = completedMessageCount == HandshakeMessage.entries.size
             if (!isComplete || remoteKey == null) throw CryptoException(CryptoFailure.HANDSHAKE_OUT_OF_ORDER)
-            val splitKeys = symmetricState.split()
-            val isInitiator = role == NoiseRole.INITIATOR
             val result =
-                HandshakeResult
-                    .builder()
-                    .role(role)
-                    .transportKeys(
-                        TransportKeys(
-                            sendKey = if (isInitiator) splitKeys.first else splitKeys.second,
-                            receiveKey = if (isInitiator) splitKeys.second else splitKeys.first,
-                        ),
-                    ).handshakeHash(symmetricState.handshakeHash)
-                    .remoteStaticPublicKey(remoteKey)
-                    .build()
+                symmetricState.split().wipedOnFailure { splitKeys ->
+                    HandshakeResult
+                        .builder()
+                        .role(role)
+                        .transportKeys(splitKeys.transportKeysFor(role))
+                        .handshakeHash(symmetricState.handshakeHash)
+                        .remoteStaticPublicKey(remoteKey)
+                        .build()
+                }
             close()
             result
         }

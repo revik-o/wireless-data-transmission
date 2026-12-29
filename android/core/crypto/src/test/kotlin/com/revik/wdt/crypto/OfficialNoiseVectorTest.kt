@@ -17,15 +17,7 @@ class OfficialNoiseVectorTest {
     }
 
     private fun assertOfficialVector(vector: JsonObject) {
-        val sides =
-            listOf("init" to NoiseRole.INITIATOR, "resp" to NoiseRole.RESPONDER).map { (prefix, role) ->
-                Side(
-                    role,
-                    vector.bytes("${prefix}_prologue"),
-                    vector.bytes("${prefix}_static"),
-                    vector.bytes("${prefix}_ephemeral"),
-                ).exchange
-            }
+        val sides = officialSides(vector)
         val messages = vector.requireObjects("messages")
 
         messages.take(3).forEachIndexed { index, message ->

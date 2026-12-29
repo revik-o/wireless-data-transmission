@@ -51,6 +51,43 @@ class KeyHandlingTest {
     }
 
     @Test
+    fun `refuses an all zero private key`() {
+        val zero = ByteArray(KEY_LENGTH_BYTES)
+
+        assertCryptoFailure(CryptoFailure.ZERO_PRIVATE_KEY) { StaticKeyPair.fromPrivateKey(zero) }
+        assertCryptoFailure(CryptoFailure.ZERO_PRIVATE_KEY) { X25519KeyPair.fromPrivateKey(zero) }
+        assertCryptoFailure(CryptoFailure.ZERO_PRIVATE_KEY) { X25519KeyPair.generate(FixedRandom(zero)) }
+        X25519KeyPair.fromPrivateKey(zero.copyOf().also { key -> key[KEY_LENGTH_BYTES - 1] = 1 })
+    }
+
+    @Test
+    fun `a generator that throws is a typed failure and leaves no key bytes`() {
+        val randomSource = FixedRandom(ByteArray(KEY_LENGTH_BYTES) { 0x33 })
+        randomSource.duringDraw = { error("generator failure") }
+
+        assertCryptoFailure(CryptoFailure.RANDOM_GENERATOR_FAILED) { X25519KeyPair.generate(randomSource) }
+
+        assertTrue(randomSource.drawn.single().isWiped())
+    }
+
+    @Test
+    fun `derived keys are wiped when the step that takes them throws`() {
+        val handedOut = DerivedKeys(byteArrayOf(1), byteArrayOf(2))
+        val mixed = DerivedKeys(ByteArray(KEY_LENGTH_BYTES) { 3 }, ByteArray(KEY_LENGTH_BYTES) { 4 })
+        val symmetricState =
+            NoiseSymmetricState(byteArrayOf(1)) { chainingKey, inputKeyMaterial ->
+                mixed.also { check(chainingKey !== inputKeyMaterial) }
+            }
+        symmetricState.cipherState.close()
+
+        assertFailsWith<IllegalStateException> { handedOut.wipedOnFailure { error("failure") } }
+        assertCryptoFailure(CryptoFailure.CLOSED) { symmetricState.mixKey(byteArrayOf(1)) }
+
+        assertTrue(listOf(handedOut.first, handedOut.second).all { key -> key.isWiped() })
+        assertTrue(listOf(mixed.first, mixed.second).all { key -> key.isWiped() })
+    }
+
+    @Test
     fun `generated key pairs differ`() {
         assertFalse(StaticKeyPair.generate().publicKey.contentEquals(StaticKeyPair.generate().publicKey))
     }

@@ -16,4 +16,10 @@ enum class CryptoFailure(
     SAS_VALUE_LENGTH(null),
     SAS_COMMITMENT_MISMATCH(null),
     RANDOM_GENERATOR_FAILED(null),
+    PLAINTEXT_LENGTH(null),
+    TRANSPORT_DECRYPTION_FAILED(null),
+    TRANSPORT_CIPHER_DISABLED(null),
+    NONCE_EXHAUSTED("nonceExhausted"),
+    TRANSPORT_KEYS_ALREADY_TAKEN(null),
+    ZERO_PRIVATE_KEY(null),
 }

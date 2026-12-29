@@ -7,11 +7,13 @@ class InitiatorHandshake internal constructor(
 ) : NoiseHandshake() {
     fun writeFirstMessage(): ByteArray = exchange.write(HandshakeMessage.FIRST, ByteArray(0))
 
-    fun readSecondMessage(message: ByteArray): DeviceFingerprint =
-        synchronized(exchange) {
-            exchange.read(HandshakeMessage.SECOND, message)
-            PublicKeyFingerprint.of(requireNotNull(exchange.remoteStaticPublicKey()))
-        }
+    fun readSecondMessage(message: ByteArray): DeviceFingerprint {
+        val remoteKey =
+            exchange.read(HandshakeMessage.SECOND, message) { emptyPayload ->
+                requireNotNull(exchange.remoteStaticPublicKey())
+            }
+        return PublicKeyFingerprint.of(remoteKey)
+    }
 
     fun writeThirdMessage(connectionIntentPayload: ByteArray): ByteArray =
         exchange.write(HandshakeMessage.THIRD, connectionIntentPayload)

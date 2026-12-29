@@ -9,11 +9,14 @@ internal object NoiseKeyDerivation {
         chainingKey: ByteArray,
         inputKeyMaterial: ByteArray,
     ): DerivedKeys {
-        val pseudorandomKey = authenticate(chainingKey, inputKeyMaterial)
+        val pseudorandomKey = ByteArray(KEY_LENGTH_BYTES)
         try {
-            val first = authenticate(pseudorandomKey, byteArrayOf(1))
-            val second = authenticate(pseudorandomKey, first, byteArrayOf(2))
-            return DerivedKeys(first, second)
+            authenticate(chainingKey, pseudorandomKey, inputKeyMaterial)
+            return DerivedKeys(ByteArray(KEY_LENGTH_BYTES), ByteArray(KEY_LENGTH_BYTES)).wipedOnFailure { keys ->
+                authenticate(pseudorandomKey, keys.first, byteArrayOf(1))
+                authenticate(pseudorandomKey, keys.second, keys.first, byteArrayOf(2))
+                keys
+            }
         } finally {
             pseudorandomKey.fill(0)
         }
@@ -21,15 +24,17 @@ internal object NoiseKeyDerivation {
 
     private fun authenticate(
         key: ByteArray,
+        code: ByteArray,
         vararg inputs: ByteArray,
-    ): ByteArray {
+    ) {
         val keyParameter = KeyParameter(key)
         val authenticator = HMac(SHA256Digest())
-        authenticator.init(keyParameter)
-        keyParameter.key.fill(0)
+        try {
+            authenticator.init(keyParameter)
+        } finally {
+            keyParameter.key.fill(0)
+        }
         inputs.forEach { input -> authenticator.update(input, 0, input.size) }
-        val code = ByteArray(authenticator.macSize)
         authenticator.doFinal(code, 0)
-        return code
     }
 }

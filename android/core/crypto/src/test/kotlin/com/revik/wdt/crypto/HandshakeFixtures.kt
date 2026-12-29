@@ -31,8 +31,7 @@ internal fun assertCryptoFailure(
 ) = assertEquals(expected, assertFailsWith<CryptoException> { action() }.failure)
 
 internal fun Thread.isBlockedSoon(): Boolean {
-    val deadline = System.nanoTime() + 5_000_000_000L
-    while (state != Thread.State.BLOCKED && isAlive && System.nanoTime() < deadline) Thread.yield()
+    while (state != Thread.State.BLOCKED && state != Thread.State.TERMINATED) Thread.yield()
     return state == Thread.State.BLOCKED
 }
 

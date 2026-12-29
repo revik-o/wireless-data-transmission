@@ -29,3 +29,17 @@ Directions: fix everything in one pass; drop the reflection check.
 
 - All six findings fixed: `takeCiphers()` builds the ciphers before it gives up the secrets; every refused frame is checked for a wiped key and a disabled cipher. 1,120 changed lines; crypto tests 74.
 - 56 planted, 50 caught. Survivors: the order in `takeCiphers()` (nothing injectable can fail there), a counter raised early (not noticeable for a caller), two wipes that cannot be observed, `split()` without `wipedOnFailure`, `InitiatorHandshake` in two calls.
+
+## Security review (wdt-security-reviewer, opus, 2026-12-29): APPROVE
+
+- Non-blocking, both to WP-1.4b3: (1) `TransportCipherState.kt:20-33`: "disabled" is set by a call after the failure, and a real `StackOverflowError` can hit that call too (sending: 60 of 126 left the cipher usable, 96 left the key unwiped until `close()`; no ciphertext returned, no nonce repeated on the wire, no way for a peer). Set `isDisabled = true` before the operation and back after the counter. (2) `X25519KeyPair.kt:14-22`: the private key stays unwiped if deriving the public key throws; a throwing `SecureRandom()` in the default argument is untyped.
+- Ran: races of `takeCiphers()` (80,000 rounds), injected Errors at every step, 2,000 forged full frames, HEAD against the new classes over 200 good and 2,631 tampered handshakes: identical results.
+- Unverified plaintext can be seen by another thread in the caller's array while decryption runs (1,882 of 2,000 runs).
+
+Demands for WP-1.4c:
+- a. The reader alone owns the frame array until `decryptInPlace` returns, uses only the returned length, and reads nothing from it after an exception.
+- b. `TransportCiphers` is closed in a `finally` on every path, Errors included.
+- c. Any Throwable of a cipher aborts the session, no second try; the frame length is checked before the call, because a range outside the array does not disable the cipher.
+- d. `takeCiphers()` only after the trust check (it allocates 8 KiB; D-89 counts 8 KiB for each pending handshake).
+- e. Drop the `ReceivingCipher` at the close request: its 8 KiB beside the discard buffer would be 64 KiB for 8 closing strangers, against a margin of 0.08 MiB.
+- Threat model: section 5 does not limit the rate of tiny records, about 70 bytes of garbage for each byte sent in Kotlin, one reader thread for each session; a line for section 10 after the measurement on API 19 (WP-1.4b3).

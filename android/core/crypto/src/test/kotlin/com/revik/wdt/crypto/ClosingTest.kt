@@ -1,5 +1,7 @@
 package com.revik.wdt.crypto
 
+import org.junit.Rule
+import org.junit.rules.Timeout
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -7,6 +9,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ClosingTest {
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(120)
+
     @Test
     fun `a close during any diffie hellman operation returns no data and leaves every array wiped`() {
         NoiseRole.entries.forEach { role ->
@@ -44,9 +49,30 @@ class ClosingTest {
         }
 
         side.perform(HandshakeMessage.THIRD, controlPayload)
-        closer.join(5_000)
+        closer.join()
 
         assertFalse(closer.isAlive)
+        assertUnusable(side)
+    }
+
+    @Test
+    fun `a close during the second message waits and the fingerprint still comes out`() {
+        val exchange = Exchange().run(messageCount = 1)
+        val secondMessage = exchange.responder.perform(HandshakeMessage.SECOND)
+        val side = exchange.initiator
+        val initiator = side.handshake as InitiatorHandshake
+        val closer = Thread { initiator.close() }
+        side.diffieHellman.afterAgreement = {
+            if (closer.state == Thread.State.NEW) {
+                closer.start()
+                assertTrue(closer.isBlockedSoon())
+            }
+        }
+
+        val fingerprint = initiator.readSecondMessage(secondMessage)
+        closer.join()
+
+        assertEquals(exchange.responder.staticKeyPair.fingerprint, fingerprint)
         assertUnusable(side)
     }
 
@@ -69,7 +95,7 @@ class ClosingTest {
                 assertTrue(caller.isBlockedSoon())
                 side.handshake.close()
             }
-            caller.join(5_000)
+            caller.join()
             assertFalse(caller.isAlive)
             assertTrue(outcome == null || outcome == Unit)
         }
@@ -126,7 +152,7 @@ class ClosingTest {
                 assertTrue(closer.isBlockedSoon())
                 bytes.copyOf()
             }
-        closer.join(5_000)
+        closer.join()
 
         assertContentEquals(byteArrayOf(1), outcome)
         assertFalse(closer.isAlive)

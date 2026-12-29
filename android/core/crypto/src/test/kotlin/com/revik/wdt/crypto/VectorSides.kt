@@ -21,3 +21,13 @@ internal fun assertUnusable(side: Side) {
     assertTrue(side.diffieHellman.sharedSecrets.all { secret -> secret.isWiped() })
     assertCryptoFailure(CryptoFailure.HANDSHAKE_OUT_OF_ORDER) { side.handshake.split() }
 }
+
+internal fun officialSides(vector: JsonObject): List<NoiseXxHandshake> =
+    listOf("init" to NoiseRole.INITIATOR, "resp" to NoiseRole.RESPONDER).map { (prefix, role) ->
+        Side(
+            role,
+            vector.bytes("${prefix}_prologue"),
+            vector.bytes("${prefix}_static"),
+            vector.bytes("${prefix}_ephemeral"),
+        ).exchange
+    }

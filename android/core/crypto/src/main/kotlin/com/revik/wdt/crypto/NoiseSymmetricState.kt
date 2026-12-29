@@ -7,6 +7,7 @@ private const val PROTOCOL_NAME = "Noise_XX_25519_ChaChaPoly_SHA256"
 
 internal class NoiseSymmetricState(
     prologue: ByteArray,
+    private val deriveKeys: (ByteArray, ByteArray) -> DerivedKeys = NoiseKeyDerivation::derive,
 ) : Closeable {
     val chainingKey = PROTOCOL_NAME.encodeToByteArray()
     val handshakeHash = PROTOCOL_NAME.encodeToByteArray()
@@ -27,10 +28,13 @@ internal class NoiseSymmetricState(
 
     fun mixKey(inputKeyMaterial: ByteArray) {
         requireOpen()
-        val derivedKeys = NoiseKeyDerivation.derive(chainingKey, inputKeyMaterial)
-        derivedKeys.first.copyInto(chainingKey)
-        cipherState.initializeKey(derivedKeys.second)
-        derivedKeys.wipe()
+        val derivedKeys = deriveKeys(chainingKey, inputKeyMaterial)
+        try {
+            derivedKeys.first.copyInto(chainingKey)
+            cipherState.initializeKey(derivedKeys.second)
+        } finally {
+            derivedKeys.wipe()
+        }
     }
 
     fun encryptAndHash(plaintext: ByteArray): ByteArray {
@@ -49,7 +53,7 @@ internal class NoiseSymmetricState(
 
     fun split(): DerivedKeys {
         requireOpen()
-        return NoiseKeyDerivation.derive(chainingKey, ByteArray(0))
+        return deriveKeys(chainingKey, ByteArray(0))
     }
 
     override fun close() {

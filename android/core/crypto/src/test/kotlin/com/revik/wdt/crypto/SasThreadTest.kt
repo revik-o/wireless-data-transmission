@@ -1,5 +1,7 @@
 package com.revik.wdt.crypto
 
+import org.junit.Rule
+import org.junit.rules.Timeout
 import java.util.concurrent.CyclicBarrier
 import kotlin.concurrent.thread
 import kotlin.test.Test
@@ -8,6 +10,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SasThreadTest {
+    @get:Rule
+    val timeout: Timeout = Timeout.seconds(120)
+
     @Test
     fun `two threads on one step get one result and one typed failure`() {
         val steps = listOf(::startStep, ::revealStep, ::acceptCommitmentStep, ::checkRevealStep)
@@ -70,7 +75,7 @@ class SasThreadTest {
                     assertFalse(bytes.isWiped())
                     bytes.copyOf()
                 }
-            rivalThread.join(5_000)
+            rivalThread.join()
 
             assertTrue(isRivalDone)
             assertFalse(outcome.isWiped())

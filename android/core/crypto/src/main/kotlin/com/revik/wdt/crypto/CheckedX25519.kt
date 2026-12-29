@@ -14,7 +14,7 @@ internal class CheckedX25519(
     ): ByteArray {
         if (!isCanonical(remotePublicKey)) throw CryptoException(CryptoFailure.NON_CANONICAL_KEY)
         val sharedSecret = keyPair.usingPrivateKey { privateKey -> agree(privateKey, remotePublicKey) }
-        if (isAllZero(sharedSecret)) throw CryptoException(CryptoFailure.LOW_ORDER_KEY)
+        if (sharedSecret.isAllZero()) throw CryptoException(CryptoFailure.LOW_ORDER_KEY)
         return sharedSecret
     }
 
@@ -37,7 +37,4 @@ internal class CheckedX25519(
                 bytes.first() >= LOWEST_PRIME_BYTE
         return bytes.last() and HIGH_BIT_MASK == 0 && !isAtLeastPrime
     }
-
-    private fun isAllZero(sharedSecret: ByteArray): Boolean =
-        sharedSecret.fold(0) { accumulatedBits, byte -> accumulatedBits or byte.toInt() } == 0
 }
