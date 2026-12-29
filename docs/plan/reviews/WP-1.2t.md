@@ -74,3 +74,12 @@ For WP-1.3p: `session_guard.rs` lets any valid token skip the rate on a token se
 
 All findings closed; the 120-second limit contradicts nothing and gives a stranger nothing. Four wording points, added without a new round: P1 the screen is closed after the device has slept (4.5); P2 "has stopped every use that has not happened yet" (10); P3 going to the Devices screen also sets the count to 0 (D-94); P4 the session layer only looks at the token, the pairing service checks and uses it in one step (ARCHITECTURE.md section 4). One more test for P1: sleep longer than 120 s, then the old token is wrong and the listener of a hidden device is closed.
 As built, P1 differs a little: the 120 seconds run on a clock that counts sleep, so a shorter sleep leaves only the rest of the time; it is a test of each language (section 11 item 36), not a vector.
+
+## Engineer, second pass (2026-12-29)
+
+- 107 new cases (exchange 22, order 21, place 43, crossing 15, own key 6); items 1 to 19 of the list done. No existing case of `pairing.json` or `trust.json` changed; 303 vector files change the label only (checked by the orchestrator).
+- Harness: `openPairingScreen` takes an optional `token`; `setup.pairingScreenOpen` true means opened at the start of the case, closing after 120,000 ms; `qrCode` only with an open screen.
+- 10 planted errors for the new rules, all caught in copies.
+- 410 generator tests, `--check`, schema test, style gate, Rust 778 tests, Kotlin conformance 40, protocol 135, crypto 80, session 5: 0 failed. The generator job (limit 10 minutes) became faster: a cached key derivation, 110 + 37 s here against 195 + 43 s before.
+- Unclear: item 19 "a start by the user after the own `trusted` true, by code and by QR code": the attempt or the new start; the cases cover code then code and QR then QR.
+- About 1,620 hand-written lines.
