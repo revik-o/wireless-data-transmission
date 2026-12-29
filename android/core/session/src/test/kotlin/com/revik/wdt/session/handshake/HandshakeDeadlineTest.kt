@@ -1,9 +1,11 @@
 package com.revik.wdt.session.handshake
 
 import com.revik.wdt.session.HandshakeFailureKind
+import com.revik.wdt.session.SessionException
 import com.revik.wdt.session.SessionFailure
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 private const val FRAME_LIMIT = 5_000L
@@ -32,6 +34,18 @@ class HandshakeDeadlineTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun `a connection instant in the future does not stretch the phase`() {
+        val clock = ManualClock()
+        val deadlines = HandshakeDeadlines(clock, 60_000)
+
+        clock.advanceTo(PHASE_LIMIT - 1)
+        deadlines.requireWithinPhase()
+        clock.advanceTo(PHASE_LIMIT)
+
+        assertEquals(missed, assertFailsWith<SessionException> { deadlines.requireWithinPhase() }.failure)
     }
 
     @Test
@@ -120,10 +134,8 @@ class HandshakeDeadlineTest {
         decidedAt: Long,
     ) {
         val rig = Rig(isDeviceResponder)
-        val decide = { rig.clock.moveWithoutWaking(decidedAt) }
-        val initiator = rig.initiator { remoteFingerprint -> decide().let { null } }
-        val responder = rig.responder { remoteFingerprint, connectionIntent -> decide().let { null } }
-        val outcome = rig.start { if (isDeviceResponder) responder.exchange() else initiator.exchange() }
+        rig.trustView.onStandingOf = { fingerprint -> rig.clock.moveWithoutWaking(decidedAt) }
+        val outcome = rig.start()
         rig.deliver(rig.turns())
 
         if (decidedAt < PHASE_LIMIT) {

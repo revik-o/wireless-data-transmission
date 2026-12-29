@@ -1,0 +1,10 @@
+package com.revik.wdt.session.trust
+
+enum class SessionScope {
+    FULL_TRUST,
+    UNKNOWN_VISIBLE_TO_EVERYONE,
+    UNKNOWN_PAIRING_SCREEN_OPEN,
+    UNKNOWN_WITH_ACCEPTED_TRANSFER,
+    INITIATED,
+    INITIATED_UNVERIFIED_FOR_PAIRING_ONLY,
+}

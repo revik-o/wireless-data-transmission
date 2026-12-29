@@ -1,5 +1,7 @@
 package com.revik.wdt.session.handshake
 
+import com.revik.wdt.protocol.error.ErrorCode
+import com.revik.wdt.protocol.network.DeviceVisibility
 import com.revik.wdt.session.HandshakeFailureKind
 import com.revik.wdt.session.SessionFailure
 import kotlinx.coroutines.ExecutorCoroutineDispatcher
@@ -47,6 +49,38 @@ class HandshakeDispatcherTest {
                 if (!isWatched) rig.peer.write(okPreamble)
 
                 assertEquals(SessionFailure.PeerBusy, outcome.failure())
+                assertEquals("aborted", rig.device.ending)
+            }
+        }
+    }
+
+    @Test
+    fun `a watchdog on a thread of its own ends a silent wait and a refused connection`() {
+        onOneThread { watchdog ->
+            listOf(false, true).forEach { isRefused ->
+                val rig = Rig(isDeviceResponder = true)
+                val attempt =
+                    attemptOver(rig.device, rig.clock, watchdogDispatcher = NeverBlockedDispatcher(watchdog))
+                val responder =
+                    ConnectionResponder
+                        .builder()
+                        .attempt(attempt)
+                        .trustView(rig.trustView)
+                        .build()
+                rig.trustView.visibility = DeviceVisibility.HIDDEN
+                val outcome = rig.start { responder.exchange() }
+                if (isRefused) rig.deliver(rig.turns())
+                rig.peer.awaitOtherSideWaiting()
+
+                rig.clock.advanceTo(rig.clock.milliseconds() + 5_000)
+
+                val expected =
+                    if (isRefused) {
+                        SessionFailure.RefusedLocally(ErrorCode.UNTRUSTED_PEER)
+                    } else {
+                        SessionFailure.Handshake(HandshakeFailureKind.DEADLINE)
+                    }
+                assertEquals(expected, outcome.failure())
                 assertEquals("aborted", rig.device.ending)
             }
         }

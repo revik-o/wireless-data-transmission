@@ -75,19 +75,11 @@ class HandshakeCloseTest {
     fun `close from inside a trust point gives no result in either role`() {
         listOf(false, true).forEach { isDeviceResponder ->
             val rig = Rig(isDeviceResponder)
-            val initiator =
-                rig.initiator { remoteFingerprint ->
-                    rig.attempt.close()
-                    assertNothingLeft(rig.attempt)
-                    null
-                }
-            val responder =
-                rig.responder { remoteFingerprint, connectionIntent ->
-                    rig.attempt.close()
-                    assertNothingLeft(rig.attempt)
-                    null
-                }
-            val outcome = rig.start { if (isDeviceResponder) responder.exchange() else initiator.exchange() }
+            rig.trustView.onStandingOf = { fingerprint ->
+                rig.attempt.close()
+                assertNothingLeft(rig.attempt)
+            }
+            val outcome = rig.start()
             rig.deliver(rig.turns())
 
             assertEquals(SessionFailure.ClosedLocally, outcome.failure())
@@ -118,23 +110,14 @@ class HandshakeCloseTest {
     ) {
         val rig = Rig(isDeviceResponder)
         var isAsked = false
-        val initiator =
-            rig.initiator { remoteFingerprint ->
-                isAsked = true
-                null
-            }
-        val responder =
-            rig.responder { remoteFingerprint, connectionIntent ->
-                isAsked = true
-                null
-            }
+        rig.trustView.onStandingOf = { fingerprint -> isAsked = true }
         rig.clock.onRead = {
             if (rig.attempt.ownedResources.any(::hasLastMessage)) {
                 rig.clock.onRead = {}
                 if (isClosing) rig.attempt.close() else rig.clock.moveWithoutWaking(10_000)
             }
         }
-        val outcome = rig.start { if (isDeviceResponder) responder.exchange() else initiator.exchange() }
+        val outcome = rig.start()
         rig.deliver(rig.turns())
 
         val missed = SessionFailure.Handshake(HandshakeFailureKind.DEADLINE)

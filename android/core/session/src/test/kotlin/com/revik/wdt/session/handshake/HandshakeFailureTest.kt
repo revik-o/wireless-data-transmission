@@ -4,6 +4,7 @@ import com.revik.wdt.crypto.CryptoFailure
 import com.revik.wdt.crypto.StaticKeyPair
 import com.revik.wdt.protocol.error.ErrorCode
 import com.revik.wdt.protocol.error.ProtocolFailure
+import com.revik.wdt.protocol.network.DeviceVisibility
 import com.revik.wdt.session.HandshakeFailureKind
 import com.revik.wdt.session.SessionException
 import com.revik.wdt.session.SessionFailure
@@ -21,7 +22,10 @@ class HandshakeFailureTest {
         val refused = SessionFailure.RefusedLocally(ErrorCode.UNTRUSTED_PEER)
         assertKeptFailure(missed) { rig, lastTurn -> rig.clock.advanceTo(5_000) }
         assertKeptFailure(SessionFailure.ClosedLocally) { rig, lastTurn -> rig.attempt.close() }
-        assertKeptFailure(refused) { rig, lastTurn -> rig.peer.write(lastTurn()) }
+        assertKeptFailure(refused) { rig, lastTurn ->
+            rig.peer.write(lastTurn())
+            rig.peer.endOutput()
+        }
     }
 
     private fun assertKeptFailure(
@@ -31,8 +35,8 @@ class HandshakeFailureTest {
         val rig = Rig(isDeviceResponder = true)
         val abortFailure = IllegalStateException("abort broke")
         rig.device.abortFailure = abortFailure
-        val responder = rig.responder { remoteFingerprint, connectionIntent -> ErrorCode.UNTRUSTED_PEER }
-        val outcome = rig.start { responder.exchange() }
+        rig.trustView.visibility = DeviceVisibility.HIDDEN
+        val outcome = rig.start()
         val turns = rig.turns()
         rig.deliver(turns.take(2))
         rig.peer.awaitOtherSideWaiting()
@@ -63,14 +67,8 @@ class HandshakeFailureTest {
     @Test
     fun `a closed key pair is a failure of cryptography`() {
         val rig = Rig(isDeviceResponder = true)
-        val responder =
-            ConnectionResponder
-                .builder()
-                .attempt(rig.attempt)
-                .staticKeyPair(StaticKeyPair.generate().also { keyPair -> keyPair.close() })
-                .trustPoint { remoteFingerprint, connectionIntent -> null }
-                .build()
-        val outcome = rig.start { responder.exchange() }
+        rig.trustView.staticKeyPair = StaticKeyPair.generate().also { keyPair -> keyPair.close() }
+        val outcome = rig.start()
         rig.deliver(rig.turns().take(2))
 
         assertEquals(SessionFailure.Cryptography(CryptoFailure.KEY_PAIR_CLOSED), outcome.failure())

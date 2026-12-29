@@ -10,12 +10,16 @@ import com.revik.wdt.session.sessionFailureOf
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.Closeable
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicBoolean
 
 class HandshakeAttempt private constructor(
     private val connection: ByteConnection,
@@ -24,60 +28,22 @@ class HandshakeAttempt private constructor(
     private val watchdogDispatcher: NeverBlockedDispatcher,
     private val connectionEstablishedAtMilliseconds: Long,
 ) : Closeable {
-    private val lock = Any()
-    private val owned = mutableListOf<Closeable>()
-    private var abandonedFor: SessionFailure? = null
-    private var decided: SessionFailure? = null
-    private var abortFailure: Throwable? = null
-    private var isStarted = false
-    private var isCompleted = false
+    private val ownership = AttemptOwnership(connection)
+    private val isStarted = AtomicBoolean()
 
-    internal val ownedResources: List<Closeable> get() = synchronized(lock) { owned.toList() }
+    internal val ownedResources: List<Closeable> get() = ownership.ownedResources
 
-    override fun close() = abandon(SessionFailure.ClosedLocally)
-
-    internal fun <R : Closeable> owning(resource: R): R {
-        synchronized(lock) {
-            owned.add(resource)
-            abandonedFor?.let { failure ->
-                resource.close()
-                throw SessionException(failure)
-            }
-        }
-        return resource
-    }
-
-    internal fun ensureOpen() {
-        synchronized(lock) { abandonedFor }?.let { failure -> throw SessionException(failure) }
-    }
-
-    internal fun decide(refusal: SessionFailure) =
-        synchronized(lock) {
-            abandonedFor?.let { failure -> throw SessionException(failure) }
-            decided = refusal
-        }
+    override fun close() = ownership.abandon(SessionFailure.ClosedLocally)
 
     internal suspend fun <R : Closeable> run(steps: (HandshakeWire) -> R): R {
-        synchronized(lock) {
-            check(!isStarted) { "a handshake attempt runs once" }
-            isStarted = true
-        }
-        return Closeable(::endUnlessCompleted).use { completed(steps) }
-    }
-
-    private fun endUnlessCompleted() {
-        abandon(SessionFailure.ClosedLocally)
-        synchronized(lock) { abortFailure }?.let { thrown -> throw thrown }
+        check(isStarted.compareAndSet(false, true)) { "a handshake attempt runs once" }
+        return Closeable(ownership::end).use { completed(steps) }
     }
 
     private suspend fun <R : Closeable> completed(steps: (HandshakeWire) -> R): R {
         val deadlines = HandshakeDeadlines(clock, connectionEstablishedAtMilliseconds)
-        val outcome = watched(deadlines) { steps(HandshakeWire(this, connection, deadlines)) }
-        synchronized(lock) {
-            ensureOpen()
-            deadlines.requireWithinPhase()
-            isCompleted = true
-        }
+        val outcome = watched(deadlines) { steps(HandshakeWire(ownership, connection, deadlines)) }
+        ownership.complete(deadlines::requireWithinPhase)
         return outcome
     }
 
@@ -90,9 +56,12 @@ class HandshakeAttempt private constructor(
             val watchdog =
                 launch(watchdogDispatcher.dispatcher, CoroutineStart.UNDISPATCHED) {
                     try {
-                        deadlines.expire { abandon(deadlines.missed) }
+                        deadlines.expire { ownership.abandon(deadlines.missed) }
                     } finally {
-                        if (!blocking.isCompleted) close()
+                        if (!blocking.isCompleted) {
+                            close()
+                            withContext(NonCancellable) { expireUntilEnded(blocking, deadlines) }
+                        }
                     }
                 }
             try {
@@ -101,6 +70,15 @@ class HandshakeAttempt private constructor(
                 watchdog.cancel()
             }
         }
+
+    private suspend fun expireUntilEnded(
+        blocking: Job,
+        deadlines: HandshakeDeadlines,
+    ) = coroutineScope {
+        val timer = launch { deadlines.expire { ownership.abandon(deadlines.missed) } }
+        blocking.join()
+        timer.cancel()
+    }
 
     private fun <R> CoroutineScope.reportingFailures(steps: () -> R): R =
         try {
@@ -120,22 +98,7 @@ class HandshakeAttempt private constructor(
         cause: Exception,
     ): SessionException {
         ensureActive()
-        return SessionException(synchronized(lock) { decided ?: abandonedFor } ?: failure, cause)
-    }
-
-    private fun abandon(failure: SessionFailure) {
-        val resources =
-            synchronized(lock) {
-                if (isCompleted) return
-                if (abandonedFor == null) abandonedFor = failure
-                ownedResources
-            }
-        val thrown =
-            runCatching {
-                Closeable(connection::close).use { connection.abortAndUnblockWithoutThrowing() }
-            }.exceptionOrNull()
-        synchronized(lock) { abortFailure = abortFailure ?: thrown }
-        resources.forEach { resource -> resource.close() }
+        return SessionException(ownership.reasonFor(failure), cause)
     }
 
     class Builder {

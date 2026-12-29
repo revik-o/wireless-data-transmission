@@ -3,15 +3,19 @@ package com.revik.wdt.session.handshake
 import com.revik.wdt.protocol.error.ErrorCode
 import com.revik.wdt.protocol.identity.PairingToken
 import com.revik.wdt.protocol.intent.ConnectionIntent
+import com.revik.wdt.protocol.intent.ConnectionIntentDecoder
+import com.revik.wdt.protocol.intent.ConnectionIntentEncoder
 import com.revik.wdt.session.HandshakeFailureKind
-import com.revik.wdt.session.SessionException
 import com.revik.wdt.session.SessionFailure
+import com.revik.wdt.session.trust.ExpectedPeer
+import com.revik.wdt.session.trust.FakeTrustView
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.asCoroutineDispatcher
 import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -29,16 +33,16 @@ class HandshakeExchangeTest {
             ConnectionResponder
                 .builder()
                 .attempt(attemptOver(rig.peer, rig.clock))
-                .staticKeyPair(peerKeyPair)
-                .trustPoint { remoteFingerprint, connectionIntent -> null }
+                .trustView(FakeTrustView(peerKeyPair))
                 .build()
         val responding = rig.start { responder.exchange() }
-        val initiated = rig.start { rig.initiator(intent).exchange() }.completed()
+        val expectedPeer = rig.observing(ExpectedPeer.Fingerprint(peerKeyPair.fingerprint))
+        val initiated = rig.start { rig.initiator(intent, expectedPeer).exchange() }.completed()
         val responded = responding.completed()
 
         rig.attempt.close()
         val seen = listOf<Any>(initiated.remoteFingerprint, responded.remoteFingerprint, responded.connectionIntent)
-        assertEquals(listOf(peerKeyPair.fingerprint, deviceKeyPair.fingerprint, intent), seen)
+        assertEquals(listOf(peerKeyPair.fingerprint, deviceKeyPair.fingerprint, ConnectionIntent.Control(null)), seen)
         assertNull(rig.device.ending)
         val frame =
             initiated.handshakeResult.transportKeys
@@ -57,22 +61,25 @@ class HandshakeExchangeTest {
 
     @Test
     fun `the initiator asks trust after message 2 and before message 3`() {
+        val expectedDevice = ExpectedPeer.Fingerprint(peerKeyPair.fingerprint)
         listOf(
-            SessionFailure.RefusedLocally(ErrorCode.UNTRUSTED_PEER) to "closed",
-            SessionFailure.Handshake(HandshakeFailureKind.REMOTE_KEY_MISMATCH) to "aborted",
-        ).forEach { (refusal, ending) ->
+            Triple(expectedDevice, SessionFailure.RefusedLocally(ErrorCode.UNTRUSTED_PEER), "closed"),
+            Triple(
+                ExpectedPeer.Fingerprint(deviceKeyPair.fingerprint),
+                SessionFailure.Handshake(HandshakeFailureKind.REMOTE_KEY_MISMATCH),
+                "aborted",
+            ),
+        ).forEach { (expectedPeer, refusal, ending) ->
             val rig = Rig(isDeviceResponder = false)
             val asked = mutableListOf<Any>()
-            val initiator =
-                rig.initiator(intent) { remoteFingerprint ->
-                    asked.add(remoteFingerprint to rig.peer.unreadCount)
-                    refusal
-                }
+            rig.trustView.onStandingOf = { fingerprint -> asked.add(fingerprint to rig.peer.unreadCount) }
+            val initiator = rig.initiator(ConnectionIntent.Presence, rig.observing(expectedPeer))
             val outcome = rig.start { initiator.exchange() }
             rig.deliver(rig.turns())
 
             assertEquals(refusal, outcome.failure())
-            assertEquals(listOf<Any>(peerKeyPair.fingerprint to 0), asked)
+            val expected = if (ending == "closed") listOf<Any>(peerKeyPair.fingerprint to 0) else emptyList()
+            assertEquals(expected, asked)
             assertEquals(0, rig.peer.unreadCount)
             assertEquals(ending, rig.device.ending)
             assertEquals(1, rig.attempt.ownedResources.size)
@@ -81,26 +88,75 @@ class HandshakeExchangeTest {
     }
 
     @Test
-    fun `a responder trust point that refuses or throws leaves no result and nothing open`() {
-        val refusal = SessionException(SessionFailure.RefusedLocally(ErrorCode.UNTRUSTED_PEER))
-        listOf(refusal, AssertionError("trust view broke"), CancellationException("stop")).forEach { expected ->
+    fun `a trust view that throws in the responder check leaves no result and nothing open`() {
+        listOf(AssertionError("trust view broke"), CancellationException("stop")).forEach { expected ->
             val rig = Rig(isDeviceResponder = true)
             val asked = mutableListOf<Any>()
-            val responder =
-                rig.responder { remoteFingerprint, connectionIntent ->
-                    asked.add(listOf(remoteFingerprint, connectionIntent, rig.peer.unreadCount))
-                    if (expected === refusal) ErrorCode.UNTRUSTED_PEER else throw expected
-                }
-            val outcome = rig.start { responder.exchange() }
+            rig.trustView.onStandingOf = { fingerprint ->
+                asked.add(fingerprint to rig.peer.unreadCount)
+                throw expected
+            }
+            val outcome = rig.start()
             rig.deliver(rig.turns())
 
             val thrown = assertNotNull(outcome.outcome().exceptionOrNull())
             assertEquals(expected.javaClass to expected.message, thrown.javaClass to thrown.message)
-            assertEquals(listOf<Any>(listOf(peerKeyPair.fingerprint, ConnectionIntent.Control(null), 0)), asked)
+            assertEquals(listOf<Any>(peerKeyPair.fingerprint to 0), asked)
             assertEquals("aborted", rig.device.ending)
             assertEquals(2, rig.attempt.ownedResources.size)
             assertNothingLeft(rig.attempt)
         }
+    }
+
+    @Test
+    fun `the arrays that carried the pairing token are wiped in both roles`() {
+        val token = """{"connectionPurpose":"control","pairingToken":"$TOKEN_TEXT"}""".encodeToByteArray()
+        listOf(token, "{$TOKEN_TEXT".encodeToByteArray()).forEach { payload ->
+            val rig = Rig(isDeviceResponder = true)
+            var received = ByteArray(0)
+            val responder =
+                ConnectionResponder
+                    .builder()
+                    .attempt(rig.attempt)
+                    .trustView(rig.trustView)
+                    .decodeIntent { bytes ->
+                        received = bytes
+                        ConnectionIntentDecoder.decode(bytes)
+                    }.build()
+            val outcome = rig.start { responder.exchange() }
+            rig.deliver(rig.turns(payload))
+
+            assertEquals(payload === token, outcome.outcome().isSuccess)
+            assertContentEquals(ByteArray(payload.size), received)
+        }
+        listOf(false, true).forEach { isWriteFailing -> assertSentPayloadWiped(isWriteFailing) }
+    }
+
+    private fun assertSentPayloadWiped(isWriteFailing: Boolean) {
+        val rig = Rig(isDeviceResponder = false)
+        var sent = ByteArray(0)
+        val initiator =
+            ConnectionInitiator
+                .builder()
+                .attempt(rig.attempt)
+                .connectionIntent(intent)
+                .trustObservation(rig.observing(ExpectedPeer.Fingerprint(peerKeyPair.fingerprint)))
+                .encodeIntent { connectionIntent ->
+                    if (isWriteFailing) rig.attempt.close()
+                    ConnectionIntentEncoder.encode(connectionIntent).also { bytes -> sent = bytes }
+                }.build()
+        val outcome = rig.start { initiator.exchange() }
+        rig.deliver(rig.turns())
+
+        assertEquals(!isWriteFailing, outcome.outcome().isSuccess)
+        assertTrue(sent.isNotEmpty() && sent.all { byte -> byte == 0.toByte() })
+    }
+
+    @Test
+    fun `an unverified peer may only be asked for a control session`() {
+        val rig = Rig(isDeviceResponder = false)
+
+        assertFailsWith<IllegalArgumentException> { rig.initiator(ConnectionIntent.Presence) }
     }
 
     @Test
@@ -109,11 +165,8 @@ class HandshakeExchangeTest {
         executor.asCoroutineDispatcher().use { dispatcher ->
             val rig = Rig(isDeviceResponder = true, blockingDispatcher = dispatcher)
             var askingThread = ""
-            val responder =
-                rig.responder { remoteFingerprint, connectionIntent ->
-                    askingThread = Thread.currentThread().name
-                    null
-                }
+            rig.trustView.onStandingOf = { fingerprint -> askingThread = Thread.currentThread().name }
+            val responder = rig.responder()
             val outcome = rig.start { responder.exchange() }
             rig.deliver(rig.turns())
             outcome.completed()

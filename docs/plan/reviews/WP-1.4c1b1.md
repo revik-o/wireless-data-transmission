@@ -68,3 +68,12 @@ B1 with SB2 (a to e), B2, SB1, N1 to N8, N10, SN1, SN2 now. N9 in 1.4c2, SN3 in 
 - SB1, SB2 (a to e), B2, SN1, SN2 confirmed by probes. 6,000 rounds with cancel, `close()` or the write deadline around the switch: all ended, no key open, strangers always reset, trusted peers never after the switch. The preamble path with the shared discard ends too.
 - SN4 for 1.4c1b2: RefusalClose.kt:41-42, AttemptOwnership.kt:76: an `Error` between `withholdReset()` and `use` leaves the socket open; `end()` calls `connection.close()` when the reset is withheld.
 - For 1.4c5: the initiator's result does not carry its own token either; the scanner takes it for `pairingRequest` from its QR code.
+
+## Code review, confirmation (wdt-code-reviewer, opus, 2026-12-29): one test line left
+
+- HandshakeFixtures.kt:195: `assertNothingLeft` still checks `is SendingCipher`, but the attempt owns `TransportCiphers`, so the planted defect "`abandon` leaves `TransportCiphers` open" passes all 74 tests. Replace the branch (`encryptFrame` and `decryptInPlace` both fail with `CryptoFailure.CLOSED`) and call it in "close or cancellation before the own direction has ended resets also a trusted peer". Approved without another round once that planted defect fails a test.
+- Everything else confirmed: N1 to N8, N10, the split, no other weaker assertion, no regression. 74 of 74; planted 14, 13 caught.
+
+## Last fix, confirmation by the orchestrator from the diff (2026-12-29): APPROVE
+
+- Only HandshakeFixtures.kt and HandshakeRefusalTest.kt changed, as asked; an owned type that the check does not know fails the test. The engineer's planted defect fails 2 tests. `:core:session:test --rerun` by the orchestrator: 74 tests, 0 failed, 0 skipped. 1,903 changed lines.

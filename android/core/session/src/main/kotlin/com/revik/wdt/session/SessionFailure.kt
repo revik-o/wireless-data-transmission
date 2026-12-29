@@ -40,21 +40,3 @@ sealed interface SessionFailure {
         val protocolFailure: ProtocolFailure,
     ) : SessionFailure
 }
-
-class SessionException(
-    val failure: SessionFailure,
-    cause: Throwable? = null,
-) : Exception(failure.toString(), cause)
-
-internal fun sessionFailureOf(cryptoFailure: CryptoFailure): SessionFailure {
-    val kind = HandshakeFailureKind.entries.firstOrNull { kind -> kind.wireName == cryptoFailure.wireName }
-    return if (kind == null) SessionFailure.Cryptography(cryptoFailure) else SessionFailure.Handshake(kind)
-}
-
-internal fun sessionFailureOf(protocolFailure: ProtocolFailure): SessionFailure =
-    when (protocolFailure) {
-        ProtocolFailure.HANDSHAKE_PAYLOAD_INVALID -> SessionFailure.Handshake(HandshakeFailureKind.PAYLOAD_INVALID)
-        ProtocolFailure.HANDSHAKE_MESSAGE_LENGTH -> SessionFailure.Handshake(HandshakeFailureKind.MESSAGE_LENGTH)
-        ProtocolFailure.PROTOCOL_VIOLATION -> SessionFailure.Protocol(protocolFailure)
-        ProtocolFailure.MALFORMED_MESSAGE -> SessionFailure.Protocol(protocolFailure)
-    }

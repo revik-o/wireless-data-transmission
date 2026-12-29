@@ -9,10 +9,8 @@ import com.revik.wdt.session.SessionFailure
 import com.revik.wdt.session.framed
 import java.io.Closeable
 
-private const val DISCARD_BUFFER_BYTES = 512
-
 internal class HandshakeWire(
-    private val attempt: HandshakeAttempt,
+    private val ownership: AttemptOwnership,
     private val connection: ByteConnection,
     private val deadlines: HandshakeDeadlines,
 ) {
@@ -29,31 +27,26 @@ internal class HandshakeWire(
             frames.readFrame(message.lengthBytes, SessionFailure.Handshake(HandshakeFailureKind.MESSAGE_LENGTH))
         }
 
-    fun <R : Closeable> owning(resource: R): R = attempt.owning(resource)
+    fun <R : Closeable> owning(resource: R): R = ownership.owning(resource)
+
+    fun refusalClose() = RefusalClose(ownership, connection, deadlines)
 
     fun requireStillWanted() {
         deadlines.requireWithinPhase()
-        attempt.ensureOpen()
+        ownership.ensureOpen()
     }
 
     fun closeRefused(
         refusal: SessionFailure,
         isPeerEndAwaited: Boolean,
     ): Nothing {
-        attempt.decide(refusal)
+        ownership.decide(refusal)
         connection.endOutput()
-        if (isPeerEndAwaited) deadlines.withinFrameDeadline(::discardUntilPeerEnd)
+        if (isPeerEndAwaited) {
+            deadlines.withinFrameDeadline { connection.discardUntilPeerEnd { !deadlines.isCurrentExpired() } }
+        }
         connection.close()
         throw SessionException(refusal)
-    }
-
-    private fun discardUntilPeerEnd() {
-        val discarded = ByteArray(DISCARD_BUFFER_BYTES)
-        var received = 0
-        while (received >= 0) {
-            received = connection.read(discarded, 0, discarded.size)
-            deadlines.requireWithinCurrent()
-        }
     }
 
     private fun write(bytes: ByteArray) {
@@ -62,7 +55,7 @@ internal class HandshakeWire(
     }
 
     private fun <R> awaiting(wait: () -> R): R {
-        attempt.ensureOpen()
+        ownership.ensureOpen()
         return deadlines.withinFrameDeadline(wait)
     }
 }
