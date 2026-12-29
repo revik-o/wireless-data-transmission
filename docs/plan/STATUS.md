@@ -4,7 +4,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-29
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.4c2 (brief needed), then 1.4c3 to 1.4c5 on the way to H1; in lane B the package of FU-138, FU-140 and FU-141, then WP-1.3q (briefs needed); one agent at a time (OR-5)
+- Next ready: WP-1.4c2 (brief written), then 1.4c3 to 1.4c5 on the way to H1; in lane B WP-1.3u (brief written), then WP-1.3q (brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-74 (a hidden device does not connect by itself to paired devices, D-95; default no, before WP-1.8), nothing blocking; answered in chat 2026-12-29: the current order stays, WP-2.1 does not move up, the owner wants a testable app as early as possible; Q-73 yes, as proposed (D-94 stays), Q-70 to Q-72 as proposed; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
@@ -201,13 +201,14 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2u | Vectors for offers with a code, release by the sender, restarts, peer scoping, revocation (FU-125 package 2b, section 11 item 20) | test | 1.2t | todo | | lane E; split from 1.2t; brief needed; before 1.6 and 1.7 |
 | 1.3o | Rust: SAS messages and exchange types, old derivation removed (Rust 1 of FU-125) | rust | 1.2s | done | 24e4eee | lane B; brief written; `security` |
 | 1.3p | Rust session: place and direction rules, rates, own key, crossing starts (Rust 2 of FU-125) | rust | 1.3o, 1.2t | done | bec18f1 | lane B; brief written; `security`; takes 2 and 5 of `reviews/WP-1.3o.md` (`sasNonce` on a token session is `unexpectedMessage`: invert the test at `session_guard.rs:415`) and the demands of the security review there |
-| 1.3q | Rust pairing service: place, timers, pause, notice, trust store writes (Rust 3 of FU-125) | rust | 1.3p | todo | | lane B; brief needed, with the demands in `reviews/WP-1.2t.md` and `reviews/WP-1.3p.md`; `security` |
+| 1.3q | Rust pairing service: place, timers, pause, notice, trust store writes (Rust 3 of FU-125) | rust | 1.3u | todo | | lane B; brief needed, with the demands in `reviews/WP-1.2t.md` and `reviews/WP-1.3p.md`; `security` |
 | 1.3t | Rust scenario harness with the device as initiator: exchange, order and crossing cases that the session decides (rest of point 7 of WP-1.3p) | rust | 1.3p | todo | | lane B; brief needed; about 300 lines; before or together with WP-1.3q |
+| 1.3u | Rust session: refusal in the preamble, start of the 10 s, token only to a checked key, key pair lease (FU-138, FU-140, FU-141) | rust | 1.3p | todo | | lane B; brief written; `security`; before 1.3q |
 | 1.4d | Kotlin: SAS messages and exchange types, old derivation removed (Kotlin 1 of FU-125) | android | 1.2s, 1.4b1 | done | 5c31611 | lane A; brief written; `security`; Kotlin 2 is part of 1.4c |
 | 1.4c1a | Kotlin session part 1a: connection, frames, preamble, deadlines, Noise XX and `connectionIntent` in both roles | android | 1.4b3, 1.4d | done | 0f8d826 | lane A; brief `WP-1.4c1.md`, section Split; `security` |
 | 1.4c1b1 | Kotlin session part 1b1: trust decision for each purpose, own key, refusal | android | 1.4c1a | done | ce32e2b | lane A; brief `WP-1.4c1.md`, section Second split; `security` |
 | 1.4c1b2 | Kotlin session part 1b2: first record, established result, handover, refusal in the preamble | android | 1.4c1b1 | in-progress | | lane A; brief `WP-1.4c1.md`, section Second split; `security` |
-| 1.4c2 | Kotlin session part 2: reader and writer, queues, binding, message families, keepalive, blocked delivery | android | 1.4c1b2 | todo | | lane A; brief needed, with the demands in `reviews/WP-1.4c1a.md` and `reviews/WP-1.4c1b1.md`; demands a, c, f, g of `reviews/WP-1.4b2.md` and `WP-1.4b3.md` |
+| 1.4c2 | Kotlin session part 2: reader and writer, queues, binding, message families, keepalive, blocked delivery | android | 1.4c1b2 | todo | | lane A; brief written, with the demands in `reviews/WP-1.4c1a.md` and `reviews/WP-1.4c1b1.md`; demands a, c, f, g of `reviews/WP-1.4b2.md` and `WP-1.4b3.md` |
 | 1.4c3 | Kotlin session part 3: every end (D-83, D-88), registry, simultaneous connections, places of strangers, `trust.json` | android | 1.4c2 | todo | | lane A; brief needed; demand e; B1, R2 to R5 of `reviews/WP-1.3i.md` |
 | 1.4c4 | Kotlin session part 4: listener, limits, real sockets, zero linger, 8 KiB send buffer (D-90, D-93), API 19 emulator | android | 1.4c3 | todo | | lane A; brief needed, with the demands in `reviews/WP-1.4c1a.md` |
 | 1.4c5 | Kotlin session part 5: code exchange, `pairingRequest` checks, rates, `PairingAdmission`, scenarios (Kotlin 2 of FU-125) | android | 1.4c4 | todo | | lane A; brief needed; demand h, `reviews/WP-1.4d.md`, `WP-1.3o.md`, `WP-1.3p.md`; before 1.4e |
