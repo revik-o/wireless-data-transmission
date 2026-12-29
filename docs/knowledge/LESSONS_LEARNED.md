@@ -52,3 +52,4 @@ One line per lesson: date, area, what went wrong or what worked, and what to do 
 - Cross-target clippy for `x86_64-pc-windows-msvc` on Linux needs `CARGO_FEATURE_PURE=1`, otherwise blake3 asks for `ml64.exe` (WP-1.3o).
 - Kotlin matches `@Suppress` names without case, detekt `ForbiddenSuppress` compares them exactly; `CoreSuppressionTest` therefore refuses any `Suppress` in `core/*/src/main` (WP-1.4b3).
 - `kill` on the Android emulator returns at once; wait for its process and every `qemu-system*` before archiving the device folder (WP-0.5h).
+- A vector case takes its waits and counts from its own constants, not from the reference under test; otherwise a wrong number makes a consistently wrong case (WP-1.2t).
