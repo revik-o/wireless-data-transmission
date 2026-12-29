@@ -4,7 +4,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-29
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.4c (brief being written), then WP-1.3q (needs FU-136, the architect's points of `reviews/WP-1.3p.md` and a brief); one agent at a time (OR-5)
+- Next ready: WP-1.4c1 (brief written, first of five parts of WP-1.4c), then WP-1.3q (needs FU-136, the architect's points of `reviews/WP-1.3p.md` and a brief); one agent at a time (OR-5)
 - Waiting for the owner: Q-73 (a QR code ends after 120 seconds and needs a click for a new one, D-94; default yes); answered: (Q-70, Q-71 and Q-72 answered 2026-12-29 in the file, all three as proposed: D-89 and D-91 stay as they are); leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
@@ -198,7 +198,12 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3q | Rust pairing service: place, timers, pause, notice, trust store writes (Rust 3 of FU-125) | rust | 1.3p | todo | | lane B; brief needed, with the demands in `reviews/WP-1.2t.md` and `reviews/WP-1.3p.md`; `security` |
 | 1.3t | Rust scenario harness with the device as initiator: exchange, order and crossing cases that the session decides (rest of point 7 of WP-1.3p) | rust | 1.3p | todo | | lane B; brief needed; about 300 lines; before or together with WP-1.3q |
 | 1.4d | Kotlin: SAS messages and exchange types, old derivation removed (Kotlin 1 of FU-125) | android | 1.2s, 1.4b1 | done | 5c31611 | lane A; brief written; `security`; Kotlin 2 is part of 1.4c |
-| 1.4e | Kotlin pairing service (Kotlin 3 of FU-125) | android | 1.4c | todo | | lane A; brief needed, with the demands in `reviews/WP-1.2t.md`; `security` |
+| 1.4c1 | Kotlin session part 1: connection, frames, handshake in both roles, trust decision, own key | android | 1.4b3, 1.4d | todo | | lane A; brief written; `security` |
+| 1.4c2 | Kotlin session part 2: reader and writer, queues, binding, message families, keepalive, blocked delivery | android | 1.4c1 | todo | | lane A; brief needed; demands a, c, f, g of `reviews/WP-1.4b2.md` and `WP-1.4b3.md` |
+| 1.4c3 | Kotlin session part 3: every end (D-83, D-88), registry, simultaneous connections, places of strangers, `trust.json` | android | 1.4c2 | todo | | lane A; brief needed; demand e; B1, R2 to R5 of `reviews/WP-1.3i.md` |
+| 1.4c4 | Kotlin session part 4: listener, limits, real sockets, zero linger, 8 KiB send buffer (D-90, D-93), API 19 emulator | android | 1.4c3 | todo | | lane A; brief needed |
+| 1.4c5 | Kotlin session part 5: code exchange, `pairingRequest` checks, rates, `PairingAdmission`, scenarios (Kotlin 2 of FU-125) | android | 1.4c4 | todo | | lane A; brief needed; demand h, `reviews/WP-1.4d.md`, `WP-1.3o.md`, `WP-1.3p.md`; before 1.4e |
+| 1.4e | Kotlin pairing service (Kotlin 3 of FU-125) | android | 1.4c5 | todo | | lane A; brief needed, with the demands in `reviews/WP-1.2t.md`; `security` |
 | 1.4b2 | Kotlin `core/crypto` part 2: transport cipher, decryption in place, nonces, leftovers of 1.4b1 | android | 1.4b1, 1.4d | done | 725beb8 | lane A; brief written; `security`; blocks 1.4c |
 | 1.4b3 | Crypto rules in detekt, crypto tests on the API 19 and API 37 emulators, `shortDisplayForm` to `core/protocol` | android | 1.4b2 | done | f7680861 | lane A; brief written; split from 1.4b2 |
 | 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | done | see log | lane A; split at the size cap; code review 3 rounds, security approve (opus); D-81 |
