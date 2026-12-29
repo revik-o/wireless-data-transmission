@@ -2,13 +2,13 @@
 
 Maintained by `wdt-orchestrator` after every commit. A fresh session must be able to resume from this file alone. All work is on `v2.0.0-AI-agents` (D-24).
 
-- Last updated: 2026-12-28
+- Last updated: 2026-12-29
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.3s (Desktop Windows red, one test), then WP-0.5g (brief written), WP-1.4b2 (brief needed), WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
+- Next ready: after WP-0.5g: WP-1.4b2 (brief needed), WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-70 (default: accept), best before WP-1.7; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B WP-1.3s (wdt-rust-engineer), docs none (open: `docs/research/spike-S7-stranger-close.md`)
+- In progress by lane: E WP-0.5g (wdt-devops-engineer), A none, B none (WP-1.3s waits for its Windows run), docs none (open: `docs/research/spike-S7-stranger-close.md`)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -52,7 +52,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.3r c5091b5: committed with D-93 and the notes on D-59 and D-90, both reviews approved, NOT pushed. Its proof is Desktop Windows, which needs a push, and a push takes D-91 and WP-1.2s along: so WP-1.3o and WP-1.4d come first, then one push. `spikes/S7` and `spike-s7.yml` stay until `docs/research/spike-S7-stranger-close.md` exists.
 - WP-1.3o 24e4eee: committed, both reviews approved, NOT pushed; the demands for WP-1.3p are in `reviews/WP-1.3o.md`.
 - WP-1.4d 5c31611: committed, both reviews approved; demands for WP-1.4c and WP-1.4b2 in `reviews/WP-1.4d.md`. Pushed 2026-12-29 as 2dfc24b with everything since 81874a3; all workflows green except Desktop Windows (52401782044): 293 of 294 session tests pass, `a_stranger_that_reads_nothing_gets_a_reset_over_tcp_when_we_close` got a normal end in place of a reset. Not repeated. Either the yes was true and the test expects too much, or Windows said yes too early: WP-1.3s finds out.
-- WP-1.3s, lane B, engineer done (`reviews/WP-1.3s.md`), uncommitted: `desktop/`; stage: code review approved in round 2; the engineer adds one printed outcome and runs one set of 20 repeats on a quiet machine (3 of the first 20 failed under load 50 to 76); then the ARCHITECTURE.md name (architect), the security review, commit and push, the Windows run decides; lane B stands still until Desktop Windows is green.
+- WP-1.3s e958740: committed, both reviews approved, pushed 2026-12-29; Desktop Windows run 52417711636 decides: read its `stranger evidence` lines (`ReadsNothing: end;` with the peer in `state: 7`, or `reset;`, is explanation (a); a failure with `state: 5` and the peer's `received_bytes` below what we wrote is (b), then the architect decides). Lane B stands still until it is green.
+- WP-0.5g, lane E, in progress since 2026-12-29: `.github/`; stage: engineer working.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -109,7 +110,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.6c | Android launcher icons from the owner's logo (OR-6) | android | 0.4h, 0.6b | done | see log | code review approve; design review 2 rounds (sizing to the owner's proportions), approve (sonnet) |
 | 0.5e | CI hardening: package policy checks (FU-58), shared Android SDK setup action (FU-59) | devops | 0.5c, 0.5d, 0.FU60 | done | see log | code review round 1 changes; security review round 1 changes (allowlist model), round 2 approve (sonnet); FU-58, FU-59 closed; FU-62 |
 | 0.5f | Gradle caches in CI hold what each workflow needs (Android run 51707063354, HTTP 429) | devops | 1.3l | done | 1f21efa | lane E; review approved; CI green, both proofs passed; FU-120 |
-| 0.5g | CI caches stay under 10 GiB and a failed run saves no partial Gradle entry (FU-120) | devops | 0.S7 | todo | | lane E; brief written |
+| 0.5g | CI caches stay under 10 GiB and a failed run saves no partial Gradle entry (FU-120) | devops | 0.S7 | in-progress | | lane E; brief written |
 | 0.FU60 | Flaky API 19 instrumented tests (activity destroy about 46 s) | android | 0.6c | done | see log | cause: ActivityScenario `EmptyActivity` in the test APK's secondary dex on legacy multidex; one keep rule; code review approve (sonnet); FU-60 closed |
 | 0.6d | Design and performance docs catch-up; DS1 ends at windowShown on Linux | devops | 0.6c, docs 3d464a1 | done | see log | code review 2 rounds (speculative trace platform removed), confirmed by tests and grep (sonnet); FU-57 closed |
 | 0.6b | Design tokens: icons for Android and Angular | devops | 0.6a | done | see log | 2 engineer rounds; code review (round 1 changes: SVG validator bypass; round 2 confirmed by tests and grep), design review approve (sonnet); includes FU-61; `:design-fonts` renamed to `:design-resources` |
@@ -174,7 +175,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3m | Rust session layer follows D-89: reset at the end for strangers, places, shorter queue | desktop | 1.3l, D-89, 1.2r | done | 212d6d6 | lane B; code review 2 rounds, security approve (opus); Desktop Windows RED, fix in 1.3n; FU-122 |
 | 1.3n | The reset over real TCP on Windows (fix for run 52288333206) | desktop | 1.3m | in-review | 0dd14f5 | lane B, stops the lane; code review approve (opus); Desktop Windows RED: no reset after the end of the direction there; FU-123 |
 | 1.3r | Rust: a stranger's connection on Windows ends only when everything is acknowledged, otherwise reset (way b of D-90); N1 of FU-122, all-zero key of FU-126 | rust | 0.S7 | done, CI red on Windows (1.3s) | c5091b5 | lane B; brief written; `security`; turns Desktop Windows green |
-| 1.3s | Windows: a stranger that reads nothing got a normal end in place of a reset (run 52401782044) | rust | 1.3r, 1.3o | in-progress | | lane B; brief written; `security` |
+| 1.3s | Windows: a stranger that reads nothing got a normal end in place of a reset (run 52401782044) | rust | 1.3r, 1.3o | done, CI running | e958740 | lane B; brief written; `security` |
 | 0.S7 | Spike: how Windows ends a stranger's connection (probe of D-90) | test | D-90, 1.4b1 | done | 2f98d67 | lane E; way b on both runners; research document open; deleted by the WP that builds the chosen way |
 | 1.2n | Shared cases that WP-1.3k showed to be missing | tools | 1.2m | done | | lane E; brief written; before WP-1.4a4 |
 | 1.3k | Rust `wdt-protocol` follows D-84: `resumeState` rules, page check against the journal, offer minimums, chunk maximum | desktop | 1.2m | done | | lane B; about 350 lines; brief written; includes FU-101 |
