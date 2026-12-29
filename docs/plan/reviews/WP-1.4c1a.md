@@ -33,3 +33,27 @@ Non-blocking:
 - N9 T/HandshakeLimitVectorTest.kt:70-72: valid lengths pass on any failure other than `MESSAGE_LENGTH`; assert that the body was read and the expected kind.
 
 A trust point that blocks holding `exchange()` is acceptable (duty 5): the connection is aborted at the deadline and nothing stays open. 29 of 29, 10 of 10 forced reruns at load 13 to 24, 1,500 rounds of cancel or close at the finish: none left open or with a wrong reason. Planted 18, caught 10, the 8 survivors are the findings above. One run in the checkout ended at the reviewer's own limit of 580 s before any test started (load 68).
+
+## Security review round 1 (wdt-security-reviewer, opus, 2026-12-29): REQUEST_CHANGES, N4 raised to blocking
+
+- SB1 HandshakeAttempt.kt:81-82: the watchdog inherits the caller's dispatcher. When that is the blocking pool, silent strangers hold every thread and no deadline of anyone fires again (shown: pool of 4, 4 silent connections, 1 honest one, nothing aborted at 600 s; cancelling the callers did nothing). ARCHITECTURE.md section 5 puts all IO on `Dispatchers.IO`, shared with sessions and disk workers. Required: (a) the watchdog on its own dispatcher, never the inherited one, where nothing that blocks may run; (b) a second line without the watchdog: the deadline is checked after every `read` in `FrameReader.readExactly` and in `discardUntilPeerEnd`, the phase deadline before every write (today message 3 can still leave after 10 s); (c) test: caller and blocking work on the same single thread, a silent peer ends at 5 s, a flooding one too.
+- On B1: the throw of `abort()` must not leave `abandon` on any of its three paths (watchdog, `close()`, `finally` of `run`), attach it as suppressed; try `connection.close()` too; the contract says that `abort()` never throws and always unblocks.
+- SN1 HandshakeWire.kt:47-51: the discard after a version refusal has no byte limit (512 proposed) and never looks at the clock. Rust drains without a byte limit too (`graceful_close.rs:16`).
+- SN2 HandshakeDeadlines.kt:14, HandshakeAttempt.kt:62: the 10 s start in `run`, 4.2 rule 2 counts from the accept. Pass the instant of accept or connect to the builder. Rust also starts in `run`.
+- SN3 SessionFailure.kt:24-36: `SessionException.message` contains the text of the platform's `IOException`, which can name address and port. Only the class name in the text, the exception as `cause`.
+- SN4 CompletedExchange.kt:14: `close()` closes the keys, not the connection. One result that owns both, at the latest in 1.4c1b.
+- Held: the trust point (no completed exchange without it, same key as `HandshakeResult`), one run for each attempt, at most 330 bytes read before authentication, hostile keys fail before message 2, 6,000 fuzzed handshakes gave only `SessionException` without a secret and with everything closed, a failure is a reset without a record. Not tested: real sockets, Android 4.4.
+
+Demands:
+
+- 1.4c1b: (1) `takeCiphers()` moves the keys out of `HandshakeResult`, so register `TransportCiphers` with `owning` in the same step. (2) The first record inside `attempt.run` under the same phase deadline; at the handover the watchdog ends. (3) No result crosses a cancellation point unowned: `withContext { exchange() }` cancelled at the finish left connection and keys open in 3 and 10 of 300 rounds; hand over through a callback inside `run`, or close in a `finally` when nobody took it; test it. (4) Trust points answer from memory; the identity generation and the trust subscription are taken before the TCP connect (initiator) or before the preamble (responder) and read again after the check. (5) An identity reset must not close the `StaticKeyPair` under a running responder, or the peer gets a reset in place of `untrustedPeer`. (6) Wipe the payload arrays that carry the token. (7) SN4.
+- 1.4c2: read loops check the clock themselves too; the silence and stall watchdogs run on the dispatcher of SB1.
+- 1.4c3: revocation, reset and replacement call `attempt.close()` or the connection's abort directly, never only `job.cancel()`.
+- 1.4c4: (1) the limits (10 for each 10 s, 4 for each address, 16 in total) are checked before an attempt or a coroutine exists; the place is held until the worker thread has returned. (2) The blocking pool has room for all pending handshakes plus sessions and disk workers; test 16 silent peers and one trusted session that keeps working. (3) `abort()` is idempotent, never throws, sets zero linger and unblocks read and write, shown on the API 19 emulator in a loop with a thread count. (4) `soTimeout` as a backstop. (5) Unexpected runtime exceptions and `AssertionError` of old Android sockets become `IOException`; the accept loop survives any Throwable of one connection. (6) `read` never returns 0.
+- 1.4c5: a token's rate and single use count only after message 3; a wrong, expired or missing token gives the same answer on the wire.
+
+For wdt-architect: 4.1 or 4.2 rule 5 says how status `01` and `02` close, with a byte limit for the discard (SN1, N8); the 10 s include the time before the handshake code runs (SN2); ARCHITECTURE.md section 5: deadlines never share threads with blocking IO.
+
+## Directions for the fix pass (orchestrator)
+
+B1 to B3, N1 to N7, N9, SB1, SN2, SN3 now. SN1: only the clock check now; the byte limit waits for the architect and then goes to both languages. SN4 in 1.4c1b. Rust gets SN2 and the byte limit in a later lane B package (FU-138). Cap 1,850 lines.
