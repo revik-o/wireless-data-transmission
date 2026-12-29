@@ -25,3 +25,21 @@ Non-blocking:
 6. Suppression gaps: acceptable with review; a text check that main sources never contain `Suppress` would close all of them.
 
 `replacedLengths`: simpler, no new risk in production.
+
+## Security review (wdt-security-reviewer, opus, 2026-12-29): APPROVE
+
+- The finding of WP-1.4b2 is closed: real stack overflows inside the cipher left it usable 0 of 126 (sending, before 60) and 0 of 120 (receiving); 18 injected Errors all disabled and wiped. The wipe itself can overflow, so a key can stay until `close()` (demand b of WP-1.4b2 covers it).
+- `replacedLengths` cannot be reached from the wire. No test class on a release class path; the app does not depend on `core:crypto` yet, so repeat the dex check of the release APKs when it first does.
+- N1 `detekt.yml`: other random generators are not reported (`kotlin.random.Random.nextBytes`, `Random(1)`, `java.util.Random()`, `ThreadLocalRandom`, `Math.random()`). Fixed in this WP, together with code review finding 4.
+- N2 `X25519KeyPair.kt`: under a real stack overflow the wipe can overflow too. Accepted, no path for a peer.
+
+Demands for WP-1.4c (a to e of WP-1.4b2 stay):
+- f. The reader checks between two records whether the session has ended; a flood of ready records may never suspend the coroutine. Test: a stranger sends 1-byte Pings without pause, and the 10-second binding deadline, a trust removal and a user close each still end the session on time; Pings never extend the deadline.
+- g. A Ping costs no log line, trace event, queue place or new coroutine; its Pong is left out when the outbound queue is full (D-93 point 5).
+- h. N1 is in place before a token, identifier or nonce is drawn.
+
+Threat model (FU-134, architect): about 264 KB/s of 1-byte records fill one core of the API 19 emulator, about 13 times cheaper for the attacker than full records. Memory stays bounded, no data at risk. Proposed: a line of accepted risk in PROTOCOL.md section 10, no limit now; WP-1.6 measures 4 such sessions on a real API 19 phone.
+
+## Directions for the fix pass (orchestrator)
+
+Code review 2 to 6 and N1 in one pass; code review 1 goes to WP-0.5h (lane E).
