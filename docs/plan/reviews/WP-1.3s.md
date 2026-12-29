@@ -42,3 +42,10 @@ Directions: fix everything in one pass.
 - The renamed test is a fair reading of D-90. Explanation (b), modelled on Linux, makes six of ten tests in the file fail, the renamed one included.
 - A green run does not prove that the yes was never early: read the "stranger evidence" line before (a) is written down. A green run does not close FU-129; the gate at H2 stays.
 - Half sentence of D-90 for PROTOCOL.md section 5 rule 8 at the next revision.
+
+## Windows run 52417711636 (e958740, 2026-12-29): green, explanation (a)
+
+- `stranger evidence ReadsNothing: end;` we wrote 6,580 bytes in all; when our direction ended, the peer's system had received 6,580, nothing in flight, nothing repeated; after our socket was gone its state was 7 (CLOSE_WAIT). So the yes was true in this run, and the old test expected too much. The red run 52401782044 has the same sizes (6,186 bytes of records written and read), but it recorded no counters, so for that run (a) is an inference.
+- `stranger evidence CannotHoldWhatWeWrite: reset;` 60,425 bytes written, 12,294 received, reset seen by the peer.
+- The state test and the keepalive test of `wdt-tcp-acknowledgement` ran on Windows for the first time and passed.
+- Not covered: lossy or selectively acknowledging peers on real Windows 11 (FU-129, gate at H2).
