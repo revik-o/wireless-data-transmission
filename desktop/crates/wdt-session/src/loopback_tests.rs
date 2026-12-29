@@ -19,12 +19,13 @@ use crate::conformance_tests::scripted_peer::{DuplexEnd, Fixtures, InitiatorScri
 use crate::tcp_sink::TcpSink;
 use crate::test_support::{FakeInterfaceSource, FakeTrustView, finished_sessions, key_pair, sample_device_hello};
 use crate::{
-    CloseMode, CloseSignal, ConnectionIntent, ConnectionPurpose, ExpectedPeer, HandshakeFailureKind, LocalTrustView,
-    PeerStanding, RunningSessionListener, SessionActivity, SessionBinding, SessionClosedTrace, SessionConnection,
-    SessionConnector, SessionEndReason, SessionError, SessionInbound, SessionInboundStream, SessionListener,
-    SessionPhase, SessionPhaseChanged, SessionStanding, SessionWriter, TransportFailure,
+    CloseMode, CloseSignal, ConnectionIntent, ConnectionPurpose, ExpectedPeer, HandshakeFailureKind, HandshakeTimeouts,
+    LocalTrustView, PeerStanding, RunningSessionListener, SessionActivity, SessionBinding, SessionClosedTrace,
+    SessionConnection, SessionConnector, SessionEndReason, SessionError, SessionInbound, SessionInboundStream,
+    SessionListener, SessionPhase, SessionPhaseChanged, SessionStanding, SessionWriter, TransportFailure,
 };
 
+const TCP_WAIT: Duration = Duration::from_secs(120);
 const PRESENCE_STATUS: &str = r#"{"type":"presenceStatus","visibility":"everyone"}"#;
 const TRANSFER: &str = "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b";
 const DUPLEX_CAPACITY_BYTES: usize = 512;
@@ -51,6 +52,10 @@ fn control_record(text: &str) -> Record {
 
 async fn next_inbound(stream: &mut SessionInboundStream) -> SessionInbound {
     timeout(Duration::from_secs(10), stream.next()).await.unwrap().unwrap()
+}
+
+async fn next_inbound_over_tcp(stream: &mut SessionInboundStream) -> SessionInbound {
+    timeout(TCP_WAIT, stream.next()).await.unwrap().unwrap()
 }
 
 async fn responder_against_script(
@@ -455,13 +460,16 @@ fn tcp_fixtures_between(
     port: u16,
     interface_source: Arc<FakeInterfaceSource>,
 ) -> (SessionConnector, SessionListener) {
-    let context = Fixtures::with_view(Arc::clone(view)).context();
+    let fixtures = Fixtures::with_view(Arc::clone(view));
+    let context = fixtures.tcp_context();
     let initiator_view: Arc<dyn LocalTrustView> = initiator_view.clone();
     let connector = SessionConnector::builder()
         .local_device_hello(sample_device_hello())
         .context(
             crate::SessionContext::builder()
                 .trust_view(initiator_view)
+                .pairing_admission(fixtures.pairing_admission.clone())
+                .handshake_timeouts(HandshakeTimeouts::for_a_loaded_machine())
                 .event_stream(context.event_stream().clone())
                 .build(),
         )
@@ -479,18 +487,15 @@ fn tcp_fixtures_between(
 }
 
 async fn address_when_listening(watcher: &mut watch::Receiver<Vec<SocketAddrV4>>) -> SocketAddrV4 {
-    let listening = timeout(
-        Duration::from_secs(5),
-        watcher.wait_for(|addresses| !addresses.is_empty()),
-    )
-    .await
-    .unwrap()
-    .unwrap();
+    let listening = timeout(TCP_WAIT, watcher.wait_for(|addresses| !addresses.is_empty()))
+        .await
+        .unwrap()
+        .unwrap();
     listening[0]
 }
 
 async fn wait_until_closed(watcher: &mut watch::Receiver<Vec<SocketAddrV4>>) {
-    timeout(Duration::from_secs(5), watcher.wait_for(Vec::is_empty))
+    timeout(TCP_WAIT, watcher.wait_for(Vec::is_empty))
         .await
         .unwrap()
         .unwrap();
@@ -517,23 +522,23 @@ async fn two_devices_connect_over_loopback_tcp_and_exchange_a_message() {
         )
         .await
         .unwrap();
-    let mut responder = timeout(Duration::from_secs(5), accepted.next()).await.unwrap().unwrap();
+    let mut responder = timeout(TCP_WAIT, accepted.next()).await.unwrap().unwrap();
     let mut inbound = responder.subscribe().unwrap();
     initiator.send_record(control_record(PRESENCE_STATUS)).await.unwrap();
 
     assert!(matches!(
-        next_inbound(&mut inbound).await,
+        next_inbound_over_tcp(&mut inbound).await,
         SessionInbound::Message(ControlMessage::PresenceStatus(_))
     ));
     initiator.close_gracefully();
     assert_eq!(
-        next_inbound(&mut inbound).await,
+        next_inbound_over_tcp(&mut inbound).await,
         SessionInbound::Ended(SessionEndReason::PeerClosed)
     );
 }
 
 async fn next_message(stream: &mut SessionInboundStream) -> ControlMessage {
-    match next_inbound(stream).await {
+    match next_inbound_over_tcp(stream).await {
         SessionInbound::Message(message) => message,
         other => panic!("no message but {other:?}"),
     }
@@ -601,7 +606,7 @@ async fn each_session_over_loopback_tcp_gives_both_devices_one_code_of_its_own()
             )
             .await
             .unwrap();
-        let mut responder = timeout(Duration::from_secs(5), accepted.next()).await.unwrap().unwrap();
+        let mut responder = timeout(TCP_WAIT, accepted.next()).await.unwrap().unwrap();
 
         let (initiator_code, responder_code) = exchange_code(&mut initiator, &mut responder).await;
 
@@ -650,7 +655,7 @@ async fn assert_a_trust_change_during_the_connect_refuses_the_session(change: im
     assert!(futures::poll!(&mut connecting).is_pending());
 
     change(&outgoing_view);
-    let outcome = timeout(Duration::from_secs(10), connecting).await.unwrap();
+    let outcome = timeout(TCP_WAIT, connecting).await.unwrap();
 
     assert!(
         matches!(outcome, Err(SessionError::RefusedLocally(ErrorCode::UntrustedPeer))),
@@ -709,7 +714,7 @@ async fn a_hidden_device_has_no_listening_socket_until_the_pairing_screen_opens_
         )
         .await
         .unwrap();
-    let mut responder = timeout(Duration::from_secs(5), accepted.next()).await.unwrap().unwrap();
+    let mut responder = timeout(TCP_WAIT, accepted.next()).await.unwrap().unwrap();
     let mut inbound = responder.subscribe().unwrap();
 
     view.set_visibility(PresenceVisibility::Hidden);
@@ -719,7 +724,7 @@ async fn a_hidden_device_has_no_listening_socket_until_the_pairing_screen_opens_
     assert_eq!(refused.kind(), ErrorKind::ConnectionRefused);
     initiator.send_record(control_record(PRESENCE_STATUS)).await.unwrap();
     assert!(matches!(
-        next_inbound(&mut inbound).await,
+        next_inbound_over_tcp(&mut inbound).await,
         SessionInbound::Message(ControlMessage::PresenceStatus(_))
     ));
 
@@ -743,7 +748,7 @@ async fn a_responder_that_refuses_the_version_or_is_busy_closes_gracefully_witho
         .unwrap();
 
     let mut answer = Vec::new();
-    timeout(Duration::from_secs(5), stream.read_to_end(&mut answer))
+    timeout(TCP_WAIT, stream.read_to_end(&mut answer))
         .await
         .unwrap()
         .unwrap();
@@ -784,11 +789,11 @@ async fn an_aborted_session_writer_resets_the_tcp_connection() {
     let running = tokio::spawn(writer.run());
 
     close.request(CloseMode::Abort);
-    timeout(Duration::from_secs(5), running).await.unwrap().unwrap();
+    timeout(TCP_WAIT, running).await.unwrap().unwrap();
     drop(read_half);
 
     let mut received = Vec::new();
-    let error = timeout(Duration::from_secs(5), server.read_to_end(&mut received))
+    let error = timeout(TCP_WAIT, server.read_to_end(&mut received))
         .await
         .unwrap()
         .unwrap_err();
@@ -868,7 +873,7 @@ async fn refused_connections_keep_counting_as_pending_until_their_socket_is_clos
         let mut stream = TcpStream::connect(address).await.unwrap();
         let _ = tokio::io::AsyncWriteExt::write_all(&mut stream, b"WDT2\0\0\0\0").await;
         let mut answer = [0_u8; 8];
-        let read = timeout(Duration::from_millis(500), stream.read_exact(&mut answer)).await;
+        let read = timeout(TCP_WAIT, stream.read_exact(&mut answer)).await;
         if matches!(read, Ok(Ok(_))) {
             answers += 1;
         }
@@ -937,7 +942,7 @@ async fn the_listener_binds_again_on_its_port_when_the_interfaces_change() {
 #[tokio::test]
 async fn a_listener_without_the_test_option_never_binds_loopback() {
     let view = trusted_view();
-    let context = Fixtures::with_view(Arc::clone(&view)).context();
+    let context = Fixtures::with_view(Arc::clone(&view)).tcp_context();
     let listener = SessionListener::builder()
         .announced_port(0)
         .local_device_hello(sample_device_hello())
@@ -974,7 +979,7 @@ async fn an_open_session_and_the_bound_socket_survive_an_address_that_keeps_fail
         )
         .await
         .unwrap();
-    let mut responder = timeout(Duration::from_secs(5), accepted.next()).await.unwrap().unwrap();
+    let mut responder = timeout(TCP_WAIT, accepted.next()).await.unwrap().unwrap();
     let mut inbound = responder.subscribe().unwrap();
     let unassigned = crate::NetworkInterface::builder()
         .name("unassigned".to_owned())
@@ -991,7 +996,7 @@ async fn an_open_session_and_the_bound_socket_survive_an_address_that_keeps_fail
     assert_eq!(*watcher.borrow(), vec![address]);
     initiator.send_record(control_record(PRESENCE_STATUS)).await.unwrap();
     assert!(matches!(
-        next_inbound(&mut inbound).await,
+        next_inbound_over_tcp(&mut inbound).await,
         SessionInbound::Message(ControlMessage::PresenceStatus(_))
     ));
 
@@ -999,7 +1004,7 @@ async fn an_open_session_and_the_bound_socket_survive_an_address_that_keeps_fail
     wait_until_closed(&mut watcher).await;
     initiator.send_record(control_record(PRESENCE_STATUS)).await.unwrap();
     assert!(matches!(
-        next_inbound(&mut inbound).await,
+        next_inbound_over_tcp(&mut inbound).await,
         SessionInbound::Message(ControlMessage::PresenceStatus(_))
     ));
 }
@@ -1018,20 +1023,12 @@ async fn a_failed_handshake_publishes_a_session_closed_trace_and_ends_the_phase(
         .await
         .unwrap();
 
-    let trace = timeout(Duration::from_secs(5), traces.next())
-        .await
-        .unwrap()
-        .unwrap()
-        .unwrap();
+    let trace = timeout(TCP_WAIT, traces.next()).await.unwrap().unwrap().unwrap();
     assert_eq!(trace.reason.wire_name(), "protocolViolation");
     assert_eq!(trace.failure_kind, Some(HandshakeFailureKind::PreambleInvalid));
     let mut observed = Vec::new();
     while observed.last() != Some(&SessionPhase::Closed) {
-        let changed = timeout(Duration::from_secs(5), phases.next())
-            .await
-            .unwrap()
-            .unwrap()
-            .unwrap();
+        let changed = timeout(TCP_WAIT, phases.next()).await.unwrap().unwrap().unwrap();
         observed.push(changed.phase);
     }
     assert_eq!(observed, [SessionPhase::Handshaking, SessionPhase::Closed]);
@@ -1049,11 +1046,7 @@ async fn a_refused_connect_attempt_publishes_a_session_closed_trace() {
         .await;
 
     assert!(outcome.is_err());
-    let trace = timeout(Duration::from_secs(5), traces.next())
-        .await
-        .unwrap()
-        .unwrap()
-        .unwrap();
+    let trace = timeout(TCP_WAIT, traces.next()).await.unwrap().unwrap().unwrap();
     assert_eq!(trace.reason.wire_name(), "connectionRefused");
 }
 
@@ -1072,7 +1065,7 @@ async fn after_an_identity_reset_both_the_listener_and_the_connector_handshake_w
         .connect(address, ExpectedPeer::Unverified, ConnectionIntent::control())
         .await
         .unwrap();
-    let responder = timeout(Duration::from_secs(5), accepted.next()).await.unwrap().unwrap();
+    let responder = timeout(TCP_WAIT, accepted.next()).await.unwrap().unwrap();
 
     assert_eq!(
         initiator.remote_fingerprint,
@@ -1090,7 +1083,7 @@ async fn after_an_identity_reset_both_the_listener_and_the_connector_handshake_w
 async fn a_connector_without_the_test_option_refuses_a_loopback_destination() {
     let connector = SessionConnector::builder()
         .local_device_hello(sample_device_hello())
-        .context(Fixtures::with_view(initiator_view()).context())
+        .context(Fixtures::with_view(initiator_view()).tcp_context())
         .interface_source(FakeInterfaceSource::loopback_only())
         .build();
 
@@ -1125,6 +1118,7 @@ mod eviction_over_tcp {
             .connection_intent(ConnectionIntent::control())
             .local_device_hello(sample_device_hello())
             .trust_observation(TrustObservation::starting_now(&*trust_view, expected_peer))
+            .handshake_timeouts(crate::HandshakeTimeouts::for_a_loaded_machine())
             .trust_view(trust_view)
             .build()
             .run(&mut frames, &mut write_half)
@@ -1141,7 +1135,7 @@ mod eviction_over_tcp {
         let listener = SessionListener::builder()
             .announced_port(0)
             .local_device_hello(sample_device_hello())
-            .context(fixtures.context())
+            .context(fixtures.tcp_context())
             .interface_source(FakeInterfaceSource::loopback_only())
             .binds_loopback(true)
             .build();
@@ -1155,10 +1149,7 @@ mod eviction_over_tcp {
         first_session.close_gracefully();
         let mut rest = Vec::new();
         let end_of_the_first = first.source_mut().read_to_end(&mut rest);
-        timeout(Duration::from_secs(3), end_of_the_first)
-            .await
-            .unwrap()
-            .unwrap();
+        timeout(TCP_WAIT, end_of_the_first).await.unwrap().unwrap();
         let _seven_others: Vec<_> = (0..7)
             .map(|_| fixtures.connection_limits.take_closing_place(watch::channel(false).0))
             .collect();

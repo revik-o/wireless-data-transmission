@@ -2,22 +2,24 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use serde_json::Value;
-use tokio::io::AsyncWriteExt;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::sync::watch;
 use tokio::task::JoinHandle;
 use tokio::time::{advance, sleep, timeout};
-use wdt_crypto::{NoiseRole, StaticKeyPair};
-use wdt_protocol::{ControlMessage, PairingToken, PresenceVisibility, Record, UuidIdentifier};
+use wdt_crypto::{NoiseRole, SasCode, StaticKeyPair};
+use wdt_protocol::{ControlMessage, PairingToken, PresenceVisibility, Record, SasNonce, SasValue, UuidIdentifier};
 
 use super::fake_pairing_application::FakePairingApplication;
 use super::harness_code_exchange::HarnessCodeExchange;
 use super::scripted_peer::{DuplexEnd, Fixtures, InitiatorScript, ScriptedPeer};
 use crate::test_support::{hex_to_bytes, read_vector_cases, static_key_pair_from_hex};
 use crate::{
-    ConnectionIntent, ConnectionPurpose, EstablishedHandshake, LocalTrustView, PeerStanding, SessionError,
-    SessionInbound, StreamIndex,
+    ConnectionIntent, ConnectionPurpose, EstablishedHandshake, ExpectedPeer, LocalTrustView, PeerStanding,
+    SessionError, SessionInbound, StreamIndex,
 };
 
-const DECIDED_EXPECTATIONS: [&str; 7] = [
+const DECIDED_EXPECTATIONS: [&str; 8] = [
+    "handshakeAborted",
     "error",
     "sessionClosed",
     "pong",
@@ -26,8 +28,9 @@ const DECIDED_EXPECTATIONS: [&str; 7] = [
     "localState",
     "sasMessage",
 ];
-const DECIDED_LOCAL_STATES: [&str; 3] = ["unknownSessions", "trust", "shownCode"];
-const DECIDED_LOCAL_ACTIONS: [&str; 4] = [
+const DECIDED_LOCAL_STATES: [&str; 4] = ["unknownSessions", "trust", "shownCode", "connectionFailure"];
+const DECIDED_LOCAL_ACTIONS: [&str; 5] = [
+    "startPairing",
     "setVisibility",
     "removeTrustedDevice",
     "advanceTestClock",
@@ -35,6 +38,21 @@ const DECIDED_LOCAL_ACTIONS: [&str; 4] = [
 ];
 const EXPECTED_TRUST_SCENARIO_COUNT: usize = 45;
 const EXPECTED_PAIRING_SCENARIO_COUNT: usize = 21;
+const EXPECTED_OWN_KEY_SCENARIO_COUNT: usize = 6;
+const NEW_PAIRING_FILES: [(&str, &[usize], usize); 4] = [
+    ("scenarios/pairing-exchange.json", &[9, 16, 17, 18, 19, 26], 22),
+    (
+        "scenarios/pairing-order.json",
+        &[0, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 18, 19, 20, 21, 22, 23],
+        7,
+    ),
+    (
+        "scenarios/pairing-place.json",
+        &[0, 1, 10, 11, 28, 29, 31, 38, 39, 40, 44],
+        34,
+    ),
+    ("scenarios/pairing-crossing.json", &[], 16),
+];
 const CASES_DECIDED_BY_THE_PAIRING_ENGINE: [&str; 4] = [
     "The timer fires at 120,000 ms, after the local result was sent",
     "A pairingResult false after the local side stored trust",
@@ -85,6 +103,11 @@ fn needs_the_pairing_engine(case: &Value) -> bool {
             .any(|prefix| name.starts_with(prefix))
 }
 
+fn starts_pairing_itself(case: &Value) -> bool {
+    let steps = case["steps"].as_array().unwrap();
+    steps.iter().any(|step| step["local"]["action"] == "startPairing")
+}
+
 fn peers_of(setup: &Value) -> HashMap<String, StaticKeyPair> {
     setup["peers"]
         .as_array()
@@ -129,6 +152,9 @@ fn fixtures_of(setup: &Value, peers: &HashMap<String, StaticKeyPair>) -> Fixture
                 identifier_of(transfer["transferIdentifier"].as_str().unwrap()),
             );
         }
+    }
+    if let Some(private_key) = setup["identity"]["staticPrivateKeyHex"].as_str() {
+        view.set_static_key_pair(static_key_pair_from_hex(private_key));
     }
     if let Some(token) = setup["qrCode"]["token"].as_str() {
         view.set_valid_token(PairingToken::new(token.to_owned()).unwrap());
@@ -185,6 +211,14 @@ struct Scenario {
     peers: HashMap<String, StaticKeyPair>,
     links: HashMap<LinkKey, Link>,
     paused: HashMap<LinkKey, PausedHandshake>,
+    scan: Option<(ExpectedPeer, ConnectionIntent)>,
+    aborted_scan: Option<AbortedScan>,
+    codes_of_closed_sessions: HashMap<LinkKey, watch::Receiver<Option<SasCode>>>,
+}
+
+struct AbortedScan {
+    is_message_three_received: bool,
+    failure_kind: &'static str,
 }
 
 impl Scenario {
@@ -196,6 +230,9 @@ impl Scenario {
             peers,
             links: HashMap::new(),
             paused: HashMap::new(),
+            scan: None,
+            aborted_scan: None,
+            codes_of_closed_sessions: HashMap::new(),
         }
     }
 
@@ -212,26 +249,99 @@ impl Scenario {
     }
 
     async fn local(&mut self, step: &Value) {
+        if step["action"] == "startPairing" {
+            return self.start_scan(step);
+        }
         let view = &self.fixtures.trust_view;
         match step["action"].as_str().unwrap() {
             "setVisibility" => view.set_visibility(serde_json::from_value(step["visibility"].clone()).unwrap()),
             "removeTrustedDevice" => view.remove_device(self.peers[step["peer"].as_str().unwrap()].fingerprint()),
             "resetIdentity" => view.reset_identity(),
+            "cancelPairing" => self.cancel_pairing(),
+            "closePairingScreen" => {
+                view.set_pairing_screen_open(false);
+                view.consume_token();
+            }
+            "openPairingScreen" => {
+                view.set_pairing_screen_open(true);
+                view.set_valid_token(PairingToken::new(step["token"].as_str().unwrap().to_owned()).unwrap());
+            }
             "advanceTestClock" => advance(Duration::from_millis(step["milliseconds"].as_u64().unwrap())).await,
             other => panic!("{}: unsupported local action {other}", self.name),
         }
         tokio::task::yield_now().await;
     }
 
+    fn start_scan(&mut self, step: &Value) {
+        let expected = self
+            .peers
+            .values()
+            .map(StaticKeyPair::fingerprint)
+            .find(|fingerprint| step["qrFingerprint"] == fingerprint.to_lowercase_hex())
+            .unwrap();
+        let intent = intent_of(&serde_json::json!({
+            "connectionPurpose": "control",
+            "pairingToken": step["qrToken"],
+        }));
+        self.scan = Some((ExpectedPeer::Fingerprint(expected), intent));
+    }
+
+    async fn listen(&mut self, key: &LinkKey) {
+        let (expected, intent) = self.scan.take().unwrap();
+        let (mut device, peer_end) = DuplexEnd::pair();
+        let mut script = ScriptedPeer::new(peer_end, &self.peers[&key.0], NoiseRole::Responder);
+        let initiator = async {
+            let fixtures = &self.fixtures;
+            let outcome = fixtures.run_initiator_with(&mut device, None, None, expected, intent);
+            let outcome = outcome.await;
+            drop(device);
+            outcome
+        };
+        let responder = async {
+            script.play_responder_until_message_two().await;
+            let mut message_three = Vec::new();
+            let source = script.end.reader.source_mut();
+            source.read_to_end(&mut message_three).await.unwrap();
+            message_three
+        };
+        let (outcome, message_three) = tokio::join!(initiator, responder);
+        let Some(SessionError::Handshake(failure)) = outcome.err() else {
+            panic!("{}: the handshake did not fail", self.name);
+        };
+        self.aborted_scan = Some(AbortedScan {
+            is_message_three_received: !message_three.is_empty(),
+            failure_kind: failure.wire_name(),
+        });
+    }
+
+    fn cancel_pairing(&self) {
+        let applications = self.links.values().filter_map(|link| link.application.as_ref());
+        for application in applications.filter(|application| application.shown_code().borrow().is_some()) {
+            application.cancel_pairing();
+        }
+    }
+
+    async fn close(&mut self, key: LinkKey) {
+        let Some(mut link) = self.links.remove(&key) else {
+            return;
+        };
+        if let Some(application) = &link.application {
+            link.script.end.writer.shutdown().await.unwrap();
+            while link.script.read_record_until_closed().await.is_some() {}
+            self.codes_of_closed_sessions.insert(key, application.shown_code());
+        }
+    }
+
     async fn peer(&mut self, step: &Value) {
         let key = link_key_of(step, "name");
         match step["action"].as_str().unwrap() {
             "connect" => self.connect(step, key).await,
+            "listen" => self.listen(&key).await,
             "finishHandshake" => {
                 let paused = self.paused.remove(&key).unwrap();
                 self.finish(key, paused).await;
             }
-            "close" => drop(self.links.remove(&key)),
+            "close" => self.close(key).await,
             "send" => {
                 let record = Record::ControlMessage {
                     body: step["json"].as_str().unwrap().as_bytes().to_vec(),
@@ -254,7 +364,13 @@ impl Scenario {
         );
         let link = self.links.get_mut(key).unwrap();
         let nonce = hex_to_bytes(step["nonceHex"].as_str().unwrap()).try_into().unwrap();
-        let message = link.code_exchange.nonce_message(link.script.sas_exchange_seed(), nonce);
+        let message = if link.code_exchange.has_commitment() {
+            let seed = link.script.take_sas_exchange_seed();
+            link.code_exchange.nonce_message(seed, nonce)
+        } else {
+            let initiator_nonce = SasValue::from_bytes(nonce);
+            ControlMessage::SasNonce(SasNonce { initiator_nonce })
+        };
         let record = Record::ControlMessage {
             body: message.encode().unwrap(),
         };
@@ -329,6 +445,12 @@ impl Scenario {
         if kind == "localState" {
             return self.expect_local_state(&step["localState"], within).await;
         }
+        if kind == "handshakeAborted" {
+            let aborted = self.aborted_scan.as_ref().unwrap();
+            let expected = &step["handshakeAborted"]["messageThreeReceived"];
+            assert_eq!(*expected, aborted.is_message_three_received, "{}", self.name);
+            return;
+        }
         let name = self.name.clone();
         let link = self.links.get_mut(&link_key_of(step, "peer")).unwrap();
         match kind.as_str() {
@@ -385,6 +507,10 @@ impl Scenario {
                 self.name
             );
         }
+        if let Some(failure) = local_state.get("connectionFailure") {
+            let aborted = self.aborted_scan.as_ref().unwrap();
+            assert_eq!(failure["failureKind"], aborted.failure_kind, "{}", self.name);
+        }
         if let Some(shown) = local_state.get("shownCode") {
             self.expect_shown_code(shown, within).await;
         }
@@ -411,6 +537,11 @@ impl Scenario {
     }
 
     async fn expect_shown_code(&self, shown: &Value, within: Duration) {
+        if shown["shown"] == false {
+            let code = &self.codes_of_closed_sessions[&link_key_of(shown, "peer")];
+            assert!(code.borrow().is_none(), "{}", self.name);
+            return;
+        }
         let link = &self.links[&link_key_of(shown, "peer")];
         let mut shown_code = link.application.as_ref().unwrap().shown_code();
         let code = timeout(within, shown_code.wait_for(Option::is_some))
@@ -514,7 +645,31 @@ async fn every_trust_scenario_that_the_session_decides_ends_as_the_vector_says()
 #[tokio::test(start_paused = true)]
 async fn every_pairing_scenario_that_the_session_and_a_token_holding_application_decide_ends_as_the_vector_says() {
     assert_eq!(
-        play_decided_scenarios("scenarios/pairing.json", |case| !needs_the_pairing_engine(case)).await,
+        play_decided_scenarios("scenarios/pairing.json", |case| {
+            !needs_the_pairing_engine(case) && !starts_pairing_itself(case)
+        })
+        .await,
         EXPECTED_PAIRING_SCENARIO_COUNT
     );
+}
+
+#[tokio::test(start_paused = true)]
+async fn every_own_key_scenario_is_decided_by_the_session_and_ends_as_the_vector_says() {
+    let relative_path = "scenarios/own-key.json";
+    assert_eq!(read_vector_cases(relative_path).len(), EXPECTED_OWN_KEY_SCENARIO_COUNT);
+    assert_eq!(
+        play_decided_scenarios(relative_path, |_| true).await,
+        EXPECTED_OWN_KEY_SCENARIO_COUNT
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_listed_cases_of_the_new_pairing_files_end_as_the_vectors_say_and_the_others_wait() {
+    for (relative_path, played_here, waiting) in NEW_PAIRING_FILES {
+        let cases = read_vector_cases(relative_path);
+        assert_eq!(cases.len() - played_here.len(), waiting, "{relative_path}");
+        for case in played_here.iter().map(|index| &cases[*index]) {
+            Scenario::new(case).play(case).await;
+        }
+    }
 }

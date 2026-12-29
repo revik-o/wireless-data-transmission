@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use futures::StreamExt;
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{Notify, mpsc, watch};
 use tokio::task::JoinHandle;
 use tokio::time::timeout;
 use wdt_crypto::{DeviceFingerprint, SasCode, SasExchangeStart, SasNonceValue, SasResponder};
@@ -19,6 +19,7 @@ pub struct FakePairingApplication {
     delivered: mpsc::Receiver<SessionInbound>,
     shown_code: watch::Receiver<Option<SasCode>>,
     task: JoinHandle<()>,
+    cancellation: Arc<Notify>,
 }
 
 impl FakePairingApplication {
@@ -26,9 +27,27 @@ impl FakePairingApplication {
         let mut inbound = connection.subscribe().unwrap();
         let (sender, delivered) = mpsc::channel(DELIVERY_CAPACITY);
         let (code_sender, shown_code) = watch::channel(None);
+        let cancellation = Arc::new(Notify::new());
+        let cancelled = cancellation.clone();
         let task = tokio::spawn(async move {
             let mut responder_exchange = None;
-            while let Some(item) = inbound.next().await {
+            let mut has_cancelled = false;
+            loop {
+                let item = tokio::select! {
+                    () = cancelled.notified() => {
+                        has_cancelled = true;
+                        let result = PairingResult {
+                            trusted: false,
+                            failure_reason: Some(PairingFailureReason::Cancelled),
+                        };
+                        let _ = connection.send_message(&ControlMessage::PairingResult(result)).await;
+                        continue;
+                    }
+                    item = inbound.next() => item,
+                };
+                let Some(item) = item else {
+                    break;
+                };
                 match &item {
                     SessionInbound::Message(ControlMessage::PairingRequest(request)) => match &request.pairing_token {
                         Some(token) => {
@@ -48,6 +67,13 @@ impl FakePairingApplication {
                                 .send_replace(Some(Self::reveal(&connection, exchange, &body.initiator_nonce).await));
                         }
                     }
+                    SessionInbound::Message(ControlMessage::PairingResult(result))
+                        if !result.trusted && !has_cancelled =>
+                    {
+                        let _ = connection
+                            .send_message(&ControlMessage::PairingResult(result.clone()))
+                            .await;
+                    }
                     _ => {}
                 }
                 let _ = sender.send(item).await;
@@ -57,7 +83,12 @@ impl FakePairingApplication {
             delivered,
             shown_code,
             task,
+            cancellation,
         }
+    }
+
+    pub fn cancel_pairing(&self) {
+        self.cancellation.notify_one();
     }
 
     pub fn shown_code(&self) -> watch::Receiver<Option<SasCode>> {

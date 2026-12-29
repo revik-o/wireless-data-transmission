@@ -1,4 +1,5 @@
 use std::future::Future;
+use std::time::Duration;
 
 use tokio::time::{Instant, timeout_at};
 use wdt_protocol::ProtocolTimeouts;
@@ -6,14 +7,41 @@ use wdt_protocol::ProtocolTimeouts;
 use crate::{HandshakeFailureKind, SessionError};
 
 #[derive(Clone, Copy, Debug)]
+pub struct HandshakeTimeouts {
+    phase: Duration,
+    frame: Duration,
+}
+
+impl Default for HandshakeTimeouts {
+    fn default() -> Self {
+        Self {
+            phase: ProtocolTimeouts::HANDSHAKE_PHASE,
+            frame: ProtocolTimeouts::HANDSHAKE_FRAME,
+        }
+    }
+}
+
+#[cfg(test)]
+impl HandshakeTimeouts {
+    pub(crate) fn for_a_loaded_machine() -> Self {
+        Self {
+            phase: Duration::from_secs(120),
+            frame: Duration::from_secs(60),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
 pub struct HandshakeDeadlines {
     phase_deadline: Instant,
+    frame_timeout: Duration,
 }
 
 impl HandshakeDeadlines {
-    pub fn starting_now() -> Self {
+    pub fn starting_now(timeouts: HandshakeTimeouts) -> Self {
         Self {
-            phase_deadline: Instant::now() + ProtocolTimeouts::HANDSHAKE_PHASE,
+            phase_deadline: Instant::now() + timeouts.phase,
+            frame_timeout: timeouts.frame,
         }
     }
 
@@ -22,7 +50,7 @@ impl HandshakeDeadlines {
     }
 
     pub fn next_frame_deadline(&self) -> Instant {
-        (Instant::now() + ProtocolTimeouts::HANDSHAKE_FRAME).min(self.phase_deadline)
+        (Instant::now() + self.frame_timeout).min(self.phase_deadline)
     }
 
     pub async fn within<Outcome>(
@@ -44,12 +72,12 @@ mod tests {
 
     use tokio::time::{Instant, sleep};
 
-    use super::HandshakeDeadlines;
+    use super::{HandshakeDeadlines, HandshakeTimeouts};
     use crate::{HandshakeFailureKind, SessionError};
 
     #[tokio::test(start_paused = true)]
     async fn the_frame_deadline_never_passes_the_phase_deadline() {
-        let deadlines = HandshakeDeadlines::starting_now();
+        let deadlines = HandshakeDeadlines::starting_now(HandshakeTimeouts::default());
         let started = Instant::now();
 
         assert_eq!(deadlines.next_frame_deadline(), started + Duration::from_secs(5));

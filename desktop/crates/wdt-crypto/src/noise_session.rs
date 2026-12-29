@@ -12,7 +12,8 @@ pub struct NoiseSession {
 }
 
 impl NoiseSession {
-    pub fn handshake_hash(&self) -> &[u8; KEY_LENGTH] {
+    #[cfg(test)]
+    pub(crate) fn handshake_hash(&self) -> &[u8; KEY_LENGTH] {
         &self.handshake_hash
     }
 

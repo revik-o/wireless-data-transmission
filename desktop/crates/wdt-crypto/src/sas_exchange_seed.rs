@@ -16,12 +16,12 @@ impl SasExchangeSeed {
         Self { handshake_hash, role }
     }
 
-    pub fn start(&self) -> Result<SasExchangeStart, CryptoError> {
+    pub fn start(self) -> Result<SasExchangeStart, CryptoError> {
         self.start_with_random_source(SystemRandom::source()?)
     }
 
     pub(crate) fn start_with_random_source(
-        &self,
+        self,
         mut random_source: Box<dyn Random>,
     ) -> Result<SasExchangeStart, CryptoError> {
         match self.role {
@@ -39,7 +39,7 @@ impl SasExchangeSeed {
 
 #[cfg(any(test, feature = "test-support"))]
 impl SasExchangeSeed {
-    pub fn start_with_fixed_nonce(&self, nonce: [u8; KEY_LENGTH]) -> Result<SasExchangeStart, CryptoError> {
+    pub fn start_with_fixed_nonce(self, nonce: [u8; KEY_LENGTH]) -> Result<SasExchangeStart, CryptoError> {
         self.start_with_random_source(Box::new(FixedRandom(nonce)))
     }
 }

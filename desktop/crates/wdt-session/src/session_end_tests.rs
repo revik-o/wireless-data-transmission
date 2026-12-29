@@ -7,7 +7,9 @@ use wdt_protocol::{ControlMessage, ErrorCode, PairingFailureReason, PairingResul
 
 use crate::conformance_tests::scripted_peer::{DuplexEnd, Fixtures};
 use crate::session_harness::*;
-use crate::{ConnectionIntent, SessionActivity, SessionEndReason, SessionInbound, TransportFailure};
+use crate::{
+    ConnectionIntent, RecordCodec, SessionActivity, SessionEndReason, SessionError, SessionInbound, TransportFailure,
+};
 
 const WRITE_STALL_SOCKET_BYTES: usize = 16_384;
 const TOO_LARGE_FOR_THE_SOCKET: usize = 40_000;
@@ -203,6 +205,27 @@ async fn a_record_for_a_dropped_inbound_stream_ends_the_session() {
     settle().await;
 
     assert!(!is_registered(&fixtures));
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_own_pairing_result_sent_as_a_record_is_recorded_and_what_follows_the_exchange_is_refused() {
+    for is_trusted in [true, false] {
+        let fixtures = Fixtures::everyone_visible();
+        let mut session = open_token_session(&fixtures).await;
+        let own_result = RecordCodec::control_record(&pairing_result(is_trusted)).unwrap();
+        let recorded_at = Instant::now();
+        send_record(&session, own_result).await.unwrap();
+        if is_trusted {
+            send(&mut session, &final_result_record()).await;
+        }
+
+        let (_, reason) = drain_to_end(&mut session.inbound).await;
+
+        assert_eq!(reason, SessionEndReason::PairingFinished, "trusted: {is_trusted}");
+        assert!(recorded_at.elapsed() < Duration::from_secs(1), "trusted: {is_trusted}");
+        let refused = send_record(&session, Record::Pong).await;
+        assert!(matches!(refused, Err(SessionError::SessionClosed)));
+    }
 }
 
 #[tokio::test(start_paused = true)]

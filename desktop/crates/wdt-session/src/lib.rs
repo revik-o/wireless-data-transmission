@@ -2,6 +2,7 @@ mod abortable_sink;
 mod abortable_source;
 mod close_signal;
 mod closing_stranger;
+mod code_exchange_progress;
 mod connection_intent;
 mod connection_limits;
 mod duplicate_key;
@@ -25,6 +26,7 @@ mod message_family;
 mod network_interface;
 #[cfg(test)]
 mod observed_transport;
+mod pairing_admission;
 mod preamble;
 mod process_hardening;
 mod record_codec;
@@ -78,9 +80,13 @@ mod blocked_delivery_tests;
 #[cfg(test)]
 mod closing_tests;
 #[cfg(test)]
+mod code_exchange_tests;
+#[cfg(test)]
 mod conformance_tests;
 #[cfg(test)]
 mod loopback_tests;
+#[cfg(test)]
+mod pairing_request_tests;
 #[cfg(test)]
 mod reset_over_tcp_tests;
 #[cfg(test)]
@@ -111,6 +117,7 @@ pub use interface_source::InterfaceSource;
 pub use listener_address_selection::ListenerAddressSelection;
 pub use local_trust_view::{LocalTrustView, PeerStanding, TrustRevocation};
 pub use network_interface::NetworkInterface;
+pub use pairing_admission::PairingAdmission;
 pub use process_hardening::ProcessHardening;
 pub use session_activity::SessionActivity;
 pub use session_close_reason::SessionCloseReason;
@@ -132,6 +139,7 @@ pub(crate) use abortable_sink::AbortableSink;
 pub(crate) use abortable_source::AbortableSource;
 pub(crate) use close_signal::{CloseMode, CloseSignal};
 pub(crate) use closing_stranger::ClosingStranger;
+pub(crate) use code_exchange_progress::CodeExchangeProgress;
 pub(crate) use connection_limits::{AdmissionPermit, ClosingPlace, PendingHandshakePermit};
 pub(crate) use duplicate_key::DuplicateKey;
 pub(crate) use established_handshake::EstablishedHandshake;
@@ -139,7 +147,7 @@ pub(crate) use frame_reader::{FrameFailure, FrameReader};
 pub(crate) use frame_writer::FrameWriter;
 pub(crate) use graceful_close::GracefulClose;
 pub(crate) use handshake_channel::{HandshakeChannel, HandshakeMessage};
-pub(crate) use handshake_deadlines::HandshakeDeadlines;
+pub(crate) use handshake_deadlines::{HandshakeDeadlines, HandshakeTimeouts};
 pub(crate) use incoming_connection::IncomingConnection;
 pub(crate) use initiator_handshake::InitiatorHandshake;
 pub(crate) use listening_socket::ListeningSocket;

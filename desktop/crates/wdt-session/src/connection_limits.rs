@@ -14,12 +14,18 @@ const CONNECTIONS_PER_ADDRESS_IN_WINDOW: usize = 10;
 const PENDING_HANDSHAKES_PER_ADDRESS: usize = 4;
 const PENDING_HANDSHAKES_IN_TOTAL: usize = 16;
 const UNKNOWN_SESSIONS_IN_TOTAL: usize = 4;
-const UNKNOWN_REQUEST_WINDOW: Duration = Duration::from_secs(60);
-const UNKNOWN_REQUESTS_PER_FINGERPRINT_IN_WINDOW: usize = 3;
+const REQUEST_WINDOW: Duration = Duration::from_secs(60);
+const REQUESTS_PER_FINGERPRINT_IN_WINDOW: usize = 3;
 const UNKNOWN_REQUESTS_IN_TOTAL_IN_WINDOW: usize = 10;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct LimitExceeded;
+
+struct RecentRequest {
+    requested_at: Instant,
+    fingerprint: DeviceFingerprint,
+    is_of_a_stranger: bool,
+}
 
 #[derive(Default)]
 struct LimitState {
@@ -27,7 +33,7 @@ struct LimitState {
     pending_handshakes: HashMap<Ipv4Addr, usize>,
     unknown_sessions: HashSet<DeviceFingerprint>,
     token_sessions: HashSet<PairingToken>,
-    unknown_requests: VecDeque<(Instant, DeviceFingerprint)>,
+    recent_requests: VecDeque<RecentRequest>,
     closing_strangers: VecDeque<(u64, watch::Sender<bool>)>,
     closing_places_taken: u64,
 }
@@ -162,30 +168,35 @@ impl ConnectionLimits {
         self.lock().unknown_sessions.len()
     }
 
-    pub(crate) fn admit_unknown_request(
+    pub(crate) fn admit_request(
         &self,
         fingerprint: DeviceFingerprint,
-        has_valid_pairing_token: bool,
+        is_of_a_stranger: bool,
     ) -> Result<(), LimitExceeded> {
-        if has_valid_pairing_token {
-            return Ok(());
-        }
         let now = Instant::now();
         let mut state = self.lock();
         state
-            .unknown_requests
-            .retain(|(requested_at, _)| now.saturating_duration_since(*requested_at) < UNKNOWN_REQUEST_WINDOW);
+            .recent_requests
+            .retain(|request| now.saturating_duration_since(request.requested_at) < REQUEST_WINDOW);
         let requests_of_fingerprint = state
-            .unknown_requests
+            .recent_requests
             .iter()
-            .filter(|(_, requester)| *requester == fingerprint)
+            .filter(|request| request.fingerprint == fingerprint)
             .count();
-        if requests_of_fingerprint >= UNKNOWN_REQUESTS_PER_FINGERPRINT_IN_WINDOW
-            || state.unknown_requests.len() >= UNKNOWN_REQUESTS_IN_TOTAL_IN_WINDOW
-        {
+        let requests_of_strangers = state
+            .recent_requests
+            .iter()
+            .filter(|request| request.is_of_a_stranger)
+            .count();
+        let is_over_the_total = is_of_a_stranger && requests_of_strangers >= UNKNOWN_REQUESTS_IN_TOTAL_IN_WINDOW;
+        if requests_of_fingerprint >= REQUESTS_PER_FINGERPRINT_IN_WINDOW || is_over_the_total {
             return Err(LimitExceeded);
         }
-        state.unknown_requests.push_back((now, fingerprint));
+        state.recent_requests.push_back(RecentRequest {
+            requested_at: now,
+            fingerprint,
+            is_of_a_stranger,
+        });
         Ok(())
     }
 
@@ -344,34 +355,36 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
-    async fn limits_unknown_requests_to_three_per_fingerprint_and_ten_in_total_per_minute() {
+    async fn limits_the_requests_of_strangers_to_three_per_fingerprint_and_ten_in_total_per_minute() {
         let limits = ConnectionLimits::default();
         for _ in 0..3 {
-            assert!(limits.admit_unknown_request(fingerprint(1), false).is_ok());
+            assert!(limits.admit_request(fingerprint(1), true).is_ok());
         }
-        assert!(limits.admit_unknown_request(fingerprint(1), false).is_err());
+        assert!(limits.admit_request(fingerprint(1), true).is_err());
         for seed in [2, 2, 2, 3, 3, 3, 4] {
-            assert!(limits.admit_unknown_request(fingerprint(seed), false).is_ok());
+            assert!(limits.admit_request(fingerprint(seed), true).is_ok());
         }
-        assert!(limits.admit_unknown_request(fingerprint(5), false).is_err());
+        assert!(limits.admit_request(fingerprint(5), true).is_err());
 
         advance(Duration::from_millis(59_999)).await;
-        assert!(limits.admit_unknown_request(fingerprint(5), false).is_err());
+        assert!(limits.admit_request(fingerprint(5), true).is_err());
         advance(Duration::from_millis(1)).await;
-        assert!(limits.admit_unknown_request(fingerprint(5), false).is_ok());
+        assert!(limits.admit_request(fingerprint(5), true).is_ok());
     }
 
-    #[tokio::test(start_paused = true)]
-    async fn a_valid_token_is_never_limited_and_never_counted() {
+    #[test]
+    fn a_trusted_device_has_three_requests_of_its_own_outside_the_total_of_the_strangers() {
         let limits = ConnectionLimits::default();
-        for seed in [1, 1, 1, 2, 2, 2, 3, 3, 3, 4] {
-            assert!(limits.admit_unknown_request(fingerprint(seed), false).is_ok());
+        for _ in 0..3 {
+            assert!(limits.admit_request(fingerprint(9), false).is_ok());
         }
-        assert!(limits.admit_unknown_request(fingerprint(9), false).is_err());
+        assert!(limits.admit_request(fingerprint(9), false).is_err());
 
-        for _ in 0..20 {
-            assert!(limits.admit_unknown_request(fingerprint(9), true).is_ok());
+        for seed in [1, 1, 1, 2, 2, 2, 3, 3, 3, 4] {
+            assert!(limits.admit_request(fingerprint(seed), true).is_ok());
         }
-        assert!(limits.admit_unknown_request(fingerprint(9), false).is_err());
+
+        assert!(limits.admit_request(fingerprint(5), true).is_err());
+        assert!(limits.admit_request(fingerprint(8), false).is_ok());
     }
 }

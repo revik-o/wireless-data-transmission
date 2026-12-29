@@ -31,6 +31,7 @@ impl<Source: AbortableSource, Sink: AbortableSink> IncomingConnection<Source, Si
             .trust_view(Arc::clone(self.context.trust_view()))
             .connection_limits(Arc::clone(self.context.connection_limits()))
             .closing_stranger(stranger.clone())
+            .handshake_timeouts(self.context.handshake_timeouts())
             .build();
         match handshake.run(&mut self.frames, &mut self.sink).await {
             Ok(handshake) => {

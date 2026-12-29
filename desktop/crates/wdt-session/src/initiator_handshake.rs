@@ -6,7 +6,8 @@ use wdt_protocol::{DeviceHello, ErrorCode};
 
 use crate::{
     ConnectionIntent, ConnectionPurpose, EstablishedHandshake, FrameReader, HandshakeChannel, HandshakeFailureKind,
-    HandshakeMessage, LocalTrustView, PeerStanding, Preamble, SessionError, SessionScope, TrustObservation,
+    HandshakeMessage, HandshakeTimeouts, LocalTrustView, PeerStanding, Preamble, SessionError, SessionScope,
+    TrustObservation,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,6 +25,8 @@ pub struct InitiatorHandshake {
     local_device_hello: DeviceHello,
     trust_view: Arc<dyn LocalTrustView>,
     trust_observation: TrustObservation,
+    #[builder(default)]
+    handshake_timeouts: HandshakeTimeouts,
     #[cfg(test)]
     ephemeral_private_key: Option<Vec<u8>>,
 }
@@ -76,7 +79,7 @@ impl InitiatorHandshake {
         if may_only_pair {
             return Err(SessionError::UnverifiedPeerMayOnlyPair);
         }
-        let mut channel = HandshakeChannel::starting_now(reader, writer);
+        let mut channel = HandshakeChannel::starting_now(reader, writer, self.handshake_timeouts);
         let initiator_preamble = Preamble::initiator_bytes();
         channel.write_preamble(&initiator_preamble).await?;
         let responder_preamble = channel.read_preamble().await?;
@@ -92,6 +95,9 @@ impl InitiatorHandshake {
             .remote_static_public_key()
             .ok_or(CryptoError::HandshakeOutOfOrder)?;
         let remote_fingerprint = DeviceFingerprint::of_public_key(&remote_public_key);
+        if remote_fingerprint == static_key_pair.fingerprint() {
+            return Err(SessionError::Handshake(HandshakeFailureKind::RemoteKeyMismatch));
+        }
         let revocation_count = self
             .trust_observation
             .revocation_count_of(&*self.trust_view, &remote_fingerprint);

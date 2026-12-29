@@ -3,17 +3,19 @@ use std::sync::Arc;
 use tokio::time::Instant;
 use wdt_crypto::NoiseRole;
 use wdt_protocol::{
-    ControlMessage, ErrorCode, PairingFailureReason, PairingResult, PairingToken, ProtocolTimeouts, UuidIdentifier,
+    ControlMessage, ErrorCode, PairingFailureReason, PairingRequest, PairingResult, PairingToken, ProtocolTimeouts,
+    UuidIdentifier,
 };
 
 use crate::{
     Binding, ConnectionIntent, ConnectionLimits, ConnectionPurpose, MessageDirection, MessageFamily,
-    MessageTransferIdentifier, PairingResultDirection, SessionBinding, SessionDisplacement, SessionEndReason,
-    SessionScope, SessionStanding,
+    MessageTransferIdentifier, PairingAdmission, PairingResultDirection, PeerStanding, SessionBinding,
+    SessionDisplacement, SessionEndReason, SessionScope, SessionStanding,
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Admission {
+    Ignore,
     Deliver,
     DeliverAndClose,
     ReplyAndClose(ControlMessage),
@@ -29,6 +31,7 @@ pub(crate) struct SessionGuard {
     connection_intent: ConnectionIntent,
     scope: SessionScope,
     connection_limits: Arc<ConnectionLimits>,
+    pairing_admission: Arc<dyn PairingAdmission>,
     admitted_pairing_token: Option<PairingToken>,
     binding: SessionBinding,
     #[builder(skip = Instant::now() + ProtocolTimeouts::UNKNOWN_DEVICE_BINDING)]
@@ -67,6 +70,14 @@ impl SessionGuard {
     }
 
     pub(crate) fn admit(&mut self, message: &ControlMessage) -> Admission {
+        let admission = self.judge(message);
+        if matches!(admission, Admission::Deliver | Admission::DeliverAndClose) {
+            self.binding.note_message(message);
+        }
+        admission
+    }
+
+    fn judge(&mut self, message: &ControlMessage) -> Admission {
         if self.has_lost_standing() {
             return Admission::AnswerAndClose(ErrorCode::UntrustedPeer);
         }
@@ -86,8 +97,17 @@ impl SessionGuard {
         if !self.is_carried_in_this_direction(message, family) {
             return Admission::Answer(ErrorCode::UnexpectedMessage);
         }
-        if self.is_request_that_counts(message) && self.is_over_request_limit(message) {
-            return Admission::AnswerAndClose(ErrorCode::RateLimited);
+        match (self.binding.current(), message) {
+            (Binding::Pairing, ControlMessage::PairingRequest(_)) => return Admission::Ignore,
+            (Binding::Unbound, ControlMessage::PairingRequest(request)) if self.is_over_request_rate(request) => {
+                return Admission::AnswerAndClose(ErrorCode::RateLimited);
+            }
+            (Binding::Unbound | Binding::Transfer(_), ControlMessage::TransferOffer(_))
+                if self.is_of_a_stranger() && self.admit_counted_request(true) =>
+            {
+                return Admission::AnswerAndClose(ErrorCode::RateLimited);
+            }
+            _ => {}
         }
         self.bind(message, family)
     }
@@ -104,12 +124,11 @@ impl SessionGuard {
         family: MessageFamily,
         admitted_token: &PairingToken,
     ) -> Admission {
-        let is_pairing_message_of_this_direction =
-            matches!(family, MessageFamily::Pairing | MessageFamily::CodeExchange)
-                && self.is_carried_in_this_direction(message, family);
+        let is_of_this_direction = self.is_carried_in_this_direction(message, family);
+        let is_pairing_message_of_this_direction = family == MessageFamily::Pairing && is_of_this_direction;
         match (self.binding.current(), message) {
-            (Binding::Unbound, ControlMessage::PairingRequest(request)) => {
-                if self.is_over_request_limit(message) {
+            (Binding::Unbound, ControlMessage::PairingRequest(request)) if request.pairing_token.is_some() => {
+                if self.is_over_request_rate(request) {
                     return Admission::AnswerAndClose(ErrorCode::RateLimited);
                 }
                 if request.pairing_token.as_ref() != Some(admitted_token) {
@@ -123,6 +142,10 @@ impl SessionGuard {
                 }
                 self.pairing_deadline = Some(Instant::now() + ProtocolTimeouts::PAIRING_ATTEMPT);
                 Admission::Deliver
+            }
+            (Binding::Pairing, ControlMessage::PairingRequest(_)) if is_of_this_direction => Admission::Ignore,
+            (Binding::Pairing, _) if family == MessageFamily::CodeExchange => {
+                Admission::Answer(ErrorCode::UnexpectedMessage)
             }
             (Binding::Pairing, ControlMessage::PairingResult(_)) if is_pairing_message_of_this_direction => {
                 if self.binding.record_pairing_result(PairingResultDirection::Received) {
@@ -162,24 +185,38 @@ impl SessionGuard {
             })
     }
 
-    fn is_request_that_counts(&self, message: &ControlMessage) -> bool {
-        self.scope.is_unknown_device()
-            && matches!(
-                message,
-                ControlMessage::PairingRequest(_) | ControlMessage::TransferOffer(_)
-            )
+    fn is_of_a_stranger(&self) -> bool {
+        let standing = self
+            .standing
+            .trust_view()
+            .standing_of(self.standing.remote_fingerprint());
+        standing == PeerStanding::Unknown
     }
 
-    fn is_over_request_limit(&self, message: &ControlMessage) -> bool {
-        let has_valid_token = match message {
-            ControlMessage::PairingRequest(request) => request
-                .pairing_token
+    fn is_over_request_rate(&self, request: &PairingRequest) -> bool {
+        let trust_view = self.standing.trust_view();
+        if let Some(token) = &request.pairing_token {
+            let is_taken_here = self
+                .admitted_pairing_token
                 .as_ref()
-                .is_some_and(|token| self.standing.trust_view().is_pairing_token_valid(token)),
-            _ => false,
-        };
+                .is_none_or(|admitted| admitted == token);
+            if is_taken_here && trust_view.is_pairing_token_valid(token) {
+                return false;
+            }
+        } else if self
+            .pairing_admission
+            .claim_expected_crossing_request(self.standing.remote_fingerprint())
+        {
+            return false;
+        }
+        let is_of_a_stranger = self.is_of_a_stranger();
+        (is_of_a_stranger && self.pairing_admission.are_strangers_paused())
+            || self.admit_counted_request(is_of_a_stranger)
+    }
+
+    fn admit_counted_request(&self, is_of_a_stranger: bool) -> bool {
         self.connection_limits
-            .admit_unknown_request(*self.standing.remote_fingerprint(), has_valid_token)
+            .admit_request(*self.standing.remote_fingerprint(), is_of_a_stranger)
             .is_err()
     }
 
@@ -206,8 +243,10 @@ impl SessionGuard {
         }
         match (self.binding.current(), family) {
             (Binding::Unbound, MessageFamily::Pairing | MessageFamily::Transfer) => self.bind_on_receipt(message),
-            (Binding::Pairing, MessageFamily::Pairing)
-            | (Binding::Pairing | Binding::Transfer(_), MessageFamily::CodeExchange) => Admission::Deliver,
+            (Binding::Pairing, MessageFamily::Pairing) => Admission::Deliver,
+            (Binding::Pairing | Binding::Transfer(_), MessageFamily::CodeExchange) => {
+                Self::deliver_if(self.binding.advance_code_exchange(message))
+            }
             (Binding::Transfer(bound), MessageFamily::Transfer | MessageFamily::StreamFeedback) => {
                 Self::deliver_if(message_transfer == Some(&bound))
             }
@@ -247,7 +286,7 @@ mod tests {
     use tokio::time::{Instant, advance};
 
     use super::{Admission, SessionGuard};
-    use crate::test_support::{FakeTrustView, fingerprint_of_key_seed};
+    use crate::test_support::{FakePairingAdmission, FakeTrustView, fingerprint_of_key_seed};
     use crate::{
         ConnectionIntent, ConnectionLimits, ConnectionPurpose, PairingResultDirection, PeerStanding, SessionBinding,
         SessionEndReason, SessionScope, SessionStanding,
@@ -300,6 +339,7 @@ mod tests {
             .connection_intent(ConnectionIntent::builder().connection_purpose(purpose).build())
             .scope(scope)
             .connection_limits(Arc::new(ConnectionLimits::default()))
+            .pairing_admission(Arc::new(FakePairingAdmission::default()))
             .maybe_admitted_pairing_token(admitted_pairing_token)
             .binding(SessionBinding::new(None, None))
             .build()
@@ -367,33 +407,37 @@ mod tests {
         );
     }
 
+    fn sas_message(type_name: &str, member: &str) -> ControlMessage {
+        decode(&format!(r#"{{"type":"{type_name}","{member}":"{}"}}"#, "0".repeat(64)))
+    }
+
     fn sas_nonce() -> ControlMessage {
-        decode(&format!(
-            r#"{{"type":"sasNonce","initiatorNonce":"{}"}}"#,
-            "0".repeat(64)
-        ))
+        sas_message("sasNonce", "initiatorNonce")
     }
 
     #[test]
-    fn a_message_of_the_code_exchange_binds_nothing_and_passes_on_a_bound_session() {
+    fn a_message_of_the_code_exchange_binds_nothing_and_passes_only_in_its_turn() {
         let view = FakeTrustView::arc();
+        let refused = Admission::Answer(ErrorCode::UnexpectedMessage);
         let mut unbound = guard(SessionScope::FullTrust, ConnectionPurpose::Control, &view);
-        assert_eq!(
-            unbound.admit(&sas_nonce()),
-            Admission::Answer(ErrorCode::UnexpectedMessage)
-        );
+        assert_eq!(unbound.admit(&sas_nonce()), refused);
         assert_eq!(unbound.admit(&pairing_request()), Admission::Deliver);
+        assert_eq!(unbound.admit(&sas_nonce()), refused);
+        unbound
+            .binding()
+            .advance_code_exchange(&sas_message("sasCommitment", "commitment"));
         assert_eq!(unbound.admit(&sas_nonce()), Admission::Deliver);
+        assert_eq!(unbound.admit(&sas_nonce()), refused);
 
-        let mut transfer = guard(SessionScope::FullTrust, ConnectionPurpose::Control, &view);
-        assert_eq!(transfer.admit(&cancel(TRANSFER)), Admission::Deliver);
-        assert_eq!(transfer.admit(&sas_nonce()), Admission::Deliver);
+        let mut resumed = guard(SessionScope::FullTrust, ConnectionPurpose::Control, &view);
+        assert_eq!(resumed.admit(&cancel(TRANSFER)), Admission::Deliver);
+        resumed
+            .binding()
+            .advance_code_exchange(&sas_message("sasCommitment", "commitment"));
+        assert_eq!(resumed.admit(&sas_nonce()), refused);
 
         let mut presence = guard(SessionScope::FullTrust, ConnectionPurpose::Presence, &view);
-        assert_eq!(
-            presence.admit(&sas_nonce()),
-            Admission::Answer(ErrorCode::UnexpectedMessage)
-        );
+        assert_eq!(presence.admit(&sas_nonce()), refused);
     }
 
     #[test]
@@ -412,12 +456,15 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_token_session_takes_the_code_exchange_like_a_pairing_confirmation() {
+    async fn a_token_session_refuses_the_code_exchange() {
         let view = FakeTrustView::arc();
         let mut token = token_session(&view);
         assert_eq!(token.admit(&request_with_token()), Admission::Deliver);
 
-        assert_eq!(token.admit(&sas_nonce()), Admission::Deliver);
+        assert_eq!(
+            token.admit(&sas_nonce()),
+            Admission::Answer(ErrorCode::UnexpectedMessage)
+        );
     }
 
     #[test]
@@ -470,27 +517,6 @@ mod tests {
             offering.admit(&offer),
             Admission::AnswerAndClose(ErrorCode::UntrustedPeer)
         );
-    }
-
-    #[test]
-    fn the_fourth_request_in_a_minute_from_an_unknown_device_is_rate_limited_but_a_valid_token_is_not() {
-        let view = FakeTrustView::arc();
-        view.set_valid_token(PairingToken::new(TOKEN.to_owned()).unwrap());
-        let mut unknown = guard(
-            SessionScope::UnknownVisibleToEveryone,
-            ConnectionPurpose::Control,
-            &view,
-        );
-        for _ in 0..3 {
-            assert_eq!(unknown.admit(&pairing_request()), Admission::Deliver);
-        }
-        assert_eq!(
-            unknown.admit(&pairing_request()),
-            Admission::AnswerAndClose(ErrorCode::RateLimited)
-        );
-
-        let with_token = decode(&format!(r#"{{"type":"pairingRequest","pairingToken":"{TOKEN}"}}"#));
-        assert_eq!(unknown.admit(&with_token), Admission::Deliver);
     }
 
     #[test]

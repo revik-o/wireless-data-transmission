@@ -1,9 +1,10 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use tokio::sync::Notify;
+use wdt_crypto::SasExchangeSeed;
 use wdt_protocol::{ControlMessage, UuidIdentifier};
 
-use crate::{DuplicateKey, MessageTransferIdentifier, SessionDisplacement, SessionRegistration};
+use crate::{CodeExchangeProgress, DuplicateKey, MessageTransferIdentifier, SessionDisplacement, SessionRegistration};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Binding {
@@ -36,6 +37,7 @@ struct BindingState {
     registration: Option<SessionRegistration>,
     has_sent_pairing_result: bool,
     has_received_pairing_result: bool,
+    code_exchange: CodeExchangeProgress,
 }
 
 #[derive(Clone)]
@@ -52,6 +54,7 @@ impl SessionBinding {
             registration,
             has_sent_pairing_result: false,
             has_received_pairing_result: false,
+            code_exchange: CodeExchangeProgress::default(),
         };
         Self {
             state: Arc::new(Mutex::new(state)),
@@ -107,8 +110,30 @@ impl SessionBinding {
         self.pairing_finished.notified().await;
     }
 
-    pub(crate) fn release_registration(&self) {
-        self.lock().registration = None;
+    pub(crate) fn hold_exchange_seed(&self, seed: SasExchangeSeed) {
+        self.lock().code_exchange.hold(seed);
+    }
+
+    pub(crate) fn note_message(&self, message: &ControlMessage) {
+        self.lock().code_exchange.note(message);
+    }
+
+    pub(crate) fn advance_code_exchange(&self, message: &ControlMessage) -> bool {
+        self.lock().code_exchange.advance(message)
+    }
+
+    pub(crate) fn take_exchange_seed(&self) -> Option<SasExchangeSeed> {
+        let mut state = self.lock();
+        if state.binding == Binding::Unbound {
+            return None;
+        }
+        state.code_exchange.take_seed()
+    }
+
+    pub(crate) fn release_at_end(&self) {
+        let mut state = self.lock();
+        state.code_exchange.drop_seed();
+        state.registration = None;
     }
 
     fn key_of(&self, binding: &Binding) -> Option<DuplicateKey> {
@@ -132,6 +157,7 @@ mod tests {
     use wdt_protocol::{ControlMessage, UuidIdentifier};
 
     use super::{Binding, PairingResultDirection, SessionBinding};
+    use crate::test_support::finished_noise_sessions;
     use crate::{DuplicateKey, SessionDisplacement, SessionRegistry};
 
     const TRANSFER: &str = "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b";
@@ -180,6 +206,26 @@ mod tests {
             Err(SessionDisplacement::DuplicateSession)
         );
         assert_eq!(binding.current(), Binding::Unbound);
+    }
+
+    #[test]
+    fn the_end_of_the_session_drops_the_exchange() {
+        for has_ended in [false, true] {
+            let binding = SessionBinding::new(None, None);
+            let (initiator, responder) = finished_noise_sessions();
+            for session in [initiator, responder] {
+                binding.hold_exchange_seed(session.sas_exchange_seed());
+                binding
+                    .bind_if_unbound(&ControlMessage::decode(br#"{"type":"pairingRequest"}"#).unwrap())
+                    .unwrap();
+                binding.note_message(&ControlMessage::decode(br#"{"type":"pairingRequest"}"#).unwrap());
+                if has_ended {
+                    binding.release_at_end();
+                }
+
+                assert_eq!(binding.take_exchange_seed().is_some(), !has_ended);
+            }
+        }
     }
 
     #[test]

@@ -47,7 +47,7 @@ impl Stream for SessionInboundStream {
 impl Drop for SessionInboundStream {
     fn drop(&mut self) {
         if self.admission_permit.is_some() {
-            self.binding.release_registration();
+            self.binding.release_at_end();
             self.close.request(CloseMode::Graceful(None));
         }
     }

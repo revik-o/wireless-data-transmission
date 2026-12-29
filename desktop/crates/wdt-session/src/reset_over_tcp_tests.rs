@@ -271,7 +271,7 @@ async fn serve_a_connection(is_trusted: bool, question: Question) -> Served {
     if is_trusted {
         view.set_standing(key_pair(STRANGER).fingerprint(), PeerStanding::TrustedByPairing);
     }
-    let context = Fixtures::with_view(view).context();
+    let context = Fixtures::with_view(view).tcp_context();
     let (client, server) = connected_pair().await;
     TcpSocketOptions::configure_session_socket(&server).unwrap();
     let peer = SockRef::from(&client).try_clone().unwrap();
@@ -344,6 +344,7 @@ async fn handshake_as_the_peer(
         .connection_intent(connection_intent)
         .local_device_hello(sample_device_hello())
         .trust_observation(TrustObservation::starting_now(&*trust_view, expected_peer))
+        .handshake_timeouts(crate::HandshakeTimeouts::for_a_loaded_machine())
         .trust_view(trust_view)
         .build()
         .run(&mut frames, &mut write_half)

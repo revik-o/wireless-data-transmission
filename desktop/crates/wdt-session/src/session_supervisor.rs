@@ -24,7 +24,7 @@ impl<Source: AbortableSource, Sink: AbortableSink> SessionSupervisor<Source, Sin
         let writing = tokio::spawn(self.writer.run());
         tokio::spawn(async move {
             if reading.await.is_err() {
-                self.binding.release_registration();
+                self.binding.release_at_end();
                 self.close.request(CloseMode::Abort);
             }
             self.phase_tracker.advance_to(SessionPhase::Closed);

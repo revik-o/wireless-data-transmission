@@ -1,5 +1,6 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use serde_json::Value;
@@ -11,7 +12,8 @@ use wdt_crypto::{
 use wdt_protocol::{ControlMessage, DeviceHello, PairingToken, PresenceVisibility, ProtocolTimeouts, UuidIdentifier};
 
 use crate::{
-    InterfaceSource, ListenerAddressSelection, LocalTrustView, NetworkInterface, PeerStanding, TrustRevocation,
+    InterfaceSource, ListenerAddressSelection, LocalTrustView, NetworkInterface, PairingAdmission, PeerStanding,
+    TrustRevocation,
 };
 
 pub const DEVICE_HELLO_JSON: &str = r#"{"type":"deviceHello","deviceName":"Vector Laptop","deviceKind":"laptop","platform":"linux","operatingSystemVersion":"Debian 13","applicationVersion":"2.0.0","protocolVersion":1,"capabilities":["transfer","clipboard","presence","callEvents"],"maximumParallelStreams":4}"#;
@@ -265,6 +267,36 @@ impl LocalTrustView for FakeTrustView {
 
     fn subscribe_listening_allowed(&self) -> watch::Receiver<bool> {
         self.listening_allowed.subscribe()
+    }
+}
+
+#[derive(Default)]
+pub struct FakePairingAdmission {
+    expected_requesters: Mutex<HashSet<DeviceFingerprint>>,
+    are_paused: AtomicBool,
+}
+
+impl FakePairingAdmission {
+    fn expected_requesters(&self) -> std::sync::MutexGuard<'_, HashSet<DeviceFingerprint>> {
+        self.expected_requesters.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub fn expect_crossing_request(&self, fingerprint: DeviceFingerprint) {
+        self.expected_requesters().insert(fingerprint);
+    }
+
+    pub fn pause_strangers(&self) {
+        self.are_paused.store(true, Ordering::SeqCst);
+    }
+}
+
+impl PairingAdmission for FakePairingAdmission {
+    fn claim_expected_crossing_request(&self, fingerprint: &DeviceFingerprint) -> bool {
+        self.expected_requesters().remove(fingerprint)
+    }
+
+    fn are_strangers_paused(&self) -> bool {
+        self.are_paused.load(Ordering::SeqCst)
     }
 }
 

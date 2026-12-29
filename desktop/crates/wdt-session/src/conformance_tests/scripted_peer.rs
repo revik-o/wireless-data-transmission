@@ -8,11 +8,11 @@ use tokio::time::{Instant, sleep, sleep_until, timeout};
 use wdt_crypto::{HandshakePrologue, NoiseHandshake, NoiseRole, SasExchangeSeed, StaticKeyPair, TransportCipher};
 use wdt_protocol::Record;
 
-use crate::test_support::{DEVICE_HELLO_JSON, FakeTrustView, key_pair, sample_device_hello};
+use crate::test_support::{DEVICE_HELLO_JSON, FakePairingAdmission, FakeTrustView, key_pair, sample_device_hello};
 use crate::{
     AbortableSink, AbortableSource, ConnectionIntent, ConnectionLimits, EstablishedHandshake, ExpectedPeer,
-    FrameReader, InitiatorHandshake, LocalTrustView, Preamble, RecordCodec, ResponderHandshake, SessionConnection,
-    SessionContext, SessionError, SessionRegistry, TrustObservation,
+    FrameReader, HandshakeTimeouts, InitiatorHandshake, LocalTrustView, Preamble, RecordCodec, ResponderHandshake,
+    SessionConnection, SessionContext, SessionError, SessionRegistry, TrustObservation,
 };
 
 pub const RESPONDER_ANSWER: [u8; 8] = *b"WDT2\x01\0\0\0";
@@ -125,8 +125,8 @@ impl ScriptedPeer {
         self.ciphers = Some(session.into_ciphers());
     }
 
-    pub fn sas_exchange_seed(&self) -> &SasExchangeSeed {
-        self.sas_exchange_seed.as_ref().unwrap()
+    pub fn take_sas_exchange_seed(&mut self) -> SasExchangeSeed {
+        self.sas_exchange_seed.take().unwrap()
     }
 
     pub fn device_hello_frame(&mut self, device_hello_json: &str) -> Vec<u8> {
@@ -177,12 +177,16 @@ impl ScriptedPeer {
         self.play_responder_with(DEVICE_HELLO_JSON).await;
     }
 
-    pub async fn play_responder_with(&mut self, first_record_json: &str) {
+    pub async fn play_responder_until_message_two(&mut self) {
         self.end.read_preamble().await;
         self.end.write_bytes(&RESPONDER_ANSWER).await;
         self.read_handshake_message(32..=32).await;
         let message_two = self.handshake_frame(&[]);
         self.end.write_bytes(&message_two).await;
+    }
+
+    pub async fn play_responder_with(&mut self, first_record_json: &str) {
+        self.play_responder_until_message_two().await;
         self.read_handshake_message(65..=320).await;
         self.finish_handshake();
         let device_hello = self.device_hello_frame(first_record_json);
@@ -221,6 +225,8 @@ pub struct Fixtures {
     pub trust_view: Arc<FakeTrustView>,
     pub connection_limits: Arc<ConnectionLimits>,
     pub session_registry: Arc<SessionRegistry>,
+    pub pairing_admission: Arc<FakePairingAdmission>,
+    pub handshake_timeouts: HandshakeTimeouts,
 }
 
 impl Fixtures {
@@ -235,13 +241,25 @@ impl Fixtures {
             trust_view,
             connection_limits: Arc::default(),
             session_registry: Arc::default(),
+            pairing_admission: Arc::default(),
+            handshake_timeouts: HandshakeTimeouts::default(),
         }
     }
 
     pub fn context(&self) -> SessionContext {
+        self.context_with(self.handshake_timeouts)
+    }
+
+    pub fn tcp_context(&self) -> SessionContext {
+        self.context_with(HandshakeTimeouts::for_a_loaded_machine())
+    }
+
+    fn context_with(&self, handshake_timeouts: HandshakeTimeouts) -> SessionContext {
         let trust_view: Arc<dyn LocalTrustView> = self.trust_view.clone();
         SessionContext::builder()
             .trust_view(trust_view)
+            .pairing_admission(self.pairing_admission.clone())
+            .handshake_timeouts(handshake_timeouts)
             .connection_limits(Arc::clone(&self.connection_limits))
             .session_registry(Arc::clone(&self.session_registry))
             .build()
@@ -296,6 +314,7 @@ impl Fixtures {
             .local_device_hello(sample_device_hello())
             .trust_view(trust_view)
             .connection_limits(Arc::clone(&self.connection_limits))
+            .handshake_timeouts(self.handshake_timeouts)
             .maybe_ephemeral_private_key(ephemeral_private_key)
             .build()
             .run(&mut end.reader, &mut end.writer)
@@ -341,6 +360,7 @@ impl Fixtures {
             .local_device_hello(sample_device_hello())
             .trust_view(trust_view)
             .trust_observation(trust_observation)
+            .handshake_timeouts(self.handshake_timeouts)
             .maybe_ephemeral_private_key(ephemeral_private_key)
             .build()
     }

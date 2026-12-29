@@ -7,7 +7,8 @@ use wdt_protocol::{DeviceHello, ErrorCode};
 use crate::preamble::PreambleStatus;
 use crate::{
     ClosingStranger, ConnectionIntent, ConnectionLimits, EstablishedHandshake, FrameReader, HandshakeChannel,
-    HandshakeMessage, LocalTrustView, PeerStanding, Preamble, RecordCodec, ResponderTrustCheck, SessionError,
+    HandshakeMessage, HandshakeTimeouts, LocalTrustView, PeerStanding, Preamble, RecordCodec, ResponderTrustCheck,
+    SessionError,
 };
 
 #[derive(bon::Builder)]
@@ -19,6 +20,8 @@ pub struct ResponderHandshake {
     #[cfg(test)]
     ephemeral_private_key: Option<Vec<u8>>,
     connection_limits: Arc<ConnectionLimits>,
+    #[builder(default)]
+    handshake_timeouts: HandshakeTimeouts,
     #[builder(default = true)]
     is_serving: bool,
     #[builder(setters(vis = "pub(crate)"))]
@@ -70,7 +73,7 @@ impl ResponderHandshake {
     {
         let revocations = self.trust_view.subscribe_revocations();
         let identity_generation = self.trust_view.identity_generation();
-        let mut channel = HandshakeChannel::starting_now(reader, writer);
+        let mut channel = HandshakeChannel::starting_now(reader, writer, self.handshake_timeouts);
         let initiator_preamble = channel.read_preamble().await?;
         let answer = Preamble::answer(initiator_preamble, !self.is_serving).map_err(SessionError::Handshake)?;
         channel.write_preamble(&answer.bytes).await?;
@@ -95,6 +98,10 @@ impl ResponderHandshake {
         let sas_exchange_seed = session.sas_exchange_seed();
         let (mut send_cipher, mut receive_cipher) = session.into_ciphers();
 
+        if remote_fingerprint == static_key_pair.fingerprint() {
+            let stranger = self.closing_stranger.as_ref();
+            return Self::refuse(&mut channel, &mut send_cipher, ErrorCode::UntrustedPeer, stranger).await;
+        }
         if self.trust_view.identity_generation() != identity_generation {
             let stranger = self.closing_stranger_of(self.trust_view.standing_of(&remote_fingerprint));
             return Self::refuse(&mut channel, &mut send_cipher, ErrorCode::UntrustedPeer, stranger).await;

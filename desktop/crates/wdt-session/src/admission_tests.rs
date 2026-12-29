@@ -7,10 +7,10 @@ use wdt_crypto::{DeviceFingerprint, NoiseRole};
 use wdt_protocol::{ControlMessage, ErrorCode, PairingToken, Record, UuidIdentifier};
 
 use crate::conformance_tests::scripted_peer::{DuplexEnd, Fixtures, InitiatorScript, RESPONDER_ANSWER, ScriptedPeer};
-use crate::test_support::{key_pair, read_vector_cases};
+use crate::test_support::{key_pair, read_vector_cases, sample_device_hello};
 use crate::{
-    ConnectionIntent, ConnectionPurpose, DuplicateKey, ExpectedPeer, PeerStanding, SessionConnection, SessionEndReason,
-    SessionError, SessionInbound, SessionInboundStream,
+    ClosingStranger, ConnectionIntent, ConnectionPurpose, DuplicateKey, ExpectedPeer, PeerStanding, ResponderHandshake,
+    SessionConnection, SessionEndReason, SessionError, SessionInbound, SessionInboundStream,
 };
 
 const SHOWN_TOKEN: &str = "JBSWY3DPEHPK3PXPJBSWY3DPEE";
@@ -486,4 +486,37 @@ async fn an_identity_reset_after_message_two_stops_the_initiator_before_message_
         Err(SessionError::RefusedLocally(ErrorCode::UntrustedPeer))
     ));
     assert!(script.end.reader.next_frame(&(1..=65_535)).await.is_err());
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_refusal_of_the_own_key_closes_as_that_of_a_stranger_even_when_the_trust_store_holds_the_key() {
+    let fixtures = Fixtures::everyone_visible();
+    let own_keys = key_pair(2);
+    fixtures
+        .trust_view
+        .set_standing(own_keys.fingerprint(), PeerStanding::TrustedByPairing);
+    let stranger = ClosingStranger::builder()
+        .limits(fixtures.connection_limits.clone())
+        .build();
+    let handshake = ResponderHandshake::builder()
+        .local_device_hello(sample_device_hello())
+        .trust_view(fixtures.trust_view.clone())
+        .connection_limits(fixtures.connection_limits.clone())
+        .closing_stranger(stranger.clone())
+        .build();
+    let (mut device, peer_end) = DuplexEnd::pair();
+    let mut peer = ScriptedPeer::new(peer_end, &own_keys, NoiseRole::Initiator);
+    let payload = control_intent_with(None).encode().unwrap();
+    let script = InitiatorScript::builder().intent_payload(&payload).build();
+
+    let (outcome, ()) = tokio::join!(
+        handshake.run(&mut device.reader, &mut device.writer),
+        peer.play_initiator(&script)
+    );
+
+    assert!(matches!(
+        outcome,
+        Err(SessionError::RefusedLocally(ErrorCode::UntrustedPeer))
+    ));
+    assert!(stranger.has_begun());
 }

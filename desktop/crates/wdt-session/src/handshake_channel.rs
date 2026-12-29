@@ -5,7 +5,7 @@ use wdt_crypto::TransportCipher;
 use wdt_protocol::{ControlMessage, DeviceHello, ProtocolLimits, Record};
 
 use crate::preamble::PREAMBLE_LENGTH;
-use crate::{FrameFailure, FrameReader, FrameWriter, HandshakeDeadlines, RecordCodec, SessionError};
+use crate::{FrameFailure, FrameReader, FrameWriter, HandshakeDeadlines, HandshakeTimeouts, RecordCodec, SessionError};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HandshakeMessage {
@@ -31,11 +31,15 @@ pub struct HandshakeChannel<'connection, Source, Sink> {
 }
 
 impl<'connection, Source: AsyncRead + Unpin, Sink: AsyncWrite + Unpin> HandshakeChannel<'connection, Source, Sink> {
-    pub fn starting_now(reader: &'connection mut FrameReader<Source>, writer: &'connection mut Sink) -> Self {
+    pub fn starting_now(
+        reader: &'connection mut FrameReader<Source>,
+        writer: &'connection mut Sink,
+        timeouts: HandshakeTimeouts,
+    ) -> Self {
         Self {
             reader,
             writer,
-            deadlines: HandshakeDeadlines::starting_now(),
+            deadlines: HandshakeDeadlines::starting_now(timeouts),
         }
     }
 
@@ -133,13 +137,13 @@ mod tests {
 
     use super::HandshakeChannel;
     use crate::test_support::finished_sessions;
-    use crate::{FrameReader, HandshakeFailureKind, SessionError};
+    use crate::{FrameReader, HandshakeFailureKind, HandshakeTimeouts, SessionError};
 
     async fn outcome_of_a_first_frame_that_only_announces(length: u16, accepts_error: bool) -> (SessionError, u64) {
         let (stream, mut peer) = duplex(64);
         let (source, mut sink) = tokio::io::split(stream);
         let mut reader = FrameReader::new(source);
-        let mut channel = HandshakeChannel::starting_now(&mut reader, &mut sink);
+        let mut channel = HandshakeChannel::starting_now(&mut reader, &mut sink, HandshakeTimeouts::default());
         let (mut ciphers, _) = finished_sessions();
         peer.write_all(&length.to_be_bytes()).await.unwrap();
         let started = Instant::now();
@@ -175,7 +179,7 @@ mod tests {
         let (stream, _peer) = duplex(4);
         let (source, mut sink) = tokio::io::split(stream);
         let mut reader = FrameReader::new(source);
-        let mut channel = HandshakeChannel::starting_now(&mut reader, &mut sink);
+        let mut channel = HandshakeChannel::starting_now(&mut reader, &mut sink, HandshakeTimeouts::default());
         let started = Instant::now();
 
         let outcome = channel.write_preamble(b"WDT2\x01\0\0\0").await;

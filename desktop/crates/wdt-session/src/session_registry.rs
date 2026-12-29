@@ -93,6 +93,7 @@ impl SessionRegistry {
             session.registration_number != candidate_number
                 && duplicate_key.is_some()
                 && session.duplicate_key.as_ref() == duplicate_key
+                && (duplicate_key != Some(&DuplicateKey::UnboundControl) || session.initiator == candidate_initiator)
         });
         for other in duplicates {
             let candidate = (candidate_number, candidate_initiator);
@@ -278,6 +279,26 @@ mod tests {
             SessionDisplacement::DuplicateSession
         );
         assert_eq!(refused.err(), Some(ErrorCode::DuplicateSession));
+    }
+
+    #[tokio::test]
+    async fn unbound_control_sessions_of_two_initiators_both_stay_and_the_newest_of_one_initiator_wins() {
+        let registry = Arc::new(SessionRegistry::default());
+        let (smaller, larger) = ordered_pair();
+        for (first, second) in [(smaller, larger), (larger, smaller)] {
+            let key = Some(DuplicateKey::UnboundControl);
+            let (_first, first_signal) = registry.register(larger, first, key.clone()).unwrap();
+            let (_second, second_signal) = registry.register(larger, second, key.clone()).unwrap();
+            assert_eq!(registry.session_count(&larger), 2);
+            assert_eq!(first_signal.try_displaced(), None);
+            assert_eq!(second_signal.try_displaced(), None);
+
+            let _replacement = registry.register(larger, first, key).unwrap();
+
+            assert_eq!(first_signal.try_displaced(), Some(SessionDisplacement::Superseded));
+            assert_eq!(second_signal.try_displaced(), None);
+            assert_eq!(registry.session_count(&larger), 2);
+        }
     }
 
     #[tokio::test]

@@ -44,7 +44,7 @@ impl<Source: AbortableSource> SessionReader<Source> {
     pub(crate) async fn run(mut self, end: oneshot::Sender<SessionEndReason>) {
         let reason = self.read_until_end().await;
         let is_failed = matches!(reason, SessionEndReason::Failed(_));
-        self.guard.binding().release_registration();
+        self.guard.binding().release_at_end();
         self.close.request(CloseMode::after(&reason));
         drop(self.inbound);
         let _ = end.send(reason);
@@ -217,6 +217,7 @@ impl<Source: AbortableSource> SessionReader<Source> {
 
     async fn admit(&mut self, message: ControlMessage) -> Option<SessionEndReason> {
         match self.guard.admit(&message) {
+            Admission::Ignore => None,
             Admission::Deliver => self.deliver(SessionInbound::Message(message)).await,
             Admission::DeliverAndClose => Some(
                 self.deliver(SessionInbound::Message(message))
@@ -308,7 +309,7 @@ mod tests {
     use super::SessionReader;
     use crate::conformance_tests::scripted_peer::EVENT_LIMIT;
     use crate::observed_transport::observed_ends;
-    use crate::test_support::{FakeTrustView, fingerprint_of_key_seed, finished_sessions};
+    use crate::test_support::{FakePairingAdmission, FakeTrustView, fingerprint_of_key_seed, finished_sessions};
     use crate::{
         CloseSignal, ConnectionIntent, ConnectionLimits, ConnectionPurpose, FrameWriter, PeerStanding, RecordCodec,
         RecordWithdrawal, SessionActivity, SessionBinding, SessionEndReason, SessionGuard, SessionScope,
@@ -337,6 +338,7 @@ mod tests {
             .connection_intent(ConnectionIntent::control())
             .scope(SessionScope::FullTrust)
             .connection_limits(Arc::new(ConnectionLimits::default()))
+            .pairing_admission(Arc::new(FakePairingAdmission::default()))
             .binding(SessionBinding::new(None, None))
             .build();
         let ((mut peer_cipher, _), (_, receive_cipher)) = finished_sessions();

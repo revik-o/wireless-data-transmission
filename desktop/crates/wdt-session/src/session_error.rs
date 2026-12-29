@@ -25,6 +25,8 @@ pub enum SessionError {
     RefusedLocally(ErrorCode),
     #[error("the session is already closed")]
     SessionClosed,
+    #[error("this session has no code exchange to start")]
+    NoCodeExchange,
     #[error("a connection without a known fingerprint may only pair")]
     UnverifiedPeerMayOnlyPair,
     #[error("address is not a local address")]

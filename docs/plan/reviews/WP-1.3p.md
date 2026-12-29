@@ -50,3 +50,22 @@ Demands for WP-1.3q (besides (a) to (c) above; they replace (d)):
 10. Tests: both fingerprint orders of a crossing, each with claim first and nonce first, at most one code for each start; a race on OS threads; a hostile device that sends `duplicateSession` before and after the nonce.
 
 For wdt-architect: ARCHITECTURE.md section 4: the service makes claim and nonce one step, a claim does not promise a delivery, the answer depends on which attempt goes on. PROTOCOL.md section 8: an offer on a pairing-bound session is `unexpectedMessage` and does not count (the same reading as a `pairingRequest` on a transfer-bound session); implemented so in this fix pass, to be confirmed.
+
+## Engineer, fix pass (2026-12-29)
+
+- All findings handled; 1,557 changed lines, 31 files. C1 removed with call and test. C2 two OS threads over 1,000 fresh bindings with one std barrier; the planted non-atomic take is caught in 98 of 100 runs (load 8) and 94 of 100 (load 48). C3 exchange 16, 17, 26 and order 2, 21, 22 are played.
+- N1 both cases tested, an offer on a pairing-bound session is not counted any more. N2, N3 tests added. N4 check kept. N5 no second decoding in `send_message`. S1 `send_record` and `send_message` share one private path; `send_record` stays public. N7 real-clock waits made long, except the 500 ms "never binds loopback", the 2.5 s bind retries and the 3 s eviction reset (it must stay under the product's 5 s).
+- Cases played and waiting: own-key 6+0, exchange 6+22, order 17+7, place 11+34, crossing 0+16. For WP-1.3t: order 1, 10 to 14, 17 wait; decided by the session and not played: exchange 2, 3, 27, crossing 12, 13.
+- Planted 10 of 10. No planted proof for exchange 16 and 17, order 22 alone, and N7.
+- `cargo test --workspace` 804 passed, 0 failed, 0 ignored after the last edit; 20 of 20 session runs (324 tests each, load 6 to 74); clippy Linux workspace, msvc for three crates, fmt, deny, fuzz build and style gate clean. Windows tests not run.
+
+## Code review, confirmation (wdt-code-reviewer, opus, 2026-12-29): REQUEST_CHANGES, one small blocker
+
+- N7 `loopback_tests.rs:53-55`: `next_inbound` went from 10 s to `TCP_WAIT` (120 s) and also serves the paused-clock tests, where that wait is part of the assertion (60 s idle limit of a transferring session, 10 s binding deadline, 60 s write stall). Keep 10 s there and use a separate helper with `TCP_WAIT` in the real-clock TCP tests. No further round when only that helper changes.
+- Non-blocking: `session_connection.rs:275`: no test sends an own `pairingResult` on a token session through `send_record`.
+- Confirmed: C1 to C3 (the race test at 94 to 98 % is good enough: right code always passes), N1 to N5, S1, the rates, the harness. 324 + 48 + 3 passed at load 43.
+
+## Last fix, confirmation by the orchestrator from the diff (2026-12-29): APPROVE
+
+- Only `loopback_tests.rs` and `session_end_tests.rs` changed. `next_inbound` waits 10 s again, the real-clock TCP tests use `next_inbound_over_tcp`. New test: an own `pairingResult` sent with `send_record` on a token session is recorded. Both planted defects caught.
+- `cargo test --workspace` 805 passed, 0 failed, 0 ignored; 20 of 20 session runs (325 tests each, load 5 to 76); clippy Linux workspace and msvc for wdt-session, fmt, style gate clean. 1,596 changed lines.

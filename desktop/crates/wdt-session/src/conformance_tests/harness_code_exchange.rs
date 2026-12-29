@@ -26,7 +26,7 @@ impl HarnessCodeExchange {
         }
     }
 
-    pub fn nonce_message(&mut self, seed: &SasExchangeSeed, nonce: [u8; 32]) -> ControlMessage {
+    pub fn nonce_message(&mut self, seed: SasExchangeSeed, nonce: [u8; 32]) -> ControlMessage {
         let Ok(SasExchangeStart::Initiator(initiator)) = seed.start_with_fixed_nonce(nonce) else {
             panic!("the harness does not play the initiator");
         };
@@ -35,6 +35,10 @@ impl HarnessCodeExchange {
         let initiator_nonce = SasValue::from_bytes(*awaiting_reveal.initiator_nonce().as_bytes());
         self.awaiting_reveal = Some(awaiting_reveal);
         ControlMessage::SasNonce(SasNonce { initiator_nonce })
+    }
+
+    pub fn has_commitment(&self) -> bool {
+        self.commitment.is_some()
     }
 
     pub fn computed_code(&self) -> Option<SasCode> {
@@ -49,7 +53,7 @@ fn a_reveal_that_does_not_open_the_commitment_fails_the_case() {
     let mut exchange = HarnessCodeExchange::default();
     let commitment = SasValue::from_bytes([0; 32]);
     exchange.receive(&ControlMessage::SasCommitment(SasCommitment { commitment }), "case");
-    exchange.nonce_message(&initiator.sas_exchange_seed(), [1; 32]);
+    exchange.nonce_message(initiator.sas_exchange_seed(), [1; 32]);
 
     let responder_nonce = SasValue::from_bytes([2; 32]);
     exchange.receive(&ControlMessage::SasReveal(SasReveal { responder_nonce }), "case");

@@ -87,6 +87,7 @@ impl SessionConnector {
             .local_device_hello(self.local_device_hello.clone())
             .trust_view(Arc::clone(self.context.trust_view()))
             .trust_observation(trust_observation)
+            .handshake_timeouts(self.context.handshake_timeouts())
             .build();
         match handshake.run(&mut frames, &mut sink).await {
             Ok(established) => Ok(SessionConnection::start(

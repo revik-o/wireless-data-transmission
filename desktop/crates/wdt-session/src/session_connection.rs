@@ -20,7 +20,6 @@ pub struct SessionConnection {
     pub remote_fingerprint: DeviceFingerprint,
     pub remote_device_hello: DeviceHello,
     pub connection_intent: ConnectionIntent,
-    sas_exchange_seed: SasExchangeSeed,
     commands: mpsc::Sender<Record>,
     activity: watch::Sender<SessionActivity>,
     close: CloseSignal,
@@ -67,19 +66,23 @@ impl SessionConnection {
         let (end_sender, end_receiver) = oneshot::channel();
         let (activity_sender, activity_receiver) = watch::channel(SessionActivity::Idle);
         let (writer_end_sender, writer_end_receiver) = watch::channel(None);
+        let is_token_session = admitted_pairing_token.is_some();
         let binding = SessionBinding::new(establishment_key, registration);
+        if connection_intent.connection_purpose == ConnectionPurpose::Control && !is_token_session {
+            binding.hold_exchange_seed(sas_exchange_seed);
+        }
         let withdrawal = RecordWithdrawal::builder()
             .standing(standing.clone())
             .maybe_displacement(displacement)
             .close(close.clone())
             .build();
-        let is_token_session = admitted_pairing_token.is_some();
         let guard = SessionGuard::builder()
             .standing(standing.clone())
             .local_role(role)
             .connection_intent(connection_intent.clone())
             .scope(scope)
             .connection_limits(context.connection_limits().clone())
+            .pairing_admission(context.pairing_admission().clone())
             .maybe_admitted_pairing_token(admitted_pairing_token)
             .binding(binding.clone())
             .build();
@@ -129,7 +132,6 @@ impl SessionConnection {
             remote_fingerprint,
             remote_device_hello,
             connection_intent,
-            sas_exchange_seed,
             commands: command_sender,
             activity: activity_sender,
             close,
@@ -205,8 +207,26 @@ impl SessionConnection {
         close
     }
 
-    pub fn start_sas_exchange(&self) -> Result<SasExchangeStart, CryptoError> {
-        self.sas_exchange_seed.start()
+    pub fn start_sas_exchange(&self) -> Result<SasExchangeStart, SessionError> {
+        self.start_sas_exchange_with(SasExchangeSeed::start)
+    }
+
+    pub(crate) fn start_sas_exchange_with(
+        &self,
+        start: impl FnOnce(SasExchangeSeed) -> Result<SasExchangeStart, CryptoError>,
+    ) -> Result<SasExchangeStart, SessionError> {
+        if self.standing.is_lost() {
+            return Err(SessionError::SessionClosed);
+        }
+        let seed = self
+            .close
+            .while_open(|| self.binding.take_exchange_seed())
+            .ok_or(SessionError::SessionClosed)?
+            .ok_or(SessionError::NoCodeExchange)?;
+        start(seed).map_err(|error| {
+            self.close_gracefully();
+            SessionError::from(error)
+        })
     }
 
     pub fn subscribe(&mut self) -> Option<SessionInboundStream> {
@@ -214,31 +234,45 @@ impl SessionConnection {
     }
 
     pub async fn send_record(&self, record: Record) -> Result<(), SessionError> {
+        let message = match &record {
+            Record::ControlMessage { body } => ControlMessage::decode(body).ok(),
+            _ => None,
+        };
+        self.send(record, message.as_ref()).await
+    }
+
+    pub async fn send_message(&self, message: &ControlMessage) -> Result<(), SessionError> {
+        let record = RecordCodec::control_record(message)?;
+        self.send(record, Some(message)).await
+    }
+
+    async fn send(&self, record: Record, message: Option<&ControlMessage>) -> Result<(), SessionError> {
         record.check_limits().map_err(|_| SessionError::EncodingFailed)?;
+        if self.close.is_requested() {
+            return Err(SessionError::SessionClosed);
+        }
+        let binds_on_send = self.role == NoiseRole::Initiator
+            && self.connection_intent.connection_purpose == ConnectionPurpose::Control;
+        if let Some(message) = message.filter(|_| binds_on_send) {
+            self.binding
+                .bind_if_unbound(message)
+                .map_err(|_| SessionError::SessionClosed)?;
+        }
         let room = tokio::select! {
             biased;
             () = self.close.requested() => return Err(SessionError::SessionClosed),
             room = self.commands.reserve() => room.map_err(|_| SessionError::SessionClosed)?,
         };
         self.close
-            .while_open(|| room.send(record))
-            .ok_or(SessionError::SessionClosed)
-    }
-
-    pub async fn send_message(&self, message: &ControlMessage) -> Result<(), SessionError> {
-        let record = RecordCodec::control_record(message)?;
-        if self.close.is_requested() {
-            return Err(SessionError::SessionClosed);
-        }
-        let binds_on_send = self.role == NoiseRole::Initiator
-            && self.connection_intent.connection_purpose == ConnectionPurpose::Control;
-        if binds_on_send {
-            self.binding
-                .bind_if_unbound(message)
-                .map_err(|_| SessionError::SessionClosed)?;
-        }
-        self.send_record(record).await?;
-        if let (true, ControlMessage::PairingResult(result)) = (self.is_token_session, message) {
+            .while_open(|| {
+                if let Some(message) = message {
+                    self.binding.note_message(message);
+                    self.binding.advance_code_exchange(message);
+                }
+                room.send(record);
+            })
+            .ok_or(SessionError::SessionClosed)?;
+        if let (true, Some(ControlMessage::PairingResult(result))) = (self.is_token_session, message) {
             let is_exchanged = self.binding.record_pairing_result(PairingResultDirection::Sent);
             if is_exchanged || !result.trusted {
                 self.binding.finish_pairing();
@@ -256,19 +290,19 @@ impl SessionConnection {
     }
 
     pub fn close_gracefully(&self) {
-        self.binding.release_registration();
+        self.binding.release_at_end();
         self.close.request_by_owner(CloseMode::Graceful(None));
     }
 
     pub fn abort(&self) {
-        self.binding.release_registration();
+        self.binding.release_at_end();
         self.close.request_by_owner(CloseMode::Abort);
     }
 }
 
 impl Drop for SessionConnection {
     fn drop(&mut self) {
-        self.binding.release_registration();
+        self.binding.release_at_end();
         self.close.request(CloseMode::Graceful(None));
     }
 }
