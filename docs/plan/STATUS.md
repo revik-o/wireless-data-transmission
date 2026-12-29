@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-29
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: after WP-0.5i: WP-1.2t, WP-1.3p, then WP-1.4c (brief needed); one agent at a time (OR-5)
+- Next ready: after WP-1.2t: WP-1.3p (brief needed), then WP-1.4c (brief needed); one agent at a time (OR-5)
 - Waiting for the owner: no open question (Q-70, Q-71 and Q-72 answered 2026-12-29 in the file, all three as proposed: D-89 and D-91 stay as they are); leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E WP-0.5i (wdt-devops-engineer), A none, B none, docs none (open: `docs/research/spike-S7-stranger-close.md`)
+- In progress by lane: E WP-1.2t (wdt-test-engineer), A none, B none, docs none (open: `docs/research/spike-S7-stranger-close.md`)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -57,7 +57,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.4b2 725beb8: committed and pushed 2026-12-29, code review (one fix round) and security review approved; demands for WP-1.4c (a to e) and WP-1.4b3 in `reviews/WP-1.4b2.md`. Android run 52433269514 and Style gate green. It is also the second Android run after WP-0.5g: exact hits for Gradle, wrapper and Robolectric, as planned.
 - WP-1.4b3 f7680861: committed and pushed 2026-12-29, both reviews approved, one fix pass; demands f, g and h for WP-1.4c in `reviews/WP-1.4b3.md`. CI: Style gate, Supply chain and Android emulator (API 19 and API 37) green; Android 52456175661 RED, 429 from Maven Central after a cold Gradle cache, no test failed, `:platform` tests, static checks and assembly did not run there. The push of WP-0.5i runs it again.
 - WP-0.5h cea910d: done, run 52457553903 green, both virtual devices saved (API 37 for the first time). The warm start shows in the next emulator run.
-- WP-0.5i: committed 2026-12-29, review approved; its push runs Android, Android emulator and Supply chain again (lines to see in `reviews/WP-0.5i.md`). Lane A stopped until the Android workflow is green.
+- WP-0.5i: 83fe21a, committed and pushed 2026-12-29, CI running, review approved; its push runs Android, Android emulator and Supply chain again (lines to see in `reviews/WP-0.5i.md`). Lane A stopped until the Android workflow is green.
+- WP-1.2t, lane E, in progress since 2026-12-29: `docs/protocol/vectors/`, `tools/vector-generator/`; stage: engineer working.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -116,7 +117,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.5f | Gradle caches in CI hold what each workflow needs (Android run 51707063354, HTTP 429) | devops | 1.3l | done | 1f21efa | lane E; review approved; CI green, both proofs passed; FU-120 |
 | 0.5g | CI caches stay under 10 GiB and a failed run saves no partial Gradle entry (FU-120) | devops | 0.S7 | done | d6d82f6 | lane E; review approved after one fix; CI green; FU-133 |
 | 0.5h | The emulator workflow saves its virtual devices: wait for the emulator to exit (FU-133 a); runs for crypto and protocol changes too | devops | 1.4b3 | done | cea910d | lane E; small; brief written |
-| 0.5i | A changed Gradle file starts CI from the previous Gradle cache (run 52456175661 red with 429) | devops | 0.5h | in-progress | | lane E; brief written; the fix that lane A waits for |
+| 0.5i | A changed Gradle file starts CI from the previous Gradle cache (run 52456175661 red with 429) | devops | 0.5h | done | 83fe21a | lane E; brief written; the fix that lane A waits for |
 | 0.FU60 | Flaky API 19 instrumented tests (activity destroy about 46 s) | android | 0.6c | done | see log | cause: ActivityScenario `EmptyActivity` in the test APK's secondary dex on legacy multidex; one keep rule; code review approve (sonnet); FU-60 closed |
 | 0.6d | Design and performance docs catch-up; DS1 ends at windowShown on Linux | devops | 0.6c, docs 3d464a1 | done | see log | code review 2 rounds (speculative trace platform removed), confirmed by tests and grep (sonnet); FU-57 closed |
 | 0.6b | Design tokens: icons for Android and Angular | devops | 0.6a | done | see log | 2 engineer rounds; code review (round 1 changes: SVG validator bypass; round 2 confirmed by tests and grep), design review approve (sonnet); includes FU-61; `:design-fonts` renamed to `:design-resources` |
@@ -188,7 +189,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
 | 1.4b1 | Kotlin `core/crypto` part 1: keys, Noise XX handshake, fingerprint, SAS | android | 1.4a4, 1.2r | done | db76eba | lane A; brief written; blocks 1.4b2, 1.4c |
 | 1.2s | Vectors for the new six-digit code: codes, wrong commitments, three messages, existing pairing cases, label (FU-125 package 1) | test | FU-125 | done | 4fce3fc | lane E; review approved; push with 1.3o and 1.4d |
-| 1.2t | Vectors for pairing and sessions: check order, place, rates, pause, crossing starts, own key (FU-125 package 2a) | test | 1.2s | todo | | lane E; brief written |
+| 1.2t | Vectors for pairing and sessions: check order, place, rates, pause, crossing starts, own key (FU-125 package 2a) | test | 1.2s | in-progress | | lane E; brief written |
 | 1.2u | Vectors for offers with a code, release by the sender, restarts, peer scoping, revocation (FU-125 package 2b, section 11 item 20) | test | 1.2t | todo | | lane E; split from 1.2t; brief needed; before 1.6 and 1.7 |
 | 1.3o | Rust: SAS messages and exchange types, old derivation removed (Rust 1 of FU-125) | rust | 1.2s | done | 24e4eee | lane B; brief written; `security` |
 | 1.3p | Rust session: place and direction rules, rates, own key, crossing starts (Rust 2 of FU-125) | rust | 1.3o, 1.2t | todo | | lane B; brief needed; `security`; takes 2 and 5 of `reviews/WP-1.3o.md` (`sasNonce` on a token session is `unexpectedMessage`: invert the test at `session_guard.rs:415`) and the demands of the security review there |
