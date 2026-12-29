@@ -65,3 +65,10 @@ B1 to B3, N1 to N7, N9, SB1, SN2, SN3 now. SN1: only the clock check now; the by
 - SN2 required `connectionEstablishedAtMilliseconds`; SN3 class name only. Not done as directed: N8, SN4, byte limit of SN1.
 - Planted 27 of 27, the eight survivors included. `./gradlew test` 402 tests, 0 failed, 0 skipped; static checks, four assembles, `checkLicenses`, dex report (one dex, 8,078) and style gate clean.
 - On record: `CoreSuppressionTest` failed once because its text search for "Suppress" also matches `addSuppressed`; the engineer changed the code (`use {}`), not the check.
+
+## Security review, confirmation (wdt-security-reviewer, opus, 2026-12-29): APPROVE
+
+- SB1, B1, SN1 (clock), SN2, SN3 confirmed. The pool probe again: all four silent strangers aborted at 5 s, also on `job.cancel()`, and the honest peer completed. 6,000 rounds of cancel, close or deadline at the finish: delivered or aborted with closed keys and the right reason, nothing left open.
+- Real gap for 1.4c4: `build()` accepts `shared.limitedParallelism(1)` as the watchdog, and the attack works again.
+- SN5 HandshakeDeadlines.kt:15 (goes to 1.4c1b): start with `minOf(connectionEstablishedAtMilliseconds, clock.milliseconds())`, with one test; an instant ahead of the clock extends the phase today. No peer can influence it.
+- Added demands for 1.4c4: one watchdog dispatcher for the app that shares no thread with blocking work (`Dispatchers.Default` or its own thread, never a view of the blocking pool, `Unconfined` or `Main`), tested with the real composition and a full blocking pool; `close()` of the real connection is idempotent, never blocks (no drain, no linger wait) and keeps the reset after an abort; the instant of accept or connect comes from the same `MonotonicClock`.
