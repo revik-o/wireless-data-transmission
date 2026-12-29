@@ -14,3 +14,5 @@
 
 No blocking findings. Proven from the sources of `actions/cache`, `setup-java` and the runner: the post step saves only when the whole job succeeded; the cache versions of both paths equal those of the stored entries, so the old entries restore; the key covers every file that decides dependencies; no prefix matches another workflow; runs for `main` are as cold as before.
 Follow-ups (FU-135): remove the transitional old keys, raise the number at a phase exit, the API 37 leg. The literal `/home/runner/.gradle/...` paths are on purpose: `~` would change the cache version and orphan the entries.
+
+Push 83fe21a: Android 52460336039, Android emulator 52460335994 and Supply chain 52460336106 green, no 429. Each restored the old entry of its workflow and saved `gradle-<workflow>-1-3668c82b...`. Still to see: a restore from `gradle-<workflow>-1-<old>` after the next changed Gradle file.
