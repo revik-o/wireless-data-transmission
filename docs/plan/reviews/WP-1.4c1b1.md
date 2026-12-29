@@ -54,3 +54,11 @@ For wdt-architect (replaces the sentence of the code review): not "the store nev
 ## Directions for the fix pass (orchestrator)
 
 B1 with SB2 (a to e), B2, SB1, N1 to N8, N10, SN1, SN2 now. N9 in 1.4c2, SN3 in 1.4c4. The key pair lease waits for the architect and goes to 1.4c1b2. Cap 1,900 changed lines, deletions included.
+
+## Engineer, fix pass (2026-12-29)
+
+- 1,892 changed lines (1,645 added, 247 deleted), 34 files. All directed findings fixed. B1 and SB2: once `endOutput` returned, close and cancel never reset a trusted peer (switch under the attempt's lock); the 5 s run on the watchdog's dispatcher and survive cancellation; strangers, and anything before that point, still reset. B2 `TransportCiphers` owned whole. SB1 `build()` refuses. SN1 scope `INITIATED` or `INITIATED_UNVERIFIED_PAIRING_ONLY`. SN2 no token in the intent of the result. N1 to N8, N10 done.
+- Ownership and end moved to `AttemptOwnership`; `RefusalClose` and a shared `discardUntilPeerEnd`, which the preamble path uses too.
+- A caller that cancels during the wait of a trusted peer: `exchange()` returns when the wait ends (up to 5 s), then `CancellationException`, no reset, one blocking thread busy until then; `attempt.close()` likewise, ending in `RefusedLocally`. A stranger, or during the `error` write: at once with a reset.
+- Planted 51 of 51, the six survivors and the naive SB2 fix included; two first survived because a guard of the test pipe ended the read, the tests now assert the close at the instant it is due.
+- `./gradlew test` 437 tests, 0 failed, 0 skipped (session 74); static checks, four assembles, `checkLicenses`, one dex, style gate clean.
