@@ -6,4 +6,7 @@ plugins {
 dependencies {
     api(libs.kotlinx.coroutines.core)
     api(project(":core:protocol"))
+    api(project(":core:crypto"))
+
+    testImplementation(project(":core:conformance"))
 }

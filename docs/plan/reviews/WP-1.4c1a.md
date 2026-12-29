@@ -72,3 +72,8 @@ B1 to B3, N1 to N7, N9, SB1, SN2, SN3 now. SN1: only the clock check now; the by
 - Real gap for 1.4c4: `build()` accepts `shared.limitedParallelism(1)` as the watchdog, and the attack works again.
 - SN5 HandshakeDeadlines.kt:15 (goes to 1.4c1b): start with `minOf(connectionEstablishedAtMilliseconds, clock.milliseconds())`, with one test; an instant ahead of the clock extends the phase today. No peer can influence it.
 - Added demands for 1.4c4: one watchdog dispatcher for the app that shares no thread with blocking work (`Dispatchers.Default` or its own thread, never a view of the blocking pool, `Unconfined` or `Main`), tested with the real composition and a full blocking pool; `close()` of the real connection is idempotent, never blocks (no drain, no linger wait) and keeps the reset after an abort; the instant of accept or connect comes from the same `MonotonicClock`.
+
+## Code review, confirmation (wdt-code-reviewer, opus, 2026-12-29): APPROVE
+
+- B1 to B3, N1 to N7, N9 fixed, no assertion weaker, all eight survivors caught by the assertion written for them, 8 more planted defects in the new code caught (16 of 16). 39 tests, 0 failed. `ownedResources` acceptable; `HandshakeAttempt` has one responsibility (177 lines; past about 200, ownership and end move to a class of their own).
+- For 1.4c1b: SessionFailure.kt:44-60 holds the failure type, `SessionException` and two mapping functions, one public top-level type per file (CODING_STYLE.md section 6). HandshakeFixtures.kt:149: every test runs the watchdog on `Dispatchers.Unconfined`; add one with a watchdog thread of its own, at the latest in 1.4c4.
