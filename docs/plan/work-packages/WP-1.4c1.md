@@ -65,3 +65,19 @@ Two Kotlin peers, or a Kotlin peer and a scripted one, run the whole start of a 
 - **WP-1.4c1a, "the wire up to message 3"**, about 1,250 lines, cap 1,500: scope points 1, 2, 3 (without the 4,113-byte cap), 4, and `connectionIntent` of point 5 with `handshakePayloadInvalid`; failure types; close from another coroutine; cancellation; injected dispatcher. Result: a completed exchange that owns `HandshakeResult`, with the remote fingerprint and the intent. The two trust points (initiator after message 2, responder after message 3) are required builder parameters without a default. Vectors: of the 74 limit cases 36 here, 16 tampered already in `core/crypto`, 22 wait for 1.4c1b, all asserted.
 - **WP-1.4c1b, "first record and trust"**, about 1,000 lines: the first record as "hello or refused" with the 4,113-byte cap, `protocolVersion`, `LocalTrustView`, points 6 and 7, `takeCiphers()` only after the check. Seven of the eight planted defects listed above belong here; "phase deadline restarted by a partial frame" belongs to 1.4c1a.
 - Corrections: `own-key.json` counts 5 decided and 1 waiting for WP-1.4c5 (case 4 also needs `pairingRequest`), with a dedicated test of its own-key half in 1.4c1b. The detekt file is `android/config/detekt/detekt.yml`.
+
+## Demands for 1.4c1b (from `reviews/WP-1.4c1a.md`, each needs a test)
+
+Cap 1,500 changed lines.
+
+1. `takeCiphers()` moves the keys out of `HandshakeResult`: register `TransportCiphers` with `owning` in the same step.
+2. The first record is exchanged inside `attempt.run` under the same phase deadline; at the handover the watchdog ends.
+3. No result crosses a cancellation point unowned. `withContext { exchange() }` cancelled at the finish left connection and keys open in some rounds: hand over through a callback inside `run`, or close in a `finally` when nobody took it. Test it over many rounds.
+4. Trust points answer from memory. The identity generation and the trust subscription are taken before the TCP connect (initiator) or before the preamble (responder) and read again after the check.
+5. An identity reset does not close the `StaticKeyPair` under a running responder; the peer gets `untrustedPeer` and not a reset.
+6. The payload arrays that carry the token are wiped.
+7. One established result owns the connection and the ciphers; closing it closes both (SN4).
+8. The phase starts at `minOf(connectionEstablishedAtMilliseconds, clock.milliseconds())` (SN5).
+9. A refusal of the responder's trust point sends its `error` record first (4.3), then closes as 4.3 says; `RefusedLocally` and `RefusedByPeer` get their producers.
+10. `SessionException` and the mapping functions leave SessionFailure.kt (one public top-level type per file). When `HandshakeAttempt` passes about 200 lines, ownership and end move to a class of their own.
+11. One test runs the watchdog on a thread of its own instead of `Dispatchers.Unconfined`.
