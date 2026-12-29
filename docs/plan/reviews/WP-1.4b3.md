@@ -11,3 +11,17 @@
 - Measured on the API 19 emulator (x86, debug APK, 5 passes): handshake of both sides 16-17 ms; 16 MiB encrypt 4.64-4.68 s, decrypt 4.61-4.75 s (about 3.4 MiB/s); 10,000 records of 1 byte 0.70-0.75 s and 12,930,024 allocated bytes. API 37: 68-76 ms, 0.77-1.15 s each way, 0.21-0.34 s and 13.8 MB.
 - Checks: 365 tests, 0 failed, 0 skipped; static checks, four assemblies, `checkLicenses`, dex report and style gate clean.
 - Incident: a timeout left `TransportCipherState.kt` mutated; restored, compared with `git diff`, full crypto tests and detekt passed afterwards.
+
+## Code review (wdt-code-reviewer, opus, 2026-12-29): APPROVE
+
+No blocking findings. Order in `TransportCipherState` right on every path, no mutation left in any main file, every item of scope 2 has a live rule (misspelled signatures fail the TestKit test), 78 of 79 crypto tests run on both emulators, 6 of 6 code mutants caught. Release content judged by class path only.
+
+Non-blocking:
+1. `android-emulator.yml:9-18`: push paths lack `android/core/crypto/**` and `android/core/protocol/**` (lane E: WP-0.5h).
+2. `SasValues.kt:17` and `DerivedKeys.kt:20`: `wipedOnFailure` twice.
+3. `HandshakeResult.kt:21`: `startSasExchange()` calls `SecureRandom()` outside the typed failure.
+4. `detekt.yml`: seeding a `SecureRandom` through a `java.util.Random` reference is not reported.
+5. `CryptoMeasurementTest.kt`: five passes of 16 MiB cost about 47 s in every API 19 run; the ciphers of the two record tests are never closed.
+6. Suppression gaps: acceptable with review; a text check that main sources never contain `Suppress` would close all of them.
+
+`replacedLengths`: simpler, no new risk in production.
