@@ -35,3 +35,22 @@ Answers: Kotlin's comparison of the count at the responder is right and stricter
 For 1.4c1b2: compare again before `deviceHello` is sent and before the return; add the own fingerprint of the handshake's key pair and the role to the established result (4.7). For 1.4c2: subscribe first, compare second. For 1.4c3: a hook at the start of a stranger's close, not only in the failure. For wdt-architect: ARCHITECTURE.md section 4 duty 3: the store never closes a key pair that it handed out.
 
 64 of 64 in a copy; planted 36, caught 30, the six survivors are B2 and N1 to N4.
+
+## Security review round 1 (wdt-security-reviewer, opus, 2026-12-29): REQUEST_CHANGES
+
+- SB1 M/handshake/ConnectionInitiator.kt:80-84: `build()` accepts `Control(pairingToken)` with `ExpectedPeer.Unverified`. A man in the middle answers with any key, message 3 gives it the QR token, and it pairs with the showing device without a comparison of codes (shown). 4.5 wants the fingerprint checked before message 3. No caller does it today. Refuse a token without an expected fingerprint, with a test. Rust has the same gap (`initiator_handshake.rs`, `may_only_pair`), FU-140.
+- SB2, condition on B1: no reset for a trusted peer in the wait is right (both ciphers closed, 5 s bound it), but cancellation also ends the watchdog (HandshakeAttempt.kt:90-97): with the obvious fix a cancelled attempt with a silent peer was still open after 600 s. Required: (a) the 5 s survive cancellation, for this phase only, on the watchdog's dispatcher; (b) the switch to "no reset" happens under the attempt's lock, only after `endOutput()` returned; before that close and cancellation still reset; (c) the wait ends with the peer's end, a read error, 5 s by the watchdog, or the clock check after each read; a later close or cancel never restarts the 5 s; (d) "no effect", not an immediate `connection.close()`, because closing with unread data causes a reset too; (e) test: trusted peer, cancelled at 0 s and silent: open at 4.999 s, closed without a reset at 5 s, coroutine finished; the same for `attempt.close()`.
+- On the known findings: B2, N1, N3 to N6 agreed. Strangers keep the reset on `close()` for now; rule 3 and item 32 say that a consumer's abort does not shorten their wait either, so 1.4c3 needs an eviction call of its own.
+- SN1 InitiatorTrustCheck.kt:29: the initiator gets `FULL_TRUST` for an unknown or unverified responder too. No scope for an initiator, or a name of its own; the result keeps "unverified, pairing only". Rust does the same (FU-140).
+- SN2 CompletedExchange.kt:11: `connectionIntent` still carries the offered token, also a wrong one. Drop it there, or name it as offered only.
+- SN3 HandshakeWire.kt:68-70: `connection.close()` runs on the watchdog and may throw by its type: a contract for 1.4c4.
+- Earlier demands: 1 not fully (B2), 4 as far as possible, 5 by contract, 6 met (the token's `String` cannot be wiped).
+- Held: 4,000 races of a removal or a reset around the check, every admission differs from the store afterwards; own key first; a wrong token looks like none; a stranger sees only `untrustedPeer`.
+
+Demands: 1.4c1b2: compare again before the first `deviceHello`; role, own fingerprint and "unverified" in the result. 1.4c2: subscribe first, compare second, then before each record; an admitted token means "pairing only" whatever the scope says, also with visibility `everyone`; "for that transfer only" is asked again at the first message. 1.4c3: eviction as a call of its own that ends the wait at once and knows stranger or trusted at the start of the close. 1.4c4: `ByteConnection.close()` never throws or blocks, an abort after it does nothing; the place is held until the socket is closed, up to 20 s. 1.4c5: check and use of the token in one step. Trust store: reading the count of an unknown fingerprint creates no entry; `Long` values are read atomically on 32-bit devices.
+
+For wdt-architect (replaces the sentence of the code review): not "the store never closes a key pair that it handed out", because the old private key would stay in memory unwiped after "Reset identity" (section 10). Each attempt gets its own copy or lease and closes it at its end; the store closes its own at the reset.
+
+## Directions for the fix pass (orchestrator)
+
+B1 with SB2 (a to e), B2, SB1, N1 to N8, N10, SN1, SN2 now. N9 in 1.4c2, SN3 in 1.4c4. The key pair lease waits for the architect and goes to 1.4c1b2. Cap 1,900 changed lines, deletions included.
