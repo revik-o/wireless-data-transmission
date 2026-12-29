@@ -26,3 +26,17 @@ Vectors right on 1, 2, 4 and 5; wrong on 3, which becomes D-94.
 
 Label "2026-12-29, WP-1.2t"; all vector files are generated again and pushed together with the documents. No change of messages, schemas or wire format.
 Cases to change (`pairing-place.json`): `pairing-pause-6th-request-after-5-attempts-of-each-end` (a false after both users confirmed in place of the takeover; leave the `pairingResult` of the mismatch unanswered); `pairing-pause-spares-trusted-devices-and-valid-tokens` (without `qrCode` and the token step, renamed); `pairing_reference.py` (the closed screen ends the token; the count goes to 0 after the takeover). New: the old token after close and after reopening, in `pairingRequest` (also on a session it admitted) and in `connectionIntent`; 5 counted attempts with one without a code in between; a start that takes over, then 4 attempts and one more. The README needs `qrCode` only with an open screen.
+
+## Security review of the text, round 1 (wdt-security-reviewer, opus, 2026-12-29): REQUEST_CHANGES
+
+Blocking, both PROTOCOL.md 4.5:
+- B1: "pairing screen" and "out of sight" are not precise and partly cannot be built (Wayland does not tell a client that it is minimized; the desktop has a panel with two tabs; lock and other workspaces unnamed). A locked or minimized computer keeps a valid, self-renewing token for hours. Fix: one definition, open while "Show code" is the chosen view; Android closes at `onStop` except for a configuration change; desktop closes when hidden, closed, reported minimized or locked, and when a token expires while the window has no focus; then a new code needs a click.
+- B2: a request of a stranger that opens over the code could count as leaving, so a stranger could end every token. Fix: nothing that a peer causes closes the screen.
+
+Non-blocking: N1 the pause lasts until the count is 0 again; N2 an attempt that holds the place as the user's own start never counts; N3 token 2 on a session of token 1: `pairingRejected`, named in line b; N4 start after the own `trusted` true: graceful close, place free at the close request; N5 token in memory only, a crashed WebView counts as closed; N6 the use of the token decides; N7 "sees which device was paired" promises too much, show the fingerprint, keep the notice; N8 keep the display on for the first token; N9 Windows: "until it has shown this", cost of 0.86 MB; N10 the figures for small records are a lower bound, and what stops them.
+
+Vectors beyond the list: screen closes after the token was accepted and before the scanner's result; old token on an admitted session with the rate used up; token 2 on a session of token 1; a stranger's offer and a code request while the screen is open; three exchanges begun before the pause, one of which ends with trust; a code shown while open and ended after the close, and the reverse; crossing and picked attempts that end without trust; a second request after `pairingResult` false; start after the own `trusted` true with a silent peer, by code and by QR.
+
+No way found to avoid the count; no hole in the counting; "at most 3" right.
+
+Direction (orchestrator): architect fixes B1, B2 and N1 to N10 in one pass.
