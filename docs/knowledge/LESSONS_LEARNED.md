@@ -53,3 +53,4 @@ One line per lesson: date, area, what went wrong or what worked, and what to do 
 - Kotlin matches `@Suppress` names without case, detekt `ForbiddenSuppress` compares them exactly; `CoreSuppressionTest` therefore refuses any `Suppress` in `core/*/src/main` (WP-1.4b3).
 - `kill` on the Android emulator returns at once; wait for its process and every `qemu-system*` before archiving the device folder (WP-0.5h).
 - A vector case takes its waits and counts from its own constants, not from the reference under test; otherwise a wrong number makes a consistently wrong case (WP-1.2t).
+- Kotlin session tests: a test that reads the end of a connection right after `ManualClock.advanceTo` races the watchdog coroutine; wait with `awaitEnding()` (WP-1.4c1b2).
