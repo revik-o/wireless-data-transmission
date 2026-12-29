@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: Q-74 (a hidden device does not connect by itself to paired devices, D-95; default no, before WP-1.8), nothing blocking; answered in chat 2026-12-29: the current order stays, WP-2.1 does not move up, the owner wants a testable app as early as possible; Q-73 yes, as proposed (D-94 stays), Q-70 to Q-72 as proposed; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A WP-1.4c1b1 (wdt-android-engineer), B none, docs none
+- In progress by lane: E none, A none (WP-1.4c1b2 next), B none, docs wdt-architect (key pair lease)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -63,7 +63,9 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - Research for FU-136 and the report of spike S7 are written and committed. Lane E, next slot: delete `spikes/S7/desktop` and `.github/workflows/spike-s7.yml` (D-75).
 - WP-1.8 builds the presence connector in both languages (D-95), WP-2.2 and WP-3.2 start it; WP-1.2u adds one sentence to the vectors README (the harness runs without the connector); H2 gets one manual sleep step (FU-136).
 - WP-1.4c1a 0f8d826: committed and pushed 2026-12-29, code and security review approved (`reviews/WP-1.4c1a.md`, with the demands for 1.4c1b to 1.4c5). CI green on all three workflows that ran (Android 52549353905, Supply chain, Style gate).
-- WP-1.4c1b1, lane A, in progress since 2026-12-29: `android/core/session/`, `android/core/protocol/`, `android/core/conformance/`; stage: engineer done, report in `reviews/WP-1.4c1b1.md`, uncommitted; code review REQUEST_CHANGES (B1, B2, N1 to N10); security review REQUEST_CHANGES (SB1, SB2, SN1 to SN3); fix pass done (1,892 lines); narrow confirmations: security, then code; then commit and push; brief `WP-1.4c1.md`, sections "Demands for 1.4c1b" and "Second split".
+- WP-1.4c1b1 ce32e2b: committed and pushed 2026-12-29, both reviews approved (`reviews/WP-1.4c1b1.md`, with the demands for the later parts); CI running.
+- wdt-architect, docs lane, running since 2026-12-29: the key pair of an attempt as its own copy or lease (both languages), before WP-1.4c1b2.
+- WP-1.4c1b2, lane A: next, after the architect's text and green CI; same engineer; brief `WP-1.4c1.md`, sections "Second split" and "Demands for 1.4c1b2".
 - Architect batch done and committed (D-95 new: presence connector; PROTOCOL.md 4.1 rule 4, 4.2, 4.10, 8, 10, 11; ARCHITECTURE.md 3 to 5; PAIRING.md, CALLS.md, MESSAGES.md). Label unchanged, WP-1.2u is the place for a new one. Security review: all findings fixed (`reviews/D-95.md`, also for 1.4c5, 1.4e, WP-1.3q and WP-1.8).
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
@@ -203,9 +205,9 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3t | Rust scenario harness with the device as initiator: exchange, order and crossing cases that the session decides (rest of point 7 of WP-1.3p) | rust | 1.3p | todo | | lane B; brief needed; about 300 lines; before or together with WP-1.3q |
 | 1.4d | Kotlin: SAS messages and exchange types, old derivation removed (Kotlin 1 of FU-125) | android | 1.2s, 1.4b1 | done | 5c31611 | lane A; brief written; `security`; Kotlin 2 is part of 1.4c |
 | 1.4c1a | Kotlin session part 1a: connection, frames, preamble, deadlines, Noise XX and `connectionIntent` in both roles | android | 1.4b3, 1.4d | done | 0f8d826 | lane A; brief `WP-1.4c1.md`, section Split; `security` |
-| 1.4c1b1 | Kotlin session part 1b1: trust decision for each purpose, own key, refusal | android | 1.4c1a | in-progress | | lane A; brief `WP-1.4c1.md`, section Second split; `security` |
+| 1.4c1b1 | Kotlin session part 1b1: trust decision for each purpose, own key, refusal | android | 1.4c1a | done | ce32e2b | lane A; brief `WP-1.4c1.md`, section Second split; `security` |
 | 1.4c1b2 | Kotlin session part 1b2: first record, established result, handover, refusal in the preamble | android | 1.4c1b1 | todo | | lane A; brief `WP-1.4c1.md`, section Second split; `security` |
-| 1.4c2 | Kotlin session part 2: reader and writer, queues, binding, message families, keepalive, blocked delivery | android | 1.4c1b2 | todo | | lane A; brief needed; demands a, c, f, g of `reviews/WP-1.4b2.md` and `WP-1.4b3.md` |
+| 1.4c2 | Kotlin session part 2: reader and writer, queues, binding, message families, keepalive, blocked delivery | android | 1.4c1b2 | todo | | lane A; brief needed, with the demands in `reviews/WP-1.4c1a.md` and `reviews/WP-1.4c1b1.md`; demands a, c, f, g of `reviews/WP-1.4b2.md` and `WP-1.4b3.md` |
 | 1.4c3 | Kotlin session part 3: every end (D-83, D-88), registry, simultaneous connections, places of strangers, `trust.json` | android | 1.4c2 | todo | | lane A; brief needed; demand e; B1, R2 to R5 of `reviews/WP-1.3i.md` |
 | 1.4c4 | Kotlin session part 4: listener, limits, real sockets, zero linger, 8 KiB send buffer (D-90, D-93), API 19 emulator | android | 1.4c3 | todo | | lane A; brief needed, with the demands in `reviews/WP-1.4c1a.md` |
 | 1.4c5 | Kotlin session part 5: code exchange, `pairingRequest` checks, rates, `PairingAdmission`, scenarios (Kotlin 2 of FU-125) | android | 1.4c4 | todo | | lane A; brief needed; demand h, `reviews/WP-1.4d.md`, `WP-1.3o.md`, `WP-1.3p.md`; before 1.4e |

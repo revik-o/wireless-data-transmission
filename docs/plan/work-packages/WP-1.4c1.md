@@ -87,3 +87,12 @@ Cap 1,500 changed lines.
 
 - **WP-1.4c1b1, "trust decision"**, about 1,200 lines, cap 1,500: `LocalTrustView`, revocations, identity generation, the initiator's check, the responder's table, scopes, the admitted token, own key first (scope point 6); demands 1, 4, 5, 6, 8, 10, 11, and 9 for `RefusedLocally`; `own-key.json` 5 decided, 1 waiting for 1.4c5, with the test of its own-key half. The result is still the completed exchange, plus scope, admitted token and trust observation. A refused connection closes as section 5 says, as far as one connection can: the `error` record, the end of the own direction, discarding until the peer's end or 5 s with the receiving cipher already dropped, then a reset when the device was unknown and a plain close when it was trusted. The limit of 8 closing connections and the eviction stay in 1.4c3.
 - **WP-1.4c1b2, "first record and established result"**, about 1,000 lines, cap 1,500: the `RecordCodec` range overload, "hello or refused", the 4,113-byte cap, `protocolVersion`, `RefusedByPeer`; the established result that owns connection and ciphers, the handover under cancellation (scope point 7, demands 2, 3, 7); demand 12; the 22 waiting limit cases.
+
+## Demands for 1.4c1b2 (besides its line in "Second split", each needs a test)
+
+1. Demands 2, 3, 7 and 12 of "Demands for 1.4c1b".
+2. Trust is compared again right before the first `deviceHello` is sent and before the established result is returned.
+3. The established result carries the role, the own fingerprint of the key pair of this handshake (4.7 needs both, and the key pair of the store can have changed), the scope and "unverified, pairing only".
+4. `AttemptOwnership.end()` calls `connection.close()` when the reset is withheld, so that an `Error` between `withholdReset()` and `use` leaves no open socket (SN4).
+5. The key pair of an attempt follows the text of the architect of 2026-12-29 (ARCHITECTURE.md section 4, duty 3 of the trust store).
+6. The initiator reads the responder's `error` as the first record: `RefusedByPeer`.
