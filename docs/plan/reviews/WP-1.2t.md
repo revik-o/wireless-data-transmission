@@ -83,3 +83,18 @@ As built, P1 differs a little: the 120 seconds run on a clock that counts sleep,
 - 410 generator tests, `--check`, schema test, style gate, Rust 778 tests, Kotlin conformance 40, protocol 135, crypto 80, session 5: 0 failed. The generator job (limit 10 minutes) became faster: a cached key derivation, 110 + 37 s here against 195 + 43 s before.
 - Unclear: item 19 "a start by the user after the own `trusted` true, by code and by QR code": the attempt or the new start; the cases cover code then code and QR then QR.
 - About 1,620 hand-written lines.
+
+## Code review of the vectors, round 1 (wdt-code-reviewer, sonnet, 2026-12-29): REQUEST_CHANGES
+
+No wrong expected outcome: an independent model written from PROTOCOL.md matches exchange, order, place and crossing; own key and the timer edges checked by hand. 410 generator tests, Rust 778 and Kotlin conformance pass; can be pushed alone.
+
+Blocking:
+- B1 `pairing-crossing-two-control-sessions-{smaller,larger}`: `connectToPeer` without a `sendDatagram` before, so the device has no address. Add the announcement.
+- B2 README, for the `-before-its-own-request` and `pick-a-device` cases: `startPairing {peer}` without `qrToken` must be defined as a picked device with a known fingerprint (or announce first and use `deviceFingerprint`).
+- B3 No code attempt ends by a plain close: "not counted" and "keeps the place" after such an end change no case. At least one of the 5 attempts ends by `close` alone, then the next code is shown, then `rateLimited`.
+- B4 `pairing-crossing-{smaller,larger}-before-its-own-request`: no check of the pairing timer that starts with the request that goes on. Advance 5,000 ms between start and request, then 119,999 and 120,000 ms.
+- B5 `pairing-rate-window-ends-at-60000-ms`: counting the refused request changes no case. After `advance(1)` three wrong-token requests; the third would get `rateLimited`.
+
+Non-blocking: a QR attempt with a late false that is counted changes no case; "the own start has failed before there was a session" has no case; README "two cases of `pairing.json` 12" is one with 12 and one with 11; `PairingDevice` of about 400 lines is worth a split, `quick` and `strange` are unclear names; the new sets check the presence of the exchange, not its order (covered by the reference).
+
+Directions (orchestrator): security review of the vectors first, then all findings in one pass.
