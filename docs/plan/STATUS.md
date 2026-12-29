@@ -5,7 +5,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Last updated: 2026-12-29
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
 - Next ready: after WP-1.4c1a: WP-1.4c1b, and before the next lane B work the architect batch (Resume point), then WP-1.3q or WP-1.4c2 (briefs needed); one agent at a time (OR-5)
-- Waiting for the owner: whether WP-2.1 (Android design system) moves up to right after WP-1.4c1a (asked in chat 2026-12-29); answered: Q-73 yes, as proposed (D-94 stays), Q-70 to Q-72 as proposed; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
+- Waiting for the owner: nothing blocking; answered in chat 2026-12-29: the current order stays, WP-2.1 does not move up, the owner wants a testable app as early as possible; Q-73 yes, as proposed (D-94 stays), Q-70 to Q-72 as proposed; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
 - In progress by lane: E none, A WP-1.4c1a (wdt-android-engineer), B none, docs none
