@@ -98,3 +98,24 @@ Blocking:
 Non-blocking: a QR attempt with a late false that is counted changes no case; "the own start has failed before there was a session" has no case; README "two cases of `pairing.json` 12" is one with 12 and one with 11; `PairingDevice` of about 400 lines is worth a split, `quick` and `strange` are unclear names; the new sets check the presence of the exchange, not its order (covered by the reference).
 
 Directions (orchestrator): security review of the vectors first, then all findings in one pass.
+
+## Security review of the vectors, round 1 (wdt-security-reviewer, opus, 2026-12-29): REQUEST_CHANGES
+
+An implementation that passes all cases could still have a hole. Missing cases:
+- S1 Trust without a code, device as the initiator: the picked impostor answers `pairingRequest` with `pairingResult` `trusted` true, once right after the request and once after the code without an answer of the user. `unexpectedMessage`, `pairingResult` false `cancelled`, no trust; in the first case no code.
+- S2 Trust after a refusal, both roles: the user says "Codes don't match", then the peer sends `sasConfirmed` true and `pairingResult` true. `unexpectedMessage` for the first, no message for the second (as the initiator the device closes), trust `none`.
+- S3 Code of a dead attempt: a held back `sasNonce` after `pairingTimedOut`, and after `busy` once the place is free. `unexpectedMessage`, no `sasReveal`, no code.
+- S4 Second code for one start: `duplicateSession` after the own `sasNonce` and the code, then a `pairingRequest`. `busy`, no `sasCommitment`, no trust.
+- S5 Offers and requests counted together: 1 offer and 2 requests of one stranger, then a request; 3 offers and 7 requests of several, then one more. `rateLimited` both times.
+- S6 A pause does not run out: in the case of 5 attempts advance 600,000 ms, then a request. `rateLimited`.
+- S7 A request without a token on a token session: `untrustedPeer`, then the close, also after the screen has closed (the architect confirms it in section 8).
+
+Demands for WP-1.3p (in the brief): after a `pairingResult`, sent or received, every message of the exchange is `unexpectedMessage`; a token session takes no request without a token; the crossing answer is false once the own `sasNonce` is queued, also after `duplicateSession`, and when the fingerprint of the picked device is not known yet; one counter for offers and requests.
+
+Demands for WP-1.3q, and the same for WP-1.4c and WP-1.4e:
+- The user's answer names the attempt whose code was on the screen; an answer to another attempt sends nothing and gives no trust. The view never exchanges a code under active buttons.
+- Only the path of the scanner stores trust on a received `trusted` true. A second `pairingConfirmation` of the peer never counts as the user's.
+- A trusted device that is removed during its new attempt stays removed: neither a late false nor the end of the session restores or stores trust.
+- Two sessions with the same token at the same moment: exactly one is paired.
+
+Sound: token after use, close and expiry; the first value of commitment and nonce; rotating keys against the total rate; the own key; a confirmation of the peer that comes first.
