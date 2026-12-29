@@ -7,3 +7,31 @@
 - For the reviewers: (1) demand 4 partly: generation and counts are taken early, no subscription; `LocalTrustView` has no stream yet, 1.4c2 adds it, subscribes, then compares the admission values at once. (2) Demand 5 rests on a contract: the trust store replaces the key pair on reset and never closes one that it handed out. (3) The responder also refuses when the peer is removed during the check; Rust does not compare the count there. (4) The 5 s of a refusal are not cut by the 10 s phase (section 5 rule 3).
 - For 1.4c1b2: `CompletedExchange` becomes the established result; the initiator does not read the responder's `error` yet. For 1.4c2: compare `identityGeneration`, `revocationCount` and `admittedStanding` before each record; scope and `admittedPairingToken` carry the limits "pairing only" and "that transfer only". For 1.4c3: `attempt.close()` during the wait resets (hook for rule 7), but `RefusedLocally` does not say whether the peer was a stranger. For 1.4c4: `ByteConnection.close()` unblocks a read and does not throw.
 - A peer can still: hold a refused connection about 10 s without a limit on their number (1.4c3, 1.4c4); use a valid token repeatedly (single use comes with 1.4c5).
+
+## Code review round 1 (wdt-code-reviewer, opus, 2026-12-29): REQUEST_CHANGES
+
+Table, codes and order match 4.3 on every row. M and T as in `reviews/WP-1.4c1a.md` (T without `handshake/`).
+
+Blocking:
+
+- B1 M/handshake/HandshakeWire.kt:68-70, HandshakeAttempt.kt:37, pinned by HandshakeRefusalTest.kt:121: `attempt.close()` or a cancellation during the 5 s wait resets a trusted peer's connection too. Section 5 rules 3, 7, 8 and item 32: an abort asked for in this wait changes nothing, only rule 7 ends it, for strangers. The reset can destroy the `untrustedPeer` on its way. Once the own direction has ended for a trusted peer, `attempt.close()` and cancellation end with `connection.close()` or have no effect; strangers keep the reset. Test both standings.
+- B2 M/handshake/ConnectionResponder.kt:82-84: deleting `ciphers.receivingCipher.close()` fails no test. Demand 1 asks to own the whole `TransportCiphers`; only the sending cipher is registered. Own both, close the receiving one before the wait, assert that its `decryptInPlace` fails.
+
+Non-blocking:
+
+- N1 ConnectionResponder.kt:31-32: generation first, then key pair, is right; swapping survives. Test with a view that resets right after `staticKeyPair` is read.
+- N2 InitiatorTrustCheck.kt:26-33: a wrong `identityGeneration` in the initiator's admission survives.
+- N3 ResponderTrustCheck.kt:35: the change check behind `scope == null` survives (removed during the check, unknown transfer: `transferNotFound` and not `untrustedPeer`); the own key compared with the key pair of now survives too.
+- N4 HandshakeWire.kt:62: no test for `requireStillWanted()` (a refusal decided after 10 s sends nothing).
+- N5 HandshakeWire.kt:64-67: the clock is not asked after the `error` write.
+- N6 `HandshakeResult` stays open during the wait, `startSasExchange()` still succeeds. Close it once the ciphers are taken.
+- N7 FakeTrustView.kt allows states that duty 5 forbids (a valid token with the pairing screen closed; `revoke` and `resetIdentity` keep accepted transfers).
+- N8 OwnKeyScenarioTest.kt:45 cannot fail; "leaves the token unused" is proven in 1.4c5.
+- N9 HandshakeDeadlines.kt:11: the 5 s belong in `ProtocolTimeouts`, at the latest in 1.4c2.
+- N10 InitiatorTrustCheck.kt:24: `isStranger = false` means nothing for an initiator.
+
+Answers: Kotlin's comparison of the count at the responder is right and stricter; Rust notices later, which 4.3 allows (follow-up). Not noticed until 1.4c2: from the last comparison to message 3 or the first `deviceHello`, during the hello exchange, in the hand-over queue; all found later, because the admission keeps counts and standing. A refused connection can last about 20 s (10 + 5 + 5), 1.4c4 holds its place that long. 3,000 rounds of close or cancel around a refusal left no cipher open.
+
+For 1.4c1b2: compare again before `deviceHello` is sent and before the return; add the own fingerprint of the handshake's key pair and the role to the established result (4.7). For 1.4c2: subscribe first, compare second. For 1.4c3: a hook at the start of a stranger's close, not only in the failure. For wdt-architect: ARCHITECTURE.md section 4 duty 3: the store never closes a key pair that it handed out.
+
+64 of 64 in a copy; planted 36, caught 30, the six survivors are B2 and N1 to N4.
