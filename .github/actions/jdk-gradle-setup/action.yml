@@ -1,16 +1,26 @@
 name: JDK and Gradle setup
-description: Installs JDK 17 and JDK 21, forbids Gradle from downloading further JDKs and sets up Gradle with its basic cache, which holds one entry for each workflow and which only the integration branch writes.
+description: Installs JDK 17 and JDK 21, forbids Gradle from downloading further JDKs and sets up Gradle. The Gradle cache holds one entry for each workflow, which only a successful job of the integration branch writes.
 
 runs:
   using: composite
   steps:
-    - name: Install JDK 17 and JDK 21
+    - name: Give each workflow its own Gradle cache key
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$GITHUB_WORKSPACE/gradle-cache-scope"
+        printf 'workflow=%s\nentry=2\n' "$GITHUB_WORKFLOW" > "$GITHUB_WORKSPACE/gradle-cache-scope/versions.properties"
+
+    - name: Install JDK 17 and JDK 21 and restore the Gradle cache, which is saved only after a successful job
       uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
         distribution: temurin
         java-version: |
           17
           21
+        cache: gradle
+        cache-jdk: false
+        cache-read-only: ${{ github.ref != 'refs/heads/v2.0.0-AI-agents' }}
 
     - name: Forbid Gradle from downloading JDKs
       shell: bash
@@ -19,16 +29,9 @@ runs:
         mkdir -p "$HOME/.gradle"
         printf '%s\n' 'org.gradle.java.installations.auto-download=false' 'org.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64' >> "$HOME/.gradle/gradle.properties"
 
-    - name: Give each workflow its own Gradle cache key
-      shell: bash
-      run: |
-        set -euo pipefail
-        mkdir -p "$GITHUB_WORKSPACE/gradle-cache-scope"
-        printf 'workflow=%s\n' "$GITHUB_WORKFLOW" > "$GITHUB_WORKSPACE/gradle-cache-scope/versions.properties"
-
-    - name: Set up Gradle with its cache
+    - name: Set up Gradle without a cache of its own
       uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       with:
         cache-provider: basic
-        cache-read-only: ${{ github.ref != 'refs/heads/v2.0.0-AI-agents' }}
+        cache-disabled: true
         add-job-summary: on-failure

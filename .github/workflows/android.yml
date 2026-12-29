@@ -57,18 +57,37 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository/org/robolectric
-          key: robolectric-${{ hashFiles('android/gradle/libs.versions.toml') }}
+          key: robolectric-${{ hashFiles('android/gradle/libs.versions.toml') }}-latest
+          restore-keys: robolectric-${{ hashFiles('android/gradle/libs.versions.toml') }}
 
       - name: Unit tests
         working-directory: android
         run: ./gradlew test
 
+      - name: Name the Robolectric entry after the jars it holds, which follow the SDK levels of the tests
+        id: robolectric-jars
+        env:
+          CATALOG_HASH: ${{ hashFiles('android/gradle/libs.versions.toml') }}
+        run: |
+          set -euo pipefail
+          jar_directory="$HOME/.m2/repository/org/robolectric"
+          jar_list=""
+          if [ -d "$jar_directory" ]; then
+            jar_list="$(cd "$jar_directory" && find . -name '*.jar' | LC_ALL=C sort)"
+          fi
+          if [ -z "$jar_list" ]; then
+            echo "There are no Robolectric jars to save."
+            exit 0
+          fi
+          jar_list_hash="$(printf '%s\n' "$jar_list" | sha256sum | cut --characters=1-16)"
+          printf 'key=robolectric-%s-%s\n' "$CATALOG_HASH" "$jar_list_hash" >> "$GITHUB_OUTPUT"
+
       - name: Save the Android framework jars of Robolectric
-        if: steps.robolectric-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/v2.0.0-AI-agents'
+        if: steps.robolectric-jars.outputs.key != '' && steps.robolectric-cache.outputs.cache-matched-key != steps.robolectric-jars.outputs.key && github.ref == 'refs/heads/v2.0.0-AI-agents'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository/org/robolectric
-          key: ${{ steps.robolectric-cache.outputs.cache-primary-key }}
+          key: ${{ steps.robolectric-jars.outputs.key }}
 
       - name: Static checks
         working-directory: android

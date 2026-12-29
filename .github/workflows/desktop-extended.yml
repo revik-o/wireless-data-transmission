@@ -69,6 +69,7 @@ jobs:
         uses: ./.github/actions/rust-toolchain-setup
         with:
           cache-bin: "false"
+          cache-targets: "false"
           save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v2.0.0-AI-agents' }}
 
       - name: Install Node and the npm cache
@@ -147,6 +148,8 @@ jobs:
     name: Windows installers and policy smoke
     runs-on: windows-latest
     timeout-minutes: 75
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
     defaults:
       run:
         shell: bash
@@ -157,11 +160,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install the Rust toolchain from rust-toolchain.toml and set up the Cargo cache
+      - name: Install the Rust toolchain from rust-toolchain.toml and restore the Cargo cache of Desktop Windows
         uses: ./.github/actions/rust-toolchain-setup
         with:
           cache-bin: "false"
-          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v2.0.0-AI-agents' }}
+          shared-key: windows
+          save-if: "false"
 
       - name: Install Node and the npm cache
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

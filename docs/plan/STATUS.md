@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-29
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: after WP-0.5g: WP-1.4b2 (brief needed), WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
-- Waiting for the owner: Q-71 and Q-72 (default: accept both), best before WP-1.6 (Q-70 answered 2026-12-29 in the file: delete the cut-off file, as D-89 point 6 plans); leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
+- Next ready: WP-1.4b2 (brief needed), WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
+- Waiting for the owner: no open question (Q-70, Q-71 and Q-72 answered 2026-12-29 in the file, all three as proposed: D-89 and D-91 stay as they are); leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E WP-0.5g (wdt-devops-engineer), A none, B none, docs none (open: `docs/research/spike-S7-stranger-close.md`)
+- In progress by lane: E none, A none, B none, docs none (open: `docs/research/spike-S7-stranger-close.md`)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -53,7 +53,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.3o 24e4eee: committed, both reviews approved, NOT pushed; the demands for WP-1.3p are in `reviews/WP-1.3o.md`.
 - WP-1.4d 5c31611: committed, both reviews approved; demands for WP-1.4c and WP-1.4b2 in `reviews/WP-1.4d.md`. Pushed 2026-12-29 as 2dfc24b with everything since 81874a3; all workflows green except Desktop Windows (52401782044): 293 of 294 session tests pass, `a_stranger_that_reads_nothing_gets_a_reset_over_tcp_when_we_close` got a normal end in place of a reset. Not repeated. Either the yes was true and the test expects too much, or Windows said yes too early: WP-1.3s finds out.
 - WP-1.3s e958740: done, all five workflows green (Desktop Windows 52417711636). The evidence shows explanation (a): the peer's system held all 6,580 bytes when we said yes; the old test expected too much. Lane B is free again. FU-129 stays the gate at H2.
-- WP-0.5g, lane E, engineer done 2026-12-29 (`reviews/WP-0.5g.md`), uncommitted: `.github/` (two actions, four workflows), the `gradle/actions` row of VERSION_BASELINE.md and `reviews/WP-0.5g.md`; stage: fixing code review round 1 (missing Robolectric folder fails the Android job), then I confirm by diff, commit and push.
+- WP-0.5g: committed and pushed 2026-12-29, review findings fixed; first run is cold. To check in it and in the next one: the list "only a push can show" and the sizes in `reviews/WP-0.5g.md`.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -110,7 +110,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 0.6c | Android launcher icons from the owner's logo (OR-6) | android | 0.4h, 0.6b | done | see log | code review approve; design review 2 rounds (sizing to the owner's proportions), approve (sonnet) |
 | 0.5e | CI hardening: package policy checks (FU-58), shared Android SDK setup action (FU-59) | devops | 0.5c, 0.5d, 0.FU60 | done | see log | code review round 1 changes; security review round 1 changes (allowlist model), round 2 approve (sonnet); FU-58, FU-59 closed; FU-62 |
 | 0.5f | Gradle caches in CI hold what each workflow needs (Android run 51707063354, HTTP 429) | devops | 1.3l | done | 1f21efa | lane E; review approved; CI green, both proofs passed; FU-120 |
-| 0.5g | CI caches stay under 10 GiB and a failed run saves no partial Gradle entry (FU-120) | devops | 0.S7 | in-progress | | lane E; brief written |
+| 0.5g | CI caches stay under 10 GiB and a failed run saves no partial Gradle entry (FU-120) | devops | 0.S7 | done, CI running | | lane E; review approved after one fix; FU-133 |
 | 0.FU60 | Flaky API 19 instrumented tests (activity destroy about 46 s) | android | 0.6c | done | see log | cause: ActivityScenario `EmptyActivity` in the test APK's secondary dex on legacy multidex; one keep rule; code review approve (sonnet); FU-60 closed |
 | 0.6d | Design and performance docs catch-up; DS1 ends at windowShown on Linux | devops | 0.6c, docs 3d464a1 | done | see log | code review 2 rounds (speculative trace platform removed), confirmed by tests and grep (sonnet); FU-57 closed |
 | 0.6b | Design tokens: icons for Android and Angular | devops | 0.6a | done | see log | 2 engineer rounds; code review (round 1 changes: SVG validator bypass; round 2 confirmed by tests and grep), design review approve (sonnet); includes FU-61; `:design-fonts` renamed to `:design-resources` |

@@ -18,6 +18,10 @@ inputs:
     description: Whether the cache holds the target directory, "true" or "false".
     required: false
     default: "true"
+  shared-key:
+    description: Name under which jobs share one cache entry instead of one entry for each job, or empty.
+    required: false
+    default: ""
   save-if:
     description: Whether the cache is saved after the job, "true" or "false".
     required: true
@@ -39,3 +43,4 @@ runs:
         cache-bin: ${{ inputs.cache-bin }}
         cache-targets: ${{ inputs.cache-targets }}
         save-if: ${{ inputs.save-if }}
+        shared-key: ${{ inputs.shared-key }}
