@@ -35,12 +35,21 @@ class TestKitLocations(
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) val versionCatalogFile: File,
     @get:Internal val gradleUserHomeDirectory: File,
     @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) val licensePolicyDirectory: File,
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) val detektConfigurationFile: File,
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) val protocolSourceDirectory: File,
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) val cryptoSourceDirectory: File,
+    @get:Internal val coreDirectory: File,
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) val coreMainSources: FileCollection,
 ) : CommandLineArgumentProvider {
     override fun asArguments(): Iterable<String> =
         listOf(
             "-Dwdt.versionCatalogFile=${versionCatalogFile.absolutePath}",
             "-Dwdt.gradleUserHomeDirectory=${gradleUserHomeDirectory.absolutePath}",
             "-Dwdt.licensePolicyDirectory=${licensePolicyDirectory.absolutePath}",
+            "-Dwdt.detektConfigurationFile=${detektConfigurationFile.absolutePath}",
+            "-Dwdt.protocolSourceDirectory=${protocolSourceDirectory.absolutePath}",
+            "-Dwdt.cryptoSourceDirectory=${cryptoSourceDirectory.absolutePath}",
+            "-Dwdt.coreDirectory=${coreDirectory.absolutePath}",
         )
 }
 
@@ -51,6 +60,11 @@ tasks.test {
             versionCatalogFile = layout.projectDirectory.file("../gradle/libs.versions.toml").asFile,
             gradleUserHomeDirectory = gradle.gradleUserHomeDir,
             licensePolicyDirectory = layout.projectDirectory.dir("../config/licenses").asFile,
+            detektConfigurationFile = layout.projectDirectory.file("../config/detekt/detekt.yml").asFile,
+            protocolSourceDirectory = layout.projectDirectory.dir("../core/protocol/src/main").asFile,
+            cryptoSourceDirectory = layout.projectDirectory.dir("../core/crypto/src/main").asFile,
+            coreDirectory = layout.projectDirectory.dir("../core").asFile,
+            coreMainSources = fileTree("../core") { include("*/src/main/**") },
         ),
     )
 }

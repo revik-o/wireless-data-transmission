@@ -16,15 +16,4 @@ internal class DerivedKeys(
             receiveKey = if (isInitiator) second else first,
         )
     }
-
-    fun <R> wipedOnFailure(operation: (DerivedKeys) -> R): R {
-        var hasSucceeded = false
-        try {
-            val outcome = operation(this)
-            hasSucceeded = true
-            return outcome
-        } finally {
-            if (!hasSucceeded) wipe()
-        }
-    }
 }

@@ -6,10 +6,8 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
 class OfficialNoiseVectorTest {
-    private val anyLength = 0..65_535
-
     @Test
-    fun `reproduces the official noise vectors`() {
+    fun reproducesTheOfficialNoiseVectors() {
         val vectors = noiseCases("official-noise-vectors.json").map { fields -> fields.requireObject("vector") }
 
         assertEquals(2, vectors.size)
@@ -22,19 +20,11 @@ class OfficialNoiseVectorTest {
 
         messages.take(3).forEachIndexed { index, message ->
             val step = HandshakeMessage.entries[index]
-            val written = sides[index % 2].write(step, message.bytes("payload"), anyLength)
+            val written = sides[index % 2].write(step, message.bytes("payload"))
             assertEquals(message.requireString("ciphertext"), written.hex())
-            assertContentEquals(message.bytes("payload"), sides[1 - index % 2].read(step, written, anyLength))
+            assertContentEquals(message.bytes("payload"), sides[1 - index % 2].read(step, written))
         }
         val results = sides.map { side -> side.split() }
         assertEquals(vector.requireString("handshake_hash"), results[0].handshakeHash.hex())
-        val ciphers =
-            results.map { result ->
-                NoiseCipherState().apply { initializeKey(result.transportKeys.sendKeyReference()) }
-            }
-        messages.drop(3).forEachIndexed { index, message ->
-            val written = ciphers[1 - index % 2].encrypt(emptyPayload, message.bytes("payload"))
-            assertEquals(message.requireString("ciphertext"), written.hex())
-        }
     }
 }

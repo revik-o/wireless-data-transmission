@@ -19,6 +19,9 @@ dependencies {
 
     androidTestImplementation(project(":core:session"))
     androidTestImplementation(project(":core:conformance"))
+    androidTestImplementation(project(":core:crypto"))
+    androidTestImplementation(project(path = ":core:crypto", configuration = "deviceTestElements"))
+    androidTestImplementation(libs.kotlin.test.junit)
     androidTestLegacyImplementation(project(":core:eventstream"))
     androidTestLegacyImplementation(legacyLibs.androidx.test.runner)
     androidTestLegacyImplementation(legacyLibs.androidx.test.core)

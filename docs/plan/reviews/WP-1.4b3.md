@@ -43,3 +43,10 @@ Threat model (FU-134, architect): about 264 KB/s of 1-byte records fill one core
 ## Directions for the fix pass (orchestrator)
 
 Code review 2 to 6 and N1 in one pass; code review 1 goes to WP-0.5h (lane E).
+
+## Fix pass (2026-12-29), confirmed by the orchestrator in the code
+
+- All findings fixed except the workflow paths (WP-0.5h). One `wipedOnFailure`; `startSasExchange()` fails typed; rule `otherGenerators` with 7 planted calls reported and `Random.nextInt` free; `CoreSuppressionTest` refuses any `Suppress` in `core/*/src/main`; one measurement pass.
+- Accepted: `otherGenerators` excludes `core/simulation/.../SeededRandomSource.kt`, a seeded generator in a module that is not shipped.
+- Not reported: `nextBytes` on a value typed `kotlin.random.Random`; left to review.
+- 368 tests, 0 failed, 0 skipped; API 19: 100 tests, 0 failed, 0 skipped; style gate clean. API 37 was run before the fix pass only. About 910 lines added, 199 deleted.

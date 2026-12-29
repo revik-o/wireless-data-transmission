@@ -23,14 +23,6 @@ class TransportKeys internal constructor(
     }
 
     @Synchronized
-    internal fun usingSendKey(operation: (ByteArray) -> ByteArray): ByteArray =
-        requireSecrets().first.reading(operation)
-
-    @Synchronized
-    internal fun usingReceiveKey(operation: (ByteArray) -> ByteArray): ByteArray =
-        requireSecrets().second.reading(operation)
-
-    @Synchronized
     override fun close() {
         isClosed = true
         secretsNotTaken?.let { (sendSecret, receiveSecret) ->

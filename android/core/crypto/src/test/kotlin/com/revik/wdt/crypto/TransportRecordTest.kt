@@ -1,7 +1,5 @@
 package com.revik.wdt.crypto
 
-import com.sun.management.ThreadMXBean
-import java.lang.management.ManagementFactory
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -12,7 +10,7 @@ private const val MARGIN_BYTES = 13
 
 class TransportRecordTest {
     @Test
-    fun `encrypts one to 65519 bytes into a frame of exactly its size`() {
+    fun encryptsOneTo65519BytesIntoAFrameOfExactlyItsSize() {
         listOf(1, 2, 65_518, 65_519).forEach { length ->
             val frame = sendingCipher().encryptFrame(patternOf(length))
 
@@ -23,7 +21,7 @@ class TransportRecordTest {
     }
 
     @Test
-    fun `refuses an empty or oversized plaintext without using a nonce`() {
+    fun refusesAnEmptyOrOversizedPlaintextWithoutUsingANonce() {
         val sender = sendingCipher()
 
         listOf(0, 65_520, 65_521).forEach { length ->
@@ -34,7 +32,7 @@ class TransportRecordTest {
     }
 
     @Test
-    fun `decrypts in place at an offset with every piece and tag border`() {
+    fun decryptsInPlaceAtAnOffsetWithEveryPieceAndTagBorder() {
         val plaintextLengths = listOf(1, 2, 65_518, 65_519) + (8_175..8_193) + (16_367..16_385)
 
         plaintextLengths.forEach { length ->
@@ -49,7 +47,7 @@ class TransportRecordTest {
     }
 
     @Test
-    fun `hands the library pieces of at most 8192 bytes`() {
+    fun handsTheLibraryPiecesOfAtMost8192Bytes() {
         val pieceLengths = mutableListOf<Int>()
         val receiver = receivingCipher { HookedCipher(beforePiece = { length -> pieceLengths.add(length) }) }
 
@@ -59,21 +57,7 @@ class TransportRecordTest {
     }
 
     @Test
-    fun `decrypting allocates less than one piece`() {
-        val threads = ManagementFactory.getThreadMXBean() as ThreadMXBean
-        val receiver = receivingCipher()
-        val frames = List(20) { index -> referenceCiphertext(patternOf(65_519), index.toULong()) }
-        frames.take(19).forEach { frame -> receiver.decryptInPlace(frame, 0, frame.size) }
-
-        val before = threads.currentThreadAllocatedBytes
-        receiver.decryptInPlace(frames.last(), 0, frames.last().size)
-        val allocated = threads.currentThreadAllocatedBytes - before
-
-        assertTrue(allocated < 8_192, "allocated $allocated bytes")
-    }
-
-    @Test
-    fun `refuses a frame below 17 or above 65535 bytes although its tag is right`() {
+    fun refusesAFrameBelow17OrAbove65535BytesAlthoughItsTagIsRight() {
         listOf(0, 65_520, 65_521).forEach { length -> assertRefused(referenceCiphertext(patternOf(length))) }
         assertRefused(ByteArray(0))
         listOf(1, 2).forEach { length ->
@@ -82,7 +66,7 @@ class TransportRecordTest {
     }
 
     @Test
-    fun `refuses a flipped bit, zeroes the range, disables the cipher and wipes the key`() {
+    fun refusesAFlippedBitZeroesTheRangeDisablesTheCipherAndWipesTheKey() {
         val genuine = referenceCiphertext(patternOf(20_000))
 
         listOf(0, 8_191, 19_999, 20_000, genuine.size - 1).forEach { position ->
@@ -94,19 +78,13 @@ class TransportRecordTest {
     }
 
     @Test
-    fun `refuses a replayed, a reordered and a reflected frame`() {
+    fun refusesAReplayedAReorderedAndAReflectedFrame() {
         val first = referenceCiphertext(patternOf(30))
         val second = referenceCiphertext(patternOf(30), 1uL)
         val replayedKey = transportKey.copyOf()
         val replayed = receivingCipher(key = replayedKey).apply { decrypted(first) }
-        val keys =
-            Exchange()
-                .run()
-                .initiator.handshake
-                .split()
-                .transportKeys
-        val reflectedKey = keys.receiveKeyReference()
-        val pair = keys.takeCiphers()
+        val reflectedKey = ByteArray(KEY_LENGTH_BYTES) { 2 }
+        val pair = TransportKeys(ByteArray(KEY_LENGTH_BYTES) { 1 }, reflectedKey).takeCiphers()
         val reflected = pair.sendingCipher.encryptFrame(patternOf(30)).withoutLengthPrefix()
 
         assertRefused(first, replayedKey, replayed)
@@ -115,7 +93,7 @@ class TransportRecordTest {
     }
 
     @Test
-    fun `refuses a range outside the array and leaves the cipher usable`() {
+    fun refusesARangeOutsideTheArrayAndLeavesTheCipherUsable() {
         val receiver = receivingCipher()
         val ciphertext = referenceCiphertext(patternOf(3))
         val outside = listOf(-1 to 19, 0 to ciphertext.size + 1, 1 to ciphertext.size, 0 to -1, Int.MAX_VALUE to 1)

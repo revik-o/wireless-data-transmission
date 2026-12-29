@@ -4,18 +4,18 @@ import java.lang.reflect.Modifier
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class TransportLifecycleTest {
     private val record = patternOf(100)
 
     @Test
-    fun `gives its ciphers once`() {
+    fun givesItsCiphersOnce() {
         val keys = TransportKeys(transportKey.copyOf(), transportKey.copyOf())
         val ciphers = keys.takeCiphers()
 
         assertCryptoFailure(CryptoFailure.TRANSPORT_KEYS_ALREADY_TAKEN) { keys.takeCiphers() }
-        assertCryptoFailure(CryptoFailure.TRANSPORT_KEYS_ALREADY_TAKEN) { keys.sendKeyReference() }
         keys.close()
 
         val heldValues =
@@ -32,7 +32,7 @@ class TransportLifecycleTest {
     }
 
     @Test
-    fun `gives no ciphers after close`() {
+    fun givesNoCiphersAfterClose() {
         val keys = TransportKeys(transportKey.copyOf(), transportKey.copyOf())
         keys.close()
 
@@ -40,7 +40,7 @@ class TransportLifecycleTest {
     }
 
     @Test
-    fun `closed ciphers refuse every call and hold no key`() {
+    fun closedCiphersRefuseEveryCallAndHoldNoKey() {
         val sendKey = transportKey.copyOf()
         val receiveKey = transportKey.copyOf()
         val ciphers = TransportKeys(sendKey, receiveKey).takeCiphers()
@@ -56,7 +56,7 @@ class TransportLifecycleTest {
     }
 
     @Test
-    fun `uses the counter up to 2 to the 64 minus 2 and never wraps`() {
+    fun usesTheCounterUpTo2ToThe64Minus2AndNeverWraps() {
         val last = ULong.MAX_VALUE - 1uL
         val sender = sendingCipher(last)
         val receiver = receivingCipher(last)
@@ -73,7 +73,7 @@ class TransportLifecycleTest {
     }
 
     @Test
-    fun `a library failure while encrypting wipes, disables and leaves typed`() {
+    fun aLibraryFailureWhileEncryptingWipesDisablesAndLeavesTyped() {
         val key = transportKey.copyOf()
         var isBroken = true
         val sender =
@@ -89,7 +89,7 @@ class TransportLifecycleTest {
     }
 
     @Test
-    fun `a library failure while decrypting zeroes the plaintext, wipes, disables and leaves typed`() {
+    fun aLibraryFailureWhileDecryptingZeroesThePlaintextWipesDisablesAndLeavesTyped() {
         val key = transportKey.copyOf()
         val frame = referenceCiphertext(patternOf(20_000))
         val receiver =
@@ -110,7 +110,40 @@ class TransportLifecycleTest {
     }
 
     @Test
-    fun `a close during an operation on the same thread returns nothing`() {
+    fun anOperationThatThrowsAnErrorLeavesTheCipherDisabledAndItsKeyWiped() {
+        val key = transportKey.copyOf()
+        var isBroken = true
+        val sender = sendingCipher(key = key) { HookedCipher(beforeTag = { if (isBroken) throw AssertionError() }) }
+
+        assertFailsWith<AssertionError> { sender.encryptFrame(record) }
+        isBroken = false
+
+        assertTrue(key.isWiped())
+        assertCryptoFailure(CryptoFailure.TRANSPORT_CIPHER_DISABLED) { sender.encryptFrame(record) }
+    }
+
+    @Test
+    fun theCipherIsDisabledWhileItsOperationRunsAndUsableAgainAfterwards() {
+        var isNested = false
+        lateinit var sender: SendingCipher
+        sender =
+            sendingCipher {
+                HookedCipher(beforeTag = {
+                    if (!isNested) {
+                        isNested = true
+                        assertCryptoFailure(CryptoFailure.TRANSPORT_CIPHER_DISABLED) { sender.encryptFrame(record) }
+                    }
+                })
+            }
+
+        val first = sender.encryptFrame(record).withoutLengthPrefix()
+
+        assertContentEquals(referenceCiphertext(record), first)
+        assertContentEquals(referenceCiphertext(record, 1uL), sender.encryptFrame(record).withoutLengthPrefix())
+    }
+
+    @Test
+    fun aCloseDuringAnOperationOnTheSameThreadReturnsNothing() {
         val frame = referenceCiphertext(record)
         lateinit var receiver: ReceivingCipher
         receiver = receivingCipher { HookedCipher(beforeTag = { receiver.close() }) }

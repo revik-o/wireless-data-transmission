@@ -7,8 +7,10 @@ private const val FORBIDDEN_COUNTER = ULong.MAX_VALUE
 
 internal class TransportCipherState(
     private val secret: SecretBytes,
-    private var counter: ULong = 0uL,
+    private var counter: ULong,
 ) : Closeable {
+    constructor(secret: SecretBytes) : this(secret, 0uL)
+
     private var isDisabled = false
     private var isClosed = false
 
@@ -18,29 +20,24 @@ internal class TransportCipherState(
         operation: (ByteArray, ULong) -> R,
     ): R {
         requireUsable()
-        var hasSucceeded = false
+        isDisabled = true
         try {
             val outcome = secret.reading({}) { key -> operation(key, counter) }
             counter++
-            hasSucceeded = true
+            isDisabled = false
             return outcome
         } catch (expectedTamperedRecord: InvalidCipherTextException) {
             throw CryptoException(failure)
         } catch (expectedLibraryFailure: RuntimeException) {
             throw CryptoException(failure)
         } finally {
-            if (!hasSucceeded) disable()
+            if (isDisabled) secret.close()
         }
     }
 
     @Synchronized
     override fun close() {
         isClosed = true
-        secret.close()
-    }
-
-    private fun disable() {
-        isDisabled = true
         secret.close()
     }
 

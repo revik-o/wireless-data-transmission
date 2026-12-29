@@ -9,8 +9,10 @@ private const val LENGTH_PREFIX_BYTES = 2
 
 class SendingCipher internal constructor(
     private val state: TransportCipherState,
-    private val cipherFactory: () -> AEADCipher = { ChaCha20Poly1305() },
+    private val cipherFactory: () -> AEADCipher,
 ) : Closeable {
+    internal constructor(state: TransportCipherState) : this(state, { ChaCha20Poly1305() })
+
     fun encryptFrame(plaintext: ByteArray): ByteArray {
         if (plaintext.size !in 1..ProtocolLimits.MAXIMUM_RECORD_PLAINTEXT_BYTES) {
             throw CryptoException(CryptoFailure.PLAINTEXT_LENGTH)

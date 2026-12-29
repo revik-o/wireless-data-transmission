@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 class FixedKeyHandshakeVectorTest {
     @Test
-    fun `reproduces the fixed key handshakes`() {
+    fun reproducesTheFixedKeyHandshakes() {
         val cases = noiseCases("handshakes.json")
 
         assertEquals(6, cases.size)
@@ -35,10 +35,6 @@ class FixedKeyHandshakeVectorTest {
             assertEquals(case.requireString("handshakeHashHex"), result.handshakeHash.hex())
         }
         assertExchangeOfEachRole(case.bytes("handshakeHashHex"), initiator, responder)
-        assertEquals(case.requireString("initiatorSendKeyHex"), initiator.transportKeys.sendKeyReference().hex())
-        assertEquals(case.requireString("initiatorSendKeyHex"), responder.transportKeys.receiveKeyReference().hex())
-        assertEquals(case.requireString("responderSendKeyHex"), responder.transportKeys.sendKeyReference().hex())
-        assertEquals(case.requireString("responderSendKeyHex"), initiator.transportKeys.receiveKeyReference().hex())
         assertEquals(case.requireString("responderDeviceFingerprint"), initiator.remoteFingerprint.text)
         assertEquals(case.requireString("initiatorDeviceFingerprint"), responder.remoteFingerprint.text)
         assertEquals(case.requireString("responderStaticPublicKeyHex"), initiator.remoteStaticPublicKey.hex())
@@ -55,8 +51,8 @@ class FixedKeyHandshakeVectorTest {
         val commitment = expectedCommitment(handshakeHash, responderNonce)
         val code = expectedCode(handshakeHash, responderNonce, initiatorNonce)
 
-        val responder = responderResult.startSasExchangeWith(FixedRandom(responderNonce)) as SasResponder
-        val initiator = initiatorResult.startSasExchangeWith(FixedRandom(initiatorNonce)) as SasInitiator
+        val responder = responderResult.startSasExchangeWith { FixedRandom(responderNonce) } as SasResponder
+        val initiator = initiatorResult.startSasExchangeWith { FixedRandom(initiatorNonce) } as SasInitiator
         val awaitingReveal = initiator.acceptCommitment(commitment)
 
         assertContentEquals(commitment, responder.commitment)

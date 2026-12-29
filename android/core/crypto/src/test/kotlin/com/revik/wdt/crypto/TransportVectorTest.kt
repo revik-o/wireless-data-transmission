@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 class TransportVectorTest {
     @Test
-    fun `reproduces the transport nonce vectors in both directions`() {
+    fun reproducesTheTransportNonceVectorsInBothDirections() {
         val cases = noiseCases("transport-nonces.json")
         val outcomes = mutableListOf<String>()
 
@@ -21,7 +21,7 @@ class TransportVectorTest {
     }
 
     @Test
-    fun `reproduces the transport messages of the official noise vectors`() {
+    fun reproducesTheTransportMessagesOfTheOfficialNoiseVectors() {
         var messageCount = 0
 
         noiseCases("official-noise-vectors.json").forEach { case ->
@@ -41,7 +41,7 @@ class TransportVectorTest {
     }
 
     @Test
-    fun `reproduces the transport records after the fixed key handshakes`() {
+    fun reproducesTheTransportRecordsAfterTheFixedKeyHandshakes() {
         val directions = noiseCases("handshakes.json").flatMap { case -> runRecords(case) }
 
         assertEquals(
@@ -82,8 +82,8 @@ class TransportVectorTest {
         val sides = officialSides(vector)
         vector.requireObjects("messages").take(3).forEachIndexed { index, message ->
             val step = HandshakeMessage.entries[index]
-            val written = sides[index % 2].write(step, message.bytes("payload"), 0..65_535)
-            sides[1 - index % 2].read(step, written, 0..65_535)
+            val written = sides[index % 2].write(step, message.bytes("payload"))
+            sides[1 - index % 2].read(step, written)
         }
         return sides.map { side -> side.split().transportKeys.takeCiphers() }
     }

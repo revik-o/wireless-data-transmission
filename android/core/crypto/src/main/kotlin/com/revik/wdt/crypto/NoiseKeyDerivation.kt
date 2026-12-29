@@ -12,7 +12,8 @@ internal object NoiseKeyDerivation {
         val pseudorandomKey = ByteArray(KEY_LENGTH_BYTES)
         try {
             authenticate(chainingKey, pseudorandomKey, inputKeyMaterial)
-            return DerivedKeys(ByteArray(KEY_LENGTH_BYTES), ByteArray(KEY_LENGTH_BYTES)).wipedOnFailure { keys ->
+            val keys = DerivedKeys(ByteArray(KEY_LENGTH_BYTES), ByteArray(KEY_LENGTH_BYTES))
+            return wipedOnFailure(keys::wipe) {
                 authenticate(pseudorandomKey, keys.first, byteArrayOf(1))
                 authenticate(pseudorandomKey, keys.second, keys.first, byteArrayOf(2))
                 keys

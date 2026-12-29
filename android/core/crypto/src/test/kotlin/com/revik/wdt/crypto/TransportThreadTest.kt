@@ -18,7 +18,7 @@ class TransportThreadTest {
     private val record = patternOf(20_000)
 
     @Test
-    fun `a second encryption and a close wait for the running one`() {
+    fun aSecondEncryptionAndACloseWaitForTheRunningOne() {
         val key = transportKey.copyOf()
         var isFirstOperation = true
         lateinit var sender: SendingCipher
@@ -52,7 +52,7 @@ class TransportThreadTest {
     }
 
     @Test
-    fun `a close waits for the running decryption and then wipes`() {
+    fun aCloseWaitsForTheRunningDecryptionAndThenWipes() {
         val key = transportKey.copyOf()
         lateinit var receiver: ReceivingCipher
         val closing = Thread { receiver.close() }
@@ -73,7 +73,7 @@ class TransportThreadTest {
     }
 
     @Test
-    fun `two threads that encrypt at once use distinct nonces`() {
+    fun twoThreadsThatEncryptAtOnceUseDistinctNonces() {
         val sender = sendingCipher()
         val barrier = CyclicBarrier(2)
         val frames = List(2) { mutableListOf<ByteArray>() }
@@ -91,7 +91,7 @@ class TransportThreadTest {
     }
 
     @Test
-    fun `every use of the transport keys and of each cipher waits for its lock`() {
+    fun everyUseOfTheTransportKeysAndOfEachCipherWaitsForItsLock() {
         (keyCalls() + cipherCalls()).forEach { (lock, call) ->
             var outcome: Any? = null
             val caller = Thread { outcome = call() }
@@ -107,8 +107,6 @@ class TransportThreadTest {
     private fun keyCalls(): List<Pair<Any, () -> Any>> =
         listOf<(TransportKeys) -> Any>(
             { keys -> keys.takeCiphers() },
-            { keys -> keys.sendKeyReference() },
-            { keys -> keys.receiveKeyReference() },
             { keys -> keys.close() },
         ).map { call ->
             val keys = TransportKeys(transportKey.copyOf(), transportKey.copyOf())

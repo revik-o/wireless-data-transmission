@@ -29,5 +29,6 @@ internal fun officialSides(vector: JsonObject): List<NoiseXxHandshake> =
             vector.bytes("${prefix}_prologue"),
             vector.bytes("${prefix}_static"),
             vector.bytes("${prefix}_ephemeral"),
+            replacedLengths = 0..65_535,
         ).exchange
     }

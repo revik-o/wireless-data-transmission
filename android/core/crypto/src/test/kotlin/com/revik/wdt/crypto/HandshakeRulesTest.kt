@@ -14,7 +14,7 @@ class HandshakeRulesTest {
     private val prologue = HandshakePrologue.compose(preamble, preamble)
 
     @Test
-    fun `the public handshakes complete and agree on the code`() {
+    fun thePublicHandshakesCompleteAndAgreeOnTheCode() {
         val initiatorKeyPair = StaticKeyPair.generate()
         val responderKeyPair = StaticKeyPair.generate()
         val initiator = InitiatorHandshake.start(initiatorKeyPair, prologue)
@@ -30,7 +30,7 @@ class HandshakeRulesTest {
     }
 
     @Test
-    fun `a different prologue fails at the second message`() {
+    fun aDifferentPrologueFailsAtTheSecondMessage() {
         val otherPrologue = HandshakePrologue.compose(preamble, ByteArray(8) { 2 })
         val initiator = InitiatorHandshake.start(StaticKeyPair.generate(), prologue)
         val responder = ResponderHandshake.start(StaticKeyPair.generate(), otherPrologue)
@@ -41,7 +41,7 @@ class HandshakeRulesTest {
     }
 
     @Test
-    fun `every handshake has its own ephemeral key`() {
+    fun everyHandshakeHasItsOwnEphemeralKey() {
         val keyPair = StaticKeyPair.generate()
         val first = InitiatorHandshake.start(keyPair, prologue).writeFirstMessage()
         val second = InitiatorHandshake.start(keyPair, prologue).writeFirstMessage()
@@ -50,7 +50,7 @@ class HandshakeRulesTest {
     }
 
     @Test
-    fun `checks the message three payload limit before encrypting`() {
+    fun checksTheMessageThreePayloadLimitBeforeEncrypting() {
         listOf(1, 256).forEach { length -> Exchange().run(payload = ByteArray(length)) }
         listOf(0, 257).forEach { length ->
             val initiator = Exchange().run(messageCount = 2).initiator
@@ -66,7 +66,7 @@ class HandshakeRulesTest {
     }
 
     @Test
-    fun `refuses every step out of order and every later call`() {
+    fun refusesEveryStepOutOfOrderAndEveryLaterCall() {
         val misuses =
             listOf<() -> Any>(
                 { Side(NoiseRole.INITIATOR).perform(HandshakeMessage.SECOND, ByteArray(96)) },
@@ -93,7 +93,7 @@ class HandshakeRulesTest {
     }
 
     @Test
-    fun `shows the remote static key only after receiving that key`() {
+    fun showsTheRemoteStaticKeyOnlyAfterReceivingThatKey() {
         val early = Exchange().run(messageCount = 1)
         val middle = Exchange().run(messageCount = 2)
         val complete = Exchange().run()
@@ -109,14 +109,14 @@ class HandshakeRulesTest {
     }
 
     @Test
-    fun `wipes keys after close`() {
+    fun wipesKeysAfterClose() {
         val initiator = Exchange().run(messageCount = 2).initiator
 
         assertWiped(initiator) { initiator.handshake.close() }
     }
 
     @Test
-    fun `wipes keys after a failed message`() {
+    fun wipesKeysAfterAFailedMessage() {
         val responder = Exchange().run(messageCount = 2).responder
 
         assertWiped(responder) {
@@ -125,19 +125,26 @@ class HandshakeRulesTest {
     }
 
     @Test
-    fun `wipes keys after split and the transport keys after close`() {
+    fun wipesKeysAfterSplitAndTheTransportKeysAfterClose() {
         val initiator = Exchange().run().initiator
         var result: HandshakeResult? = null
 
         assertWiped(initiator) { result = initiator.handshake.split() }
 
         val transportKeys = assertNotNull(result).transportKeys
-        val secrets = listOf(transportKeys.sendKeyReference(), transportKeys.receiveKeyReference())
-        secrets.forEach { secret -> assertFalse(secret.isWiped()) }
         assertNotNull(result).close()
+        assertCryptoFailure(CryptoFailure.CLOSED) { transportKeys.takeCiphers() }
+    }
+
+    @Test
+    fun closingAHandshakeResultWipesBothTransportKeys() {
+        val secrets = listOf(ByteArray(KEY_LENGTH_BYTES) { 1 }, ByteArray(KEY_LENGTH_BYTES) { 2 })
+        val result = resultWith(NoiseRole.INITIATOR, transportKeys = TransportKeys(secrets.first(), secrets.last()))
+        secrets.forEach { secret -> assertFalse(secret.isWiped()) }
+
+        result.close()
+
         secrets.forEach { secret -> assertTrue(secret.isWiped()) }
-        listOf<() -> Any>({ transportKeys.sendKeyReference() }, { transportKeys.receiveKeyReference() })
-            .forEach { use -> assertCryptoFailure(CryptoFailure.CLOSED, use) }
     }
 
     private fun assertWiped(

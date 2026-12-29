@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 class HandshakeLimitVectorTest {
     @Test
-    fun `refuses tampered messages and wrong frame lengths`() {
+    fun refusesTamperedMessagesAndWrongFrameLengths() {
         val cases = noiseCases("handshake-limits.json").groupBy { case -> case.requireString("kind") }
 
         assertEquals(

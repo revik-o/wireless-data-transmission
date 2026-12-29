@@ -13,7 +13,7 @@ class ClosingTest {
     val timeout: Timeout = Timeout.seconds(120)
 
     @Test
-    fun `a close during any diffie hellman operation returns no data and leaves every array wiped`() {
+    fun aCloseDuringAnyDiffieHellmanOperationReturnsNoDataAndLeavesEveryArrayWiped() {
         NoiseRole.entries.forEach { role ->
             (1..3).forEach { closingOperation ->
                 val exchange = Exchange()
@@ -39,7 +39,7 @@ class ClosingTest {
     }
 
     @Test
-    fun `a close from another thread waits for the running step and then wipes`() {
+    fun aCloseFromAnotherThreadWaitsForTheRunningStepAndThenWipes() {
         val side = Exchange().run(messageCount = 2).initiator
         val closer = Thread { side.handshake.close() }
         side.diffieHellman.afterAgreement = {
@@ -56,7 +56,7 @@ class ClosingTest {
     }
 
     @Test
-    fun `a close during the second message waits and the fingerprint still comes out`() {
+    fun aCloseDuringTheSecondMessageWaitsAndTheFingerprintStillComesOut() {
         val exchange = Exchange().run(messageCount = 1)
         val secondMessage = exchange.responder.perform(HandshakeMessage.SECOND)
         val side = exchange.initiator
@@ -77,7 +77,7 @@ class ClosingTest {
     }
 
     @Test
-    fun `every entry point waits for the lock of the handshake`() {
+    fun everyEntryPointWaitsForTheLockOfTheHandshake() {
         val calls =
             listOf<(Side) -> Any?>(
                 { side -> side.handshake.close() },
@@ -102,7 +102,7 @@ class ClosingTest {
     }
 
     @Test
-    fun `a closed symmetric or cipher state refuses every operation`() {
+    fun aClosedSymmetricOrCipherStateRefusesEveryOperation() {
         val symmetricState = NoiseSymmetricState(byteArrayOf(1))
         val cipherState = NoiseCipherState()
         symmetricState.close()
@@ -126,7 +126,7 @@ class ClosingTest {
     }
 
     @Test
-    fun `a secret closed during its use returns nothing`() {
+    fun aSecretClosedDuringItsUseReturnsNothing() {
         val secret = SecretBytes(byteArrayOf(1), CryptoFailure.CLOSED)
         val outcome = byteArrayOf(7)
 
@@ -142,7 +142,7 @@ class ClosingTest {
     }
 
     @Test
-    fun `a close from another thread waits for the running use of a secret`() {
+    fun aCloseFromAnotherThreadWaitsForTheRunningUseOfASecret() {
         val secret = SecretBytes(byteArrayOf(1), CryptoFailure.CLOSED)
         val closer = Thread { secret.close() }
 

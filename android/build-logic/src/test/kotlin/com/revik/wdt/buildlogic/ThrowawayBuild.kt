@@ -42,6 +42,16 @@ class ThrowawayBuild(
         return this
     }
 
+    fun repositorySources(moduleIdentifier: String): ThrowawayBuild {
+        val moduleDirectory = File(rootDirectory, moduleDirectoryPath(moduleIdentifier))
+        File(requiredProperty("wdt.${moduleIdentifier.substringAfterLast(':')}SourceDirectory"))
+            .copyRecursively(File(moduleDirectory, "src/main"))
+        return this
+    }
+
+    fun repositoryDetektConfiguration(): ThrowawayBuild =
+        file("config/detekt/detekt.yml", File(requiredProperty(DETEKT_CONFIGURATION_PROPERTY)).readText())
+
     fun licensePolicy(): ThrowawayBuild {
         val policyDirectory = File(requiredProperty(LICENSE_POLICY_PROPERTY))
         policyDirectory.listFiles().orEmpty().forEach { policyFile ->
@@ -117,5 +127,6 @@ class ThrowawayBuild(
         const val GRADLE_USER_HOME_PROPERTY = "wdt.gradleUserHomeDirectory"
         const val VERSION_CATALOG_PROPERTY = "wdt.versionCatalogFile"
         const val LICENSE_POLICY_PROPERTY = "wdt.licensePolicyDirectory"
+        const val DETEKT_CONFIGURATION_PROPERTY = "wdt.detektConfigurationFile"
     }
 }

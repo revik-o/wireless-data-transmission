@@ -7,8 +7,10 @@ private const val PROTOCOL_NAME = "Noise_XX_25519_ChaChaPoly_SHA256"
 
 internal class NoiseSymmetricState(
     prologue: ByteArray,
-    private val deriveKeys: (ByteArray, ByteArray) -> DerivedKeys = NoiseKeyDerivation::derive,
+    private val deriveKeys: (ByteArray, ByteArray) -> DerivedKeys,
 ) : Closeable {
+    constructor(prologue: ByteArray) : this(prologue, NoiseKeyDerivation::derive)
+
     val chainingKey = PROTOCOL_NAME.encodeToByteArray()
     val handshakeHash = PROTOCOL_NAME.encodeToByteArray()
     val cipherState = NoiseCipherState()

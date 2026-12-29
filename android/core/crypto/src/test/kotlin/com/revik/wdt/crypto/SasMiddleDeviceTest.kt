@@ -8,7 +8,7 @@ import kotlin.test.assertFalse
 
 class SasMiddleDeviceTest {
     @Test
-    fun `as initiator towards a responder an attacker gets no code before its nonce is fixed`() {
+    fun asInitiatorTowardsAResponderAnAttackerGetsNoCodeBeforeItsNonceIsFixed() {
         val first = SasResponder(sessionHash, FixedRandom(nonceOf(7)))
         val second = SasResponder(sessionHash, FixedRandom(nonceOf(7)))
 
@@ -20,7 +20,7 @@ class SasMiddleDeviceTest {
     }
 
     @Test
-    fun `as responder towards an initiator an attacker commits before that nonce is drawn`() {
+    fun asResponderTowardsAnInitiatorAnAttackerCommitsBeforeThatNonceIsDrawn() {
         val randomSource = FixedRandom(nonceOf(0x5c))
         val initiator = SasInitiator(sessionHash, randomSource)
         assertEquals(0, randomSource.drawn.size)
@@ -32,7 +32,7 @@ class SasMiddleDeviceTest {
     }
 
     @Test
-    fun `as responder an attacker cannot open another value after seeing the nonce of the initiator`() {
+    fun asResponderAnAttackerCannotOpenAnotherValueAfterSeeingTheNonceOfTheInitiator() {
         repeat(256) { attempt ->
             val commitment = SasResponder(sessionHash, SecureRandom()).commitment
             val awaitingReveal = SasInitiator(sessionHash, SecureRandom()).acceptCommitment(commitment)
@@ -44,7 +44,7 @@ class SasMiddleDeviceTest {
     }
 
     @Test
-    fun `between two devices an attacker cannot carry a commitment and reveal across sessions`() {
+    fun betweenTwoDevicesAnAttackerCannotCarryACommitmentAndRevealAcrossSessions() {
         listOf(sessionHash to otherSessionHash, otherSessionHash to sessionHash).forEach { (source, target) ->
             val responder = SasResponder(source, SecureRandom())
             val awaitingReveal = SasInitiator(target, SecureRandom()).acceptCommitment(responder.commitment)
@@ -57,7 +57,7 @@ class SasMiddleDeviceTest {
     }
 
     @Test
-    fun `every nonce of 1000 exchanges is different`() {
+    fun everyNonceOf1000ExchangesIsDifferent() {
         val nonces = mutableSetOf<String>()
 
         repeat(1_000) {

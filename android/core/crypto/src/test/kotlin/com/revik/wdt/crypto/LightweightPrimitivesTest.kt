@@ -11,7 +11,7 @@ import kotlin.test.assertContentEquals
 
 class LightweightPrimitivesTest {
     @Test
-    fun `two lightweight x25519 key pairs derive the same shared secret`() {
+    fun twoLightweightX25519KeyPairsDeriveTheSameSharedSecret() {
         val keyPairGenerator = X25519KeyPairGenerator()
         keyPairGenerator.init(X25519KeyGenerationParameters(SecureRandom()))
         val initiatorKeyPair = keyPairGenerator.generateKeyPair()

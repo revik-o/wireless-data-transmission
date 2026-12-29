@@ -50,3 +50,4 @@ One line per lesson: date, area, what went wrong or what worked, and what to do 
 - With a paused tokio clock, a loop that never waits stops time, so test timeouts never fire and the test hangs (WP-1.3j).
 - Run `git push origin v2.0.0-AI-agents` alone, without a redirection: the branch guard once read the `2` of `2>&1` in a longer script as a push target and blocked the whole command (2026-12-28).
 - Cross-target clippy for `x86_64-pc-windows-msvc` on Linux needs `CARGO_FEATURE_PURE=1`, otherwise blake3 asks for `ml64.exe` (WP-1.3o).
+- Kotlin matches `@Suppress` names without case, detekt `ForbiddenSuppress` compares them exactly; `CoreSuppressionTest` therefore refuses any `Suppress` in `core/*/src/main` (WP-1.4b3).

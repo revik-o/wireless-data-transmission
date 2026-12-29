@@ -21,10 +21,6 @@ internal fun ByteArray.isWiped(): Boolean = all { byte -> byte == 0.toByte() }
 
 internal fun X25519KeyPair.privateKeyReference(): ByteArray = usingPrivateKey { privateKey -> privateKey }
 
-internal fun TransportKeys.sendKeyReference(): ByteArray = usingSendKey { key -> key }
-
-internal fun TransportKeys.receiveKeyReference(): ByteArray = usingReceiveKey { key -> key }
-
 internal fun assertCryptoFailure(
     expected: CryptoFailure,
     action: () -> Any?,
@@ -57,6 +53,7 @@ internal class Side(
     prologue: ByteArray = "prologue".encodeToByteArray(),
     staticPrivateKey: ByteArray? = null,
     ephemeralPrivateKey: ByteArray? = null,
+    replacedLengths: IntRange? = null,
 ) {
     val staticKeyPair =
         staticPrivateKey?.let { key -> StaticKeyPair.fromPrivateKey(key) } ?: StaticKeyPair.generate()
@@ -74,6 +71,7 @@ internal class Side(
                 isEphemeralKeyTaken = true
                 ephemeralKeyPair
             }.diffieHellman(diffieHellman)
+            .apply { replacedLengths?.let { lengths -> replacedLengths(lengths) } }
             .build()
     private val stateSecrets =
         listOf(

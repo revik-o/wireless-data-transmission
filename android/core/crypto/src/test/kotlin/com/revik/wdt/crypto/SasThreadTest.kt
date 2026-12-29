@@ -14,7 +14,7 @@ class SasThreadTest {
     val timeout: Timeout = Timeout.seconds(120)
 
     @Test
-    fun `two threads on one step get one result and one typed failure`() {
+    fun twoThreadsOnOneStepGetOneResultAndOneTypedFailure() {
         val steps = listOf(::startStep, ::revealStep, ::acceptCommitmentStep, ::checkRevealStep)
 
         steps.forEach { prepare ->
@@ -51,7 +51,7 @@ class SasThreadTest {
     }
 
     @Test
-    fun `a second spending, a reading and a close wait for the running step`() {
+    fun aSecondSpendingAReadingAndACloseWaitForTheRunningStep() {
         val rivals =
             listOf<(SingleUseSecret) -> Unit>(
                 { secret -> assertCryptoFailure(CryptoFailure.SAS_STEP_ALREADY_USED) { secret.spending { 0 } } },

@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 
 class SasVectorTest {
     @Test
-    fun `passes the RFC 5869 cases and then the SAS vectors`() {
+    fun passesTheRFC5869CasesAndThenTheSASVectors() {
         val derivationCases = fieldsOf("sas/hkdf-rfc5869.json")
         val codeCases = fieldsOf("sas/codes.json")
 
@@ -28,7 +28,7 @@ class SasVectorTest {
     }
 
     @Test
-    fun `passes the commitment checks of the initiator`() {
+    fun passesTheCommitmentChecksOfTheInitiator() {
         val cases = fieldsOf("sas/commitment-checks.json")
 
         cases.forEach { case ->

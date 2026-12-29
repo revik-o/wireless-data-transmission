@@ -1,16 +1,18 @@
 package com.revik.wdt.crypto
 
+import java.security.ProviderException
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class KeyHandlingTest {
     @Test
-    fun `a stored key pair shows only its fingerprint in both forms`() {
+    fun aStoredKeyPairShowsOnlyItsFingerprintInBothForms() {
         val stored = ByteArray(KEY_LENGTH_BYTES) { 0x11 }
         val keyPair = StaticKeyPair.fromPrivateKey(stored)
         val text = keyPair.fingerprint.text
@@ -23,7 +25,7 @@ class KeyHandlingTest {
     }
 
     @Test
-    fun `closing a key pair wipes its own copy and refuses further use`() {
+    fun closingAKeyPairWipesItsOwnCopyAndRefusesFurtherUse() {
         val stored = ByteArray(KEY_LENGTH_BYTES) { 0x11 }
         val keyPair = StaticKeyPair.fromPrivateKey(stored)
         val privateKey = keyPair.keyPair.privateKeyReference()
@@ -37,7 +39,7 @@ class KeyHandlingTest {
     }
 
     @Test
-    fun `a handshake with a closed static key pair fails with a typed failure`() {
+    fun aHandshakeWithAClosedStaticKeyPairFailsWithATypedFailure() {
         listOf(NoiseRole.INITIATOR, NoiseRole.RESPONDER).forEach { role ->
             val exchange = Exchange()
             val side = if (role == NoiseRole.INITIATOR) exchange.initiator else exchange.responder
@@ -51,27 +53,63 @@ class KeyHandlingTest {
     }
 
     @Test
-    fun `refuses an all zero private key`() {
+    fun refusesAnAllZeroPrivateKey() {
         val zero = ByteArray(KEY_LENGTH_BYTES)
 
         assertCryptoFailure(CryptoFailure.ZERO_PRIVATE_KEY) { StaticKeyPair.fromPrivateKey(zero) }
         assertCryptoFailure(CryptoFailure.ZERO_PRIVATE_KEY) { X25519KeyPair.fromPrivateKey(zero) }
-        assertCryptoFailure(CryptoFailure.ZERO_PRIVATE_KEY) { X25519KeyPair.generate(FixedRandom(zero)) }
+        assertCryptoFailure(CryptoFailure.ZERO_PRIVATE_KEY) { X25519KeyPair.generate({ FixedRandom(zero) }) }
         X25519KeyPair.fromPrivateKey(zero.copyOf().also { key -> key[KEY_LENGTH_BYTES - 1] = 1 })
     }
 
     @Test
-    fun `a generator that throws is a typed failure and leaves no key bytes`() {
+    fun aGeneratorThatThrowsIsATypedFailureAndLeavesNoKeyBytes() {
         val randomSource = FixedRandom(ByteArray(KEY_LENGTH_BYTES) { 0x33 })
         randomSource.duringDraw = { error("generator failure") }
 
-        assertCryptoFailure(CryptoFailure.RANDOM_GENERATOR_FAILED) { X25519KeyPair.generate(randomSource) }
+        assertCryptoFailure(CryptoFailure.RANDOM_GENERATOR_FAILED) { X25519KeyPair.generate({ randomSource }) }
 
         assertTrue(randomSource.drawn.single().isWiped())
     }
 
     @Test
-    fun `derived keys are wiped when the step that takes them throws`() {
+    fun aGeneratorThatCannotBeCreatedIsATypedFailure() {
+        assertCryptoFailure(CryptoFailure.RANDOM_GENERATOR_FAILED) {
+            X25519KeyPair.generate({ throw ProviderException() })
+        }
+    }
+
+    @Test
+    fun aSasGeneratorThatCannotBeCreatedIsATypedFailureAndSpendsTheResult() {
+        NoiseRole.entries.forEach { role ->
+            val result = resultWith(role)
+
+            assertCryptoFailure(CryptoFailure.RANDOM_GENERATOR_FAILED) {
+                result.startSasExchangeWith { throw ProviderException() }
+            }
+
+            assertCryptoFailure(CryptoFailure.SAS_STEP_ALREADY_USED) { result.startSasExchange() }
+        }
+    }
+
+    @Test
+    fun thePrivateKeyIsWipedWhenDerivingThePublicKeyThrows() {
+        val randomSource = FixedRandom(ByteArray(KEY_LENGTH_BYTES) { 0x33 })
+        var handedKey: ByteArray? = null
+
+        assertFailsWith<AssertionError> {
+            X25519KeyPair.generate({ randomSource }) { privateKey ->
+                handedKey = privateKey
+                assertFalse(privateKey.isWiped())
+                throw AssertionError("derivation failure")
+            }
+        }
+
+        assertTrue(assertNotNull(handedKey).isWiped())
+    }
+
+    @Test
+    fun derivedKeysAreWipedWhenTheStepThatTakesThemThrows() {
         val handedOut = DerivedKeys(byteArrayOf(1), byteArrayOf(2))
         val mixed = DerivedKeys(ByteArray(KEY_LENGTH_BYTES) { 3 }, ByteArray(KEY_LENGTH_BYTES) { 4 })
         val symmetricState =
@@ -80,7 +118,7 @@ class KeyHandlingTest {
             }
         symmetricState.cipherState.close()
 
-        assertFailsWith<IllegalStateException> { handedOut.wipedOnFailure { error("failure") } }
+        assertFailsWith<IllegalStateException> { wipedOnFailure(handedOut::wipe) { error("failure") } }
         assertCryptoFailure(CryptoFailure.CLOSED) { symmetricState.mixKey(byteArrayOf(1)) }
 
         assertTrue(listOf(handedOut.first, handedOut.second).all { key -> key.isWiped() })
@@ -88,12 +126,12 @@ class KeyHandlingTest {
     }
 
     @Test
-    fun `generated key pairs differ`() {
+    fun generatedKeyPairsDiffer() {
         assertFalse(StaticKeyPair.generate().publicKey.contentEquals(StaticKeyPair.generate().publicKey))
     }
 
     @Test
-    fun `rejects an all zero result even when the primitive does not`() {
+    fun rejectsAnAllZeroResultEvenWhenThePrimitiveDoesNot() {
         val silentPrimitive =
             X25519Primitive { privateKey, publicKey -> ByteArray(minOf(privateKey.size, publicKey.size)) }
 
@@ -103,7 +141,7 @@ class KeyHandlingTest {
     }
 
     @Test
-    fun `rejects a non canonical key before the primitive runs`() {
+    fun rejectsANonCanonicalKeyBeforeThePrimitiveRuns() {
         var primitiveCallCount = 0
         val countingPrimitive =
             X25519Primitive { privateKey, publicKey ->
@@ -120,7 +158,7 @@ class KeyHandlingTest {
     }
 
     @Test
-    fun `the handshake result hands out copies`() {
+    fun theHandshakeResultHandsOutCopies() {
         val exchange = Exchange().run()
         val result = exchange.initiator.handshake.split()
 

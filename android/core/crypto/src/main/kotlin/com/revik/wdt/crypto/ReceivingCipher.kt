@@ -12,9 +12,11 @@ private val frameLengths =
 
 class ReceivingCipher internal constructor(
     private val state: TransportCipherState,
-    private val cipherFactory: () -> AEADCipher = { ChaCha20Poly1305() },
+    private val cipherFactory: () -> AEADCipher,
 ) : Closeable {
     private val piece = ByteArray(PIECE_LENGTH_BYTES)
+
+    internal constructor(state: TransportCipherState) : this(state, { ChaCha20Poly1305() })
 
     fun decryptInPlace(
         frame: ByteArray,

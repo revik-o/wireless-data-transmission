@@ -7,7 +7,7 @@ import kotlin.test.assertFailsWith
 
 class HostileKeyVectorTest {
     @Test
-    fun `produces every outcome of the hostile public keys`() {
+    fun producesEveryOutcomeOfTheHostilePublicKeys() {
         val cases = noiseCases("hostile-public-keys.json").groupBy { case -> case.requireString("kind") }
 
         assertEquals(

@@ -18,17 +18,22 @@ class HandshakeResult private constructor(
 
     val remoteFingerprint: DeviceFingerprint get() = PublicKeyFingerprint.of(remoteKeyBytes)
 
-    fun startSasExchange(): SasExchange = exchangeFrom(SecureRandom())
+    fun startSasExchange(): SasExchange = exchangeFrom { SecureRandom() }
 
-    internal fun startSasExchangeWith(randomSource: SecureRandom): SasExchange = exchangeFrom(randomSource)
+    internal fun startSasExchangeWith(createRandomSource: () -> SecureRandom): SasExchange =
+        exchangeFrom(createRandomSource)
 
     override fun close() {
         exchangeHash.close()
         transportKeys.close()
     }
 
-    private fun exchangeFrom(randomSource: SecureRandom): SasExchange =
+    private fun exchangeFrom(createRandomSource: () -> SecureRandom): SasExchange =
         exchangeHash.spending(discard = SasExchange::close) { handshakeHash ->
+            val randomSource =
+                runCatching(createRandomSource).getOrElse {
+                    throw CryptoException(CryptoFailure.RANDOM_GENERATOR_FAILED)
+                }
             when (role) {
                 NoiseRole.INITIATOR -> SasInitiator(handshakeHash, randomSource)
                 NoiseRole.RESPONDER -> SasResponder(handshakeHash, randomSource)

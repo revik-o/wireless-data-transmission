@@ -20,3 +20,186 @@ naming:
       - "**/iosTest/**"
     ignoreAnnotated:
       - Composable
+style:
+  ForbiddenSuppress:
+    active: true
+    rules:
+      - 'INVISIBLE_MEMBER'
+      - 'INVISIBLE_REFERENCE'
+      - 'ERROR_SUPPRESSION'
+      - 'invisible_member'
+      - 'invisible_reference'
+      - 'error_suppression'
+      - 'all'
+      - 'All'
+      - 'ALL'
+      - 'style'
+      - 'ForbiddenMethodCall'
+      - 'style:ForbiddenMethodCall'
+      - 'style.ForbiddenMethodCall'
+      - 'ForbiddenSuperclass'
+      - 'style:ForbiddenSuperclass'
+      - 'style.ForbiddenSuperclass'
+      - 'ForbiddenMethodCall/randomnessAndProviders'
+      - 'ForbiddenMethodCall/otherGenerators'
+      - 'ForbiddenSuperclass/randomness'
+      - 'detekt:all'
+      - 'detekt:All'
+      - 'detekt:ALL'
+      - 'detekt:style'
+      - 'detekt:ForbiddenMethodCall'
+      - 'detekt:style:ForbiddenMethodCall'
+      - 'detekt:style.ForbiddenMethodCall'
+      - 'detekt:ForbiddenSuperclass'
+      - 'detekt:style:ForbiddenSuperclass'
+      - 'detekt:style.ForbiddenSuperclass'
+      - 'detekt:ForbiddenMethodCall/randomnessAndProviders'
+      - 'detekt:ForbiddenMethodCall/otherGenerators'
+      - 'detekt:ForbiddenSuperclass/randomness'
+      - 'detekt.all'
+      - 'detekt.All'
+      - 'detekt.ALL'
+      - 'detekt.style'
+      - 'detekt.ForbiddenMethodCall'
+      - 'detekt.style:ForbiddenMethodCall'
+      - 'detekt.style.ForbiddenMethodCall'
+      - 'detekt.ForbiddenSuperclass'
+      - 'detekt.style:ForbiddenSuperclass'
+      - 'detekt.style.ForbiddenSuperclass'
+      - 'detekt.ForbiddenMethodCall/randomnessAndProviders'
+      - 'detekt.ForbiddenMethodCall/otherGenerators'
+      - 'detekt.ForbiddenSuperclass/randomness'
+  ForbiddenMethodCall/randomnessAndProviders:
+    active: true
+    methods:
+      - value: 'java.security.SecureRandom.getInstance'
+        reason: 'Only SecureRandom() with no argument, and no security provider is ever inserted (D-06 rule 10).'
+      - value: 'java.security.SecureRandom.getInstanceStrong'
+        reason: 'Only SecureRandom() with no argument, and no security provider is ever inserted (D-06 rule 10).'
+      - value: 'java.security.SecureRandom.setSeed'
+        reason: 'Only SecureRandom() with no argument, and no security provider is ever inserted (D-06 rule 10).'
+      - value: 'java.security.SecureRandom.<init>(kotlin.ByteArray)'
+        reason: 'Only SecureRandom() with no argument, and no security provider is ever inserted (D-06 rule 10).'
+      - value: 'java.security.Security.addProvider'
+        reason: 'Only SecureRandom() with no argument, and no security provider is ever inserted (D-06 rule 10).'
+      - value: 'java.security.Security.insertProviderAt'
+        reason: 'Only SecureRandom() with no argument, and no security provider is ever inserted (D-06 rule 10).'
+  ForbiddenMethodCall/otherGenerators:
+    active: true
+    excludes:
+      - '**/src/test*/**'
+      - '**/src/androidTest*/**'
+      - '**/core/simulation/src/main/kotlin/com/revik/wdt/simulation/SeededRandomSource.kt'
+    methods:
+      - value: 'java.util.Random.<init>'
+        reason: 'Main code takes randomness from SecureRandom() (D-06 rule 10).'
+      - value: 'java.util.Random.setSeed'
+        reason: 'Main code takes randomness from SecureRandom() (D-06 rule 10).'
+      - value: 'java.lang.Math.random'
+        reason: 'Main code takes randomness from SecureRandom() (D-06 rule 10).'
+      - value: 'java.util.concurrent.ThreadLocalRandom.current'
+        reason: 'Main code takes randomness from SecureRandom() (D-06 rule 10).'
+      - value: 'kotlin.random.Random'
+        reason: 'Main code takes randomness from SecureRandom() (D-06 rule 10).'
+      - value: 'kotlin.random.Random.Default.nextBytes'
+        reason: 'Main code takes randomness from SecureRandom() (D-06 rule 10).'
+  ForbiddenSuperclass/randomness:
+    active: true
+    excludes:
+      - '**/src/test*/**'
+      - '**/src/androidTest*/**'
+    parentClasses:
+      - value: 'java.security.SecureRandom'
+        reason: 'No main code replaces the random generator (D-06 rule 10).'
+  ForbiddenMethodCall/cryptoTestHooks:
+    active: true
+    excludes:
+      - '**/src/test*/**'
+      - '**/src/androidTest*/**'
+    methods:
+      - value: 'com.revik.wdt.crypto.HandshakeResult.startSasExchangeWith'
+        reason: 'A test hook (D-06): no main code may call it.'
+      - value: 'com.revik.wdt.crypto.NoiseXxHandshake.Builder.ephemeralKeyPairSource'
+        reason: 'A test hook (D-06): no main code may call it.'
+      - value: 'com.revik.wdt.crypto.NoiseXxHandshake.Builder.diffieHellman'
+        reason: 'A test hook (D-06): no main code may call it.'
+      - value: 'com.revik.wdt.crypto.NoiseXxHandshake.Builder.replacedLengths'
+        reason: 'A test hook (D-06): no main code may call it.'
+      - value: 'com.revik.wdt.crypto.SendingCipher.<init>(com.revik.wdt.crypto.TransportCipherState, kotlin.Function0)'
+        reason: 'A test hook (D-06): no main code may call it.'
+      - value: 'com.revik.wdt.crypto.ReceivingCipher.<init>(com.revik.wdt.crypto.TransportCipherState, kotlin.Function0)'
+        reason: 'A test hook (D-06): no main code may call it.'
+      - value: 'com.revik.wdt.crypto.NoiseSymmetricState.<init>(kotlin.ByteArray, kotlin.Function2)'
+        reason: 'A test hook (D-06): no main code may call it.'
+      - value: 'com.revik.wdt.crypto.TransportCipherState.<init>(com.revik.wdt.crypto.SecretBytes, kotlin.ULong)'
+        reason: 'A test hook (D-06): no main code may call it.'
+  ForbiddenMethodCall/onlyFromNoiseXxHandshake:
+    active: true
+    excludes:
+      - '**/src/test*/**'
+      - '**/src/androidTest*/**'
+      - '**/core/crypto/src/main/kotlin/com/revik/wdt/crypto/NoiseXxHandshake.kt'
+    methods:
+      - value: 'com.revik.wdt.crypto.HandshakeResult.Companion.builder'
+        reason: 'Only the callers that detekt.yml excludes here may use it.'
+  ForbiddenMethodCall/onlyFromHandshakeResult:
+    active: true
+    excludes:
+      - '**/src/test*/**'
+      - '**/src/androidTest*/**'
+      - '**/core/crypto/src/main/kotlin/com/revik/wdt/crypto/HandshakeResult.kt'
+    methods:
+      - value: 'com.revik.wdt.crypto.HandshakeResult.Builder.<init>'
+        reason: 'Only the callers that detekt.yml excludes here may use it.'
+      - value: 'com.revik.wdt.crypto.SasResponder.<init>'
+        reason: 'Only the callers that detekt.yml excludes here may use it.'
+      - value: 'com.revik.wdt.crypto.SasInitiator.<init>'
+        reason: 'Only the callers that detekt.yml excludes here may use it.'
+  ForbiddenMethodCall/onlyFromTheSasSteps:
+    active: true
+    excludes:
+      - '**/src/test*/**'
+      - '**/src/androidTest*/**'
+      - '**/core/crypto/src/main/kotlin/com/revik/wdt/crypto/SasResponder.kt'
+      - '**/core/crypto/src/main/kotlin/com/revik/wdt/crypto/SasAwaitingReveal.kt'
+    methods:
+      - value: 'com.revik.wdt.crypto.SasCode.Companion.derive'
+        reason: 'Only the callers that detekt.yml excludes here may use it.'
+      - value: 'com.revik.wdt.crypto.SasCommitmentDigest.of'
+        reason: 'Only the callers that detekt.yml excludes here may use it.'
+  ForbiddenMethodCall/onlyFromSasCode:
+    active: true
+    excludes:
+      - '**/src/test*/**'
+      - '**/src/androidTest*/**'
+      - '**/core/crypto/src/main/kotlin/com/revik/wdt/crypto/SasCode.kt'
+    methods:
+      - value: 'com.revik.wdt.crypto.SasCode.Companion.deriveBytes'
+        reason: 'Only the callers that detekt.yml excludes here may use it.'
+  ForbiddenMethodCall/onlyFromSasInitiator:
+    active: true
+    excludes:
+      - '**/src/test*/**'
+      - '**/src/androidTest*/**'
+      - '**/core/crypto/src/main/kotlin/com/revik/wdt/crypto/SasInitiator.kt'
+    methods:
+      - value: 'com.revik.wdt.crypto.SasAwaitingReveal.Companion.builder'
+        reason: 'Only the callers that detekt.yml excludes here may use it.'
+  ForbiddenMethodCall/onlyFromSasAwaitingReveal:
+    active: true
+    excludes:
+      - '**/src/test*/**'
+      - '**/src/androidTest*/**'
+      - '**/core/crypto/src/main/kotlin/com/revik/wdt/crypto/SasAwaitingReveal.kt'
+    methods:
+      - value: 'com.revik.wdt.crypto.SasAwaitingReveal.Builder.<init>'
+        reason: 'Only the callers that detekt.yml excludes here may use it.'
+  ForbiddenMethodCall/onlyFromX25519KeyPair:
+    active: true
+    excludes:
+      - '**/src/test*/**'
+      - '**/src/androidTest*/**'
+      - '**/core/crypto/src/main/kotlin/com/revik/wdt/crypto/X25519KeyPair.kt'
+    methods:
+      - value: 'com.revik.wdt.crypto.X25519KeyPair.Companion.generate(kotlin.Function0, kotlin.Function1)'
+        reason: 'Only the callers that detekt.yml excludes here may use it.'

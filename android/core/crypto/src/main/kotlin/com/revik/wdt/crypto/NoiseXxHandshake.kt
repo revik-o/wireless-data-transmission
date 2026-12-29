@@ -17,6 +17,7 @@ internal class NoiseXxHandshake private constructor(
     prologue: ByteArray,
     private val ephemeralKeyPairSource: () -> X25519KeyPair,
     private val diffieHellman: DiffieHellman,
+    private val replacedLengths: IntRange?,
 ) : Closeable {
     val symmetricState = NoiseSymmetricState(prologue)
     private var ephemeralKeyPair: X25519KeyPair? = null
@@ -35,10 +36,9 @@ internal class NoiseXxHandshake private constructor(
     fun write(
         message: HandshakeMessage,
         payload: ByteArray,
-        allowedPayloadLengths: IntRange = message.payloadLengthBytes,
     ): ByteArray =
         advance(message) {
-            requireLength(payload.size, allowedPayloadLengths)
+            requireLength(payload.size, replacedLengths ?: message.payloadLengthBytes)
             val tokenBytes = message.tokens.fold(ByteArray(0)) { written, token -> written + writeToken(token) }
             tokenBytes + symmetricState.encryptAndHash(payload)
         }
@@ -46,11 +46,10 @@ internal class NoiseXxHandshake private constructor(
     fun read(
         message: HandshakeMessage,
         received: ByteArray,
-        allowedMessageLengths: IntRange = message.lengthBytes,
         outcomeOf: (ByteArray) -> ByteArray = { payload -> payload },
     ): ByteArray =
         advance(message) {
-            requireLength(received.size, allowedMessageLengths)
+            requireLength(received.size, replacedLengths ?: message.lengthBytes)
             val reader = HandshakeMessageReader(received)
             message.tokens.forEach { token -> readToken(token, reader) }
             outcomeOf(symmetricState.decryptAndHash(reader.takeRemaining()))
@@ -62,8 +61,9 @@ internal class NoiseXxHandshake private constructor(
             val remoteKey = remoteStaticKey
             val isComplete = completedMessageCount == HandshakeMessage.entries.size
             if (!isComplete || remoteKey == null) throw CryptoException(CryptoFailure.HANDSHAKE_OUT_OF_ORDER)
+            val splitKeys = symmetricState.split()
             val result =
-                symmetricState.split().wipedOnFailure { splitKeys ->
+                wipedOnFailure(splitKeys::wipe) {
                     HandshakeResult
                         .builder()
                         .role(role)
@@ -175,8 +175,9 @@ internal class NoiseXxHandshake private constructor(
         private var role: NoiseRole? = null
         private var staticKeyPair: X25519KeyPair? = null
         private var prologue: ByteArray? = null
-        private var ephemeralKeyPairSource: () -> X25519KeyPair = { X25519KeyPair.generate() }
-        private var diffieHellman: DiffieHellman = CheckedX25519()
+        private var suppliedEphemeralKeyPairSource: () -> X25519KeyPair = { X25519KeyPair.generate() }
+        private var suppliedDiffieHellman: DiffieHellman = CheckedX25519()
+        private var suppliedLengths: IntRange? = null
 
         fun role(role: NoiseRole) = apply { this.role = role }
 
@@ -184,17 +185,20 @@ internal class NoiseXxHandshake private constructor(
 
         fun prologue(prologue: ByteArray) = apply { this.prologue = prologue }
 
-        fun ephemeralKeyPairSource(source: () -> X25519KeyPair) = apply { this.ephemeralKeyPairSource = source }
+        fun ephemeralKeyPairSource(source: () -> X25519KeyPair) = apply { suppliedEphemeralKeyPairSource = source }
 
-        fun diffieHellman(diffieHellman: DiffieHellman) = apply { this.diffieHellman = diffieHellman }
+        fun diffieHellman(diffieHellman: DiffieHellman) = apply { suppliedDiffieHellman = diffieHellman }
+
+        fun replacedLengths(lengths: IntRange) = apply { suppliedLengths = lengths }
 
         fun build() =
             NoiseXxHandshake(
                 role = requireNotNull(role) { "role is required" },
                 staticKeyPair = requireNotNull(staticKeyPair) { "staticKeyPair is required" },
                 prologue = requireNotNull(prologue) { "prologue is required" },
-                ephemeralKeyPairSource = ephemeralKeyPairSource,
-                diffieHellman = diffieHellman,
+                ephemeralKeyPairSource = suppliedEphemeralKeyPairSource,
+                diffieHellman = suppliedDiffieHellman,
+                replacedLengths = suppliedLengths,
             )
     }
 

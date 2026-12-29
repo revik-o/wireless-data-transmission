@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
 
 class SasExchangeTest {
     @Test
-    fun `two handshakes of the same devices give different codes`() {
+    fun twoHandshakesOfTheSameDevicesGiveDifferentCodes() {
         val codes =
             listOf(0x33, 0x44).map { ephemeralByte ->
                 val sides =
@@ -26,7 +26,7 @@ class SasExchangeTest {
                     }
                 val handshakes = Exchange(sides.first(), sides.last()).run()
                 val responderResult = handshakes.responder.handshake.split()
-                val responder = responderResult.startSasExchangeWith(FixedRandom(nonceOf(5))) as SasResponder
+                val responder = responderResult.startSasExchangeWith { FixedRandom(nonceOf(5)) } as SasResponder
                 responder.reveal(nonceOf(6)).code.digits
             }
 
@@ -34,7 +34,7 @@ class SasExchangeTest {
     }
 
     @Test
-    fun `a handshake result starts one exchange for its own role and none after close`() {
+    fun aHandshakeResultStartsOneExchangeForItsOwnRoleAndNoneAfterClose() {
         NoiseRole.entries.forEach { role ->
             val result = resultWith(role)
             val closedResult = resultWith(role)
@@ -49,7 +49,7 @@ class SasExchangeTest {
     }
 
     @Test
-    fun `every step works once`() {
+    fun everyStepWorksOnce() {
         val responder = SasResponder(sessionHash, FixedRandom(nonceOf(1)))
         val initiator = SasInitiator(sessionHash, FixedRandom(nonceOf(2)))
         val awaitingReveal = initiator.acceptCommitment(responder.commitment)
@@ -67,7 +67,7 @@ class SasExchangeTest {
     }
 
     @Test
-    fun `no step works after close`() {
+    fun noStepWorksAfterClose() {
         val responder = SasResponder(sessionHash, FixedRandom(nonceOf(1)))
         val initiator = SasInitiator(sessionHash, FixedRandom(nonceOf(2)))
         val awaitingReveal =
@@ -85,7 +85,7 @@ class SasExchangeTest {
     }
 
     @Test
-    fun `refuses every value that does not have 32 bytes and gives nothing afterwards`() {
+    fun refusesEveryValueThatDoesNotHave32BytesAndGivesNothingAfterwards() {
         listOf(0, 31, 33).forEach { length ->
             val wrong = ByteArray(length)
             val responder = SasResponder(sessionHash, FixedRandom(nonceOf(1)))
@@ -111,7 +111,7 @@ class SasExchangeTest {
     }
 
     @Test
-    fun `copies every array in and out`() {
+    fun copiesEveryArrayInAndOut() {
         val handshakeHash = sessionHash.copyOf()
         val responder = SasResponder(handshakeHash, FixedRandom(nonceOf(1)))
         val initiator = SasInitiator(handshakeHash, FixedRandom(nonceOf(2)))
@@ -130,7 +130,7 @@ class SasExchangeTest {
     }
 
     @Test
-    fun `wipes its nonce after the last step, after a failure and on close`() {
+    fun wipesItsNonceAfterTheLastStepAfterAFailureAndOnClose() {
         val endings =
             listOf<(SasResponder, SasAwaitingReveal) -> Unit>(
                 { responder, awaitingReveal ->
@@ -164,7 +164,7 @@ class SasExchangeTest {
     }
 
     @Test
-    fun `a close while the nonce is drawn gives nothing and wipes the nonce`() {
+    fun aCloseWhileTheNonceIsDrawnGivesNothingAndWipesTheNonce() {
         NoiseRole.entries.forEach { role ->
             val randomSource = FixedRandom(nonceOf(1))
             val result = resultWith(role)
@@ -173,9 +173,9 @@ class SasExchangeTest {
             assertCryptoFailure(CryptoFailure.CLOSED) {
                 if (role == NoiseRole.RESPONDER) {
                     randomSource.duringDraw = { result.close() }
-                    outcome = result.startSasExchangeWith(randomSource)
+                    outcome = result.startSasExchangeWith { randomSource }
                 } else {
-                    val initiator = result.startSasExchangeWith(randomSource) as SasInitiator
+                    val initiator = result.startSasExchangeWith { randomSource } as SasInitiator
                     randomSource.duringDraw = { initiator.close() }
                     outcome = initiator.acceptCommitment(nonceOf(3))
                 }
@@ -187,15 +187,15 @@ class SasExchangeTest {
     }
 
     @Test
-    fun `a generator that throws is a typed failure on both sides and gives nothing`() {
+    fun aGeneratorThatThrowsIsATypedFailureOnBothSidesAndGivesNothing() {
         val responderResult = resultWith(NoiseRole.RESPONDER)
         val randomSource = FixedRandom(nonceOf(1))
         randomSource.duringDraw = { throw ProviderException() }
-        val initiator = resultWith(NoiseRole.INITIATOR).startSasExchangeWith(randomSource) as SasInitiator
+        val initiator = resultWith(NoiseRole.INITIATOR).startSasExchangeWith { randomSource } as SasInitiator
 
         val failures =
             listOf(
-                assertFailsWith<CryptoException> { responderResult.startSasExchangeWith(randomSource) },
+                assertFailsWith<CryptoException> { responderResult.startSasExchangeWith { randomSource } },
                 assertFailsWith<CryptoException> { initiator.acceptCommitment(nonceOf(3)) },
             )
 
@@ -210,7 +210,7 @@ class SasExchangeTest {
     }
 
     @Test
-    fun `wipes a local copy after its use and after a failure`() {
+    fun wipesALocalCopyAfterItsUseAndAfterAFailure() {
         val used = byteArrayOf(1)
         val failed = byteArrayOf(2)
 
@@ -221,7 +221,7 @@ class SasExchangeTest {
     }
 
     @Test
-    fun `no text of a step, a code or a failure shows a value`() {
+    fun noTextOfAStepACodeOrAFailureShowsAValue() {
         val responder = SasResponder(sessionHash, FixedRandom(nonceOf(1)))
         val initiator = SasInitiator(sessionHash, FixedRandom(nonceOf(2)))
         val awaitingReveal = initiator.acceptCommitment(responder.commitment)

@@ -27,13 +27,14 @@ internal class FixedRandom(
 internal fun resultWith(
     role: NoiseRole,
     handshakeHash: ByteArray = sessionHash,
+    transportKeys: TransportKeys = TransportKeys(ByteArray(KEY_LENGTH_BYTES), ByteArray(KEY_LENGTH_BYTES)),
 ): HandshakeResult =
     HandshakeResult
         .builder()
         .role(role)
         .handshakeHash(handshakeHash)
         .remoteStaticPublicKey(ByteArray(KEY_LENGTH_BYTES))
-        .transportKeys(TransportKeys(ByteArray(KEY_LENGTH_BYTES), ByteArray(KEY_LENGTH_BYTES)))
+        .transportKeys(transportKeys)
         .build()
 
 internal fun expectedCommitment(
