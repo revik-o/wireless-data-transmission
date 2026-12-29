@@ -128,3 +128,7 @@ Architect (2026-12-29): S7 confirmed (4.8 rule 1, section 8), the answer of the 
 - The reference is split by concern (seven `pairing_*.py`), vectors byte-identical after the split.
 - 15 of 15 planted errors caught. 410 generator tests, `--check`, schema test, style gate, Rust 778, Kotlin suites: 0 failed. Generator job 164 s here (limit 10 minutes). About 1,850 hand-written lines.
 - Open: nothing says whether a device opens `presence` by itself when a trusted peer is announced (the B1 cases expect nothing about it).
+
+## Code review, confirmation (wdt-code-reviewer, sonnet, 2026-12-29): APPROVE
+
+The independent model, extended by the new and changed cases, matches PROTOCOL.md on all of them; the planted errors of B3, B4, B5, S1, S3, S5, S7, the QR late false and the failed own start each change a case. For WP-1.2u: `pairing_reference.py` `offer()` counts offers of trusted devices too, section 8 limits only those of unknown devices (no case sends one today).
