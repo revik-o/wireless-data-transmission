@@ -62,3 +62,9 @@ B1 with SB2 (a to e), B2, SB1, N1 to N8, N10, SN1, SN2 now. N9 in 1.4c2, SN3 in 
 - A caller that cancels during the wait of a trusted peer: `exchange()` returns when the wait ends (up to 5 s), then `CancellationException`, no reset, one blocking thread busy until then; `attempt.close()` likewise, ending in `RefusedLocally`. A stranger, or during the `error` write: at once with a reset.
 - Planted 51 of 51, the six survivors and the naive SB2 fix included; two first survived because a guard of the test pipe ended the read, the tests now assert the close at the instant it is due.
 - `./gradlew test` 437 tests, 0 failed, 0 skipped (session 74); static checks, four assembles, `checkLicenses`, one dex, style gate clean.
+
+## Security review, confirmation (wdt-security-reviewer, opus, 2026-12-29): APPROVE
+
+- SB1, SB2 (a to e), B2, SN1, SN2 confirmed by probes. 6,000 rounds with cancel, `close()` or the write deadline around the switch: all ended, no key open, strangers always reset, trusted peers never after the switch. The preamble path with the shared discard ends too.
+- SN4 for 1.4c1b2: RefusalClose.kt:41-42, AttemptOwnership.kt:76: an `Error` between `withholdReset()` and `use` leaves the socket open; `end()` calls `connection.close()` when the reset is withheld.
+- For 1.4c5: the initiator's result does not carry its own token either; the scanner takes it for `pairingRequest` from its QR code.
