@@ -438,7 +438,7 @@ Pinned by full commit SHA in `.github/workflows/`, with the tag next to each `us
 |---|---|---|---|---|
 | actions/checkout | v7.0.1 | 3d3c42e5aac5ba805825da76410c181273ba90b1 | 2026-07-20 | `persist-credentials: false` everywhere |
 | actions/setup-java | v6.3.0 | d1374f8ac74474200d16ef8ecee22c7ae7a51880 | 2026-11-14 | Temurin 17 (toolchain) and 21 (daemon) |
-| gradle/actions (setup-gradle) | v6.5.0 | e8fca55a592a1b6a1217db26eec54c8faaf5aceb | 2026-12-11 | `cache-provider: basic`, because the default enhanced cache is proprietary; its cache is disabled, `actions/setup-java` caches Gradle and saves only after a successful job (WP-0.5g); no build scans |
+| gradle/actions (setup-gradle) | v6.5.0 | e8fca55a592a1b6a1217db26eec54c8faaf5aceb | 2026-12-11 | `cache-provider: basic`, because the default enhanced cache is proprietary; its cache is disabled, `actions/cache` in `jdk-gradle-setup` caches Gradle with a fallback to the previous entry and saves only after a successful job (WP-0.5i); no build scans |
 | actions/setup-node | v7.2.0 | 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce | 2026-12-02 | Node 26.15.1 |
 | actions/setup-python | v7.1.0 | 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 | 2026-10-22 | Python 3.13 |
 | actions/cache | v6.1.0 | 55cc8345863c7cc4c66a329aec7e433d2d1c52a9 | 2026-06-26 | |
