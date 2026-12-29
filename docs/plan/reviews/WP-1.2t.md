@@ -132,3 +132,7 @@ Architect (2026-12-29): S7 confirmed (4.8 rule 1, section 8), the answer of the 
 ## Code review, confirmation (wdt-code-reviewer, sonnet, 2026-12-29): APPROVE
 
 The independent model, extended by the new and changed cases, matches PROTOCOL.md on all of them; the planted errors of B3, B4, B5, S1, S3, S5, S7, the QR late false and the failed own start each change a case. For WP-1.2u: `pairing_reference.py` `offer()` counts offers of trusted devices too, section 8 limits only those of unknown devices (no case sends one today).
+
+## Security review, confirmation (wdt-security-reviewer, opus, 2026-12-29): APPROVE after one fix
+
+S1 to S7 stop the attacks, the text additions open nothing new, the brief of WP-1.3p is complete. Blocking: the harness sent `duplicateSession` with a transfer identifier (`pairing_script.py:162`), which makes it a transfer error (6.2); four crossing cases. Fix without the identifier, and a generator check over all sets. Wording of 4.8 rule 3: an answer belongs to the attempt that was on the screen when it was given, with or without a code. No further round needed when only those four cases change.
