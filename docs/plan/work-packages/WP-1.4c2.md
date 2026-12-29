@@ -17,7 +17,7 @@ Every kind of end other than "the session is over with this reason" belongs to 1
 
 ## Read first
 
-`docs/style/CODING_STYLE.md`; PROTOCOL.md 4.3 "Trust changes", 4.9, 5 (records, keepalive, blocked delivery, message handling), 6.2, 8; section 11 items 31 to 34; ARCHITECTURE.md section 4 "Duties of a record consumer" and section 5; CROSS_LANGUAGE_NETWORKING.md section 4 (rows: threading, queues, frame buffers, full inbound queue, queue after the end, silence timeout, write stall); D-82, D-83 points on trust, D-89 points 1 and 4, D-93 point 5; reviews: the demands for 1.4c2 in `reviews/WP-1.4b2.md` (a, c), `WP-1.4b3.md` (f, g), `WP-1.4c1a.md`, `WP-1.4c1b1.md`; `reviews/WP-1.3i.md` (B1, R2).
+`docs/style/CODING_STYLE.md`; PROTOCOL.md 4.3 "Trust changes", 4.9, 5 (records, keepalive, blocked delivery, message handling), 6.2, 8; section 11 items 31 to 34; ARCHITECTURE.md section 4 "Duties of a record consumer" and section 5; CROSS_LANGUAGE_NETWORKING.md section 4 (rows: threading, queues, frame buffers, full inbound queue, queue after the end, silence timeout, write stall); D-82, D-83 points on trust, D-89 points 1 and 4, D-93 point 5; reviews: the demands for 1.4c2 in `reviews/WP-1.4b2.md` (a, c), `WP-1.4b3.md` (f, g), `WP-1.4c1a.md`, `WP-1.4c1b1.md`, `WP-1.4c1b2.md`; `reviews/WP-1.3i.md` (B1, R2).
 Rust with the same behaviour: `session_reader.rs`, `session_writer.rs`, `session_guard.rs`, `session_binding.rs`, `message_family.rs`, `message_direction.rs`, `session_inbound_stream.rs`, `record_withdrawal.rs`, `sending_tests.rs`, `blocked_delivery_tests.rs`.
 
 ## Scope

@@ -32,3 +32,25 @@ Non-blocking:
 Answers: first record, handover, trust, `copy()`, preamble and range decode are right. Traps for 1.4c2 and 1.4c3, both shown: (a) `scope.launch { }` in the callback on a cancelled scope never runs, so connection and keys stay open: start it so that it always runs, or close on failure; (b) `attempt.close()` during or after the callback does nothing: the registry takes the session in the callback under its own lock and checks there whether it is closing. `RecordCodec.decode` copies the payload of a `DataSegment` of up to 64 KiB: 1.4c2 needs `RecordCodec` and `Record` in its scope.
 
 Session 94, protocol 136, crypto 81, conformance 40: 0 failed; the session suite 6 of 6 under full load. Planted 28, caught 23, the five survivors are B1 to B3, N1, N2.
+
+## Security review round 1 (wdt-security-reviewer, opus, 2026-12-29): REQUEST_CHANGES, one small production change
+
+- SB1 HandshakeAttempt.kt:50 with EstablishedHandshake.kt:32, pinned by HandoverTest "a callback that throws has its result closed": when `takeOver` fails, a stranger's connection gets a plain close with the own `deviceHello` unread. Once 1.4c2 or 1.4c3 throw there, a stranger could repeat that under new keys, and the system keeps each unsent `deviceHello` for minutes outside every limit (section 5 rule 8, section 10). In `handOver`, on any Throwable: abort the connection first, then close the result, rethrow the original. Test an unknown and a trusted peer: "aborted", ciphers and `HandshakeResult` closed. `EstablishedHandshake.close()` may stay plain when its contract says that the owner chooses.
+- SN1 SecuredHandshake.kt:55-56: swapping the trust comparison and the version check passes all tests. Test: trust removed and a wrong `protocolVersion` together.
+- SN2 SecuredHandshake.kt:53: `localDeviceHello.protocolVersion` comes from the caller and is never compared with the selected version. Refuse it in `build()`.
+- Agreed with B1 to B3 and N1 to N6; for N6 keep `withoutOfferedToken` in the constructor.
+- Held: 6,000 hostile first records in both roles, 12,000 races of cancel, close, removal, reset and the 10 s around the first record, an `Error` from the trust view; at most 8, 32, 320 and 4,113 bytes before a check; range decode, texts, preamble refusal. Not tested: real sockets, API 19.
+
+Demands:
+
+- 1.4c2: the owner decides reset or plain close at every end (a stranger always gets a reset, also when the peer ended first). Subscribe, compare, then before each record. For `transferData` ask again whether the transfer is still accepted and unfinished. An admitted token means pairing only, whatever the scope. N3.
+- 1.4c3: (1) a required admission point between the responder's check and `deviceHello`, for `limitExceeded` as the only record (section 8, Rust `responder_handshake.rs:127-134`); its place is owned by the attempt and freed on every failure. (2) The registry takes the session inside the callback under its lock and throws when it is closing. (3) The eviction call of 1.4c1b1. (4) A removal also ends attempts that wait for the first record.
+- 1.4c4: `takeOver` runs on the caller's dispatcher and is not covered by the watchdog: a full hand-over queue must not block in it, and the pending place is kept until the session is queued or the socket is closed. The accept loop survives a raw Throwable. Test SB1 over TCP with a peer that takes no data. `isServing` is read when the connection is accepted, not at `build()`.
+- 1.4c5: token and pairing screen are checked again in the step that uses the token.
+- Trust store: `copyStaticKeyPair()` under the lock of the reset, the new key before or with the new generation (duty 3).
+
+For wdt-architect: section 5 does not say how a session closes between "established" and "taken by its owner". Proposed: a session that no owner took is an abort; the graceful close of 4.6 (consumer gone, sessions waiting in the queue) keeps the reset for strangers.
+
+## Directions for the fix pass (orchestrator)
+
+B1 to B3, N1, N2, N4 to N6, SB1, SN1, SN2 now. N3 in 1.4c2. Cap 1,750 changed lines, deletions included.
