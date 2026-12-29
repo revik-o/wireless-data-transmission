@@ -119,3 +119,5 @@ Demands for WP-1.3q, and the same for WP-1.4c and WP-1.4e:
 - Two sessions with the same token at the same moment: exactly one is paired.
 
 Sound: token after use, close and expiry; the first value of commitment and nonce; rotating keys against the total rate; the own key; a confirmation of the peer that comes first.
+
+Architect (2026-12-29): S7 confirmed (4.8 rule 1, section 8), the answer of the user belongs to the shown attempt (4.8 rule 3, ARCHITECTURE.md section 4: an identifier for each attempt), after the own `pairingResult` a `pairingConfirmation` is `unexpectedMessage` (4.8 rule 5), item 19 has S1 to S7. For WP-1.3p: `session_guard.rs` answers a request without a token on a token session with `pairingRejected` today; it must be `untrustedPeer`, before the rate is checked.
