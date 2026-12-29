@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-29
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.4c1 (brief written, first of five parts of WP-1.4c), then WP-1.3q (needs FU-136, the architect's points of `reviews/WP-1.3p.md` and a brief); one agent at a time (OR-5)
+- Next ready: after WP-1.4c1: the architect batch (Resume point), then WP-1.3q or WP-1.4c2 (briefs needed); one agent at a time (OR-5)
 - Waiting for the owner: Q-73 (a QR code ends after 120 seconds and needs a click for a new one, D-94; default yes); answered: (Q-70, Q-71 and Q-72 answered 2026-12-29 in the file, all three as proposed: D-89 and D-91 stay as they are); leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B none, docs wdt-researcher (FU-136 and spike S7)
+- In progress by lane: E none, A WP-1.4c1 (wdt-android-engineer), B none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -60,7 +60,9 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-0.5i 83fe21a: done, Android 52460336039, Android emulator and Supply chain green, warm from the old entries (FU-135 for the clean-up). Lane A is free again.
 - WP-1.2t 906b667: committed and pushed 2026-12-29 with D-94 and the label "2026-12-29, WP-1.2t"; 119 new cases, code and security review approved (`reviews/WP-1.2t.md`, with the demands for WP-1.3p, 1.3q, 1.4c and 1.4e). CI green, all six workflows (Conformance vectors 52486277926, Desktop Linux, Desktop Windows, Android, Android emulator, Style gate).
 - WP-1.3p bec18f1: committed and pushed 2026-12-29, code and security review approved (`reviews/WP-1.3p.md`, with the demands for WP-1.3q and the points for wdt-architect); CI running.
-- Docs lane: wdt-researcher on FU-136 (`docs/research/suspend-counting-clock.md`) and the missing `docs/research/spike-S7-stranger-close.md`.
+- Research for FU-136 and the report of spike S7 are written and committed. Lane E, next slot: delete `spikes/S7/desktop` and `.github/workflows/spike-s7.yml` (D-75).
+- wdt-architect, next batch: last paragraph of the security review in `reviews/WP-1.3p.md`; status note on D-59 (FU-136); FU-128; FU-134 threat line; FU-137 (presence session opened by itself). Before the briefs of WP-1.3q and WP-1.2u.
+- WP-1.4c1, lane A, in progress since 2026-12-29: `android/core/session/`, `android/core/protocol/`, `android/core/conformance/`, `android/detekt.yml`; stage: engineer working, base c2e5be2 plus docs.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -198,7 +200,7 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3q | Rust pairing service: place, timers, pause, notice, trust store writes (Rust 3 of FU-125) | rust | 1.3p | todo | | lane B; brief needed, with the demands in `reviews/WP-1.2t.md` and `reviews/WP-1.3p.md`; `security` |
 | 1.3t | Rust scenario harness with the device as initiator: exchange, order and crossing cases that the session decides (rest of point 7 of WP-1.3p) | rust | 1.3p | todo | | lane B; brief needed; about 300 lines; before or together with WP-1.3q |
 | 1.4d | Kotlin: SAS messages and exchange types, old derivation removed (Kotlin 1 of FU-125) | android | 1.2s, 1.4b1 | done | 5c31611 | lane A; brief written; `security`; Kotlin 2 is part of 1.4c |
-| 1.4c1 | Kotlin session part 1: connection, frames, handshake in both roles, trust decision, own key | android | 1.4b3, 1.4d | todo | | lane A; brief written; `security` |
+| 1.4c1 | Kotlin session part 1: connection, frames, handshake in both roles, trust decision, own key | android | 1.4b3, 1.4d | in-progress | | lane A; brief written; `security` |
 | 1.4c2 | Kotlin session part 2: reader and writer, queues, binding, message families, keepalive, blocked delivery | android | 1.4c1 | todo | | lane A; brief needed; demands a, c, f, g of `reviews/WP-1.4b2.md` and `WP-1.4b3.md` |
 | 1.4c3 | Kotlin session part 3: every end (D-83, D-88), registry, simultaneous connections, places of strangers, `trust.json` | android | 1.4c2 | todo | | lane A; brief needed; demand e; B1, R2 to R5 of `reviews/WP-1.3i.md` |
 | 1.4c4 | Kotlin session part 4: listener, limits, real sockets, zero linger, 8 KiB send buffer (D-90, D-93), API 19 emulator | android | 1.4c3 | todo | | lane A; brief needed |
@@ -558,7 +560,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-133 (WP-0.5g): (a) the virtual-device cache of the emulator workflow often fails to save, because "Stop the emulator" does not wait for its exit (`snapshot.lock.lock: File removed`, run 52401782603, both legs); (b) the Rust cache keeps old dependency versions and grows again (Linux 857 to 1,234 MiB, Windows 1,298 to 1,860 in two weeks): measure at each phase exit; (c) two Gradle generations at once still pass 10 GiB (calculated 10,481 MiB): the next lever is the supply chain entry of 1,122 MiB.
 - FU-134 (WP-1.4b3): texts done with WP-1.2t. Open: WP-1.6 measures 4 stranger sessions that flood 1-byte records on a real API 19 phone; when the app first depends on `core:crypto`, repeat the dex check of both release APKs for test classes.
 - FU-135 (WP-0.5i): in the next lane E package remove the old-key `case` and the wrapper `restore-keys` from `jdk-gradle-setup` (dead after the first green runs), and decide whether the API 37 emulator leg gets its own Gradle entry (it shares the one of API 19 and may download its extra dependencies each time). At each phase exit, or when a Gradle entry passes 2,000 MiB, raise the number in `series` there.
-- FU-136 (WP-1.2t, D-94): `wdt-researcher`, before WP-1.3q: which Windows call counts the time asleep, for the 120 seconds of the pairing screen (Android `elapsedRealtime()`, Linux `CLOCK_BOOTTIME`), and whether it needs `unsafe` (then a row under D-59). Test in each language: PROTOCOL.md section 11 item 36.
+- FU-136 research done (`docs/research/suspend-counting-clock.md`): Linux `CLOCK_BOOTTIME` through rustix, Windows `QueryPerformanceCounter` through `wdt-platform-clock`; no new dependency and no new D-59 row, only a status note there (architect). The brief of WP-1.3q takes: a clock `SystemElapsedClock`, checked at each token use, connection and `pairingRequest`, and every second while the screen is open, never one long timer. Not proven: a real sleep or Modern Standby; one manual step for the H2 checklist (with FU-129).
 - FU-137 (WP-1.2t): for WP-1.2u: `offer()` in `pairing_reference.py` must not count offers of trusted devices; the architect says whether and when a device opens a `presence` session by itself after a trusted peer is announced (nothing says it; harness cases with `connectToPeer` and `listen` depend on it).
 - FU-127 (FU-125): `docs/features/PAIRING.md` 2.2, 2.3, 3.3 to 3.6 and 4 with the copy of D-91; CALLS.md and MESSAGES.md: the alert switches of a device go with its removal; a "send anyway" option in `wdt-cli` (WP-1.9) and `jvm-peer` (WP-1.10). WP-1.6 and WP-1.7: the gate before `started`, the mark on removal, the memory of compared codes, the rule for a fifth offer. Before WP-3.6 and the Android pairing screens. Also `PAIRING.md` 2.1 and section 4 for D-94 (closing the screen ends the QR token).
 - FU-115: done in D-89.
