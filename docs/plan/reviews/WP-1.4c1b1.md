@@ -1,0 +1,9 @@
+# WP-1.4c1b1 reviews
+
+## Engineer report summary (wdt-android-engineer, 2026-12-29): complete
+
+- 1,310 added lines (537 main, 773 test), 170 deleted. Built: `LocalTrustView`, `TrustObservation`, the checks of both roles, `SessionScope`, `TrustAdmission` on `CompletedExchange`, own key first. A refusal sends `error` as the only record, ends the own direction, waits for the peer's end or 5 s with both ciphers closed, then resets a stranger or closes a trusted peer. Demands 1, 6, 8, 9 (`RefusedLocally`), 10, 11 done.
+- `./gradlew test` 427 tests, 0 failed, 0 skipped (session 64); static checks, four assembles, `checkLicenses`, one dex (8,078), style gate clean. Planted 33 of 33. `own-key.json` 5 decided, 1 waits for 1.4c5; limit cases unchanged.
+- For the reviewers: (1) demand 4 partly: generation and counts are taken early, no subscription; `LocalTrustView` has no stream yet, 1.4c2 adds it, subscribes, then compares the admission values at once. (2) Demand 5 rests on a contract: the trust store replaces the key pair on reset and never closes one that it handed out. (3) The responder also refuses when the peer is removed during the check; Rust does not compare the count there. (4) The 5 s of a refusal are not cut by the 10 s phase (section 5 rule 3).
+- For 1.4c1b2: `CompletedExchange` becomes the established result; the initiator does not read the responder's `error` yet. For 1.4c2: compare `identityGeneration`, `revocationCount` and `admittedStanding` before each record; scope and `admittedPairingToken` carry the limits "pairing only" and "that transfer only". For 1.4c3: `attempt.close()` during the wait resets (hook for rule 7), but `RefusedLocally` does not say whether the peer was a stranger. For 1.4c4: `ByteConnection.close()` unblocks a read and does not throw.
+- A peer can still: hold a refused connection about 10 s without a limit on their number (1.4c3, 1.4c4); use a valid token repeatedly (single use comes with 1.4c5).
