@@ -4,11 +4,11 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 
 - Last updated: 2026-12-29
 - Current phase: 1, Protocol and cores (Phase 0 exit recorded 2026-12-22)
-- Next ready: WP-1.4b2 (brief needed), WP-1.3p, WP-1.2t, then WP-1.4c (brief needed); one agent at a time (OR-5)
+- Next ready: after WP-1.4b2: WP-1.4b3 (brief drafted), WP-1.2t, WP-1.3p, then WP-1.4c (brief needed); one agent at a time (OR-5)
 - Waiting for the owner: no open question (Q-70, Q-71 and Q-72 answered 2026-12-29 in the file, all three as proposed: D-89 and D-91 stay as they are); leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none, B none, docs none (open: `docs/research/spike-S7-stranger-close.md`)
+- In progress by lane: E none, A WP-1.4b2 (wdt-android-engineer), B none, docs none (open: `docs/research/spike-S7-stranger-close.md`)
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -54,6 +54,7 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.4d 5c31611: committed, both reviews approved; demands for WP-1.4c and WP-1.4b2 in `reviews/WP-1.4d.md`. Pushed 2026-12-29 as 2dfc24b with everything since 81874a3; all workflows green except Desktop Windows (52401782044): 293 of 294 session tests pass, `a_stranger_that_reads_nothing_gets_a_reset_over_tcp_when_we_close` got a normal end in place of a reset. Not repeated. Either the yes was true and the test expects too much, or Windows said yes too early: WP-1.3s finds out.
 - WP-1.3s e958740: done, all five workflows green (Desktop Windows 52417711636). The evidence shows explanation (a): the peer's system held all 6,580 bytes when we said yes; the old test expected too much. Lane B is free again. FU-129 stays the gate at H2.
 - WP-0.5g: committed and pushed 2026-12-29, review findings fixed; first run is cold. To check in it and in the next one: the list "only a push can show" and the sizes in `reviews/WP-0.5g.md`.
+- WP-1.4b2, lane A, in progress since 2026-12-29: `android/core/crypto/`; stage: engineer working. After it security and code review with opus.
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
 - Q-68 answered by the owner 2026-12-24 and applied in D-86 (tighter limit; no limit on file size). Q-69 answered 2026-12-24: keep the 128 MiB free space reserve, no change.
@@ -188,7 +189,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.3q | Rust pairing service: place, timers, pause, notice, trust store writes (Rust 3 of FU-125) | rust | 1.3p | todo | | lane B; brief needed; `security` |
 | 1.4d | Kotlin: SAS messages and exchange types, old derivation removed (Kotlin 1 of FU-125) | android | 1.2s, 1.4b1 | done | 5c31611 | lane A; brief written; `security`; Kotlin 2 is part of 1.4c |
 | 1.4e | Kotlin pairing service (Kotlin 3 of FU-125) | android | 1.4c | todo | | lane A; brief needed; `security` |
-| 1.4b2 | Kotlin `core/crypto` part 2: transport cipher, decryption in place, nonces, crypto tests on the API 19 emulator | android | 1.4b1 | todo | | lane A; brief needed; D-89 point 4; takes the list for WP-1.4b2 in `reviews/WP-1.4b1.md`, `shortDisplayForm` to `core/protocol` and the detekt `ForbiddenMethodCall` rule of 1.4b1 scope 7 |
+| 1.4b2 | Kotlin `core/crypto` part 2: transport cipher, decryption in place, nonces, leftovers of 1.4b1 | android | 1.4b1, 1.4d | in-progress | | lane A; brief written; `security`; blocks 1.4c |
+| 1.4b3 | Crypto rules in detekt, crypto tests on the API 19 and API 37 emulators, `shortDisplayForm` to `core/protocol` | android | 1.4b2 | todo | | lane A; brief drafted; split from 1.4b2 |
 | 1.4a | Kotlin `core/protocol` part 1: records, stream order, JSON lexical pass, `connectionIntent` decoding, QR, addresses, limits, error codes | android | 1.2d | done | see log | lane A; split at the size cap; code review 3 rounds, security approve (opus); D-81 |
 | 1.4a2 | Kotlin `core/protocol` part 2: control message framework, 14 session, call and alert messages, discovery decoding, `connectionIntent` encoding | android | 1.4a | done | see log | code review 2 rounds (opus); about 2,550 lines, over the cap, accepted; D-82; FU-95 |
 | 1.2m | Conformance vectors for D-84 | tools | 1.4a3 | in-progress | | lane E; brief written |
