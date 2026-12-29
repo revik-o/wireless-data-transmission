@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A chunk of the restarted entry arrives while the createEntry from before the restart is unanswered: no second one, and the step of the late answer asks again",
-  "protocolRevision": "2026-12-28, FU-125",
+  "protocolRevision": "2026-12-29, WP-1.2t",
   "role": "receiver",
   "steps": [
     {

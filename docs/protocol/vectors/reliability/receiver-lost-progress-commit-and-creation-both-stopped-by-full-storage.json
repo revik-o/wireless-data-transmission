@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The entryProgressLost commit and the createEntry that depends on it both end with insufficientStorage: the waiting chunk is discarded, and the lift commits first and then creates",
-  "protocolRevision": "2026-12-28, FU-125",
+  "protocolRevision": "2026-12-29, WP-1.2t",
   "role": "receiver",
   "steps": [
     {

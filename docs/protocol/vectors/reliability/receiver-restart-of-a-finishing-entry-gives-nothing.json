@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An entryRestart for an entry with a committed outcome, for one whose outcome commit is open and for one whose publishEntry is unanswered changes nothing",
-  "protocolRevision": "2026-12-28, FU-125",
+  "protocolRevision": "2026-12-29, WP-1.2t",
   "role": "receiver",
   "steps": [
     {

@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The control session is lost after a page that is not the last: the next report starts empty, so its chunk is not reported and is sent",
-  "protocolRevision": "2026-12-28, FU-125",
+  "protocolRevision": "2026-12-29, WP-1.2t",
   "role": "sender",
   "steps": [
     {

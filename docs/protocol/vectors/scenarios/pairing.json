@@ -3200,6 +3200,7 @@
     {
       "name": "The user of the initiating device cancels: pairingResult false cancelled, and the other side's answer ends the attempt, after which the initiator closes the session",
       "setup": {
+        "localSubnet": "192.168.1.0/24",
         "pairingScreenOpen": true,
         "peers": [
           {
@@ -3213,6 +3214,24 @@
         "visibility": "everyone"
       },
       "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
         {
           "local": {
             "action": "startPairing",
@@ -3316,6 +3335,7 @@
     {
       "name": "The pairing timer of the initiating device fires before any result: pairingTimedOut",
       "setup": {
+        "localSubnet": "192.168.1.0/24",
         "pairingScreenOpen": true,
         "peers": [
           {
@@ -3329,6 +3349,24 @@
         "visibility": "everyone"
       },
       "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
         {
           "local": {
             "action": "startPairing",
@@ -6245,7 +6283,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-28, FU-125",
+  "protocolRevision": "2026-12-29, WP-1.2t",
   "scenarioSet": "pairing",
   "vectorSet": "scenarios"
 }

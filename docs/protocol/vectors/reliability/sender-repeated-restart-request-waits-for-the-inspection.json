@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "A restart request that repeats while inspectSource is unanswered gives nothing and replaces the kept request; the answer restarts the entry once, with the later reason",
-  "protocolRevision": "2026-12-28, FU-125",
+  "protocolRevision": "2026-12-29, WP-1.2t",
   "role": "sender",
   "steps": [
     {

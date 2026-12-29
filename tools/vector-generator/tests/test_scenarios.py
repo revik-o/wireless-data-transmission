@@ -16,6 +16,9 @@ ASKED_OFFER = "an offer that the user is asked about"
 TRUSTED_OFFER = "an offer of a trusted device"
 EXCHANGE_AS_RESPONDER = [("expect", "sasCommitment"), ("sendSas", "sasNonce"), ("expect", "sasReveal"), ("expect", "shownCode")]
 EXCHANGE_AS_INITIATOR = [("sendSas", "sasCommitment"), ("expect", "sasNonce"), ("sendSas", "sasReveal"), ("expect", "shownCode")]
+COMPLETE_EXCHANGE_SETS = ("discovery", "clipboard", "pairing", "trust", "phoneAlerts", "answers")
+SESSION_LEVEL_CODES = ("untrustedPeer", "duplicateSession", "limitExceeded", "rateLimited", "transferNotFound", "unsupportedMessageType", "unexpectedMessage", "malformedMessage", "callUnsupported", "internalError")
+CASES_THAT_SEND_SUCH_A_CODE_WITH_A_TRANSFER_IDENTIFIER_ON_PURPOSE = ()
 
 
 def session_of(step):
@@ -155,11 +158,26 @@ class ScenarioVectorTest(unittest.TestCase):
         self.assertIn("rateLimited", text)
         self.assertIn("startPairing", text)
 
+    def test_no_session_level_error_of_the_harness_names_a_transfer(self):
+        named = []
+        for document in self.documents.values():
+            for case in document["cases"]:
+                sent = [json.loads(step["peer"]["json"]) for step in case["steps"] if step.get("peer", {}).get("action") == "send"]
+                if any(message.get("type") == "error" and message["code"] in SESSION_LEVEL_CODES and "transferIdentifier" in message for message in sent):
+                    named.append(case["name"])
+
+        self.assertEqual(list(CASES_THAT_SEND_SUCH_A_CODE_WITH_A_TRANSFER_IDENTIFIER_ON_PURPOSE), named)
+
+    def complete_exchange_documents(self):
+        return {f"scenarios/{name}.json": self.documents[f"scenarios/{name}.json"] for name in COMPLETE_EXCHANGE_SETS}
+
     def exchanges_of(self, case):
         events = {}
         for step in case["steps"]:
             action, expected = step.get("peer", {}), step.get("expect", {})
             shown = expected.get("localState", {}).get("shownCode")
+            if shown and not shown.get("shown", True):
+                continue
             if action.get("action") == "sendSas":
                 events.setdefault((action["name"], action.get("session")), []).append(("harness", action["message"], action["nonceHex"]))
             elif "sasMessage" in expected:
@@ -172,7 +190,7 @@ class ScenarioVectorTest(unittest.TestCase):
         responder = [("device", "sasCommitment"), ("harness", "sasNonce"), ("device", "sasReveal"), ("device", "shownCode")]
         initiator = [("harness", "sasCommitment"), ("device", "sasNonce"), ("harness", "sasReveal"), ("device", "shownCode")]
         roles = set()
-        for document in self.documents.values():
+        for document in self.complete_exchange_documents().values():
             for case in document["cases"]:
                 for events in self.exchanges_of(case).values():
                     order = [event[:2] for event in events]
@@ -187,7 +205,24 @@ class ScenarioVectorTest(unittest.TestCase):
     def test_no_two_code_exchanges_share_a_nonce(self):
         nonces = [{event[2] for event in events if event[2]} for document in self.documents.values() for case in document["cases"] for events in self.exchanges_of(case).values()]
 
-        self.assertEqual(len(nonces), len(set().union(*nonces)))
+        self.assertEqual(sum(len(used) for used in nonces), len(set().union(*nonces)))
+
+    def test_a_code_is_shown_only_after_a_commitment_a_nonce_and_a_reveal_that_opens_it(self):
+        for document in self.documents.values():
+            for case in document["cases"]:
+                for events in self.exchanges_of(case).values():
+                    messages = []
+                    with self.subTest(case=case["name"]):
+                        for side, kind, nonce in events:
+                            if kind != "shownCode":
+                                messages.append((side, kind, nonce))
+                                continue
+                            commitment = next(message for message in messages if message[1] == "sasCommitment")
+                            reveal = next(message for message in reversed(messages) if message[1] == "sasReveal")
+                            self.assertIn("sasNonce", [message[1] for message in messages])
+                            if commitment[0] == "harness":
+                                self.assertEqual(commitment[2], reveal[2])
+                            messages = []
 
     def test_a_code_is_shown_before_either_user_confirms_or_refuses_it(self):
         for name in ("pairing", "trust"):
@@ -210,7 +245,7 @@ class ScenarioVectorTest(unittest.TestCase):
                         self.assertTrue(shown and shown[0] < confirms[0])
 
     def test_no_clock_advance_leaves_a_code_exchange_half_done(self):
-        for document in self.documents.values():
+        for document in self.complete_exchange_documents().values():
             for case in document["cases"]:
                 waiting = set()
                 with self.subTest(case=case["name"]):
@@ -232,18 +267,18 @@ class ScenarioVectorTest(unittest.TestCase):
         self.fail(f"no scenario has {wanted}")
 
     def test_a_code_is_exchanged_for_each_accepted_request_and_asked_offer_and_for_no_trusted_offer(self):
-        self.assertEqual([], exchange_problems(self.documents))
+        self.assertEqual([], exchange_problems(self.complete_exchange_documents()))
 
     def test_a_missing_exchange_of_each_kind_is_found(self):
         for kind in (PAIRING_REQUEST, OWN_PAIRING_REQUEST, ASKED_OFFER):
-            documents = copy.deepcopy(self.documents)
+            documents = copy.deepcopy(self.complete_exchange_documents())
             case, position, _ = self.first_trigger(documents, kind)
             del case["steps"][position + 1:position + 1 + len(EXCHANGE_AS_RESPONDER)]
             with self.subTest(kind=kind):
                 self.assertEqual([(case["name"], kind)], exchange_problems(documents))
 
     def test_an_exchange_for_an_offer_of_a_trusted_device_is_found(self):
-        documents = copy.deepcopy(self.documents)
+        documents = copy.deepcopy(self.complete_exchange_documents())
         case, position, (label, session) = self.first_trigger(documents, TRUSTED_OFFER)
         planted = {"expect": {"peer": label, **({"session": session} if session else {}), "sasMessage": "sasCommitment", "withinMilliseconds": 1000}}
         case["steps"].insert(position + 1, planted)

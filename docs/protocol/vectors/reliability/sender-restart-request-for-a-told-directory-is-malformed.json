@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "Only files restart: an entryRestartRequest that names a directory of which the receiver was told fails the transfer with malformedMessage (7.14, names in messages)",
-  "protocolRevision": "2026-12-28, FU-125",
+  "protocolRevision": "2026-12-29, WP-1.2t",
   "role": "sender",
   "steps": [
     {

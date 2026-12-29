@@ -1,0 +1,3469 @@
+{
+  "cases": [
+    {
+      "name": "SAS pairing with the device under test as the initiator: the three messages, the code, both confirmations and both results, after which the device closes the session",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "9a5a3aa9c4d5e8ebae5db6e91345e4b1c8020813a823be1bdd65b6f6de5eadc7",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasNonce",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasReveal",
+            "name": "first device",
+            "nonceHex": "9a5a3aa9c4d5e8ebae5db6e91345e4b1c8020813a823be1bdd65b6f6de5eadc7",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":true}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "local": {
+            "action": "answerPairing",
+            "codesMatch": true
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "sasConfirmed": true,
+              "type": "pairingConfirmation"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "session": "own",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A sasReveal that does not open the sasCommitment gets pairingResult false sasMismatch: no code is shown and nothing is stored",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "22725f4939c92b5a9f1a885cbcee045f4aacebfe7b1253a496fbe6bfc23ef72a",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasNonce",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasReveal",
+            "name": "first device",
+            "nonceHex": "e6e3f533dd8391ec9c8c2f69141d7b964fc55ffb655fc88d5eb39e5748cabf2d",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "sasMismatch",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"sasMismatch\"}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "session": "own",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own",
+                "shown": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A sasReveal before the device has sent its sasNonce is unexpectedMessage, and the exchange then runs as usual",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasReveal",
+            "name": "first device",
+            "nonceHex": "b3f4579bf7dadcec3ae64f9d10d64df028813bc16a706b8edd752afd5fb5c3e1",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "b3f4579bf7dadcec3ae64f9d10d64df028813bc16a706b8edd752afd5fb5c3e1",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasNonce",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasReveal",
+            "name": "first device",
+            "nonceHex": "b3f4579bf7dadcec3ae64f9d10d64df028813bc16a706b8edd752afd5fb5c3e1",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A second sasCommitment with another value is unexpectedMessage and the first one counts: the reveal of the first one passes and the code is shown",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "fd6d47303cedd481087b1aa4b711c91a533adaf5ad77dda62d9529e0e1b452a0",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasNonce",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "4a1e1833c0b7952036eeaadf9259c910ca1dd98ca3bd8ed25713d662fb4b03f2",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasReveal",
+            "name": "first device",
+            "nonceHex": "fd6d47303cedd481087b1aa4b711c91a533adaf5ad77dda62d9529e0e1b452a0",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":true}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "local": {
+            "action": "answerPairing",
+            "codesMatch": true
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "sasConfirmed": true,
+              "type": "pairingConfirmation"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "session": "own",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "No sasCommitment for 10,000 ms after the own pairingRequest: still waiting 1 ms before, then pairingResult false pairingTimedOut",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 9999
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 1
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingTimedOut",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingTimedOut\"}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "session": "own",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "No sasReveal for 10,000 ms after the own sasNonce: still waiting 1 ms before, then pairingResult false pairingTimedOut",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "2c65f25bf0332a6abdf598b42610aaed33771f172096b18ef73932cc4e036099",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasNonce",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 9999
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 1
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingTimedOut",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingTimedOut\"}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "session": "own",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own",
+                "shown": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "No sasNonce for 10,000 ms after the own sasCommitment: still waiting 1 ms before, then pairingResult false pairingTimedOut and no code",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 9999
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 1
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingTimedOut",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingTimedOut\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "shown": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "A sasNonce before any pairingRequest is unexpectedMessage, and so is a second one after the code: the code stays and the pairing completes",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "a034dd1269ea3c9440b560b7ef93c7c61760213f0cf98630504eb45206b9360f"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "dba23f10b0eab9d06582ad0ab95c628419b566995ec43b74df1617f04916feb3"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "dde7ec418c4e63f3ffd86aa24e23c0f636a0bfd7a949dc03898e1b1cdc58721c"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "local": {
+            "action": "answerPairing",
+            "codesMatch": true
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "sasConfirmed": true,
+              "type": "pairingConfirmation"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A pairingConfirmation before the sasNonce is unexpectedMessage, and the attempt goes on to the code and the trust",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "b8bc14ca95fad75c98b488b0122698eb516e6b1c5d08c1cd73425bc9813c75e2"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "local": {
+            "action": "answerPairing",
+            "codesMatch": true
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "sasConfirmed": true,
+              "type": "pairingConfirmation"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A malformed sasNonce is answered with malformedMessage and ignored: the valid one after it gives the reveal and the code",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"sasNonce\",\"initiatorNonce\":\"00\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "malformedMessage"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "15f98d2e45114bd34aa5ce7fb69e2af401c6d90822fd55e99e490c2fed5b8b33"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A pairingResult true right after the own pairingRequest of a SAS pairing is unexpectedMessage: pairingResult false cancelled, no code and no trust",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "cancelled",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "session": "own",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own",
+                "shown": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A pairingResult true after the code and before the user has answered is unexpectedMessage: pairingResult false cancelled and no trust",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "633b80153d1125b24b6331fedf605c546d7772a6b9a70b6f14e85d60884a5f1a",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasNonce",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasReveal",
+            "name": "first device",
+            "nonceHex": "633b80153d1125b24b6331fedf605c546d7772a6b9a70b6f14e85d60884a5f1a",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "cancelled",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "session": "own",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "After the user says that the codes do not match, a pairingConfirmation true is unexpectedMessage and a pairingResult true changes nothing, with the device under test as the responder",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "feacac2e7c3746115a9e5951cb777e97fedc30aa70c47ec5ba309c2a4d2cad27"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "answerPairing",
+            "codesMatch": false
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "sasConfirmed": false,
+              "type": "pairingConfirmation"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "sasMismatch",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "noMessage": true,
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "After the user says that the codes do not match, a pairingConfirmation true is unexpectedMessage and a pairingResult true changes nothing, and the device under test as the initiator closes the session",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "7b58ac68a729cf0792a893a535696c6adc079baeecfb0f306f2cc14a133d4b5d",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasNonce",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasReveal",
+            "name": "first device",
+            "nonceHex": "7b58ac68a729cf0792a893a535696c6adc079baeecfb0f306f2cc14a133d4b5d",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "answerPairing",
+            "codesMatch": false
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "sasConfirmed": false,
+              "type": "pairingConfirmation"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "sasMismatch",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingConfirmation\",\"sasConfirmed\":true}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "session": "own",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A sasNonce that was held back until the attempt has timed out is unexpectedMessage: no sasReveal and no code",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "advanceTestClock",
+            "milliseconds": 10000
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "pairingTimedOut",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "3b394cfc2f1c3cdd8dec04e19fbce6ea49d1d821138589daff178fb12b652b8f"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "shown": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"pairingTimedOut\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ],
+      "testClock": true
+    },
+    {
+      "name": "An attempt that got busy at its sasNonce is over: another sasNonce after the place is free again is unexpectedMessage, with no sasReveal and no code",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          },
+          {
+            "deviceFingerprint": "7eda666ca1884b3ffba4a9a3a5d468a54b9a957ad046f72c41e971f02f92e7ef",
+            "name": "second device",
+            "staticPrivateKeyHex": "80cf7e487a9494f856f1a5b79a50107c15bfdd5c5fd18256199a12e2e1b4c29d",
+            "staticPublicKeyHex": "f8b00308012448babe7b9c2d4137a214f1bda481a9376b28f3506c2377bfed19"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "second device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "second device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "second device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "second device",
+            "nonceHex": "50d48e35237f5a63b8877523ce70ec296dce1a6937ecef10e5d677bca2144037"
+          }
+        },
+        {
+          "expect": {
+            "peer": "second device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "second device"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "43e262014ec68b157e11339763e2ede4fab4672a5b626476e28226fa9631b9eb"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "busy",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
+            "name": "second device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "cancelled",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "second device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "second device"
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "dc2631ff8cf6b0e5d71d62cd57ff090c208fa5b61d52101046b58bc3be23e6e8"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "shown": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The other device closes the session after pairingRequest, with the device under test as the responder: nothing is stored, and no code was shown before it existed",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "shown": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The other device closes the session after sasCommitment, with the device under test as the responder: nothing is stored, and no code was shown before it existed",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "shown": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The other device closes the session after sasNonce, with the device under test as the responder: nothing is stored",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "f5ddf3c2dfa2366c3c3fb504b07d1b8d987974feb0bba6919f1e064035c1a8b7"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The other device closes the session after sasReveal, with the device under test as the responder: nothing is stored",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "9fb43538d24e42b93172db6c290b72c5e37a97d35788e3cc496fd6e4fe11f98c"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The other device closes the session after pairingRequest, with the device under test as the initiator: nothing is stored, and no code was shown before it existed",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own",
+                "shown": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The other device closes the session after sasCommitment, with the device under test as the initiator: nothing is stored, and no code was shown before it existed",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "789f0fd0455201d7d862dca0984895ab51c32cd6c6ed49beaac5fc5272dad544",
+            "session": "own"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own",
+                "shown": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The other device closes the session after sasNonce, with the device under test as the initiator: nothing is stored, and no code was shown before it existed",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "d3233d3e1632d69baf9ac0c646300f85dcdc64efec39c44d0613a008fe643c8e",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasNonce",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own",
+                "shown": false
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The other device closes the session after sasReveal, with the device under test as the initiator: nothing is stored",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "49b748098cf7cb9ef495d17dcd139a79ad2cfa67ee6e87a50d3ccd38a27ba613",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasNonce",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasReveal",
+            "name": "first device",
+            "nonceHex": "49b748098cf7cb9ef495d17dcd139a79ad2cfa67ee6e87a50d3ccd38a27ba613",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Two incoming attempts in a row: each has a commitment and a reveal of its own, so the device sends no value twice",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "first"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device",
+            "session": "first"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "session": "first",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "ef157d8295413fb3afbcb2cba590fe4b68cd71bcc5cfdd19c6e559cd14b377cf",
+            "session": "first"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "session": "first",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "first"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "cancelPairing"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "cancelled",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "session": "first",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
+            "name": "first device",
+            "session": "first"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device",
+            "session": "first"
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "second"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\"}",
+            "name": "first device",
+            "session": "second"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasCommitment",
+            "session": "second",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "395a6c4718e826a0f0ffbaf36fdb976160b3e3d18651b8fdb2d76d5faba99119",
+            "session": "second"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasReveal",
+            "session": "second",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "second"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "cancelPairing"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "cancelled",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "session": "second",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
+            "name": "first device",
+            "session": "second"
+          }
+        },
+        {
+          "peer": {
+            "action": "close",
+            "name": "first device",
+            "session": "second"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Two attempts that the user starts in a row: each has a sasNonce of its own, so the device sends no value twice",
+      "setup": {
+        "localSubnet": "192.168.1.0/24",
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "27c3354822923f1d812841a3cee71ac1e84a0fe18d135c1bd9c86acd3fa248ce",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasNonce",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasReveal",
+            "name": "first device",
+            "nonceHex": "27c3354822923f1d812841a3cee71ac1e84a0fe18d135c1bd9c86acd3fa248ce",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "cancelPairing"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "cancelled",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "session": "own",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendDatagram",
+            "datagramHex": "5744544401017b2264657669636546696e6765727072696e74223a2237326139323937373164383930666463323964346535393465376462346431633561393732326436373633366636616636333331386132343861373834396338222c226465766963654e616d65223a22666972737420646576696365222c226465766963654b696e64223a226c6170746f70222c22706c6174666f726d223a226c696e7578222c226f7065726174696e6753797374656d56657273696f6e223a2244656269616e203133222c226170706c69636174696f6e56657273696f6e223a22322e302e30222c22746370506f7274223a34373030322c227669736962696c697479223a2265766572796f6e65222c226e6574776f726b4d656469756d223a2277696669222c226361706162696c6974696573223a5b227472616e73666572222c22636c6970626f617264225d2c22616e6e6f756e63656d656e7453657175656e6365223a377d",
+            "name": "first device",
+            "sourceAddress": "192.168.1.11"
+          }
+        },
+        {
+          "expect": {
+            "livePeerList": {
+              "contains": [
+                "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8"
+              ]
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "88ffec861eb09b6b87132e7039829de71e9f164bd8ed99268328e7f79219b203",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "sasMessage": "sasNonce",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasReveal",
+            "name": "first device",
+            "nonceHex": "88ffec861eb09b6b87132e7039829de71e9f164bd8ed99268328e7f79219b203",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "shownCode": {
+                "peer": "first device",
+                "session": "own"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "local": {
+            "action": "cancelPairing"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "failureReason": "cancelled",
+              "trusted": false,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":false,\"failureReason\":\"cancelled\"}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "session": "own",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "In QR pairing a sasNonce to the showing device is unexpectedMessage",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "first device"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasNonce",
+            "name": "first device",
+            "nonceHex": "cd7483acbbefd214c06847d4f3b351bd55617bfc63c1460c6da005705648c43f"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device"
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "In QR pairing a sasCommitment to the scanning device is unexpectedMessage, and the pairing completes",
+      "setup": {
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "72a929771d890fdc29d4e594e7db4d1c5a9722d67636f6af63318a248a7849c8",
+            "name": "first device",
+            "staticPrivateKeyHex": "f338fa9a1b662254a1d81b9e1b4d2122bb417180b947d0adf18aa2709714bbfc",
+            "staticPublicKeyHex": "af418775363ccfabf55cc2ec50c4c49c72e206d2c4fb8a8d0f752607ac0c6566"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "first device",
+            "qrToken": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "pairingToken": "JBSWY3DPEHPK3PXPJBSWY3DPEE",
+              "type": "pairingRequest"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "sendSas",
+            "message": "sasCommitment",
+            "name": "first device",
+            "nonceHex": "b6215ccdbf9f86178536776f25e7c9237eb798070f19574290fd64b097c7cf0f",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "unexpectedMessage"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingResult\",\"trusted\":true}",
+            "name": "first device",
+            "session": "own"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "first device",
+            "session": "own",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "first device",
+            "session": "own",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "first device",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-29, WP-1.2t",
+  "scenarioSet": "pairing-exchange",
+  "vectorSet": "scenarios"
+}

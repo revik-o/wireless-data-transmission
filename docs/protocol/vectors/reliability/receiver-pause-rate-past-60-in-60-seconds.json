@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "The 61st transferPause or transferContinue less than 60,000 ms after the first fails the transfer with limitExceeded and the same error",
-  "protocolRevision": "2026-12-28, FU-125",
+  "protocolRevision": "2026-12-29, WP-1.2t",
   "role": "receiver",
   "steps": [
     {

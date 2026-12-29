@@ -9,7 +9,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An entryUnavailable that names a listed directory whose createEntry is unanswered is not kept: it fails the transfer with malformedMessage",
-  "protocolRevision": "2026-12-28, FU-125",
+  "protocolRevision": "2026-12-29, WP-1.2t",
   "role": "receiver",
   "steps": [
     {

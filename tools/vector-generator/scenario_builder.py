@@ -1,4 +1,5 @@
 import hashlib
+from functools import cache
 
 from json_text import compact_text
 from message_bases import TRANSFER_IDENTIFIER
@@ -8,6 +9,7 @@ from x25519_reference import public_key
 DEFAULT_WITHIN_MILLISECONDS = 1000
 DISCOVERY_MAGIC = b"WDTD"
 DATAGRAM_KINDS = {"announce": 1, "query": 2, "reply": 3, "goodbye": 4}
+cached_public_key = cache(public_key)
 
 
 def datagram_bytes(kind, body):
@@ -16,7 +18,7 @@ def datagram_bytes(kind, body):
 
 def peer_identity(label):
     private = key_from_label(f"scenario {label}")
-    public = public_key(private)
+    public = cached_public_key(private)
     return {"name": label, "staticPrivateKeyHex": private.hex(), "staticPublicKeyHex": public.hex(), "deviceFingerprint": fingerprint(public)}
 
 

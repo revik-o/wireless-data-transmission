@@ -1054,7 +1054,7 @@
     }
   ],
   "generatedBy": "tools/vector-generator/generate_vectors.py",
-  "protocolRevision": "2026-12-28, FU-125",
+  "protocolRevision": "2026-12-29, WP-1.2t",
   "specification": "PROTOCOL.md 4.1, 4.2, 5 and section 11 item 15",
   "vectorSet": "handshakeLimits"
 }

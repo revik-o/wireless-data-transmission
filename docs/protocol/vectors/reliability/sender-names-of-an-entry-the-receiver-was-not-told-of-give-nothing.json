@@ -6,7 +6,7 @@
   },
   "generatedBy": "tools/vector-generator/generate_vectors.py",
   "name": "An outcome and a restart request for an entry of the journal that is at the manifestEntryCount of the report, before its batch is sent, give nothing, and the entry is sent as usual after its batch (7.14, names in messages)",
-  "protocolRevision": "2026-12-28, FU-125",
+  "protocolRevision": "2026-12-29, WP-1.2t",
   "role": "sender",
   "steps": [
     {

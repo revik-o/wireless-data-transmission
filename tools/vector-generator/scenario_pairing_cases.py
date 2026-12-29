@@ -1,4 +1,5 @@
 from message_bases import PAIRING_TOKEN
+from scenario_announcement import announced
 from scenario_builder import Scenario, peer_identity
 
 FIRST = "first device"
@@ -181,13 +182,13 @@ def initiator_cases():
     scanning.peer(FIRST, "listen", connectionPurpose="control").expect_message(FIRST, request(PAIRING_TOKEN))
     scanning.send(FIRST, result(True)).expect_message(FIRST, result(True)).expect_closed(FIRST).expect(localState=trust_state(FIRST, "pairing"))
     cancelled = Scenario("pairing-device-under-test-cancels-its-own-sas-attempt", "The user of the initiating device cancels: pairingResult false cancelled, and the other side's answer ends the attempt, after which the initiator closes the session", setup(FIRST, qr_code=False))
-    cancelled.local("startPairing", peer=FIRST)
+    announced(cancelled, FIRST).local("startPairing", peer=FIRST)
     cancelled.peer(FIRST, "listen", connectionPurpose="control").expect_message(FIRST, request())
     cancelled.code_exchange_with_the_device_as_initiator(FIRST)
     cancelled.local("cancelPairing").expect_message(FIRST, result(False, "cancelled"))
     cancelled.send(FIRST, result(False, "cancelled")).expect_closed(FIRST).expect(localState=trust_state(FIRST, "none"))
     timed = Scenario("pairing-device-under-test-times-out-its-own-attempt", "The pairing timer of the initiating device fires before any result: pairingTimedOut", setup(FIRST, qr_code=False), test_clock=True)
-    timed.local("startPairing", peer=FIRST)
+    announced(timed, FIRST).local("startPairing", peer=FIRST)
     timed.peer(FIRST, "listen", connectionPurpose="control").expect_message(FIRST, request())
     timed.code_exchange_with_the_device_as_initiator(FIRST)
     timed.local("advanceTestClock", milliseconds=ATTEMPT_MILLISECONDS).expect_message(FIRST, result(False, "pairingTimedOut"))

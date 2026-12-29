@@ -136,3 +136,7 @@ The independent model, extended by the new and changed cases, matches PROTOCOL.m
 ## Security review, confirmation (wdt-security-reviewer, opus, 2026-12-29): APPROVE after one fix
 
 S1 to S7 stop the attacks, the text additions open nothing new, the brief of WP-1.3p is complete. Blocking: the harness sent `duplicateSession` with a transfer identifier (`pairing_script.py:162`), which makes it a transfer error (6.2); four crossing cases. Fix without the identifier, and a generator check over all sets. Wording of 4.8 rule 3: an answer belongs to the attempt that was on the screen when it was given, with or without a code. No further round needed when only those four cases change.
+
+## Last fix, confirmed by the orchestrator (2026-12-29)
+
+Compared with a copy from before: only `duplicateSession` in four cases of `pairing-crossing.json` lost its transfer identifier. New test over all sets; the old line planted in a copy fails it. 411 generator tests, `--check`, style gate, Rust 778, Kotlin conformance 40: 0 failed. No implementation has played the new files yet (WP-1.3p, WP-1.3q, WP-1.4c, WP-1.4e).

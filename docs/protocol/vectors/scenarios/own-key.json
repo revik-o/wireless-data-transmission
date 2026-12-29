@@ -1,0 +1,389 @@
+{
+  "cases": [
+    {
+      "name": "A peer with the key of the device under test opens a control session to a device visible to everyone: untrustedPeer as the only record, then the close",
+      "setup": {
+        "identity": {
+          "deviceFingerprint": "b696772fc73af56a9a147481b26eec85cfc7b3aedbdc047239b664f9b6dd019a",
+          "staticPrivateKeyHex": "c7a366b710a075136abc17c1b44b2d5fd864125c60eb0440a7330c15812fa622",
+          "staticPublicKeyHex": "e2577ea298d595755443c141233cef4f1dd4f7dfc058759f14bad9e11c664037"
+        },
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "b696772fc73af56a9a147481b26eec85cfc7b3aedbdc047239b664f9b6dd019a",
+            "name": "device under test",
+            "staticPrivateKeyHex": "c7a366b710a075136abc17c1b44b2d5fd864125c60eb0440a7330c15812fa622",
+            "staticPublicKeyHex": "e2577ea298d595755443c141233cef4f1dd4f7dfc058759f14bad9e11c664037"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "device under test"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "device under test",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "device under test",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A peer with the key of the device under test opens a transferData session to a device visible to everyone: untrustedPeer as the only record, then the close",
+      "setup": {
+        "identity": {
+          "deviceFingerprint": "b696772fc73af56a9a147481b26eec85cfc7b3aedbdc047239b664f9b6dd019a",
+          "staticPrivateKeyHex": "c7a366b710a075136abc17c1b44b2d5fd864125c60eb0440a7330c15812fa622",
+          "staticPublicKeyHex": "e2577ea298d595755443c141233cef4f1dd4f7dfc058759f14bad9e11c664037"
+        },
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "b696772fc73af56a9a147481b26eec85cfc7b3aedbdc047239b664f9b6dd019a",
+            "name": "device under test",
+            "staticPrivateKeyHex": "c7a366b710a075136abc17c1b44b2d5fd864125c60eb0440a7330c15812fa622",
+            "staticPublicKeyHex": "e2577ea298d595755443c141233cef4f1dd4f7dfc058759f14bad9e11c664037"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "transferData",
+            "name": "device under test",
+            "streamIndex": 1,
+            "transferIdentifier": "6f1c2a9e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "device under test",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "device under test",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A peer with the key of the device under test opens a presence session to a device visible to everyone: untrustedPeer as the only record, then the close",
+      "setup": {
+        "identity": {
+          "deviceFingerprint": "b696772fc73af56a9a147481b26eec85cfc7b3aedbdc047239b664f9b6dd019a",
+          "staticPrivateKeyHex": "c7a366b710a075136abc17c1b44b2d5fd864125c60eb0440a7330c15812fa622",
+          "staticPublicKeyHex": "e2577ea298d595755443c141233cef4f1dd4f7dfc058759f14bad9e11c664037"
+        },
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "b696772fc73af56a9a147481b26eec85cfc7b3aedbdc047239b664f9b6dd019a",
+            "name": "device under test",
+            "staticPrivateKeyHex": "c7a366b710a075136abc17c1b44b2d5fd864125c60eb0440a7330c15812fa622",
+            "staticPublicKeyHex": "e2577ea298d595755443c141233cef4f1dd4f7dfc058759f14bad9e11c664037"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "presence",
+            "name": "device under test"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "device under test",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "device under test",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "A peer with the own key and the valid shown token gets untrustedPeer as the only record, then the close, and the token stays unused: the next scanner pairs with it",
+      "setup": {
+        "identity": {
+          "deviceFingerprint": "b696772fc73af56a9a147481b26eec85cfc7b3aedbdc047239b664f9b6dd019a",
+          "staticPrivateKeyHex": "c7a366b710a075136abc17c1b44b2d5fd864125c60eb0440a7330c15812fa622",
+          "staticPublicKeyHex": "e2577ea298d595755443c141233cef4f1dd4f7dfc058759f14bad9e11c664037"
+        },
+        "pairingScreenOpen": true,
+        "peers": [
+          {
+            "deviceFingerprint": "b696772fc73af56a9a147481b26eec85cfc7b3aedbdc047239b664f9b6dd019a",
+            "name": "device under test",
+            "staticPrivateKeyHex": "c7a366b710a075136abc17c1b44b2d5fd864125c60eb0440a7330c15812fa622",
+            "staticPublicKeyHex": "e2577ea298d595755443c141233cef4f1dd4f7dfc058759f14bad9e11c664037"
+          },
+          {
+            "deviceFingerprint": "9d939ce80c53cb5798918bb53a0f5cae9b4310a09a33a856aeb58919a79aa274",
+            "name": "scanner",
+            "staticPrivateKeyHex": "423e9be2164c98f82fae26fc58ef8f7c050e5fd3e3f11c323aa783822abd9369",
+            "staticPublicKeyHex": "aa4bbd6ce37d6447f933758fa1b05c6b079519d8b6286f715a051eb0ef658a5a"
+          }
+        ],
+        "qrCode": {
+          "token": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+        },
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "device under test",
+            "pairingToken": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+          }
+        },
+        {
+          "expect": {
+            "error": {
+              "code": "untrustedPeer"
+            },
+            "peer": "device under test",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "peer": "device under test",
+            "sessionClosed": {
+              "byPeer": false
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "peer": {
+            "action": "connect",
+            "connectionPurpose": "control",
+            "name": "scanner"
+          }
+        },
+        {
+          "peer": {
+            "action": "send",
+            "json": "{\"type\":\"pairingRequest\",\"pairingToken\":\"JBSWY3DPEHPK3PXPJBSWY3DPEE\"}",
+            "name": "scanner"
+          }
+        },
+        {
+          "expect": {
+            "message": {
+              "trusted": true,
+              "type": "pairingResult"
+            },
+            "peer": "scanner",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "scanner",
+                "source": "pairing"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The device under test scans a code that expects its own fingerprint, and the key that answers is its own: it aborts after message 2 with remoteKeyMismatch and never sends message 3",
+      "setup": {
+        "identity": {
+          "deviceFingerprint": "b696772fc73af56a9a147481b26eec85cfc7b3aedbdc047239b664f9b6dd019a",
+          "staticPrivateKeyHex": "c7a366b710a075136abc17c1b44b2d5fd864125c60eb0440a7330c15812fa622",
+          "staticPublicKeyHex": "e2577ea298d595755443c141233cef4f1dd4f7dfc058759f14bad9e11c664037"
+        },
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "b696772fc73af56a9a147481b26eec85cfc7b3aedbdc047239b664f9b6dd019a",
+            "name": "device under test",
+            "staticPrivateKeyHex": "c7a366b710a075136abc17c1b44b2d5fd864125c60eb0440a7330c15812fa622",
+            "staticPublicKeyHex": "e2577ea298d595755443c141233cef4f1dd4f7dfc058759f14bad9e11c664037"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "device under test",
+            "qrFingerprint": "b696772fc73af56a9a147481b26eec85cfc7b3aedbdc047239b664f9b6dd019a",
+            "qrToken": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "device under test"
+          }
+        },
+        {
+          "expect": {
+            "handshakeAborted": {
+              "messageThreeReceived": false
+            },
+            "peer": "device under test",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "connectionFailure": {
+                "failureKind": "remoteKeyMismatch"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "device under test",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    },
+    {
+      "name": "The device under test scans a code that expects another device, and the key that answers is its own: it aborts after message 2 with remoteKeyMismatch and never sends message 3",
+      "setup": {
+        "identity": {
+          "deviceFingerprint": "b696772fc73af56a9a147481b26eec85cfc7b3aedbdc047239b664f9b6dd019a",
+          "staticPrivateKeyHex": "c7a366b710a075136abc17c1b44b2d5fd864125c60eb0440a7330c15812fa622",
+          "staticPublicKeyHex": "e2577ea298d595755443c141233cef4f1dd4f7dfc058759f14bad9e11c664037"
+        },
+        "pairingScreenOpen": false,
+        "peers": [
+          {
+            "deviceFingerprint": "b696772fc73af56a9a147481b26eec85cfc7b3aedbdc047239b664f9b6dd019a",
+            "name": "device under test",
+            "staticPrivateKeyHex": "c7a366b710a075136abc17c1b44b2d5fd864125c60eb0440a7330c15812fa622",
+            "staticPublicKeyHex": "e2577ea298d595755443c141233cef4f1dd4f7dfc058759f14bad9e11c664037"
+          },
+          {
+            "deviceFingerprint": "a1998c82661f0c1e6aa4c695317095286e9580427eecc7529ac7d0b8da35153f",
+            "name": "victim device",
+            "staticPrivateKeyHex": "50ea90a82a3d2809fd9c720002649114cfc5f0588030ca05f8ceb042fd472ca5",
+            "staticPublicKeyHex": "b2adc2de941612ff6ed7f00c9742d254343fd75675a88db862e3bb9ef3115946"
+          }
+        ],
+        "trustStore": [],
+        "visibility": "everyone"
+      },
+      "steps": [
+        {
+          "local": {
+            "action": "startPairing",
+            "peer": "device under test",
+            "qrFingerprint": "a1998c82661f0c1e6aa4c695317095286e9580427eecc7529ac7d0b8da35153f",
+            "qrToken": "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+          }
+        },
+        {
+          "peer": {
+            "action": "listen",
+            "connectionPurpose": "control",
+            "name": "device under test"
+          }
+        },
+        {
+          "expect": {
+            "handshakeAborted": {
+              "messageThreeReceived": false
+            },
+            "peer": "device under test",
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "connectionFailure": {
+                "failureKind": "remoteKeyMismatch"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        },
+        {
+          "expect": {
+            "localState": {
+              "trust": {
+                "peer": "device under test",
+                "source": "none"
+              }
+            },
+            "withinMilliseconds": 1000
+          }
+        }
+      ]
+    }
+  ],
+  "generatedBy": "tools/vector-generator/generate_vectors.py",
+  "protocolRevision": "2026-12-29, WP-1.2t",
+  "scenarioSet": "own-key",
+  "vectorSet": "scenarios"
+}
