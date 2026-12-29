@@ -186,7 +186,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.4 | Kotlin protocol, crypto, session | android | 1.2 | split | | into 1.4a protocol, 1.4b crypto, 1.4c session, 1.4d eventstream and remaining items |
 | 1.4b1 | Kotlin `core/crypto` part 1: keys, Noise XX handshake, fingerprint, SAS | android | 1.4a4, 1.2r | done | db76eba | lane A; brief written; blocks 1.4b2, 1.4c |
 | 1.2s | Vectors for the new six-digit code: codes, wrong commitments, three messages, existing pairing cases, label (FU-125 package 1) | test | FU-125 | done | 4fce3fc | lane E; review approved; push with 1.3o and 1.4d |
-| 1.2t | Vectors: check order, pairing place, rates, pause, crossing starts, release by the sender, restart cases (FU-125 package 2) | test | 1.2s | todo | | lane E; brief needed |
+| 1.2t | Vectors for pairing and sessions: check order, place, rates, pause, crossing starts, own key (FU-125 package 2a) | test | 1.2s | todo | | lane E; brief written |
+| 1.2u | Vectors for offers with a code, release by the sender, restarts, peer scoping, revocation (FU-125 package 2b, section 11 item 20) | test | 1.2t | todo | | lane E; split from 1.2t; brief needed; before 1.6 and 1.7 |
 | 1.3o | Rust: SAS messages and exchange types, old derivation removed (Rust 1 of FU-125) | rust | 1.2s | done | 24e4eee | lane B; brief written; `security` |
 | 1.3p | Rust session: place and direction rules, rates, own key, crossing starts (Rust 2 of FU-125) | rust | 1.3o, 1.2t | todo | | lane B; brief needed; `security`; takes 2 and 5 of `reviews/WP-1.3o.md` (`sasNonce` on a token session is `unexpectedMessage`: invert the test at `session_guard.rs:415`) and the demands of the security review there |
 | 1.3q | Rust pairing service: place, timers, pause, notice, trust store writes (Rust 3 of FU-125) | rust | 1.3p | todo | | lane B; brief needed; `security` |
@@ -204,8 +205,8 @@ Status values: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 | 1.2r | Vectors for the protocol revision of D-89, two documents in line with it | test | D-89 | done | 08a5e4c | lane E; code review 1 round (sonnet), confirmed by diff; CI green; FU-121 |
 | 1.4a4 | Kotlin `core/protocol` part 4: D-84 on the existing types (part 1), then 9 chunk, entry and clipboard messages (part 2) | android | 1.4a3, 1.2n, 1.3k | done | | lane A; brief written, two parts of at most 1,500 lines; empties `typesNotYetDecoded` |
 | 1.5 | Discovery cores | rust, android | 1.3, 1.4 | todo | | |
-| 1.6 | Rust transfer engine and storage | rust | 1.3 | todo | | |
-| 1.7 | Kotlin transfer engine | android | 1.4 | todo | | |
+| 1.6 | Rust transfer engine and storage | rust | 1.3, 1.2u | todo | | |
+| 1.7 | Kotlin transfer engine | android | 1.4, 1.2u | todo | | |
 | 1.8 | Clipboard, presence, call messages | rust, android | 1.6, 1.7 | todo | | |
 | 1.9 | wdt-cli reference peer | rust | 1.6, 1.8 | todo | | |
 | 1.10 | Interop suite and jvm-peer | test | 1.7, 1.9 | todo | | |
