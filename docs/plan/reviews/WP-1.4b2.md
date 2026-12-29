@@ -9,3 +9,18 @@
 - Departure from the brief: `InitiatorHandshake` has no lock of its own any more; the key is taken inside the locked read step. Accepted by the orchestrator, for the reviewers to check.
 - For WP-1.4b3: the internal constructor parameters `SendingCipher.cipherFactory`, `ReceivingCipher.cipherFactory`, `NoiseSymmetricState.deriveKeys` and the start counter of `TransportCipherState`.
 - For WP-1.4c: whoever takes the ciphers closes them.
+
+## Code review round 1 (wdt-code-reviewer, opus, 2026-12-29): REQUEST_CHANGES
+
+Blocking:
+1. `TransportKeys.kt:16-20`: the keys are given up before the ciphers exist; when the 8 KiB of `ReceivingCipher` cannot be allocated, both keys stay unwiped (proved with a full heap).
+2. `TransportRecordTest.kt`: disabled cipher and wiped key are checked only for the flipped bit, not for wrong length, replay and reordering; a mutant survived. The code is right.
+
+Non-blocking: overflow case of the range test; `toList()` before the wipe; `const val FORBIDDEN_COUNTER`; the counter by reflection guards nothing a caller can notice.
+
+Judgements: 6,000 random records agree with the ChaCha20-Poly1305 of the JDK, 3,004 forged ones refused with a zero range; 3,000 close races and 4,000 of `InitiatorHandshake` right; the 4 survivors of the engineer are acceptable; the departure in `InitiatorHandshake` is accepted.
+
+For WP-1.4c: close `TransportCiphers`; `encryptFrame` takes a whole array, which fits `RecordCodec.encode`; `RecordCodec.decode` needs an overload with a range, otherwise the reader makes one more full copy than D-89 counts.
+For WP-1.4b3: `X25519KeyPair.generate(randomSource)` joins the list; `usingSendKey` and `usingReceiveKey` are used only by tests.
+
+Directions: fix everything in one pass; drop the reflection check.
