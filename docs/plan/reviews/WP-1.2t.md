@@ -73,3 +73,4 @@ For WP-1.3p: `session_guard.rs` lets any valid token skip the rate on a token se
 ## Security review of the text, confirmation (wdt-security-reviewer, opus, 2026-12-29): APPROVE
 
 All findings closed; the 120-second limit contradicts nothing and gives a stranger nothing. Four wording points, added without a new round: P1 the screen is closed after the device has slept (4.5); P2 "has stopped every use that has not happened yet" (10); P3 going to the Devices screen also sets the count to 0 (D-94); P4 the session layer only looks at the token, the pairing service checks and uses it in one step (ARCHITECTURE.md section 4). One more test for P1: sleep longer than 120 s, then the old token is wrong and the listener of a hidden device is closed.
+As built, P1 differs a little: the 120 seconds run on a clock that counts sleep, so a shorter sleep leaves only the rest of the time; it is a test of each language (section 11 item 36), not a vector.
