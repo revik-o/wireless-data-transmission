@@ -14,3 +14,5 @@
 
 No blocking findings. Stop script tried with `bash -e` and stand-ins (no pid file, process gone, ignores TERM, lingering `qemu-system`, dead after a failed boot): exit 0 each time, saved only when stopped. A red job stays red, no save after a time-out, a failed test or a cancel.
 Accepted as they are: the list of lock files (evidence for the first push), the summary line beside the warning, the title "not saved" on a run that had nothing to save. API 37 is proven only by the push.
+
+Push cea910d, run 52457553903: green on both legs, no `tar:` line, `Cache hit for: virtual-device-19-e78a...` and `virtual-device-37-e78a...` in the lookup after the save. Both devices are saved, API 37 for the first time. A warm start is still to be seen in the next run with the same workflow file.
