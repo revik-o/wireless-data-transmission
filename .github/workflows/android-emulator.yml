@@ -9,6 +9,8 @@ on:
     paths:
       - android/gradle/**
       - android/core/conformance/**
+      - android/core/crypto/**
+      - android/core/protocol/**
       - android/app/src/androidTest/**
       - docs/protocol/vectors/**
       - docs/protocol/PROTOCOL.md
@@ -118,6 +120,17 @@ jobs:
           set -euo pipefail
           emulator_log="$RUNNER_TEMP/emulator.log"
           adb_binary="$ANDROID_HOME/platform-tools/adb"
+          wait_for_emulator_exit() {
+            local deadline=$((SECONDS + $1))
+            while kill -0 "$(cat "$RUNNER_TEMP/emulator.pid")" 2>/dev/null || pgrep qemu-system > /dev/null; do
+              if [ "$SECONDS" -ge "$deadline" ]; then
+                tail -n 40 "$RUNNER_TEMP/emulator.log"
+                return 1
+              fi
+              sleep 2
+            done
+          }
+          declare -f wait_for_emulator_exit > "$RUNNER_TEMP/wait_for_emulator_exit.sh"
           start_emulator() {
             nohup "$ANDROID_HOME/emulator/emulator" -avd "$AVD_NAME" -no-window -no-audio -no-boot-anim -no-metrics -gpu swiftshader_indirect "$@" >> "$emulator_log" 2>&1 &
             printf '%s\n' "$!" > "$RUNNER_TEMP/emulator.pid"
@@ -142,15 +155,10 @@ jobs:
             start_emulator -no-snapshot-load
             wait_for_boot
             "$adb_binary" -s "$EMULATOR_SERIAL" emu kill
-            exit_deadline=$((SECONDS + 900))
-            while kill -0 "$(cat "$RUNNER_TEMP/emulator.pid")" 2>/dev/null; do
-              if [ "$SECONDS" -ge "$exit_deadline" ]; then
-                tail -n 40 "$emulator_log"
-                echo 'The emulator did not exit within 15 minutes after the snapshot was recorded.' >&2
-                exit 1
-              fi
-              sleep 2
-            done
+            if ! wait_for_emulator_exit 900; then
+              echo 'The emulator did not exit within 15 minutes after the snapshot was recorded.' >&2
+              exit 1
+            fi
           fi
           start_emulator -no-snapshot-save
           wait_for_boot
@@ -167,19 +175,46 @@ jobs:
         run: ./gradlew "$GRADLE_TASK"
 
       - name: Stop the emulator
+        id: stop-emulator
         if: always()
         run: |
+          set -euo pipefail
           pid_path="$RUNNER_TEMP/emulator.pid"
-          if [ -f "$pid_path" ]; then
-            kill "$(cat "$pid_path")" 2>/dev/null || true
+          if [ ! -f "$pid_path" ]; then
+            exit 0
+          fi
+          . "$RUNNER_TEMP/wait_for_emulator_exit.sh"
+          kill "$(cat "$pid_path")" 2>/dev/null || true
+          if wait_for_emulator_exit 120; then
+            echo 'stopped=true' >> "$GITHUB_OUTPUT"
+            find "$ANDROID_AVD_HOME" -name '*.lock' -printf 'Lock file left behind: %P, %s bytes\n'
+          else
+            echo '::warning title=Virtual device of API ${{ matrix.apiLevel }} not saved::The emulator did not exit within 120 seconds, so nothing is saved from this job.'
           fi
 
       - name: Save the virtual device with its boot snapshot
-        if: success() && steps.virtual-device-cache.outputs.cache-hit != 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v2.0.0-AI-agents')
+        id: virtual-device-save
+        if: success() && steps.stop-emulator.outputs.stopped == 'true' && steps.virtual-device-cache.outputs.cache-hit != 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v2.0.0-AI-agents')
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/android-avd
           key: ${{ steps.virtual-device-cache.outputs.cache-primary-key }}
+
+      - name: Look up the saved virtual device
+        id: saved-virtual-device
+        if: steps.virtual-device-save.outcome == 'success'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/android-avd
+          key: ${{ steps.virtual-device-cache.outputs.cache-primary-key }}
+          lookup-only: true
+
+      - name: Report a virtual device that was not saved
+        if: steps.saved-virtual-device.outcome == 'success' && steps.saved-virtual-device.outputs.cache-hit != 'true'
+        run: |
+          message='The cache holds no entry after the save step, so the next run creates and boots the virtual device again.'
+          echo "::warning title=Virtual device of API ${{ matrix.apiLevel }} not saved::$message"
+          echo "Virtual device of API ${{ matrix.apiLevel }} not saved. $message" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the test reports and the emulator log
         if: always()
