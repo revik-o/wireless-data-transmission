@@ -19,3 +19,15 @@ Non-blocking: `has_everything_acknowledged` as `pub(crate)`; the counters behind
 Judgements: to allow a normal end when nothing is left with us is the rule of D-90 and no weakened test, once the state check is in. The test with one record of 60,000 bytes is sound and cannot pass without a reset; it catches only an early yes that is wrong by about 47,000 bytes. PROTOCOL.md section 5 rule 8 still says "always"; D-90 already plans the half sentence.
 
 Directions: fix everything in one pass.
+
+## Fix round 1 (wdt-rust-engineer, 2026-12-29)
+
+- All five points done, 286 changed lines. New test `a_peer_has_our_end_only_once_every_byte_before_the_end_has_arrived` checks on Windows itself that the state cannot run ahead of the bytes. The guard in `wdt-crypto` covers the new `test-support` feature too.
+- 20 repeats on Linux at machine load 50 to 76: 17 passed, 3 runs failed with 5 failed tests. Four show `Handshake(HandshakeDeadline)`; `an_identity_reset_during_the_tcp_connect_gets_no_session` did not print its outcome. Not repeated as a way to pass; logs kept in the scratchpad (`s13s/failed-run-{0,3,7}.log`).
+
+## Code review round 2, narrow (wdt-code-reviewer, opus, 2026-12-29): APPROVE
+
+- All findings of round 1 fixed. A normal end passes only in `TCPSTATE_CLOSE_WAIT`; a failed state read fails the test. One "ok" stays possible with an early yes: the peer's system took the rest before our close or within 500 ms; then nothing was left with us, as D-90 asks, and the evidence line shows it.
+- The failed identity test: a session is impossible there, proven from the code (the generation check comes before message 3, the only Ok lies behind it). That the cause was the deadline under load is likely, not shown.
+- Non-blocking, taken now: line 655 prints its outcome; ARCHITECTURE.md names `tcp_information` as the function with the `unsafe` block (architect); one set of 20 repeats on a quiet machine, fixed in advance.
+- Known weakness: the 5 s handshake limits run on the real clock, so the TCP tests can fail on an overloaded machine (FU-131).
