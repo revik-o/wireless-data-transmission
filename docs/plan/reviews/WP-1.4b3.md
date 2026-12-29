@@ -1,0 +1,13 @@
+# WP-1.4b3 reviews
+
+## Engineer report summary (wdt-android-engineer, 2026-12-29)
+
+- 780 lines added, 175 deleted (limit 700). Overrun accepted by the orchestrator: `detekt.yml` 185, TestKit test 180, measurement test 125, 74 test renames.
+- Scope 1 and 2: `ForbiddenMethodCall`, `ForbiddenSuperclass`, `ForbiddenSuppress` for all modules, plain detekt. "Only this caller" is one named rule instance per caller set with `excludes`. Hooks got their own signatures; the `allowed...Lengths` parameters became a builder hook `replacedLengths`; `usingSendKey` and `usingReceiveKey` are gone. `CryptoRulesDetektTest` plants 52 calls, all reported.
+- Known limit: `ForbiddenSuppress` compares names exactly while the compiler ignores case. Both usual spellings are listed; mixed case, a constant as argument, an annotation alias and `style:ForbiddenMethodCall/<name>` get through, as does a hook call inside an allowed file.
+- Scope 3: `shortDisplayForm` in `DeviceFingerprint` with a test.
+- Scope 4: `app` `androidTest` takes the crypto tests as a jar (`deviceTestElements`); the allocation test stays on the JVM. API 19: 99 run (78 crypto), API 37: 88 run (78 crypto), 0 failed, 0 skipped.
+- Scope 5: done with tests; survivor: usable again before `counter++` cannot be observed. Planted code defects 4 of 4 caught.
+- Measured on the API 19 emulator (x86, debug APK, 5 passes): handshake of both sides 16-17 ms; 16 MiB encrypt 4.64-4.68 s, decrypt 4.61-4.75 s (about 3.4 MiB/s); 10,000 records of 1 byte 0.70-0.75 s and 12,930,024 allocated bytes. API 37: 68-76 ms, 0.77-1.15 s each way, 0.21-0.34 s and 13.8 MB.
+- Checks: 365 tests, 0 failed, 0 skipped; static checks, four assemblies, `checkLicenses`, dex report and style gate clean.
+- Incident: a timeout left `TransportCipherState.kt` mutated; restored, compared with `git diff`, full crypto tests and detekt passed afterwards.
