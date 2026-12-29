@@ -2,7 +2,7 @@
 
 - Owner agent: wdt-android-engineer
 - Lane: A
-- Path scope: `android/core/session/`, `android/core/protocol/` (only `ProtocolTimeouts` and what a missing encoder or decoder entry needs), `android/core/conformance/` (only when a suite must play new cases)
+- Path scope: `android/core/session/`, `android/core/protocol/` (`ProtocolTimeouts`, `RecordCodec` and `Record` for point 3, and what a missing encoder or decoder entry needs), `android/core/conformance/` (only when a suite must play new cases)
 - Tags: `security`, `protocol`
 - Depends on: WP-1.4c1b2
 - Size: at most 1,500 changed lines, tests included, deletions counted. Estimate first; when it does not fit, stop with a proposed cut. A natural cut: 1.4c2a the reader, the writer, queues, keepalive and deadlines; 1.4c2b binding, families, directions and trust before each record
@@ -24,7 +24,7 @@ Rust with the same behaviour: `session_reader.rs`, `session_writer.rs`, `session
 
 1. Reader and writer coroutines on the injected blocking dispatcher, one of each for a connection. All watchdogs (silence, write stall, binding deadline) on the `NeverBlockedDispatcher`. Read loops also check the clock themselves after every read.
 2. Queues: outbound 16, inbound 16, inbound 1 for a device that was unknown at the responder's check. `send` suspends, never `trySend`, and never throws a `CancellationException` that belongs to the session: a closed session is a typed result.
-3. Frame buffers as in D-89: the array of a written frame has the size of its record; the reader decrypts in place, hands that array on, and never holds a second 64 KiB for one record.
+3. Frame buffers as in D-89: the array of a written frame has the size of its record; the reader decrypts in place, hands that array on, and never holds a second 64 KiB for one record. Today `RecordCodec.decode` copies the payload of a `DataSegment`: a decoded segment refers to its range in the frame array instead, which the session never touches again after the hand-over.
 4. Binding: the first message binds a `control` session to a purpose, with the 10-second binding deadline; what may come before it and after it; families and directions of 4.9 for each purpose; `transferNotFound`, `unexpectedMessage`, `protocolViolation` with what each costs. An admitted token means "pairing only" whatever the scope says, also with visibility `everyone`; "for that transfer only" is asked again at the first message. `ClipboardFilesRequest` has a `transferIdentifier` but is not a `TransferMessage` (FU-104).
 5. Trust: the session subscribes to the revocations first and compares the values of the admission second, then compares before each record and again right before it hands a record over. `LocalTrustView` gets the stream for this. The stream may lose events; the comparison is what counts. The session answers the question "was trust removed" for its consumer.
 6. Keepalive: Ping and Pong; a Ping costs no log line, trace event, queue place or new coroutine; its Pong is left out when the outbound queue is full. Pings never extend the binding deadline.
@@ -38,6 +38,8 @@ Rust with the same behaviour: `session_reader.rs`, `session_writer.rs`, `session
 - A writer failure does not lose readable last records: reading goes on for at most 5 s after it, then the end.
 - A consumer that stops collecting, is cancelled or never collects leaves no coroutine, thread, cipher or socket open.
 - `CancellationException` is never swallowed. No secret in a `toString()`, log or exception.
+
+- From the review of WP-1.4c1b2: the handover callback starts the session so that it always runs or closes everything (`scope.launch` on a cancelled scope never runs); `NonceExhausted` and `TransportCipherDisabled` are a protocol violation, as section 5 says for the nonce.
 
 ## Tests
 
