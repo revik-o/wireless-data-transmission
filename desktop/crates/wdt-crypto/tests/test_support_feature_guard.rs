@@ -1,6 +1,8 @@
 use std::error::Error;
 use std::path::PathBuf;
 
+const CRATES_WITH_TEST_SUPPORT: [&str; 2] = ["wdt-crypto", "wdt-tcp-acknowledgement"];
+
 fn manifests_of_the_dependents() -> Result<Vec<PathBuf>, Box<dyn Error>> {
     let crates_directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let mut manifests = vec![
@@ -9,7 +11,10 @@ fn manifests_of_the_dependents() -> Result<Vec<PathBuf>, Box<dyn Error>> {
     ];
     for entry in std::fs::read_dir(&crates_directory)? {
         let directory = entry?.path();
-        if directory.file_name().is_some_and(|name| name != "wdt-crypto") {
+        if directory
+            .file_name()
+            .is_some_and(|name| !CRATES_WITH_TEST_SUPPORT.iter().any(|owner| name == *owner))
+        {
             manifests.push(directory.join("Cargo.toml"));
         }
     }
@@ -50,10 +55,17 @@ fn lines_that_name_test_support(manifest: &str) -> Vec<&str> {
 }
 
 #[test]
-fn no_feature_of_this_crate_turns_on_the_test_support_feature() -> Result<(), Box<dyn Error>> {
-    let manifest = std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))?;
+fn no_feature_or_dependency_of_an_owner_turns_on_a_test_support_feature() -> Result<(), Box<dyn Error>> {
+    let crates_directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    for owner in CRATES_WITH_TEST_SUPPORT {
+        let manifest = std::fs::read_to_string(crates_directory.join(owner).join("Cargo.toml"))?;
 
-    assert_eq!(lines_that_name_test_support(&manifest), ["test-support = []"]);
+        assert_eq!(
+            lines_that_name_test_support(&manifest),
+            ["test-support = []"],
+            "{owner}"
+        );
+    }
     Ok(())
 }
 

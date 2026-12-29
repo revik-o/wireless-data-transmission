@@ -31,3 +31,14 @@ Directions: fix everything in one pass.
 - The failed identity test: a session is impossible there, proven from the code (the generation check comes before message 3, the only Ok lies behind it). That the cause was the deadline under load is likely, not shown.
 - Non-blocking, taken now: line 655 prints its outcome; ARCHITECTURE.md names `tcp_information` as the function with the `unsafe` block (architect); one set of 20 repeats on a quiet machine, fixed in advance.
 - Known weakness: the 5 s handshake limits run on the real clock, so the TCP tests can fail on an overloaded machine (FU-131).
+
+## Last items (wdt-rust-engineer, 2026-12-29)
+
+- `loopback_tests.rs:655` prints its outcome (checked by the orchestrator in the diff). One set of 20 repeats, fixed in advance, no other build of ours: 20 of 20 passed, 298 tests each, load 3.67 to 11.14 at the start of a run. The outcome of the one identity test that failed under load 50 to 76 stays unproven.
+
+## Security review (wdt-security-reviewer, 2026-12-29): APPROVE
+
+- Production behaviour unchanged; D-59 point 5 holds; `test-support` reaches no shipped build and the guard is enough (planted in a normal dependency: caught).
+- The renamed test is a fair reading of D-90. Explanation (b), modelled on Linux, makes six of ten tests in the file fail, the renamed one included.
+- A green run does not prove that the yes was never early: read the "stranger evidence" line before (a) is written down. A green run does not close FU-129; the gate at H2 stays.
+- Half sentence of D-90 for PROTOCOL.md section 5 rule 8 at the next revision.

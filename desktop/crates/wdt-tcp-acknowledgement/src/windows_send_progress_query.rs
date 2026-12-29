@@ -5,6 +5,8 @@ use std::ptr;
 use windows_sys::Win32::Networking::WinSock::{SIO_TCP_INFO, SOCKET, TCP_INFO_v0, WSAIoctl};
 
 use crate::AcknowledgementError;
+#[cfg(feature = "test-support")]
+use crate::ConnectionCounters;
 use crate::send_progress::SendProgress;
 
 const TCP_INFORMATION_VERSION: u32 = 0;
@@ -13,11 +15,29 @@ pub fn is_everything_acknowledged(
     socket: BorrowedSocket<'_>,
     written_bytes: u64,
 ) -> Result<bool, AcknowledgementError> {
-    Ok(send_progress(socket)?.has_everything_acknowledged(written_bytes))
+    let information = tcp_information(socket)?;
+    let progress = SendProgress::builder()
+        .bytes_in_flight(information.BytesInFlight)
+        .bytes_out(information.BytesOut)
+        .retransmitted_bytes(information.BytesRetrans)
+        .build();
+    Ok(progress.has_everything_acknowledged(written_bytes))
+}
+
+#[cfg(feature = "test-support")]
+pub fn read_connection_counters(socket: BorrowedSocket<'_>) -> Result<ConnectionCounters, AcknowledgementError> {
+    let information = tcp_information(socket)?;
+    Ok(ConnectionCounters::builder()
+        .state(information.State)
+        .bytes_in_flight(information.BytesInFlight)
+        .bytes_out(information.BytesOut)
+        .retransmitted_bytes(information.BytesRetrans)
+        .received_bytes(information.BytesIn)
+        .build())
 }
 
 #[expect(unsafe_code)]
-fn send_progress(socket: BorrowedSocket<'_>) -> Result<SendProgress, AcknowledgementError> {
+fn tcp_information(socket: BorrowedSocket<'_>) -> Result<TCP_INFO_v0, AcknowledgementError> {
     let raw_socket =
         SOCKET::try_from(socket.as_raw_socket()).map_err(|_| io::Error::from(io::ErrorKind::InvalidInput))?;
     let version = TCP_INFORMATION_VERSION;
@@ -44,11 +64,7 @@ fn send_progress(socket: BorrowedSocket<'_>) -> Result<SendProgress, Acknowledge
     if returned_bytes != information_bytes {
         return Err(AcknowledgementError::UnexpectedAnswerLength(returned_bytes));
     }
-    Ok(SendProgress::builder()
-        .bytes_in_flight(information.BytesInFlight)
-        .bytes_out(information.BytesOut)
-        .retransmitted_bytes(information.BytesRetrans)
-        .build())
+    Ok(information)
 }
 
 fn byte_count(length: usize) -> u32 {
@@ -72,8 +88,10 @@ mod tests {
     const DOCUMENTED_VERSION_AND_LAYOUT: () = {
         assert!(TCP_INFORMATION_VERSION == 0);
         assert!(size_of::<TCP_INFO_v0>() == 88);
+        assert!(offset_of!(TCP_INFO_v0, State) == 0);
         assert!(offset_of!(TCP_INFO_v0, BytesInFlight) == 28);
         assert!(offset_of!(TCP_INFO_v0, BytesOut) == 48);
+        assert!(offset_of!(TCP_INFO_v0, BytesIn) == 56);
         assert!(offset_of!(TCP_INFO_v0, BytesRetrans) == 68);
     };
 

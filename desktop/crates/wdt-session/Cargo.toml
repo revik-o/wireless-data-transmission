@@ -27,6 +27,9 @@ rustix = { workspace = true, features = ["process"] }
 [target.'cfg(target_os = "windows")'.dependencies]
 wdt-tcp-acknowledgement.workspace = true
 
+[target.'cfg(target_os = "windows")'.dev-dependencies]
+wdt-tcp-acknowledgement = { workspace = true, features = ["test-support"] }
+
 [dev-dependencies]
 futures.workspace = true
 wdt-crypto = { workspace = true, features = ["test-support"] }

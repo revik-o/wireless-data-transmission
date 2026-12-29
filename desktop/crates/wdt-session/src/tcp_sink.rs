@@ -32,6 +32,11 @@ impl TcpSink {
             .ok_or_else(|| io::ErrorKind::NotConnected.into())
     }
 
+    #[cfg(all(test, target_os = "windows"))]
+    pub(crate) fn stream(&self) -> Option<&TcpStream> {
+        self.half.as_ref().map(AsRef::as_ref)
+    }
+
     fn reset(&mut self) {
         if let Some(half) = self.half.take() {
             let _ = AsRef::<TcpStream>::as_ref(&half).set_zero_linger();

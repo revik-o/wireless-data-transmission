@@ -22,6 +22,9 @@ return_self_not_must_use = "allow"
 allow_attributes = "deny"
 multiple_unsafe_ops_per_block = "deny"
 
+[features]
+test-support = []
+
 [dependencies]
 bon.workspace = true
 thiserror.workspace = true

@@ -652,10 +652,11 @@ async fn assert_a_trust_change_during_the_connect_refuses_the_session(change: im
     change(&outgoing_view);
     let outcome = timeout(Duration::from_secs(10), connecting).await.unwrap();
 
-    assert!(matches!(
-        outcome,
-        Err(SessionError::RefusedLocally(ErrorCode::UntrustedPeer))
-    ));
+    assert!(
+        matches!(outcome, Err(SessionError::RefusedLocally(ErrorCode::UntrustedPeer))),
+        "the outcome was {:?}",
+        outcome.as_ref().err()
+    );
 }
 
 #[tokio::test]
