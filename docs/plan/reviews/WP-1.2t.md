@@ -69,3 +69,7 @@ Tests of the app only: every closing event and non-event of 4.5; nothing a peer 
 Harness: `openPairingScreen` takes the token (5, 7); the README sentence on `connectionIntent` without tokens changes. `pairing_reference.py`: close and 120 s end the token, reset after a takeover, own starts never count, a token bound to its session, start after `trusted` true.
 
 For WP-1.3p: `session_guard.rs` lets any valid token skip the rate on a token session; line b allows only the token of that session. FU-127: `docs/features/PAIRING.md` 2.1 still says that a code renews itself.
+
+## Security review of the text, confirmation (wdt-security-reviewer, opus, 2026-12-29): APPROVE
+
+All findings closed; the 120-second limit contradicts nothing and gives a stranger nothing. Four wording points, added without a new round: P1 the screen is closed after the device has slept (4.5); P2 "has stopped every use that has not happened yet" (10); P3 going to the Devices screen also sets the count to 0 (D-94); P4 the session layer only looks at the token, the pairing service checks and uses it in one step (ARCHITECTURE.md section 4). One more test for P1: sleep longer than 120 s, then the old token is wrong and the listener of a hidden device is closed.
