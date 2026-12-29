@@ -8,7 +8,7 @@ Maintained by `wdt-orchestrator` after every commit. A fresh session must be abl
 - Waiting for the owner: Q-74 (a hidden device does not connect by itself to paired devices, D-95; default no, before WP-1.8), nothing blocking; answered in chat 2026-12-29: the current order stays, WP-2.1 does not move up, the owner wants a testable app as early as possible; Q-73 yes, as proposed (D-94 stays), Q-70 to Q-72 as proposed; leftovers from WP-0.S5a in the owner's session (see Resume point); Q-32 before any Play upload
 - Next checkpoint: H1, after Phase 2 (test-only); first promotion P1 after H2
 - Promotion freeze: none
-- In progress by lane: E none, A none (WP-1.4c1b2 next), B none, docs wdt-architect (key pair lease)
+- In progress by lane: E none, A none (WP-1.4c1b2 next), B none, docs none
 - Lost session? Follow `RESUME.md`, starting from "Resume point" below.
 
 ## Token budget rules (OR-4, owner request 2026-12-15)
@@ -64,8 +64,8 @@ Rewritten by the orchestrator after every delegation, report, verdict and commit
 - WP-1.8 builds the presence connector in both languages (D-95), WP-2.2 and WP-3.2 start it; WP-1.2u adds one sentence to the vectors README (the harness runs without the connector); H2 gets one manual sleep step (FU-136).
 - WP-1.4c1a 0f8d826: committed and pushed 2026-12-29, code and security review approved (`reviews/WP-1.4c1a.md`, with the demands for 1.4c1b to 1.4c5). CI green on all three workflows that ran (Android 52549353905, Supply chain, Style gate).
 - WP-1.4c1b1 ce32e2b: committed and pushed 2026-12-29, both reviews approved (`reviews/WP-1.4c1b1.md`, with the demands for the later parts); CI running.
-- wdt-architect, docs lane, running since 2026-12-29: the key pair of an attempt as its own copy or lease (both languages), before WP-1.4c1b2.
-- WP-1.4c1b2, lane A: next, after the architect's text and green CI; same engineer; brief `WP-1.4c1.md`, sections "Second split" and "Demands for 1.4c1b2".
+- Architect: the key pair of an attempt is its own copy (ARCHITECTURE.md section 4, duty 3), done and committed.
+- WP-1.4c1b2, lane A: next, when CI for ce32e2b is green; a fresh wdt-android-engineer (the context of a67c893 is large); brief `WP-1.4c1.md`, sections "Second split" and "Demands for 1.4c1b2"; scope also `android/core/crypto/` (copy function).
 - Architect batch done and committed (D-95 new: presence connector; PROTOCOL.md 4.1 rule 4, 4.2, 4.10, 8, 10, 11; ARCHITECTURE.md 3 to 5; PAIRING.md, CALLS.md, MESSAGES.md). Label unchanged, WP-1.2u is the place for a new one. Security review: all findings fixed (`reviews/D-95.md`, also for 1.4c5, 1.4e, WP-1.3q and WP-1.8).
 - For the briefs of WP-1.4b, WP-1.4c, WP-1.6 and WP-1.7: the code list of D-89 is in `reviews/D-89.md`, "Architect round 3 summary" with the changes of round 4. WP-1.4b must offer in-place decryption through an 8 KiB buffer: the Kotlin memory margin is 0.08 MiB (computed). WP-1.6 also takes the test of 20 sessions whose consumer never waits (item 34).
 - WP-1.3l 8732394: committed and pushed 2026-12-28, both reviews approved, CI green on all four workflows that ran (Desktop Linux, Desktop Windows, Desktop extended, Style gate). Reset behaviour on Windows has no test. Owner cleanup: `~/.cache/wdt-wp13l` (at least 833 MB, agent `rm -rf` was denied).
@@ -571,7 +571,7 @@ Newest first. One line per event: date, WP, what happened.
 - FU-138 (WP-1.4c1a, for Rust): `wdt-session` counts the 10 s of the handshake from the start of its code and not from the accept (4.2 rule 2), and discards without a byte limit after a refusal in the preamble (`graceful_close.rs:16`). Text is in PROTOCOL.md 4.1 rule 4 and 4.2 (no `shutdown()`, at most 512 bytes and 5 s, then always a reset; not `close_a_stranger`); with the next lane B session package.
 - FU-139 (WP-1.4c1a): `CoreSuppressionTest` searches for the text "Suppress", so no core main source can call `addSuppressed`. Narrow it to the annotation and its named forms in the next lane A package that touches `build-logic` or this test, with a planted proof.
 - FU-140 (WP-1.4c1b1, for Rust, `security`): `initiator_handshake.rs` (`may_only_pair`) accepts a pairing token without an expected fingerprint, so a man in the middle would get the QR token; no caller does it today; refuse it. An initiator gets no `FULL_TRUST` scope for an unknown or unverified responder. The responder compares the removal count right after its check, as Kotlin does. With FU-138 in one lane B package, BEFORE WP-1.3q.
-- For wdt-architect, next batch: the key pair of an attempt is its own copy or lease (`reviews/WP-1.4c1b1.md`, security review, last paragraph), ARCHITECTURE.md section 4 duty 3, both languages; before WP-1.4c1b2.
+- FU-141 (key pair of an attempt, ARCHITECTURE.md section 4 duty 3): Kotlin copy in WP-1.4c1b2; the Kotlin trust store copies, replaces and closes under one lock, never during the database transaction; Rust with FU-138 and FU-140: `begin_noise` returns the fingerprint and not the `Arc`, with a test that the store's `Arc` is the only one once Noise has started; the Rust trust store drops its `Arc` at the reset.
 - FU-127 (FU-125): `docs/features/PAIRING.md` 2.2, 2.3, 3.3 to 3.6 and 4 with the copy of D-91; CALLS.md and MESSAGES.md: the alert switches of a device go with its removal; a "send anyway" option in `wdt-cli` (WP-1.9) and `jvm-peer` (WP-1.10). WP-1.6 and WP-1.7: the gate before `started`, the mark on removal, the memory of compared codes, the rule for a fifth offer. Before WP-3.6 and the Android pairing screens. Also `PAIRING.md` 2.1 and section 4 for D-94 (closing the screen ends the QR token). The texts of PAIRING.md, CALLS.md and MESSAGES.md are done (2026-12-29); the rest stays.
 - FU-115: done in D-89.
 - FU-113: done in WP-1.3l (8732394).
