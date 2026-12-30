@@ -62,3 +62,11 @@ B1 to B3, N1, N2, N4 to N6, SB1, SN1, SN2 now. N3 in 1.4c2. Cap 1,750 changed li
 - `./gradlew test --rerun-tasks` 461 tests, 0 failed, 0 skipped (session 96, protocol 136, crypto 81, conformance 40); static checks and both debug assembles pass; style gate clean; session suite 10 of 10 and 6 of 6 under load.
 - Not run in this pass: `checkLicenses`, dex report; emulators and API 19 left to CI; real sockets in 1.4c4.
 - Proposed for ARCHITECTURE.md section 4: an established handshake belongs to the owner that took it over, and the owner chooses the end; `close()` is a plain close; when taking over throws, the session layer aborts, closes the result and rethrows.
+
+## Code review round 2 (wdt-code-reviewer, opus, 2026-12-30, narrow confirmation): APPROVE
+
+- No blocking and no non-blocking findings, no regression from the fix pass. B1 to B3, N1, N2, N4 to N6, SB1, SN1, SN2 confirmed; every one except N5 (by reading) with a defect planted alone in a copy and caught. N3 stays for 1.4c2.
+- `handOver`: aborts first, closes the result also when the abort throws, rethrows the original, does nothing extra on success; six planted variants caught.
+- B1 guard: all 13 suites with pipes use it; with the guard cut to 1 s and a pause after each test 96 of 96 pass, so no new timing sensitivity.
+- Session suite 96 tests, 0 failed. Not verified: the full `./gradlew test`, lint, assembles, `checkLicenses`, dex report, API 19, real sockets.
+- Cleanup for the owner: `~/.cache/wdt-review14c1b2-round2`.
