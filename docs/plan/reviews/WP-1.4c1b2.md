@@ -54,3 +54,11 @@ For wdt-architect: section 5 does not say how a session closes between "establis
 ## Directions for the fix pass (orchestrator)
 
 B1 to B3, N1, N2, N4 to N6, SB1, SN1, SN2 now. N3 in 1.4c2. Cap 1,750 changed lines, deletions included.
+
+## Fix pass report summary (wdt-android-engineer, 2026-12-30): complete
+
+- B1 to B3, N1, N2, N4 to N6, SB1, SN1, SN2 fixed; 1,609 changed lines. The first engineer had written all eleven before the session was lost; the second verified them and rewrote SB1 in `HandshakeAttempt.handOver` with `use`, because `addSuppressed` failed `CoreSuppressionTest` of build-logic.
+- Named defects planted again and caught: B1 `HandshakeRefusalTest` (guard now fails the test), B2 and N2 `FirstRecordTest` "close or the end of the phase during the last comparison", B3 `HandshakeExchangeTest` and `HandoverTest`, N1 and SN1 `FirstRecordTrustTest`, SN2 `FirstRecordTest`, SB1 and N4 `HandoverTest`. No plant for N5 and N6.
+- `./gradlew test --rerun-tasks` 461 tests, 0 failed, 0 skipped (session 96, protocol 136, crypto 81, conformance 40); static checks and both debug assembles pass; style gate clean; session suite 10 of 10 and 6 of 6 under load.
+- Not run in this pass: `checkLicenses`, dex report; emulators and API 19 left to CI; real sockets in 1.4c4.
+- Proposed for ARCHITECTURE.md section 4: an established handshake belongs to the owner that took it over, and the owner chooses the end; `close()` is a plain close; when taking over throws, the session layer aborts, closes the result and rethrows.
