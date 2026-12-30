@@ -21,6 +21,11 @@ internal class X25519KeyPair private constructor(
 
     fun usingPrivateKey(operation: (ByteArray) -> ByteArray): ByteArray = privateKey.reading(operation)
 
+    fun copy(): X25519KeyPair {
+        val knownPublicKey = publicKey.copyOf()
+        return X25519KeyPair(usingPrivateKey { bytes -> bytes.copyOf() }) { privateKeyCopy -> knownPublicKey }
+    }
+
     override fun close() = privateKey.close()
 
     companion object {

@@ -19,15 +19,15 @@ class ControlMessageDecoderTest {
         val malformedRefusal = body("error", """"code":"nonsense"""").encodeToByteArray()
         val lexicallyBrokenRefusal = body("error", """"code":"untrustedPeer","extra":1e999""").encodeToByteArray()
 
-        assertIs<DeviceHello>(ControlMessageDecoder.decodeFirstRecord(hello, isFromResponder = false))
-        assertIs<DeviceHello>(ControlMessageDecoder.decodeFirstRecord(hello, isFromResponder = true))
+        assertIs<FirstRecord.Hello>(ControlMessageDecoder.decodeFirstRecord(hello, isFromResponder = false))
+        assertIs<FirstRecord.Hello>(ControlMessageDecoder.decodeFirstRecord(hello, isFromResponder = true))
         val first = ControlMessageDecoder.decodeFirstRecord(refusal, isFromResponder = true)
         val replaced = ControlMessageDecoder.decodeFirstRecord(malformedRefusal, isFromResponder = true)
 
-        assertEquals(ErrorCode.UNTRUSTED_PEER, assertIs<ErrorMessage>(first).code)
-        assertEquals(ErrorCode.INTERNAL_ERROR, assertIs<ErrorMessage>(replaced).code)
+        assertEquals(ErrorCode.UNTRUSTED_PEER, assertIs<FirstRecord.Refused>(first).error.code)
+        assertEquals(ErrorCode.INTERNAL_ERROR, assertIs<FirstRecord.Refused>(replaced).error.code)
         val broken = ControlMessageDecoder.decodeFirstRecord(lexicallyBrokenRefusal, isFromResponder = true)
-        assertEquals(ErrorCode.INTERNAL_ERROR, assertIs<ErrorMessage>(broken).code)
+        assertEquals(ErrorCode.INTERNAL_ERROR, assertIs<FirstRecord.Refused>(broken).error.code)
     }
 
     @Test
@@ -35,8 +35,8 @@ class ControlMessageDecoderTest {
         val hello = deviceHelloBody()
         val refusal = body("error", """"code":"untrustedPeer"""")
 
-        assertIs<DeviceHello>(firstFromResponder(padded(hello, byteCount = 4_096)))
-        assertIs<ErrorMessage>(firstFromResponder(padded(refusal, byteCount = 4_096)))
+        assertIs<FirstRecord.Hello>(firstFromResponder(padded(hello, byteCount = 4_096)))
+        assertIs<FirstRecord.Refused>(firstFromResponder(padded(refusal, byteCount = 4_096)))
         assertViolation { firstFromResponder(padded(hello, byteCount = 4_097)) }
         assertViolation { firstFromResponder(padded(refusal, byteCount = 4_097)) }
     }

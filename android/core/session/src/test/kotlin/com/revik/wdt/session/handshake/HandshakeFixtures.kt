@@ -11,9 +11,15 @@ import com.revik.wdt.crypto.ResponderHandshake
 import com.revik.wdt.crypto.StaticKeyPair
 import com.revik.wdt.crypto.TransportCiphers
 import com.revik.wdt.protocol.ProtocolLimits
+import com.revik.wdt.protocol.device.DeviceDescription
+import com.revik.wdt.protocol.device.DeviceKind
+import com.revik.wdt.protocol.device.Platform
 import com.revik.wdt.protocol.error.ErrorCode
 import com.revik.wdt.protocol.intent.ConnectionIntent
+import com.revik.wdt.protocol.message.ControlMessage
 import com.revik.wdt.protocol.message.ControlMessageDecoder
+import com.revik.wdt.protocol.message.ControlMessageEncoder
+import com.revik.wdt.protocol.message.DeviceHello
 import com.revik.wdt.protocol.message.ErrorMessage
 import com.revik.wdt.protocol.message.ReceivedControlMessage
 import com.revik.wdt.protocol.record.Record
@@ -47,6 +53,8 @@ internal val okPreamble = byteArrayOf(0x57, 0x44, 0x54, 0x32, 1, 0, 0, 0)
 internal val controlPayload = """{"connectionPurpose":"control"}""".encodeToByteArray()
 internal val deviceKeyPair = StaticKeyPair.generate()
 internal val peerKeyPair = StaticKeyPair.generate()
+internal val localHello = helloOf("Device")
+internal val peerHello = helloOf("Peer")
 
 internal val exchangeScope = CoroutineScope(SupervisorJob())
 
@@ -78,7 +86,7 @@ internal class ManualClock : MonotonicClock {
 internal class Rig(
     val isDeviceResponder: Boolean,
     capacityBytes: Int = Int.MAX_VALUE,
-    blockingDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    val blockingDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     val clock = ManualClock()
     private val connections = InMemoryConnection.pair(capacityBytes)
@@ -87,6 +95,13 @@ internal class Rig(
     val attempt = attemptOver(device, clock, blockingDispatcher)
     val trustView = FakeTrustView(deviceKeyPair)
     private var peerHandshake: NoiseHandshake? = null
+    private val peerCiphers: TransportCiphers by lazy {
+        val handshake = assertNotNull(peerHandshake)
+        if (handshake is ResponderHandshake) {
+            handshake.readThirdMessage(readMessageFromDevice(HandshakeMessage.THIRD))
+        }
+        handshake.split().transportKeys.takeCiphers()
+    }
 
     fun initiator(
         connectionIntent: ConnectionIntent = ConnectionIntent.Control(null),
@@ -97,6 +112,7 @@ internal class Rig(
             .attempt(attempt)
             .connectionIntent(connectionIntent)
             .trustObservation(observation)
+            .localDeviceHello(localHello)
             .build()
 
     fun observing(expectedPeer: ExpectedPeer) = TrustObservation.startingNow(trustView, expectedPeer)
@@ -106,19 +122,28 @@ internal class Rig(
             .builder()
             .attempt(attempt)
             .trustView(trustView)
+            .localDeviceHello(localHello)
             .isServing(isServing)
             .build()
 
-    suspend fun exchange(): CompletedExchange =
+    suspend fun exchange(): EstablishedHandshake =
         if (isDeviceResponder) responder().exchange() else initiator().exchange()
 
-    fun start(run: suspend () -> CompletedExchange = ::exchange): Deferred<Result<CompletedExchange>> =
+    fun start(run: suspend () -> EstablishedHandshake = ::exchange): Deferred<Result<EstablishedHandshake>> =
         exchangeScope.async { runCatching { run() } }
 
     fun turns(
         payload: ByteArray = controlPayload,
         keyPair: StaticKeyPair = peerKeyPair,
     ): List<() -> ByteArray> = if (isDeviceResponder) initiatorTurns(payload, keyPair) else responderTurns(keyPair)
+
+    fun wholeTurns(
+        payload: ByteArray = controlPayload,
+        keyPair: StaticKeyPair = peerKeyPair,
+    ): List<() -> ByteArray> = turns(payload, keyPair) + firstRecordTurn()
+
+    fun firstRecordTurn(record: ByteArray = recordOf(peerHello)): () -> ByteArray =
+        { peerCiphers.sendingCipher.encryptFrame(record) }
 
     fun deliver(turns: List<() -> ByteArray>) = turns.forEach { turn -> peer.write(turn()) }
 
@@ -127,19 +152,16 @@ internal class Rig(
     fun readMessageFromDevice(message: HandshakeMessage): ByteArray =
         FrameReader(peer) {}.readFrame(message.lengthBytes, SessionFailure.PeerClosed)
 
-    fun readErrorFromDevice(): ErrorCode {
-        val result = assertNotNull(peerHandshake).split()
+    fun readRecordFromDevice(): ControlMessage {
         val allowed = ProtocolLimits.MINIMUM_TRANSPORT_FRAME_BYTES..ProtocolLimits.MAXIMUM_TRANSPORT_FRAME_BYTES
+        val cipher = peerCiphers.receivingCipher
         val frame = FrameReader(peer) {}.readFrame(allowed, SessionFailure.PeerClosed)
-        val length =
-            result.transportKeys
-                .takeCiphers()
-                .receivingCipher
-                .decryptInPlace(frame, 0, frame.size)
-        val record = assertIs<Record.ControlMessage>(RecordCodec.decode(frame.copyOf(length)))
-        val message = assertIs<ReceivedControlMessage.Valid>(ControlMessageDecoder.decode(record.body)).message
-        return assertIs<ErrorMessage>(message).code
+        val length = cipher.decryptInPlace(frame, 0, frame.size)
+        val record = assertIs<Record.ControlMessage>(RecordCodec.decode(frame, 0, length))
+        return assertIs<ReceivedControlMessage.Valid>(ControlMessageDecoder.decode(record.body)).message
     }
+
+    fun readErrorFromDevice(): ErrorCode = assertIs<ErrorMessage>(readRecordFromDevice()).code
 
     private fun initiatorTurns(
         payload: ByteArray,
@@ -162,6 +184,7 @@ internal class Rig(
 
     private fun responderTurns(keyPair: StaticKeyPair): List<() -> ByteArray> {
         val handshake = ResponderHandshake.start(keyPair, HandshakePrologue.compose(okPreamble, okPreamble))
+        peerHandshake = handshake
         return listOf(
             {
                 readFromDevice(okPreamble.size)
@@ -173,6 +196,41 @@ internal class Rig(
             },
         )
     }
+}
+
+internal fun helloOf(
+    deviceName: String,
+    protocolVersion: Int = 1,
+): DeviceHello =
+    DeviceHello
+        .builder()
+        .device(
+            DeviceDescription
+                .builder()
+                .deviceName(deviceName)
+                .deviceKind(DeviceKind.LAPTOP)
+                .platform(Platform.LINUX)
+                .operatingSystemVersion("13")
+                .applicationVersion("2.0.0")
+                .capabilities(emptySet())
+                .build(),
+        ).protocolVersion(protocolVersion)
+        .maximumParallelStreams(1)
+        .build()
+
+internal fun recordOf(message: ControlMessage): ByteArray =
+    RecordCodec.encode(Record.ControlMessage(ControlMessageEncoder.encode(message)))
+
+internal suspend fun ConnectionInitiator.exchange(): EstablishedHandshake =
+    handedOver { takeOver -> exchange(takeOver) }
+
+internal suspend fun ConnectionResponder.exchange(): EstablishedHandshake =
+    handedOver { takeOver -> exchange(takeOver) }
+
+private suspend fun handedOver(run: suspend ((EstablishedHandshake) -> Unit) -> Unit): EstablishedHandshake {
+    var established: EstablishedHandshake? = null
+    run { result -> established = result }
+    return assertNotNull(established)
 }
 
 internal fun attemptOver(
@@ -194,14 +252,25 @@ internal fun assertNothingLeft(attempt: HandshakeAttempt) {
     attempt.ownedResources.forEach { resource ->
         when (resource) {
             is NoiseHandshake -> assertNull(resource.remoteStaticPublicKey())
-            is HandshakeResult -> assertFailsWith<CryptoException> { resource.transportKeys.takeCiphers() }
+            is HandshakeResult -> assertClosed(resource)
             is TransportCiphers -> assertClosed(resource)
+            is StaticKeyPair -> assertWiped(resource)
             else -> fail("an owned ${resource.javaClass.simpleName} is not checked")
         }
     }
 }
 
-private fun assertClosed(ciphers: TransportCiphers) {
+private fun assertClosed(result: HandshakeResult) {
+    assertFailsWith<CryptoException> { result.transportKeys.takeCiphers() }
+    assertFailsWith<CryptoException> { result.startSasExchange() }
+}
+
+internal fun assertWiped(keyPair: StaticKeyPair) {
+    val refused = assertFailsWith<CryptoException> { keyPair.copy() }
+    assertEquals(CryptoFailure.KEY_PAIR_CLOSED, refused.failure)
+}
+
+internal fun assertClosed(ciphers: TransportCiphers) {
     val sent = assertFailsWith<CryptoException> { ciphers.sendingCipher.encryptFrame(okPreamble) }
     val received = assertFailsWith<CryptoException> { ciphers.receivingCipher.decryptInPlace(ByteArray(17), 0, 17) }
     assertEquals(listOf(CryptoFailure.CLOSED, CryptoFailure.CLOSED), listOf(sent.failure, received.failure))
@@ -215,8 +284,8 @@ internal fun forEachWait(check: (Boolean, Int) -> Unit) {
 
 internal fun <R> Deferred<R>.outcome(): R = runBlocking { withTimeout(GUARD_SECONDS * 1_000) { await() } }
 
-internal fun Deferred<Result<CompletedExchange>>.completed(): CompletedExchange =
+internal fun Deferred<Result<EstablishedHandshake>>.completed(): EstablishedHandshake =
     assertNotNull(outcome().getOrNull(), outcome().exceptionOrNull()?.toString())
 
-internal fun Deferred<Result<CompletedExchange>>.failure(): SessionFailure =
+internal fun Deferred<Result<EstablishedHandshake>>.failure(): SessionFailure =
     assertIs<SessionException>(outcome().exceptionOrNull()).failure

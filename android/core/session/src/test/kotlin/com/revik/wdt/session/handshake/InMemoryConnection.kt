@@ -2,11 +2,15 @@ package com.revik.wdt.session.handshake
 
 import com.revik.wdt.session.ByteConnection
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 internal const val GUARD_SECONDS = 60L
+
+internal val firedPipeGuards = AtomicInteger()
 
 internal class BytePipe(
     private val capacityBytes: Int,
@@ -64,7 +68,11 @@ internal class BytePipe(
     fun awaitFull() = lock.withLock { awaitUntil { buffered.size >= capacityBytes } }
 
     private fun awaitUntil(isReached: () -> Boolean) {
-        while (!isReached()) check(changed.await(GUARD_SECONDS, TimeUnit.SECONDS)) { "the pipe did not move" }
+        while (!isReached()) {
+            val hasMoved = changed.await(GUARD_SECONDS, TimeUnit.SECONDS)
+            if (!hasMoved) firedPipeGuards.incrementAndGet()
+            check(hasMoved) { "the pipe did not move" }
+        }
     }
 }
 
@@ -75,10 +83,13 @@ internal class InMemoryConnection private constructor(
     @Volatile
     var ending: String? = null
         private set
+    var isOutputEnded = false
+        private set
     var afterWrite: () -> Unit = {}
     var readFailure: IOException? = null
     var abortFailure: Throwable? = null
     val readingThreads = mutableSetOf<String>()
+    private val ended = CountDownLatch(1)
     val unreadCount: Int get() = incoming.unreadCount
 
     override fun read(
@@ -97,13 +108,21 @@ internal class InMemoryConnection private constructor(
         afterWrite()
     }
 
-    override fun endOutput() = outgoing.end()
+    override fun endOutput() {
+        isOutputEnded = true
+        outgoing.end()
+    }
 
     override fun close() = finish("closed")
 
     override fun abortAndUnblockWithoutThrowing() {
         abortFailure?.let { failure -> throw failure }
         finish("aborted")
+    }
+
+    fun awaitEnding(): String? {
+        check(ended.await(GUARD_SECONDS, TimeUnit.SECONDS)) { "the connection did not end" }
+        return ending
     }
 
     fun awaitOtherSideWaiting() = outgoing.awaitWaitingReader()
@@ -117,6 +136,7 @@ internal class InMemoryConnection private constructor(
         outgoing.end()
         outgoing.wake()
         incoming.wake()
+        ended.countDown()
     }
 
     private fun requireOpen() {

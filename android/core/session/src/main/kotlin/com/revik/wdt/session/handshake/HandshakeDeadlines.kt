@@ -33,9 +33,11 @@ internal class HandshakeDeadlines(
 
     fun <R> withinClosingDeadline(
         onExpired: (() -> Unit)? = null,
+        isCutByPhase: Boolean = false,
         wait: () -> R,
     ): R {
-        val closing = Expiry(clock.milliseconds() + CLOSING_WAIT_MILLISECONDS, onExpired)
+        val waitEnd = clock.milliseconds() + CLOSING_WAIT_MILLISECONDS
+        val closing = Expiry(if (isCutByPhase) minOf(waitEnd, phaseEnd) else waitEnd, onExpired)
         synchronized(this) { current.value = closing }
         return wait()
     }

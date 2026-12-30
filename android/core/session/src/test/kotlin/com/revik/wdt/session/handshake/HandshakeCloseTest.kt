@@ -4,7 +4,9 @@ import com.revik.wdt.crypto.CryptoException
 import com.revik.wdt.crypto.CryptoFailure
 import com.revik.wdt.crypto.HandshakeResult
 import com.revik.wdt.crypto.InitiatorHandshake
+import com.revik.wdt.crypto.NoiseHandshake
 import com.revik.wdt.crypto.ResponderHandshake
+import com.revik.wdt.crypto.StaticKeyPair
 import com.revik.wdt.session.HandshakeFailureKind
 import com.revik.wdt.session.SessionException
 import com.revik.wdt.session.SessionFailure
@@ -18,7 +20,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 
-class HandshakeCloseTest {
+class HandshakeCloseTest : PipeGuardedTest() {
     @Test
     fun `close or cancellation while a read blocks is what the caller gets and wipes the handshake`() {
         forEachWait { isDeviceResponder, delivered ->
@@ -48,14 +50,14 @@ class HandshakeCloseTest {
 
     @Test
     fun `close after any write of the device stops the handshake and each frame is one write`() {
-        listOf(false to 3, true to 2).forEach { (isDeviceResponder, writeCount) ->
+        listOf(false to 4, true to 3).forEach { (isDeviceResponder, writeCount) ->
             repeat(writeCount + 1) { closedAfter ->
                 val rig = Rig(isDeviceResponder)
                 var written = 0
                 rig.device.afterWrite = { if (written++ == closedAfter) rig.attempt.close() }
                 val outcome = rig.start()
                 try {
-                    rig.deliver(rig.turns())
+                    rig.deliver(rig.wholeTurns())
                 } catch (ignored: SessionException) {
                     assertEquals(SessionFailure.PeerClosed, ignored.failure)
                 }
@@ -132,8 +134,9 @@ class HandshakeCloseTest {
         attempt: HandshakeAttempt,
         delivered: Int,
     ) {
-        assertEquals(minOf(delivered, 1), attempt.ownedResources.size)
-        attempt.ownedResources.forEach { noise ->
+        assertEquals(2 * minOf(delivered, 1), attempt.ownedResources.size)
+        attempt.ownedResources.filterIsInstance<StaticKeyPair>().forEach(::assertWiped)
+        attempt.ownedResources.filterIsInstance<NoiseHandshake>().forEach { noise ->
             val refused =
                 assertFailsWith<CryptoException> {
                     when {

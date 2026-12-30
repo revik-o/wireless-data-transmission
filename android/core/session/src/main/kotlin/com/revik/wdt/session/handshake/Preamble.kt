@@ -1,6 +1,7 @@
 package com.revik.wdt.session.handshake
 
 import com.revik.wdt.protocol.ProtocolVersion
+import com.revik.wdt.protocol.message.DeviceHello
 import com.revik.wdt.session.HandshakeFailureKind
 import com.revik.wdt.session.SessionException
 import com.revik.wdt.session.SessionFailure
@@ -16,7 +17,9 @@ private const val BYTE_MASK = 0xFF
 internal class PreambleAnswer(
     val bytes: ByteArray,
     val refusal: SessionFailure?,
-)
+) {
+    val selectedVersion: Int get() = bytes[VERSION_INDEX].toInt() and BYTE_MASK
+}
 
 internal object Preamble {
     const val LENGTH_BYTES = 8
@@ -24,6 +27,12 @@ internal object Preamble {
     private val highestVersion = ProtocolVersion.current.number
 
     fun initiator(): ByteArray = encoded(highestVersion, STATUS_OK)
+
+    fun requireHighestVersion(localDeviceHello: DeviceHello?): DeviceHello {
+        val hello = requireNotNull(localDeviceHello) { "localDeviceHello is required" }
+        require(hello.protocolVersion == highestVersion) { "localDeviceHello must carry the version of the preamble" }
+        return hello
+    }
 
     fun answer(
         initiator: ByteArray,

@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertSame
 
-class HandshakeFailureTest {
+class HandshakeFailureTest : PipeGuardedTest() {
     @Test
     fun `an abort that throws replaces no failure and leaves nothing open`() {
         val missed = SessionFailure.Handshake(HandshakeFailureKind.DEADLINE)
@@ -26,6 +26,17 @@ class HandshakeFailureTest {
             rig.peer.write(lastTurn())
             rig.peer.endOutput()
         }
+    }
+
+    @Test
+    fun `an end after a withheld reset still closes the connection`() {
+        val connection = InMemoryConnection.pair(1).first
+        val ownership = AttemptOwnership(connection)
+
+        ownership.withholdReset()
+        ownership.end()
+
+        assertEquals("closed", connection.ending)
     }
 
     private fun assertKeptFailure(
@@ -67,7 +78,7 @@ class HandshakeFailureTest {
     @Test
     fun `a closed key pair is a failure of cryptography`() {
         val rig = Rig(isDeviceResponder = true)
-        rig.trustView.staticKeyPair = StaticKeyPair.generate().also { keyPair -> keyPair.close() }
+        rig.trustView.ownKeyPair = StaticKeyPair.generate().also { keyPair -> keyPair.close() }
         val outcome = rig.start()
         rig.deliver(rig.turns().take(2))
 

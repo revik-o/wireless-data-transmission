@@ -7,11 +7,12 @@ import com.revik.wdt.protocol.identity.TransferIdentifier
 import com.revik.wdt.protocol.network.DeviceVisibility
 
 interface LocalTrustView {
-    val staticKeyPair: StaticKeyPair
     val visibility: DeviceVisibility
     val isPairingScreenOpen: Boolean
     val validPairingToken: PairingToken?
     val identityGeneration: Long
+
+    fun copyStaticKeyPair(): StaticKeyPair
 
     fun standingOf(fingerprint: DeviceFingerprint): PeerStanding
 

@@ -70,3 +70,12 @@ B1 to B3, N1, N2, N4 to N6, SB1, SN1, SN2 now. N3 in 1.4c2. Cap 1,750 changed li
 - B1 guard: all 13 suites with pipes use it; with the guard cut to 1 s and a pause after each test 96 of 96 pass, so no new timing sensitivity.
 - Session suite 96 tests, 0 failed. Not verified: the full `./gradlew test`, lint, assembles, `checkLicenses`, dex report, API 19, real sockets.
 - Cleanup for the owner: `~/.cache/wdt-review14c1b2-round2`.
+
+## Security review round 2 (wdt-security-reviewer, opus, 2026-12-30, narrow confirmation): APPROVE
+
+- SB1, SN1 fixed; SN2 fixed for version 1. Eight planted defects, all caught by the project's tests; own probe with 5 throwables in both roles and 6,000 races of a throwing owner against cancel and close (4,409 reached the callback). No path found where a stranger gets a plain close or keys stay open, except in theory an out-of-memory error in the first allocations of `handOver`; no change required.
+- Non-blocking, before 1.4c2 starts: record in ARCHITECTURE.md that the owner chooses the end and that `EstablishedHandshake.close()` is plain (the plain close was accepted on that condition). For wdt-architect also: PROTOCOL.md section 5, a session that no owner took ends with an abort.
+- Non-blocking, for whoever adds protocol version 2: `Preamble.kt:33` compares with the highest version, not the negotiated one; the hello must then be derived from the selected version.
+- Addition to 1.4c3 demand (2): a registry that refuses inside `takeOver` throws without calling `close()` on the result first, otherwise the plain close comes before the abort and SB1 is back.
+- Not verified: real sockets, API 19, Windows, full test, static checks, assembles.
+- Cleanup for the owner: `~/.cache/wdt-sec14c1b2-round2`.

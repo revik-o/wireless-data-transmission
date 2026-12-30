@@ -17,6 +17,7 @@ object RecordCodec {
     private const val DATA_SEGMENT_HEADER_BYTES = 12
     private const val CHUNK_END_BODY_BYTES = 44
     private const val MAXIMUM_UNSIGNED_INTEGER = 0xFFFF_FFFFL
+    private val plaintextLengths = TYPE_BYTES..ProtocolLimits.MAXIMUM_RECORD_PLAINTEXT_BYTES
 
     fun checkTransportFrameLength(frameLength: Int) {
         checkProtocol(
@@ -25,14 +26,16 @@ object RecordCodec {
         )
     }
 
-    fun decode(plaintext: ByteArray): Record {
-        checkProtocol(
-            plaintext.size in TYPE_BYTES..ProtocolLimits.MAXIMUM_RECORD_PLAINTEXT_BYTES,
-            ProtocolFailure.PROTOCOL_VIOLATION,
-        )
-        val body = ByteBuffer.wrap(plaintext, TYPE_BYTES, plaintext.size - TYPE_BYTES)
+    fun decode(
+        buffer: ByteArray,
+        offset: Int = 0,
+        length: Int = buffer.size - offset,
+    ): Record {
+        require(offset >= 0 && length >= 0 && length <= buffer.size - offset) { "the record lies outside the array" }
+        checkProtocol(length in plaintextLengths, ProtocolFailure.PROTOCOL_VIOLATION)
+        val body = ByteBuffer.wrap(buffer, offset + TYPE_BYTES, length - TYPE_BYTES)
         val record =
-            when (plaintext[0]) {
+            when (buffer[offset]) {
                 CONTROL_MESSAGE_TYPE -> {
                     Record.ControlMessage(remainingBytes(body))
                 }

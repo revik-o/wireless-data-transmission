@@ -9,18 +9,27 @@ import com.revik.wdt.protocol.network.DeviceVisibility
 internal class FakeTrustView(
     initialKeyPair: StaticKeyPair,
 ) : LocalTrustView {
-    var onStaticKeyPairRead: () -> Unit = {}
-    override var staticKeyPair = initialKeyPair
-        get() {
-            val current = field
-            onStaticKeyPairRead()
-            return current
-        }
+    var onKeyPairCopied: () -> Unit = {}
+    var onIdentityGenerationRead: () -> Unit = {}
+    var ownKeyPair = initialKeyPair.copy()
+    val handedOutKeyPairs = mutableListOf<StaticKeyPair>()
+
+    override fun copyStaticKeyPair(): StaticKeyPair {
+        val copy = ownKeyPair.copy()
+        handedOutKeyPairs.add(copy)
+        onKeyPairCopied()
+        return copy
+    }
+
     override var visibility = DeviceVisibility.EVERYONE
     override var isPairingScreenOpen = false
     override var validPairingToken: PairingToken? = null
         get() = field.takeIf { isPairingScreenOpen }
     override var identityGeneration = 0L
+        get() {
+            onIdentityGenerationRead()
+            return field
+        }
     val standings = mutableMapOf<DeviceFingerprint, PeerStanding>()
     val acceptedTransfers = mutableMapOf<DeviceFingerprint, Set<TransferIdentifier>>()
     private val revocationCounts = mutableMapOf<DeviceFingerprint, Long>()
@@ -45,7 +54,8 @@ internal class FakeTrustView(
 
     fun resetIdentity() {
         (standings.keys + acceptedTransfers.keys).toList().forEach(::revoke)
-        staticKeyPair = StaticKeyPair.generate()
+        ownKeyPair.close()
+        ownKeyPair = StaticKeyPair.generate()
         validPairingToken = null
         identityGeneration++
     }

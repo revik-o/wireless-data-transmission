@@ -35,9 +35,27 @@ class HandshakeAttempt private constructor(
 
     override fun close() = ownership.abandon(SessionFailure.ClosedLocally)
 
-    internal suspend fun <R : Closeable> run(steps: (HandshakeWire) -> R): R {
+    internal suspend fun <R : Closeable> run(
+        steps: (HandshakeWire) -> R,
+        takeOver: (R) -> Unit,
+    ) {
         check(isStarted.compareAndSet(false, true)) { "a handshake attempt runs once" }
-        return Closeable(ownership::end).use { completed(steps) }
+        Closeable(ownership::end).use { handOver(completed(steps), takeOver) }
+    }
+
+    private fun <R : Closeable> handOver(
+        outcome: R,
+        takeOver: (R) -> Unit,
+    ) {
+        var isTakenOver = false
+        val endUnlessTakenOver =
+            Closeable {
+                if (!isTakenOver) outcome.use { connection.abortAndUnblockWithoutThrowing() }
+            }
+        endUnlessTakenOver.use {
+            takeOver(outcome)
+            isTakenOver = true
+        }
     }
 
     private suspend fun <R : Closeable> completed(steps: (HandshakeWire) -> R): R {

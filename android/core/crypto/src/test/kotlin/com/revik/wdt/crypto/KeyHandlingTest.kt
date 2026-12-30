@@ -39,6 +39,28 @@ class KeyHandlingTest {
     }
 
     @Test
+    fun aCopyOfAKeyPairHasPrivateBytesOfItsOwnAndAClosedPairCannotBeCopied() {
+        val original = StaticKeyPair.fromPrivateKey(ByteArray(KEY_LENGTH_BYTES) { 0x11 })
+        val first = original.copy()
+        val second = original.copy()
+        val firstPrivateKey = first.keyPair.privateKeyReference()
+
+        first.close()
+
+        assertTrue(firstPrivateKey.isWiped())
+        assertFalse(
+            original.keyPair
+                .privateKeyReference()
+                .isWiped(),
+        )
+        original.close()
+        assertContentEquals(ByteArray(KEY_LENGTH_BYTES) { 0x11 }, second.keyPair.privateKeyReference())
+        assertContentEquals(original.publicKey, second.publicKey)
+        assertEquals(original.fingerprint, second.fingerprint)
+        assertCryptoFailure(CryptoFailure.KEY_PAIR_CLOSED) { original.copy() }
+    }
+
+    @Test
     fun aHandshakeWithAClosedStaticKeyPairFailsWithATypedFailure() {
         listOf(NoiseRole.INITIATOR, NoiseRole.RESPONDER).forEach { role ->
             val exchange = Exchange()

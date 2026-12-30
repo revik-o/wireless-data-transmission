@@ -22,7 +22,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class HandshakeRefusalTest {
+class HandshakeRefusalTest : PipeGuardedTest() {
     private val refused = SessionFailure.RefusedLocally(ErrorCode.UNTRUSTED_PEER)
 
     @Test
@@ -42,7 +42,7 @@ class HandshakeRefusalTest {
                         rig.clock.advanceTo(4_999)
                         assertNull(rig.device.ending)
                         rig.clock.advanceTo(5_000)
-                        assertEquals(ending, rig.device.ending)
+                        assertEquals(ending, rig.device.awaitEnding())
                     }
 
                     assertEquals(refused, outcome.failure())
@@ -87,7 +87,7 @@ class HandshakeRefusalTest {
         assertNull(rig.device.ending)
         rig.clock.advanceTo(13_000)
 
-        assertEquals("closed", rig.device.ending)
+        assertEquals("closed", rig.device.awaitEnding())
         assertEquals(refused, outcome.failure())
     }
 
@@ -161,7 +161,7 @@ class HandshakeRefusalTest {
                 assertNull(rig.device.ending)
                 assertFalse(outcome.isCompleted)
                 rig.clock.advanceTo(5_000)
-                assertEquals("closed", rig.device.ending)
+                assertEquals("closed", rig.device.awaitEnding())
                 assertEnded(outcome, isCancelled)
                 assertNothingLeft(rig.attempt)
             }
@@ -231,7 +231,7 @@ class HandshakeRefusalTest {
     }
 
     private fun assertEnded(
-        outcome: Deferred<Result<CompletedExchange>>,
+        outcome: Deferred<Result<EstablishedHandshake>>,
         isCancelled: Boolean,
     ) {
         if (isCancelled) {
@@ -244,7 +244,7 @@ class HandshakeRefusalTest {
     private fun refuse(
         rig: Rig,
         standing: PeerStanding,
-    ): Deferred<Result<CompletedExchange>> {
+    ): Deferred<Result<EstablishedHandshake>> {
         rig.trustView.visibility = DeviceVisibility.HIDDEN
         if (standing != PeerStanding.UNKNOWN) rig.trustView.standings[peerKeyPair.fingerprint] = standing
         val intent =

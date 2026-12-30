@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 
-class HandshakeTrustTest {
+class HandshakeTrustTest : PipeGuardedTest() {
     private val remote = peerKeyPair.fingerprint
     private val expected = ExpectedPeer.Fingerprint(remote)
     private val refused = SessionFailure.RefusedLocally(ErrorCode.UNTRUSTED_PEER)
@@ -27,9 +27,10 @@ class HandshakeTrustTest {
             rig.trustView.standings[remote] = standing
             val initiator = rig.initiator(ConnectionIntent.Presence, rig.observing(expected))
             val outcome = rig.start { initiator.exchange() }
-            rig.deliver(rig.turns())
+            val isAdmitted = standing == PeerStanding.TRUSTED_BY_PAIRING
+            rig.deliver(if (isAdmitted) rig.wholeTurns() else rig.turns())
 
-            if (standing == PeerStanding.TRUSTED_BY_PAIRING) {
+            if (isAdmitted) {
                 val admission = outcome.completed().admission
                 assertEquals(standing to SessionScope.INITIATED, admission.admittedStanding to admission.scope)
             } else {
@@ -66,7 +67,7 @@ class HandshakeTrustTest {
             }
             val initiator = rig.initiator(observation = observation)
             val outcome = rig.start { initiator.exchange() }
-            rig.deliver(rig.turns())
+            rig.deliver(if (isDuringCheck) rig.turns() else rig.wholeTurns())
 
             if (isDuringCheck) {
                 assertEquals(refused, outcome.failure())
@@ -83,7 +84,7 @@ class HandshakeTrustTest {
         listOf(0, 1, 2).forEach { delivered ->
             val rig = Rig(isDeviceResponder = true)
             rig.trustView.standings[remote] = PeerStanding.TRUSTED_BY_PAIRING
-            val oldKeyPair = rig.trustView.staticKeyPair
+            val oldFingerprint = rig.trustView.ownKeyPair.fingerprint
             val outcome = rig.start()
             val turns = rig.turns()
             rig.deliver(turns.take(delivered))
@@ -95,7 +96,8 @@ class HandshakeTrustTest {
             assertEquals(ErrorCode.UNTRUSTED_PEER, rig.readErrorFromDevice())
             rig.peer.endOutput()
             assertEquals(refused, outcome.failure())
-            assertNotEquals(oldKeyPair.fingerprint, rig.trustView.staticKeyPair.fingerprint)
+            assertNotEquals(oldFingerprint, rig.trustView.ownKeyPair.fingerprint)
+            rig.trustView.handedOutKeyPairs.forEach(::assertWiped)
         }
     }
 
@@ -104,16 +106,16 @@ class HandshakeTrustTest {
         val rig = Rig(isDeviceResponder = false)
         rig.trustView.identityGeneration = 7
         val outcome = rig.start()
-        rig.deliver(rig.turns())
+        rig.deliver(rig.wholeTurns())
 
         assertEquals(7L, outcome.completed().admission.identityGeneration)
     }
 
     @Test
-    fun `an identity reset just after the key pair was read refuses the peer`() {
+    fun `an identity reset just after the key pair was copied refuses the peer`() {
         val rig = Rig(isDeviceResponder = true)
-        rig.trustView.onStaticKeyPairRead = {
-            rig.trustView.onStaticKeyPairRead = {}
+        rig.trustView.onKeyPairCopied = {
+            rig.trustView.onKeyPairCopied = {}
             rig.trustView.resetIdentity()
         }
         val outcome = rig.start()
@@ -157,7 +159,7 @@ class HandshakeTrustTest {
             val offered = ConnectionIntent.Control(PairingToken.parse("JBSWY3DPEHPK3PXPJBSWY3DPEE"))
             val initiator = rig.initiator(offered, rig.observing(expected))
             val outcome = rig.start { if (isDeviceResponder) rig.responder().exchange() else initiator.exchange() }
-            rig.deliver(rig.turns(ConnectionIntentEncoder.encode(offered)))
+            rig.deliver(rig.wholeTurns(ConnectionIntentEncoder.encode(offered)))
 
             assertEquals(ConnectionIntent.Control(null), outcome.completed().connectionIntent)
         }
@@ -187,7 +189,7 @@ class HandshakeTrustTest {
     fun `an admitted responder hands over the scope and the recorded trust`() {
         val rig = Rig(isDeviceResponder = true)
         val outcome = rig.start()
-        rig.deliver(rig.turns())
+        rig.deliver(rig.wholeTurns())
 
         val admission = outcome.completed().admission
         val handedOver = listOf(admission.scope, admission.admittedStanding, admission.admittedPairingToken)

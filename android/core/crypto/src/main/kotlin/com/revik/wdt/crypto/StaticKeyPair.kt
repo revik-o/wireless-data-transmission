@@ -10,6 +10,8 @@ class StaticKeyPair private constructor(
 
     val fingerprint: DeviceFingerprint = PublicKeyFingerprint.of(keyPair.publicKey)
 
+    fun copy(): StaticKeyPair = StaticKeyPair(keyPair.copy())
+
     override fun close() = keyPair.close()
 
     override fun toString(): String = "StaticKeyPair(${fingerprint.text})"

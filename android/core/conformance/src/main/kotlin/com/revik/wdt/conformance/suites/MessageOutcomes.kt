@@ -8,6 +8,7 @@ import com.revik.wdt.protocol.error.ErrorCode
 import com.revik.wdt.protocol.message.ControlMessage
 import com.revik.wdt.protocol.message.ControlMessageDecoder
 import com.revik.wdt.protocol.message.ControlMessageEncoder
+import com.revik.wdt.protocol.message.FirstRecord
 import com.revik.wdt.protocol.message.ManifestBatch
 import com.revik.wdt.protocol.message.MessageOrigin
 import com.revik.wdt.protocol.message.ReceivedControlMessage
@@ -26,7 +27,11 @@ internal object MessageOutcomes {
         isFromResponder: Boolean,
     ): String {
         val body = bodyOf(case)
-        val message = ControlMessageDecoder.decodeFirstRecord(body, isFromResponder)
+        val message =
+            when (val first = ControlMessageDecoder.decodeFirstRecord(body, isFromResponder)) {
+                is FirstRecord.Hello -> first.deviceHello
+                is FirstRecord.Refused -> first.error
+            }
         val received = ControlMessageDecoder.decode(body)
         return when {
             received !is ReceivedControlMessage.Malformed -> validOutcome(message, case)

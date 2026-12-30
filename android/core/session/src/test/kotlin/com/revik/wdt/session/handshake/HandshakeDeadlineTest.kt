@@ -11,7 +11,7 @@ import kotlin.test.assertNull
 private const val FRAME_LIMIT = 5_000L
 private const val PHASE_LIMIT = 10_000L
 
-class HandshakeDeadlineTest {
+class HandshakeDeadlineTest : PipeGuardedTest() {
     private val missed = SessionFailure.Handshake(HandshakeFailureKind.DEADLINE)
 
     @Test
@@ -20,7 +20,7 @@ class HandshakeDeadlineTest {
             listOf(FRAME_LIMIT - 1, FRAME_LIMIT).forEach { waited ->
                 val rig = Rig(isDeviceResponder)
                 val outcome = rig.start()
-                val turns = rig.turns()
+                val turns = rig.wholeTurns()
                 rig.deliver(turns.take(delivered))
                 rig.peer.awaitOtherSideWaiting()
 
@@ -99,7 +99,7 @@ class HandshakeDeadlineTest {
         listOf(PHASE_LIMIT - 1, PHASE_LIMIT).forEach { completedAt ->
             val rig = Rig(isDeviceResponder = true)
             val outcome = rig.start()
-            val turns = rig.turns()
+            val turns = rig.wholeTurns()
             listOf(4_000L, 8_000L).forEachIndexed { index, time ->
                 rig.peer.awaitOtherSideWaiting()
                 rig.clock.advanceTo(time)
@@ -115,6 +115,7 @@ class HandshakeDeadlineTest {
 
             if (completedAt < PHASE_LIMIT) {
                 rig.peer.write(frame.copyOfRange(1, frame.size))
+                rig.deliver(turns.drop(3))
                 outcome.completed()
             } else {
                 assertEquals(missed, outcome.failure())
@@ -136,7 +137,7 @@ class HandshakeDeadlineTest {
         val rig = Rig(isDeviceResponder)
         rig.trustView.onStandingOf = { fingerprint -> rig.clock.moveWithoutWaking(decidedAt) }
         val outcome = rig.start()
-        rig.deliver(rig.turns())
+        rig.deliver(if (decidedAt < PHASE_LIMIT) rig.wholeTurns() else rig.turns())
 
         if (decidedAt < PHASE_LIMIT) {
             outcome.completed()

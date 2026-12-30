@@ -14,7 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-class HandshakeDispatcherTest {
+class HandshakeDispatcherTest : PipeGuardedTest() {
     @Test
     fun `on one thread for caller and blocking work a silent peer ends at five seconds or when cancelled`() {
         onOneThread { thread ->
@@ -66,6 +66,7 @@ class HandshakeDispatcherTest {
                         .builder()
                         .attempt(attempt)
                         .trustView(rig.trustView)
+                        .localDeviceHello(localHello)
                         .build()
                 rig.trustView.visibility = DeviceVisibility.HIDDEN
                 val outcome = rig.start { responder.exchange() }

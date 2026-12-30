@@ -26,7 +26,7 @@ object ControlMessageDecoder {
     fun decodeFirstRecord(
         body: ByteArray,
         isFromResponder: Boolean,
-    ): ControlMessage {
+    ): FirstRecord {
         checkProtocol(body.size <= ProtocolLimits.MAXIMUM_FIRST_RECORD_BYTES, ProtocolFailure.PROTOCOL_VIOLATION)
         val message =
             when (val received = decode(body)) {
@@ -34,11 +34,11 @@ object ControlMessageDecoder {
                 is ReceivedControlMessage.Malformed -> received.handledAsError
                 ReceivedControlMessage.UnsupportedType -> null
             }
-        val isAllowed = message is DeviceHello || (message is ErrorMessage && isFromResponder)
-        if (message == null || !isAllowed) {
-            throw ProtocolException(ProtocolFailure.PROTOCOL_VIOLATION)
+        return when {
+            message is DeviceHello -> FirstRecord.Hello(message)
+            message is ErrorMessage && isFromResponder -> FirstRecord.Refused(message)
+            else -> throw ProtocolException(ProtocolFailure.PROTOCOL_VIOLATION)
         }
-        return message
     }
 
     private fun decodeMembers(

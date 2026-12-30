@@ -1,5 +1,7 @@
 package com.revik.wdt.session.handshake
 
+import com.revik.wdt.crypto.CryptoException
+import com.revik.wdt.crypto.CryptoFailure
 import com.revik.wdt.protocol.error.ErrorCode
 import com.revik.wdt.protocol.identity.PairingToken
 import com.revik.wdt.protocol.intent.ConnectionIntent
@@ -23,7 +25,7 @@ import kotlin.test.assertTrue
 
 private const val TOKEN_TEXT = "JBSWY3DPEHPK3PXPJBSWY3DPEE"
 
-class HandshakeExchangeTest {
+class HandshakeExchangeTest : PipeGuardedTest() {
     private val intent = ConnectionIntent.Control(PairingToken.parse(TOKEN_TEXT))
 
     @Test
@@ -34,6 +36,7 @@ class HandshakeExchangeTest {
                 .builder()
                 .attempt(attemptOver(rig.peer, rig.clock))
                 .trustView(FakeTrustView(peerKeyPair))
+                .localDeviceHello(peerHello)
                 .build()
         val responding = rig.start { responder.exchange() }
         val expectedPeer = rig.observing(ExpectedPeer.Fingerprint(peerKeyPair.fingerprint))
@@ -41,22 +44,34 @@ class HandshakeExchangeTest {
         val responded = responding.completed()
 
         rig.attempt.close()
-        val seen = listOf<Any>(initiated.remoteFingerprint, responded.remoteFingerprint, responded.connectionIntent)
-        assertEquals(listOf(peerKeyPair.fingerprint, deviceKeyPair.fingerprint, ConnectionIntent.Control(null)), seen)
+        assertSides(initiated, responded)
         assertNull(rig.device.ending)
-        val frame =
-            initiated.handshakeResult.transportKeys
-                .takeCiphers()
-                .sendingCipher
-                .encryptFrame(okPreamble)
-        val receiving =
-            responded.handshakeResult.transportKeys
-                .takeCiphers()
-                .receivingCipher
-        val length = receiving.decryptInPlace(frame, 2, frame.size - 2)
+        val frame = initiated.ciphers.sendingCipher.encryptFrame(okPreamble)
+        val length = responded.ciphers.receivingCipher.decryptInPlace(frame, 2, frame.size - 2)
         assertContentEquals(okPreamble, frame.copyOfRange(2, 2 + length))
+        initiated.startSasExchange().close()
+        initiated.close()
+        assertEquals("closed", rig.device.ending)
+        assertClosed(initiated.ciphers)
+        responded.close()
+        val refused = assertFailsWith<CryptoException> { responded.startSasExchange() }
+        assertEquals(CryptoFailure.CLOSED, refused.failure)
         val values = listOf(initiated, responded, responded.connectionIntent)
         assertTrue(values.none { value -> TOKEN_TEXT in value.toString() })
+    }
+
+    private fun assertSides(
+        initiated: EstablishedHandshake,
+        responded: EstablishedHandshake,
+    ) {
+        val seen = listOf<Any>(initiated.remoteFingerprint, responded.remoteFingerprint, responded.connectionIntent)
+        assertEquals(listOf(peerKeyPair.fingerprint, deviceKeyPair.fingerprint, ConnectionIntent.Control(null)), seen)
+        val own = listOf(initiated.ownFingerprint, responded.ownFingerprint)
+        assertEquals(listOf(deviceKeyPair.fingerprint, peerKeyPair.fingerprint), own)
+        val roles = listOf(initiated.role, responded.role)
+        assertEquals(listOf(ConnectionRole.INITIATOR, ConnectionRole.RESPONDER), roles)
+        val hellos = listOf(initiated.remoteDeviceHello, responded.remoteDeviceHello)
+        assertEquals(listOf(peerHello, localHello), hellos)
     }
 
     @Test
@@ -82,7 +97,7 @@ class HandshakeExchangeTest {
             assertEquals(expected, asked)
             assertEquals(0, rig.peer.unreadCount)
             assertEquals(ending, rig.device.ending)
-            assertEquals(1, rig.attempt.ownedResources.size)
+            assertEquals(2, rig.attempt.ownedResources.size)
             assertNothingLeft(rig.attempt)
         }
     }
@@ -119,12 +134,13 @@ class HandshakeExchangeTest {
                     .builder()
                     .attempt(rig.attempt)
                     .trustView(rig.trustView)
+                    .localDeviceHello(localHello)
                     .decodeIntent { bytes ->
                         received = bytes
                         ConnectionIntentDecoder.decode(bytes)
                     }.build()
             val outcome = rig.start { responder.exchange() }
-            rig.deliver(rig.turns(payload))
+            rig.deliver(rig.wholeTurns(payload))
 
             assertEquals(payload === token, outcome.outcome().isSuccess)
             assertContentEquals(ByteArray(payload.size), received)
@@ -144,9 +160,10 @@ class HandshakeExchangeTest {
                 .encodeIntent { connectionIntent ->
                     if (isWriteFailing) rig.attempt.close()
                     ConnectionIntentEncoder.encode(connectionIntent).also { bytes -> sent = bytes }
-                }.build()
+                }.localDeviceHello(localHello)
+                .build()
         val outcome = rig.start { initiator.exchange() }
-        rig.deliver(rig.turns())
+        rig.deliver(if (isWriteFailing) rig.turns() else rig.wholeTurns())
 
         assertEquals(!isWriteFailing, outcome.outcome().isSuccess)
         assertTrue(sent.isNotEmpty() && sent.all { byte -> byte == 0.toByte() })
@@ -168,7 +185,7 @@ class HandshakeExchangeTest {
             rig.trustView.onStandingOf = { fingerprint -> askingThread = Thread.currentThread().name }
             val responder = rig.responder()
             val outcome = rig.start { responder.exchange() }
-            rig.deliver(rig.turns())
+            rig.deliver(rig.wholeTurns())
             outcome.completed()
 
             val threads = rig.device.readingThreads + askingThread

@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-class HandshakeHostilePeerTest {
+class HandshakeHostilePeerTest : PipeGuardedTest() {
     @Test
     fun `an end of the peer between and inside messages is reported as closed by the peer`() {
         forEachWait { isDeviceResponder, delivered ->
@@ -64,32 +64,6 @@ class HandshakeHostilePeerTest {
             rig.peer.write(message)
 
             assertEquals(failed(HandshakeFailureKind.DECRYPTION_FAILED), outcome.failure())
-        }
-    }
-
-    @Test
-    fun `a version refusal is all that the responder sends and nothing else is read first`() {
-        val refusals =
-            listOf(
-                Triple(0, true, SessionFailure.VersionUnsupported),
-                Triple(1, false, SessionFailure.PeerBusy),
-            )
-        refusals.forEach { (version, isServing, refusal) ->
-            listOf(true, false).forEach { doesPeerEnd ->
-                val rig = Rig(isDeviceResponder = true)
-                val responder = rig.responder(isServing)
-                val outcome = rig.start { responder.exchange() }
-                rig.peer.write(okPreamble.copyOf().also { preamble -> preamble[4] = version.toByte() })
-                val answer = rig.readFromDevice(okPreamble.size)
-                val status = if (version == 0) 1 else 2
-                assertContentEquals(byteArrayOf(0x57, 0x44, 0x54, 0x32, 0, status.toByte(), 0, 0), answer)
-                assertEquals(-1, rig.peer.read(ByteArray(1), 0, 1))
-                rig.peer.awaitOtherSideWaiting()
-                if (doesPeerEnd) rig.peer.endOutput() else rig.clock.advanceTo(5_000)
-
-                assertEquals(refusal, outcome.failure())
-                assertEquals(if (doesPeerEnd) "closed" else "aborted", rig.device.ending)
-            }
         }
     }
 

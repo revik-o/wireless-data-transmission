@@ -6,6 +6,7 @@ import com.revik.wdt.protocol.error.ProtocolFailure
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class RecordCodecTest {
@@ -50,6 +51,22 @@ class RecordCodecTest {
     fun `refuses a plaintext that is empty or longer than one record`() {
         assertViolation { RecordCodec.decode(ByteArray(0)) }
         assertViolation { RecordCodec.decode(ByteArray(65_520) { 1 }) }
+    }
+
+    @Test
+    fun `decodes the record in a range of a larger array`() {
+        val record = RecordCodec.encode(chunkEnd(chunkLength = 7))
+        val buffer = byteArrayOf(9, 9, 9) + record + byteArrayOf(9)
+
+        val decoded = assertIs<ChunkEnd>(RecordCodec.decode(buffer, 3, record.size))
+
+        assertEquals(7L, decoded.chunkLength)
+        assertViolation { RecordCodec.decode(buffer, 3, record.size + 1) }
+        assertViolation { RecordCodec.decode(buffer, 3, 0) }
+        assertViolation { RecordCodec.decode(ByteArray(70_000) { 1 }, 1, 65_520) }
+        listOf(-1 to 1, 0 to buffer.size + 1, buffer.size to 1, 0 to -1).forEach { (offset, length) ->
+            assertFailsWith<IllegalArgumentException> { RecordCodec.decode(buffer, offset, length) }
+        }
     }
 
     private fun assertViolation(action: () -> Unit) {

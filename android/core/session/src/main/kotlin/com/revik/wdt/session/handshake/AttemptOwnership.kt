@@ -61,6 +61,7 @@ internal class AttemptOwnership(
 
     fun end() {
         abandon(SessionFailure.ClosedLocally)
+        if (synchronized(lock) { isResetWithheld }) connection.close()
         synchronized(lock) { abortFailure }?.let { thrown -> throw thrown }
     }
 

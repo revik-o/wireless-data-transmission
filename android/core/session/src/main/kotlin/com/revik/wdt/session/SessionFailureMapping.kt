@@ -4,6 +4,9 @@ import com.revik.wdt.crypto.CryptoFailure
 import com.revik.wdt.protocol.error.ProtocolFailure
 
 internal fun sessionFailureOf(cryptoFailure: CryptoFailure): SessionFailure {
+    if (cryptoFailure == CryptoFailure.TRANSPORT_DECRYPTION_FAILED) {
+        return SessionFailure.Protocol(ProtocolFailure.PROTOCOL_VIOLATION)
+    }
     val kind = HandshakeFailureKind.entries.firstOrNull { kind -> kind.wireName == cryptoFailure.wireName }
     return if (kind == null) SessionFailure.Cryptography(cryptoFailure) else SessionFailure.Handshake(kind)
 }

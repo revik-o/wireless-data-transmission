@@ -18,7 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-class OwnKeyScenarioTest {
+class OwnKeyScenarioTest : PipeGuardedTest() {
     private val cases = ScenarioVectorCase.load("scenarios/own-key.json").cases
     private val waiting = cases.filter { case -> case.steps.any { step -> step.peerAction() == "send" } }
     private val decided = cases - waiting.toSet()
@@ -87,7 +87,7 @@ class OwnKeyScenarioTest {
         val rig = Rig(isDeviceResponder)
         val setup = case.setup
         assertTrue(setup.requireArray("trustStore").isEmpty(), case.name)
-        rig.trustView.staticKeyPair = keyPairOf(setup.requireObject("identity"))
+        rig.trustView.ownKeyPair = keyPairOf(setup.requireObject("identity"))
         rig.trustView.visibility =
             DeviceVisibility.entries.single { visibility -> visibility.wireName == setup.requireString("visibility") }
         rig.trustView.isPairingScreenOpen = setup.requireBoolean("pairingScreenOpen")
