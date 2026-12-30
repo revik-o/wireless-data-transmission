@@ -39,6 +39,7 @@ Rust with the same behaviour: `session_reader.rs`, `session_writer.rs`, `session
 - A consumer that stops collecting, is cancelled or never collects leaves no coroutine, thread, cipher or socket open.
 - `CancellationException` is never swallowed. No secret in a `toString()`, log or exception.
 
+- The owner of an established handshake chooses the end (ARCHITECTURE.md section 4, "Who owns an established handshake"; PROTOCOL.md section 5 rules 8 and 9): a stranger always gets a reset, also when the peer ended first. When the callback cannot take the handshake, it throws without calling `close()` on it.
 - From the review of WP-1.4c1b2: the handover callback starts the session so that it always runs or closes everything (`scope.launch` on a cancelled scope never runs); `NonceExhausted` and `TransportCipherDisabled` are a protocol violation, as section 5 says for the nonce.
 
 ## Tests

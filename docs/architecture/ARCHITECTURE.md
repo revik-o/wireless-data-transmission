@@ -144,6 +144,14 @@ Duties of a record consumer:
 6. It takes the records of a session until it receives the end, also while a user decides and after it has asked for the close itself, or it lets the session go. A session from an unknown device keeps its place among the four until then (PROTOCOL.md section 5, "Closing a session", rule 6), so a consumer that forgets a session keeps strangers out. It lets a session go only when no work on its last record still runs, blocking work included. Cancelling the task that waits for a journal write does not stop the write, so the place would be free while the record is still held, and a stranger could repeat that under new keys (FU-122).
 7. What it keeps of a record beyond that needs a limit of its own. For strangers that is the offer that waits for its decision: the receiving side of the transfer engine keeps at most 4 of them. For the next one it gives up the oldest that has neither a code nor an open session: it drops the state machine and deletes the journal records of that offer, after the commit that still runs. Without such an offer it refuses the next one (PROTOCOL.md 7 item 1 and section 8).
 
+Who owns an established handshake: whoever took it over. This owner chooses how the connection ends, in one of the three ways of PROTOCOL.md section 5, so with a reset for a stranger.
+
+- Kotlin: `HandshakeAttempt` hands the `EstablishedHandshake` over through the callback `takeOver`. From that call on, a cancel or a `close()` of the attempt ends nothing. The same on API 19 and API 37.
+  - `EstablishedHandshake.close()` is a plain close, without a reset. It also closes the ciphers and the handshake result.
+  - When `takeOver` throws, the attempt aborts the connection first, then closes the `EstablishedHandshake` and rethrows (PROTOCOL.md section 5 rule 9). So an owner that refuses, for example because it is closing, throws and does not call `close()` itself. Otherwise the plain close would come before the abort, and the operating system could keep the unsent `deviceHello` for a stranger that reads nothing.
+  - A refusal under PROTOCOL.md 4.7 is no reason to throw. The owner takes the handshake over and closes gracefully with the `error`.
+- Rust: no hand-over that can fail. `SessionConnection::start` takes the handshake, the reader and the sink by value and registers the session in the same step in which the handshake returns. A refusal by the registry is a graceful close with its `error`.
+
 ### The code exchange (D-91)
 
 Who does what for the six-digit code of PROTOCOL.md 4.4:

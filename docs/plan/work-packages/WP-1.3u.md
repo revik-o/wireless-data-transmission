@@ -26,6 +26,8 @@ PROTOCOL.md 4.1 rule 4, 4.2 rule 2, 4.3, 4.5, 4.9, section 5 rules 3, 7 and 8, s
 5. The responder compares the removal count right after its trust check, so that a removal during the check gives `untrustedPeer` and not a `deviceHello`.
 6. `begin_noise` in both roles returns the fingerprint and not the `Arc<StaticKeyPair>`; the handshake drops its `Arc` as soon as the Noise state is built.
 
+Optional, small, from FU-142 (drop them when the size cap is near, and say so): dropping the `SessionConnector::connect` future during a handshake ends with a plain close, Kotlin resets; the caller's `local_device_hello` version is never compared with the highest version, Kotlin refuses it in `build()`; the test in `stranger_tests.rs` where the consumer goes away gets a case with a stranger (reset, PROTOCOL.md section 5 rules 8 and 9).
+
 ## Tests
 
 - Item 32 for `01` and `02`, on virtual time and over real TCP on Linux and Windows: an honest peer reads the 8 bytes, once for each status; the 512th and the 513th byte; a silent peer; the end of the 10 s that comes first; the place is held until the socket is closed. Windows runs in CI: say what was not run locally.
