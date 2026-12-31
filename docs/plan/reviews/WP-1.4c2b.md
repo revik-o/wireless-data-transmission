@@ -24,3 +24,22 @@ Other deviations: with a full outbound queue the reader waits to send an answer,
 Demands for 1.4c3: closing records (`transferCancel`, then `error untrustedPeer`), the `error` record of a refusal, graceful close at a missed deadline, the buffer rules of D-89 at a close; a production trust store that publishes `subscribeRevocations`; consumers ask `isTrustRemoved` before lasting effects; registry; the consumer that never collects.
 
 Process: auto mode refused the engineer one combined command, which held the rename of `SessionReaderParts.kt` to `ReaderDependencies.kt` and the deletion of its copy; it did not retry, so the file keeps its name and `~/.cache/wdt-wp14c2b` remains. Against the brief it ran `git rm --cached` once, on a test file of its own that it had added with `git add -N` and dropped; nothing is left of it.
+
+## Architect, 2026-12-31: D-96 (64a6710), label unchanged
+
+1. The brief was wrong, the engineer right. `unexpectedMessage` for a first `pairingRequest` is a stand-in until 1.4c5, acceptable only while no shipped code opens sessions.
+2. The specification is confirmed in all three places; Rust changes (WP-1.3v).
+3. `error` never counts as the first message, lifts no restriction and does not stop the 10 s; an `error` that names a transfer its session is not bound to is dropped. A side that opened the session answers a chunk record with `protocolViolation`.
+4. No session remembers file requests; a session with file requests delivers every `transferCancel`, and the clipboard service decides.
+5. The session refuses a first `clipboardFilesRequest` of an unknown device, also under `everyone`: `untrustedPeer` and close.
+6. The budget holds, its text was incomplete: dense `resumeState` keeps 4.1 times its wire size (measured on JVM 17). WP-1.7 measures API 19, WP-1.6 measures Rust.
+
+Changes for the Kotlin code of this package:
+
+- A1 `SessionBinding`: replace `MAXIMUM_REMEMBERED_REQUESTS` and `requestedTransfers` with a flag "carries file requests"; with it set, take every `TransferCancel` and no other transfer message.
+- A2 `SessionGuard.judge`: new `Verdict.Ignore` for an `ErrorMessage` whose `transferIdentifier` is set and is not `boundTransfer`, malformed errors included, which pass through `place`.
+- A3 `SessionGuard`: refuse with `UNTRUSTED_PEER` a `ClipboardFilesRequest` on an unbound session with scope `UNKNOWN_VISIBLE_TO_EVERYONE`.
+- A4 `SessionGuard.requireAllows`: the role `INITIATOR` is a violation for every chunk record.
+- A5 tests: drop "remembers only its latest requests"; a cancel with another identifier is delivered; the request of the stranger ends with `untrustedPeer`; the dropped `error`; chunks to an initiator on `control` and on `transferData`.
+
+For 1.4c3: the duplicate rule of 4.7, no key for a session with file requests.
