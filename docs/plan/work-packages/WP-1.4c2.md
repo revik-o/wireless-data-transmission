@@ -63,4 +63,6 @@ The natural cut is taken. Each part has its own cap of 1,500 changed lines, its 
 - WP-1.4c2a: scope points 1, 2, 3, 6 and 7, and from point 4 only the 10-second binding deadline if the uncommitted work already has it. Rules: frame array ownership, flood of Pings against the end and the deadlines of this part, writer failure, consumer that stops, `CancellationException`, no secrets, the handover callback, `NonceExhausted`. An end is an abort with a typed reason.
 - WP-1.4c2b: scope points 4, 5 and 8, with their rules and tests, and the vectors that depend on them. No part of 2a may make a session reachable for a consumer without the checks of 2b: `OpenSession` stays unused by production callers until 2b is in, and the report names how that is ensured.
 
-"Ownership" of the point "a removal of trust ends the session on time" lies with 2b.
+The point "a removal of trust ends the session on time" belongs to 2b.
+
+From the review of 2a (`reviews/WP-1.4c2a.md`), 2b also takes: the binding deadline in `SessionWatch.overdue`; the decode of a control message from its range in the frame, so that no second array of 64 KiB exists for one record (D-89 point 4); the other demands listed there. The rule about a consumer that never collects, or is cancelled before its first dispatch, moves to 1.4c3.
