@@ -30,3 +30,9 @@ Non-blocking:
 - C6 `.github/workflows/android-emulator.yml:174`: not verified whether Gradle removes the app at the 25-minute step limit before `kill -3`. After an ordinary test failure the app is already uninstalled, so only `system_server` is dumped.
 
 Fix pass 1: C1, C2, C4, C5; C3 and C6 are recorded limits.
+
+## Engineer report, fix pass 1, 2026-12-31
+
+- C1: 5 tests in the shared androidTest set (`TimeLimitedStatementTest`, `UnannotatedClassTimeLimitTest`): latch never released, both exception types unchanged, thread name for an annotated and an unannotated class. Planted: a wrong builder name in the manifest stops the whole run; without the manifest entry 2 of 5 fail.
+- C2: builder. C4: `Log.w` with the failure. C5: 20 s for each call, 3 minutes for the step; worst case with a dead guest about 170 s of 180 s. C6: not settled, no AGP or Gradle sources at hand.
+- Private emulators: API 19 106 of 106, API 37 95 of 95. `test lint detektMain detektTest ktlintCheck` and both androidTest builds green.
