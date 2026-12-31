@@ -26,7 +26,7 @@ class ManifestBoundsCheck(
         val chunkLength = entry.chunkLength(record.chunkIndex)
         val fitsChunk =
             when (record) {
-                is DataSegment -> record.segmentOffset + record.payload.size <= chunkLength
+                is DataSegment -> record.segmentOffset + record.payloadLength <= chunkLength
                 is ChunkEnd -> record.chunkLength == chunkLength
             }
         checkProtocol(fitsChunk, ProtocolFailure.PROTOCOL_VIOLATION)

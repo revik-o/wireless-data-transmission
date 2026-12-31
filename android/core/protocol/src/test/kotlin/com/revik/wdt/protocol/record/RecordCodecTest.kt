@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 
 class RecordCodecTest {
     @Test
@@ -73,6 +74,23 @@ class RecordCodecTest {
         val exception = assertFailsWith<ProtocolException> { action() }
 
         assertEquals(ProtocolFailure.PROTOCOL_VIOLATION, exception.failure)
+    }
+
+    @Test
+    fun `a decoded data segment refers to its range in the array that was decoded`() {
+        val frame = byteArrayOf(9) + RecordCodec.encode(segment(payloadSize = 5)) + byteArrayOf(9)
+
+        val decoded = assertIs<DataSegment>(RecordCodec.decode(frame, 1, frame.size - 2))
+
+        assertSame(frame, decoded.payloadArray)
+        assertEquals(14 to 5, decoded.payloadOffset to decoded.payloadLength)
+    }
+
+    @Test
+    fun `a payload range outside its array is refused`() {
+        listOf(-1 to 1, 0 to 5, 5 to 0, 2 to -1).forEach { (offset, length) ->
+            assertFailsWith<IllegalArgumentException> { DataSegment.builder().payload(ByteArray(4), offset, length) }
+        }
     }
 
     private fun segment(

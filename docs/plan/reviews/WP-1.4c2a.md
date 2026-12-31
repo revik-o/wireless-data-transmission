@@ -113,3 +113,12 @@ Size: the orchestrator accepts 1,889 lines plus the B3 fix, because the rest is 
 B3 fixed: each turn of the watchdog loop (`SessionWatch.awaitOverdue`) reads the activity once and uses it for the overdue check, the ping and the next wake. The test failed on the old code; 2 of 2 planted defects caught. 481 module and 38 build-logic tests, 0 failed, 0 skipped; all other acceptance commands green; 1,928 changed lines, the same 32 paths. Not repeated after B3: the 4,000-round stress. The orchestrator confirmed B3 by reading the diff (OR-5 rule 3); the reviewer had confirmed everything else in round 2.
 
 Next: the security reviewer confirms SB1, SN1 to SN3 and B3.
+
+## Security review, round 2, 2026-12-31: APPROVED
+
+SB1 with B2, SN1 to SN3 and B3 confirmed; no new security defect from the two fix passes. 6,000 stranger rounds on the final state: 0 left open, 0 without a reset, 0 plain closes before an abort, 0 lost or disordered, 0 escaped exceptions; 202 rounds ended later than the probe's wait and exactly at their deadline. Watchdog probe with 160 hostile sessions on one real thread: never held longer than 72 ms. Not run by the reviewer: real sockets, API 19, full Gradle suite, lint.
+
+Further demands:
+
+- 1.4c3: a Throwable raised while a writer failure is being recorded (`M/SessionWriter.kt:20-27`) would still escape to the parent scope (found by reading); one catch around `supervise` closes it.
+- 1.4c4: the real connection catches and reports failures of close and abort itself, by class name only: if the abort fails, a stranger gets a plain close; if both fail without unblocking the read, `released` never completes and the place stays taken. A second abort that overlaps the first returns only when the reset is certain; an "already aborted, return" flag would let a plain close overtake the reset.

@@ -98,7 +98,7 @@ object RecordCodec {
             .entryIndex(unsignedInteger(body))
             .chunkIndex(unsignedInteger(body))
             .segmentOffset(unsignedInteger(body))
-            .payload(remainingBytes(body))
+            .payload(body.array(), body.position(), body.remaining())
             .build()
     }
 
@@ -115,12 +115,12 @@ object RecordCodec {
 
     private fun encodeDataSegment(segment: DataSegment): ByteArray =
         ByteBuffer
-            .allocate(TYPE_BYTES + DATA_SEGMENT_HEADER_BYTES + segment.payload.size)
+            .allocate(TYPE_BYTES + DATA_SEGMENT_HEADER_BYTES + segment.payloadLength)
             .put(DATA_SEGMENT_TYPE)
             .putInt(segment.entryIndex.toInt())
             .putInt(segment.chunkIndex.toInt())
             .putInt(segment.segmentOffset.toInt())
-            .put(segment.payload)
+            .put(segment.payloadArray, segment.payloadOffset, segment.payloadLength)
             .array()
 
     private fun encodeChunkEnd(chunkEnd: ChunkEnd): ByteArray =

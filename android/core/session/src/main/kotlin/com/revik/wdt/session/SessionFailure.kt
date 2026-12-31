@@ -26,6 +26,16 @@ sealed interface SessionFailure {
 
     data object PeerClosed : SessionFailure
 
+    data object SilenceTimeout : SessionFailure
+
+    data object WriteStall : SessionFailure
+
+    data class Unexpected(
+        val cause: Throwable,
+    ) : SessionFailure {
+        override fun toString(): String = "Unexpected(cause=${cause.javaClass.simpleName})"
+    }
+
     data class ConnectionFailed(
         val cause: IOException,
     ) : SessionFailure {

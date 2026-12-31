@@ -57,8 +57,8 @@ class StreamOrderChecker(
         chunk: OpenChunk,
         segment: DataSegment,
     ): RecordDisposition {
-        chunk.digest.update(segment.payload, 0, segment.payload.size)
-        chunk.receivedByteCount += segment.payload.size
+        chunk.digest.update(segment.payloadArray, segment.payloadOffset, segment.payloadLength)
+        chunk.receivedByteCount += segment.payloadLength
         openChunk = chunk
         return RecordDisposition.ACCEPTED
     }

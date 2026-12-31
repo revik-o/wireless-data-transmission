@@ -24,8 +24,8 @@ internal object RecordLimits {
 
     private fun checkDataSegment(segment: DataSegment) {
         checkPosition(segment)
-        checkLimit(segment.payload.size in 1..MAXIMUM_SEGMENT_PAYLOAD_BYTES)
-        checkLimit(segment.segmentOffset in 0..ProtocolLimits.CHUNK_SIZE_BYTES - segment.payload.size)
+        checkLimit(segment.payloadLength in 1..MAXIMUM_SEGMENT_PAYLOAD_BYTES)
+        checkLimit(segment.segmentOffset in 0..ProtocolLimits.CHUNK_SIZE_BYTES - segment.payloadLength)
     }
 
     private fun checkChunkEnd(chunkEnd: ChunkEnd) {

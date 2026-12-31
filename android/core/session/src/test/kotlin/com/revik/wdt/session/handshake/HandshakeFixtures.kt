@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
@@ -61,6 +62,7 @@ internal val exchangeScope = CoroutineScope(SupervisorJob())
 internal class ManualClock : MonotonicClock {
     private val now = MutableStateFlow(0L)
     private val wakingTime = MutableStateFlow(0L)
+    private val returnsWithoutWaiting = AtomicInteger()
 
     var onRead: () -> Unit = {}
 
@@ -70,10 +72,14 @@ internal class ManualClock : MonotonicClock {
     }
 
     override suspend fun awaitMilliseconds(instant: Long) {
+        if (wakingTime.value >= instant) {
+            check(returnsWithoutWaiting.incrementAndGet() < 1_000) { "The waiter spins on the instant $instant" }
+        }
         wakingTime.first { time -> time >= instant }
     }
 
     fun advanceTo(instant: Long) {
+        returnsWithoutWaiting.set(0)
         now.value = instant
         wakingTime.value = instant
     }
@@ -153,12 +159,16 @@ internal class Rig(
         FrameReader(peer) {}.readFrame(message.lengthBytes, SessionFailure.PeerClosed)
 
     fun readRecordFromDevice(): ControlMessage {
+        val record = assertIs<Record.ControlMessage>(readAnyRecordFromDevice())
+        return assertIs<ReceivedControlMessage.Valid>(ControlMessageDecoder.decode(record.body)).message
+    }
+
+    fun readAnyRecordFromDevice(): Record {
         val allowed = ProtocolLimits.MINIMUM_TRANSPORT_FRAME_BYTES..ProtocolLimits.MAXIMUM_TRANSPORT_FRAME_BYTES
         val cipher = peerCiphers.receivingCipher
         val frame = FrameReader(peer) {}.readFrame(allowed, SessionFailure.PeerClosed)
         val length = cipher.decryptInPlace(frame, 0, frame.size)
-        val record = assertIs<Record.ControlMessage>(RecordCodec.decode(frame, 0, length))
-        return assertIs<ReceivedControlMessage.Valid>(ControlMessageDecoder.decode(record.body)).message
+        return RecordCodec.decode(frame, 0, length)
     }
 
     fun readErrorFromDevice(): ErrorCode = assertIs<ErrorMessage>(readRecordFromDevice()).code

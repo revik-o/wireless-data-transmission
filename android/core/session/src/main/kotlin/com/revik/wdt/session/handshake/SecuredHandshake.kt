@@ -13,7 +13,6 @@ import com.revik.wdt.protocol.record.Record
 import com.revik.wdt.protocol.record.RecordCodec
 import com.revik.wdt.session.SessionException
 import com.revik.wdt.session.SessionFailure
-import com.revik.wdt.session.trust.PeerStanding
 import com.revik.wdt.session.trust.TrustAdmission
 import com.revik.wdt.session.trust.TrustObservation
 
@@ -46,7 +45,7 @@ internal class SecuredHandshake(
         selectedVersion: Int,
     ): EstablishedHandshake {
         val isInitiator = role == ConnectionRole.INITIATOR
-        val isStranger = !isInitiator && admission.admittedStanding == PeerStanding.UNKNOWN
+        val isStranger = role.isFacingAStranger(admission)
         val isTrustRemoved = { observation.isRemovedSince(handshakeResult.remoteFingerprint, admission) }
         if (isTrustRemoved()) {
             if (isInitiator) wire.closeRefused(SessionFailure.RefusedLocally(ErrorCode.UNTRUSTED_PEER))

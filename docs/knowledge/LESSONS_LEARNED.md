@@ -54,3 +54,6 @@ One line per lesson: date, area, what went wrong or what worked, and what to do 
 - `kill` on the Android emulator returns at once; wait for its process and every `qemu-system*` before archiving the device folder (WP-0.5h).
 - A vector case takes its waits and counts from its own constants, not from the reference under test; otherwise a wrong number makes a consistently wrong case (WP-1.2t).
 - Kotlin session tests: a test that reads the end of a connection right after `ManualClock.advanceTo` races the watchdog coroutine; wait with `awaitEnding()` (WP-1.4c1b2).
+- A coroutine that is cancelled before it starts runs no `finally`: a test that cancels a collector starts it with `CoroutineStart.UNDISPATCHED`, or it tests a consumer that never collected (WP-1.4c2a).
+- `delay` of 0 or less does not suspend: a timer loop that reads its state twice in one turn can compute a wake in the past and spin on a shared thread. Read the state once per turn (WP-1.4c2a, B3).
+- A throw inside an `invokeOnCompletion` handler goes to the uncaught exception handler, also under a `SupervisorJob`: nothing may leave such a handler (WP-1.4c2a, SB1).

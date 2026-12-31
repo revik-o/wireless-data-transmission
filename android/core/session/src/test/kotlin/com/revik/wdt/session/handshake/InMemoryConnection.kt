@@ -2,6 +2,7 @@ package com.revik.wdt.session.handshake
 
 import com.revik.wdt.session.ByteConnection
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -86,9 +87,16 @@ internal class InMemoryConnection private constructor(
     var isOutputEnded = false
         private set
     var afterWrite: () -> Unit = {}
-    var readFailure: IOException? = null
+    var readFailure: Throwable? = null
+
+    @Volatile
+    var writeFailure: IOException? = null
     var abortFailure: Throwable? = null
-    val readingThreads = mutableSetOf<String>()
+    var closeFailsFromCall = Int.MAX_VALUE
+    private val closeCalls = AtomicInteger()
+    var beforeAbort: () -> Unit = {}
+    val readingThreads: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    val writingThreads: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val ended = CountDownLatch(1)
     val unreadCount: Int get() = incoming.unreadCount
 
@@ -103,7 +111,9 @@ internal class InMemoryConnection private constructor(
     }
 
     override fun write(bytes: ByteArray) {
+        writingThreads.add(Thread.currentThread().name)
         requireOpen()
+        writeFailure?.let { failure -> throw failure }
         outgoing.write(bytes, ::requireOpen)
         afterWrite()
     }
@@ -113,10 +123,14 @@ internal class InMemoryConnection private constructor(
         outgoing.end()
     }
 
-    override fun close() = finish("closed")
+    override fun close() {
+        if (closeCalls.incrementAndGet() >= closeFailsFromCall) throw IOException("cannot close")
+        finish("closed")
+    }
 
     override fun abortAndUnblockWithoutThrowing() {
         abortFailure?.let { failure -> throw failure }
+        beforeAbort()
         finish("aborted")
     }
 

@@ -8,8 +8,6 @@ import com.revik.wdt.session.SessionFailure
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 
-private const val CLOSING_WAIT_MILLISECONDS = 5_000L
-
 internal class HandshakeDeadlines(
     private val clock: MonotonicClock,
     connectionEstablishedAtMilliseconds: Long,
@@ -36,7 +34,7 @@ internal class HandshakeDeadlines(
         isCutByPhase: Boolean = false,
         wait: () -> R,
     ): R {
-        val waitEnd = clock.milliseconds() + CLOSING_WAIT_MILLISECONDS
+        val waitEnd = clock.milliseconds() + ProtocolTimeouts.CLOSING_WAIT_MILLISECONDS
         val closing = Expiry(if (isCutByPhase) minOf(waitEnd, phaseEnd) else waitEnd, onExpired)
         synchronized(this) { current.value = closing }
         return wait()
