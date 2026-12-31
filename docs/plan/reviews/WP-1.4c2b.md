@@ -122,3 +122,19 @@ Demands:
 - Results: 562 tests, 0 failed, 0 skipped (session 193, protocol 140); static checks, both debug builds and the style gate clean; session suite 20 of 20 under load. 1,979 changed lines, 45 paths, vector counts unchanged.
 - Limits named: (1) when a dispatcher refuses work, the new catch only keeps the scope of the caller alive; the reason stays `ClosedLocally`. (2) A throw from `acceptedUnfinishedTransfers` in `SessionGuard` ends through the reader, typed, but keeps received records.
 - Not done, as agreed: N4 (1.4c5), N9, D1, D2 (architect), the file name of N8 (owner).
+
+## Code review, round 2, 2026-12-31: REQUEST_CHANGES (one new defect)
+
+Fixed and confirmed: B1 (own probe: 0 of 200 rounds lost the record with a real watchdog thread, 12 of 60 before; 0 of 10 with the watchdog first; "reader first" read and run from the engineer's test), B2, N2, N3, N5, N6, N7, the answering of N8. No new race found between watchdog and reader. The catch around `supervise()`, SN2 and SN3 are right. Session 193 and protocol 140 tests executed afresh, 0 failed.
+
+- B3 (blocking) `S/opened/SessionGuard.kt` `takesIntoUse` with `SessionBinding.kt` `takesRequest`, new with SN1: `takesRequest` ignores `mayBind`, so on a `control` session that the peer opened, our own `clipboardFilesRequest` returns `QUEUED`, goes out and sets the use to file requests; the next `transferOffer` of the peer then gets `unexpectedMessage` (reproduced). 4.7 rule 3 and 4.9 allow that request only on a session this device opened. Fix: judge sending like receiving, for transfer messages and file requests with `isInItsPlace(message, isFromInitiator = role == INITIATOR)`; that also refuses wrong directions, such as a `transferOffer` of a responder on a bound session, `QUEUED` today (reproduced). Test: the request of the responder is `REFUSED` and the offer of the peer is still delivered.
+- N10 `S/opened/SilenceClock.kt:18`: removing `isDeliveryBlocked = false` escaped all 193 tests. Test: block delivery, take the record, fail the writer, a later record still arrives.
+- N11 `S/opened/SessionAnswers.kt:31`: removing `silence.pause()` also escaped. Test an answer that waits past the silence time while the writer makes progress, or drop the pause if it is not wanted.
+- N12 `P/record/RecordCodec.kt:70`: `encode` goes through the lazy `body`, one more copy of up to 64 KiB for each sent message. Copy from `bodyArray` and its range.
+- N13 `HandshakeDeadlines.milliseconds()` and `HandshakeWire.currentMilliseconds` are redundant. Use `wire.clock.milliseconds()`.
+
+SN1 is right for a responder: 4.9 gives it no transfer message before the session has a use; `presence` is exempt and `error` stays allowed.
+
+The limits named by the engineer are acceptable now and go to 1.4c3: (1) record the thrown failure instead of `ClosedLocally` when a dispatcher refuses work; (2) a throw from `acceptedUnfinishedTransfers` drops received records like the others, with the snapshot of the store.
+
+Correction to the engineer's note on N5: in a session a control body of 0 or 1 byte failed in the parser as `protocolViolation` as well, so the skipped record limits look like a layering fault, not a wrong end.
