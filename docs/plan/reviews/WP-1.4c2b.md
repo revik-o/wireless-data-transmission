@@ -138,3 +138,12 @@ SN1 is right for a responder: 4.9 gives it no transfer message before the sessio
 The limits named by the engineer are acceptable now and go to 1.4c3: (1) record the thrown failure instead of `ClosedLocally` when a dispatcher refuses work; (2) a throw from `acceptedUnfinishedTransfers` drops received records like the others, with the snapshot of the store.
 
 Correction to the engineer's note on N5: in a session a control body of 0 or 1 byte failed in the parser as `protocolViolation` as well, so the skipped record limits look like a layering fault, not a wrong end.
+
+## Engineer report, fix pass 2, 2026-12-31, and confirmation of the code review by diff
+
+- B3: sending goes through the same place rule with the role of this side. Tests: a responder's request is `REFUSED` and the peer's offer is delivered; a responder's offer on a bound session is `REFUSED`; a table for sending over every message type in 10 cases of role, purpose and use. N10, N11 (pause kept, with a test: section 5 rule 1 names the received queue, its reason and section 8 cover a waiting answer too), N12, N13 done.
+- Flaky result, reported by the engineer: runs 3 and 5 of the first 20 under load failed in the new test of N11 (`the pipe did not move`). Cause in the fixture: `BytePipe.read` did not wake a blocked writer after taking bytes; one line added in `InMemoryConnection.kt`, then 3 x 400 rounds under load passed. Evidence in `~/.cache/wdt-wp14c2b/evidence-pass2/`.
+- 566 tests, 0 failed, 0 skipped (session 197, protocol 140); static checks, both debug builds, style gate clean; session suite 20 of 20 under load on the final code. 2,083 changed lines, 46 paths. Plants for B3, N10 and N11 caught.
+- Seen, not changed: sent chunk records are not judged by role or use, and message types other than transfer messages and file requests are queued on any session that is not for pairing only.
+
+Orchestrator, by diff: B3 (`SessionGuard.takesIntoUse` calls `isInItsPlace` with the own role), N12, N13 and the fixture line are as the reviewer asked. The code review counts as APPROVE with this; N10 and N11 rest on the engineer's plants.
