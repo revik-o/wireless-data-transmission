@@ -85,3 +85,14 @@ Demands:
 ## Fix pass 1, delegated 2026-12-31
 
 Same engineer: B1, B2, SB1, N1 to N5, SN1 to SN3. N6 and SN4 need no code here (N6 is listed for 1.4c3; SN4 is a rule for whoever adds a logger).
+
+## Engineer report, fix pass 1, 2026-12-31
+
+All 11 findings fixed, none disputed; 1,889 changed lines, 32 paths.
+
+- B1 test added. B2 and SB1: abort, close and handshake close go through `releasingWithoutThrowing`; `released` always completes and the reason is delivered; 3 cases in `SessionEndingTest`. Failures of close and abort are swallowed without a trace, on purpose.
+- SN1: reason decided under the lock, abort outside it, the completion handler aborts before any plain close. SN2: a Throwable of the watchdog ends the session as `Unexpected` and stays inside (`SessionWatch.run`). SN3: `endDroppingReceived`.
+- N1, N2: tests added. N3: signal in place of the 200 ms window. N4: renamed. N5: `isDeliveryBlocked` removed, tests use `SuspensionCountingDispatcher`.
+- 7 of the new tests failed on the old code; those of B1, N1 and N2 passed there and fail under their planted defects. Planted: 45 of 45 caught. The plant "silence one millisecond late" first hung the run for over 2,400 s, because the watch looped without pause on `ManualClock`; a guard in the fake clock (test only) now makes 12 tests fail in 69 s.
+- Rounds tests 3 x 4,000, session suite 10 x 150: 0 failures. All acceptance commands green: 479 module and 38 build-logic tests, 0 failed, 0 skipped.
+- For 1.4c4: abort is safe when called at the same time and repeatedly; after it returns, a later plain close does not replace the reset.
