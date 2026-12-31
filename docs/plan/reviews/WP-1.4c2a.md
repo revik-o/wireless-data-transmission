@@ -107,3 +107,9 @@ Confirmed: B1, B2, SB1, N1 to N5, SN1 to SN3; 7 planted defects of 7 caught; 6,0
 - N7 (no change needed) `M/opened/SessionEnding.kt:39`: if one thread hangs in its abort and the scope is then cancelled, `released` completes, but `records()` gets its reason only when that abort returns. Only with an abort that blocks, which 1.4c4 forbids.
 
 Size: the orchestrator accepts 1,889 lines plus the B3 fix, because the rest is tests that close review findings.
+
+## Fix pass 2 and code review confirmation, 2026-12-31: code review APPROVED
+
+B3 fixed: each turn of the watchdog loop (`SessionWatch.awaitOverdue`) reads the activity once and uses it for the overdue check, the ping and the next wake. The test failed on the old code; 2 of 2 planted defects caught. 481 module and 38 build-logic tests, 0 failed, 0 skipped; all other acceptance commands green; 1,928 changed lines, the same 32 paths. Not repeated after B3: the 4,000-round stress. The orchestrator confirmed B3 by reading the diff (OR-5 rule 3); the reviewer had confirmed everything else in round 2.
+
+Next: the security reviewer confirms SB1, SN1 to SN3 and B3.
