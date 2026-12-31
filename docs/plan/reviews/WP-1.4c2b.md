@@ -110,3 +110,15 @@ Demands:
 - 1.4c4: one clock for handshake and session. A stranger lifts the 10 s with a `transferCancel` for a random identifier, so the consumer must answer and close (7.3 step 8), or Pings hold one of 4 places for good. Before a session has a use, act on an `error` only on sessions this device opened. Offer rates and undecided offers must be in before any listener runs.
 - 1.4c5: keep both SB2 tests with the real `pairingRequest`; compare the token in constant time; restrict which pairing messages each side may send, `pairingResult` true above all; a token session never carries an offer, also after pairing succeeds.
 - WP-1.3v: FU-147 (f) reads "while the session has no use"; `has_received_first_message` in `session_guard.rs` is set by an answered message too, so a check there would be bypassed (read, not run). Drop foreign `error`s before delivery, malformed ones included. Mirror the SB2 tests.
+
+## Engineer report, fix pass 1, 2026-12-31
+
+- B1: new `SilenceClock` separates "delivery blocked" from "paused"; only the first ends at once. Tests with the watchdog first and the reader first; close, removal and binding deadline inside the 5 s.
+- B2, SB2: tests only. N2: unknown members fail; `noMessage`, delivered items and unread bytes are asserted. N3: order and cancelled `send`. N6: range test. N7 done. N8: `SessionAnswers` holds the answering.
+- SB1: `SessionTrust` turns a throw into a typed end that drops records; `isTrustRemoved` is true; a failing revocation stream drops too; catch around `supervise()`. Tests: opening, reader, writer, `records()`, stream, refusing dispatcher.
+- N5: `Record.ControlMessage` refers to its range. This also fixed a defect of this package that no review had named: the decode in place skipped the record limits, so a control body of 0 or 1 byte was not `protocolViolation`.
+- SN1: `REFUSED`, `presence` exempt; it applies to the responder too, which gets `REFUSED` for any transfer message before its session has a use. SN2: a completed stream is a failure of the store. SN3: the session takes the clock of the handshake; the builder has no `clock()`.
+- Plants: 18, all caught in the final form; 2 escaped first (the exemption of `presence`, a clock 5 s ahead) and got better tests.
+- Results: 562 tests, 0 failed, 0 skipped (session 193, protocol 140); static checks, both debug builds and the style gate clean; session suite 20 of 20 under load. 1,979 changed lines, 45 paths, vector counts unchanged.
+- Limits named: (1) when a dispatcher refuses work, the new catch only keeps the scope of the caller alive; the reason stays `ClosedLocally`. (2) A throw from `acceptedUnfinishedTransfers` in `SessionGuard` ends through the reader, typed, but keeps received records.
+- Not done, as agreed: N4 (1.4c5), N9, D1, D2 (architect), the file name of N8 (owner).
