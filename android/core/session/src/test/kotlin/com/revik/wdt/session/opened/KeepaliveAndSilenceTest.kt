@@ -50,6 +50,7 @@ class KeepaliveAndSilenceTest : PipeGuardedTest() {
         val opened = OpenedRig()
         opened.session.setActivity(SessionActivity.TRANSFERRING)
         opened.clock.advanceTo(59_999)
+        opened.awaitWriterIdle()
         opened.setActivityOnRead(1, SessionActivity.IDLE)
 
         opened.clock.advanceTo(60_000)
@@ -124,7 +125,7 @@ class KeepaliveAndSilenceTest : PipeGuardedTest() {
         val opened = OpenedRig()
         opened.clock.advanceTo(100_000)
         opened.peerSends(Record.Pong)
-        opened.awaitReaderWaiting()
+        opened.awaitWriterIdle()
 
         opened.clock.advanceTo(200_000)
         opened.peer.write(opened.frameOf(Record.Pong).copyOf(10))

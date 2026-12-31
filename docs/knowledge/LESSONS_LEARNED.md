@@ -61,3 +61,4 @@ One line per lesson: date, area, what went wrong or what worked, and what to do 
 - On a fresh API 19 emulator `kill -3` writes no traces until `/data/anr/traces.txt` exists with mode 0666 (WP-0.FU146).
 - `ActivityScenario.launch`, `onActivity` and `close` call `waitForIdleSync()` without a limit (WP-0.FU146).
 - Access to `/dev/kvm` follows the active seat session: the login of another user blocks new emulators; wait, never change the permissions (WP-0.FU146).
+- Kotlin session tests: a queued or received record does not mean that the writer reached `writeCompleted()`; before a clock jump of 60 s or more use `awaitWriterIdle()` or `awaitDeliveryBlocked()` (WP-1.4c2a-fix).

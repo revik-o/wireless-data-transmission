@@ -81,6 +81,11 @@ internal class OpenedRig(
 
     fun awaitDeliveryBlocked(stuckWriters: Int = 0) = guarded { blocking.awaitRunning(stuckWriters) }
 
+    fun awaitWriterIdle() {
+        awaitReaderWaiting()
+        guarded { blocking.awaitRunning(1) }
+    }
+
     fun send(number: Int): SendOutcome = guarded { session.send(numbered(number)) }
 
     fun failWriter() {
@@ -97,7 +102,7 @@ internal class OpenedRig(
 
     fun received(): List<String> = textsOf(guarded { session.records().toList() })
 
-    fun assertOpen() = assertNull(device.ending)
+    fun assertOpen() = assertNull(device.ending?.let { received().last() }, "the session has ended")
 
     fun assertReleased() {
         guarded { session.awaitReleased() }

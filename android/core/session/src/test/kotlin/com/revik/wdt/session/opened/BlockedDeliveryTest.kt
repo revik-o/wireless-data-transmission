@@ -35,6 +35,7 @@ class BlockedDeliveryTest : PipeGuardedTest() {
         (1..20).forEach { turn ->
             opened.clock.advanceTo(turn * 30_000L)
             assertEquals(Record.Ping, opened.peerReads())
+            opened.awaitDeliveryBlocked()
         }
         opened.assertOpen()
         val collected = opened.collecting()
@@ -52,6 +53,7 @@ class BlockedDeliveryTest : PipeGuardedTest() {
     fun `the silence timeout starts anew when the queue takes a record that waited as the last frame`() {
         val opened = blockedStranger()
         opened.clock.advanceTo(600_000)
+        opened.awaitDeliveryBlocked()
         val collected = opened.collecting()
         opened.awaitReaderWaiting()
         opened.clock.advanceTo(719_999)
