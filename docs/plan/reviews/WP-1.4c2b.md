@@ -147,3 +147,15 @@ Correction to the engineer's note on N5: in a session a control body of 0 or 1 b
 - Seen, not changed: sent chunk records are not judged by role or use, and message types other than transfer messages and file requests are queued on any session that is not for pairing only.
 
 Orchestrator, by diff: B3 (`SessionGuard.takesIntoUse` calls `isInItsPlace` with the own role), N12, N13 and the fixture line are as the reviewer asked. The code review counts as APPROVE with this; N10 and N11 rest on the engineer's plants.
+
+## Security review, round 2, 2026-12-31: APPROVE
+
+Safe to commit while no shipped code opens a session. SB1, SB2, SN1, SN2, SN3 and N3 confirmed by probes (the writer path of SB1 by reading). During the 5 s of B1 a removal, a lost notice, a throwing store, the binding deadline and a close each ended the session at that instant. Oracle: 1,156,175 judgements for receiving and 578,011 for sending, 14 standings, 0 differences. 400,000 mutated bodies, 0 differences, frame unchanged. 400 rounds of removal against traffic without an unexpected reason. 10 planted defects, 10 caught. Session 197 tests run afresh, protocol 140 possibly from the build cache, 0 failed. Three probes of the reviewer failed first and were corrected; no product or project test failed. Not run: real sockets, API 19, lint, the full Gradle suite.
+
+Open, acceptable now: the throw from `acceptedUnfinishedTransfers` is harmless until 1.4c3; sending is not judged for other message types and for chunks (`SessionGuard.kt:87-98`, `OpenSession.kt:69-76`): no peer can trigger it, but today `send(clipboardItem)` or a phone alert on a `control` session with a stranger is `QUEUED`, and the peer has the content.
+
+New demands:
+
+- 1.4c3, before 1.4c4 wires a listener: judge every sent message by purpose and direction, `error`, pairing and code messages apart. Clipboard, call, alert and presence messages are `REFUSED` outside `presence`, with a table test over all types. Sent chunks only from the initiator, on a session bound to a transfer or on `transferData`. An own `error` names no transfer other than the bound one.
+- 1.4c5: the same rule for sent pairing and code messages, by role, use and step.
+- 1.6 and 1.7: a chunk record names no transfer, so the driver ties each session to its transfer, with a test.

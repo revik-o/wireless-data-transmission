@@ -17,13 +17,17 @@ object Utf8Text {
         return character.isSurrogate() && !isLeading && !isTrailing
     }
 
-    fun decode(bytes: ByteArray): String =
+    fun decode(
+        bytes: ByteArray,
+        offset: Int = 0,
+        length: Int = bytes.size - offset,
+    ): String =
         try {
             Charsets.UTF_8
                 .newDecoder()
                 .onMalformedInput(CodingErrorAction.REPORT)
                 .onUnmappableCharacter(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(bytes))
+                .decode(ByteBuffer.wrap(bytes, offset, length))
                 .toString()
         } catch (ignored: CharacterCodingException) {
             throw ProtocolException(ProtocolFailure.PROTOCOL_VIOLATION)

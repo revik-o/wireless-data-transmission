@@ -39,6 +39,7 @@ internal class BytePipe(
             waitingReaderCount--
             val count = minOf(length, buffered.size)
             repeat(count) { index -> target[offset + index] = buffered.removeFirst() }
+            changed.signalAll()
             if (count == 0) -1 else count
         }
 

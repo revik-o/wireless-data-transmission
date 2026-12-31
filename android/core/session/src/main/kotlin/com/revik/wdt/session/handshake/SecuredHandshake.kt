@@ -46,17 +46,25 @@ internal class SecuredHandshake(
     ): EstablishedHandshake {
         val isInitiator = role == ConnectionRole.INITIATOR
         val isStranger = role.isFacingAStranger(admission)
-        val isTrustRemoved = { observation.isRemovedSince(handshakeResult.remoteFingerprint, admission) }
+        val isTrustRemoved = { admission.isRemovedIn(observation.trustView, handshakeResult.remoteFingerprint) }
         if (isTrustRemoved()) {
             if (isInitiator) wire.closeRefused(SessionFailure.RefusedLocally(ErrorCode.UNTRUSTED_PEER))
             refuse(ErrorCode.UNTRUSTED_PEER, isStranger)
         }
         wire.write(frameOf(localDeviceHello))
         val remoteDeviceHello = readDeviceHello(isFromResponder = isInitiator)
+        val exchangedAtMilliseconds = wire.clock.milliseconds()
         if (isTrustRemoved()) refuse(ErrorCode.UNTRUSTED_PEER, isStranger)
         if (remoteDeviceHello.protocolVersion != selectedVersion) throw violation()
         val channel =
-            EstablishedChannel(connection = wire.connection, ciphers = ciphers, handshakeResult = handshakeResult)
+            EstablishedChannel(
+                connection = wire.connection,
+                ciphers = ciphers,
+                handshakeResult = handshakeResult,
+                trustView = observation.trustView,
+                clock = wire.clock,
+                deviceHelloExchangedAtMilliseconds = exchangedAtMilliseconds,
+            )
         return terms
             .role(role)
             .admission(admission)

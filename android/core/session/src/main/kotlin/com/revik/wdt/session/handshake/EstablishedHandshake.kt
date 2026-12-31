@@ -6,6 +6,8 @@ import com.revik.wdt.protocol.identity.DeviceFingerprint
 import com.revik.wdt.protocol.intent.ConnectionIntent
 import com.revik.wdt.protocol.message.DeviceHello
 import com.revik.wdt.session.ByteConnection
+import com.revik.wdt.session.MonotonicClock
+import com.revik.wdt.session.trust.LocalTrustView
 import com.revik.wdt.session.trust.TrustAdmission
 import java.io.Closeable
 
@@ -21,6 +23,9 @@ class EstablishedHandshake private constructor(
     val remoteFingerprint: DeviceFingerprint get() = channel.remoteFingerprint
     internal val connection: ByteConnection get() = channel.connection
     internal val ciphers: TransportCiphers get() = channel.ciphers
+    internal val trustView: LocalTrustView get() = channel.trustView
+    internal val clock: MonotonicClock get() = channel.clock
+    internal val deviceHelloExchangedAtMilliseconds: Long get() = channel.deviceHelloExchangedAtMilliseconds
 
     fun startSasExchange(): SasExchange = channel.startSasExchange()
 

@@ -30,6 +30,8 @@ sealed interface SessionFailure {
 
     data object WriteStall : SessionFailure
 
+    data object BindingDeadlineMissed : SessionFailure
+
     data class Unexpected(
         val cause: Throwable,
     ) : SessionFailure {

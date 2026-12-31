@@ -14,6 +14,7 @@ import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 private const val SMALL_PIPE_BYTES = 8
 
@@ -22,7 +23,8 @@ class BlockedDeliveryTest : PipeGuardedTest() {
 
     private fun blockedStranger(capacityBytes: Int = Int.MAX_VALUE): OpenedRig {
         val opened = OpenedRig(PeerStanding.UNKNOWN, capacityBytes)
-        opened.peerSendsNumbered(1, 2)
+        opened.peerSends(cancelOf())
+        opened.peerSendsNumbered(2)
         opened.awaitDeliveryBlocked()
         return opened
     }
@@ -153,7 +155,8 @@ class BlockedDeliveryTest : PipeGuardedTest() {
         val opened = OpenedRig(PeerStanding.UNKNOWN, SMALL_PIPE_BYTES)
         opened.send(1)
         opened.awaitWriterStuck()
-        opened.peerSendsNumbered(1, 2)
+        opened.peerSends(cancelOf())
+        opened.peerSendsNumbered(2)
         opened.awaitDeliveryBlocked(stuckWriters = 1)
 
         opened.clock.advanceTo(59_999)
@@ -162,5 +165,23 @@ class BlockedDeliveryTest : PipeGuardedTest() {
 
         opened.assertReleased()
         assertEquals(listOf("1", SessionFailure.WriteStall.toString()), opened.received())
+    }
+
+    @Test
+    fun `a writer that fails after the queue has taken the waiting record does not end the session at once`() {
+        val opened = OpenedRig(PeerStanding.UNKNOWN)
+        opened.peerSendsNumbered(1, 2)
+        opened.awaitDeliveryBlocked()
+        val collected = opened.collecting()
+        opened.awaitReaderWaiting()
+
+        opened.failWriter()
+        opened.peerSendsNumbered(3)
+        opened.awaitReaderWaiting()
+
+        assertNull(opened.device.ending)
+        opened.clock.advanceTo(5_000)
+        val expected = listOf("1", "2", "3", SessionFailure.ConnectionFailed(writerFailure).toString())
+        assertEquals(expected, textsOf(guarded { collected.await() }))
     }
 }

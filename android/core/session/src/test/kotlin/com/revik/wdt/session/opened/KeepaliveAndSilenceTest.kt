@@ -1,11 +1,16 @@
 package com.revik.wdt.session.opened
 
+import com.revik.wdt.protocol.error.ErrorCode
+import com.revik.wdt.protocol.message.ControlMessageType
 import com.revik.wdt.protocol.record.Record
 import com.revik.wdt.protocol.record.RecordCodec
 import com.revik.wdt.session.SessionFailure
 import com.revik.wdt.session.framed
 import com.revik.wdt.session.handshake.PipeGuardedTest
+import com.revik.wdt.session.handshake.exchangeScope
 import com.revik.wdt.session.trust.PeerStanding
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -111,6 +116,8 @@ class KeepaliveAndSilenceTest : PipeGuardedTest() {
     fun `a peer that sends nothing ends the session after 120 seconds`() {
         listOf(PeerStanding.UNKNOWN, PeerStanding.TRUSTED_BY_PAIRING).forEach { standing ->
             val opened = OpenedRig(standing)
+            opened.peerSends(cancelOf())
+            opened.awaitWriterIdle()
 
             opened.clock.advanceTo(119_999)
             opened.assertOpen()
@@ -177,5 +184,31 @@ class KeepaliveAndSilenceTest : PipeGuardedTest() {
         clock.onRead = {
             if (Thread.currentThread() === watchingThread && ++reads == number) session.setActivity(activity)
         }
+    }
+
+    @Test
+    fun `silence does not run while an answer waits for room behind a writer that makes progress`() {
+        val opened = OpenedRig(capacityBytes = 30)
+        opened.send(1)
+        opened.awaitWriterStuck()
+        (2..17).forEach { number -> opened.send(number) }
+        (18..20).forEach { number ->
+            exchangeScope.launch(dispatchers.immediate, CoroutineStart.UNDISPATCHED) {
+                opened.session.send(numbered(number))
+            }
+        }
+        opened.peerSends(sample(ControlMessageType.TRANSFER_PAUSE))
+        opened.awaitDeliveryBlocked(stuckWriters = 1)
+
+        (1..3).forEach { number ->
+            opened.clock.advanceTo(number * 50_000L)
+            opened.assertOpen()
+            assertEquals(number, opened.peerReadsNumber())
+            opened.awaitWriterStuck()
+        }
+
+        assertEquals((4..20).toList(), (4..20).map { turn -> opened.peerReadsNumber() })
+        assertEquals(ErrorCode.UNEXPECTED_MESSAGE, opened.peerReadsError().code)
+        opened.session.close()
     }
 }

@@ -1,64 +1,113 @@
 package com.revik.wdt.session.opened
 
 import com.revik.wdt.conformance.vectors.RecordVectorCase
-import com.revik.wdt.conformance.vectors.ScenarioVectorCase
 import com.revik.wdt.crypto.CryptoFailure
+import com.revik.wdt.crypto.ReceivingCipher
+import com.revik.wdt.protocol.error.ErrorCode
 import com.revik.wdt.protocol.error.ProtocolFailure
+import com.revik.wdt.protocol.intent.ConnectionIntent
 import com.revik.wdt.protocol.record.DataSegment
+import com.revik.wdt.protocol.record.Record
 import com.revik.wdt.protocol.record.RecordCodec
 import com.revik.wdt.session.SessionFailure
 import com.revik.wdt.session.handshake.PipeGuardedTest
 import com.revik.wdt.session.sessionFailureOf
+import com.revik.wdt.session.trust.PeerStanding
+import com.sun.management.ThreadMXBean
 import java.io.IOException
+import java.lang.management.ManagementFactory
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 private val violation = SessionFailure.Protocol(ProtocolFailure.PROTOCOL_VIOLATION)
 
 class ReadingTest : PipeGuardedTest() {
     @Test
-    fun `every record vector without a manifest or a session kind is delivered or refused as listed`() {
+    fun `every record vector without a manifest is delivered, answered or refused on its kind of session`() {
         val cases = RecordVectorCase.load("records/records.json").cases
-        val decided = cases.filter { case -> case.fields.optionalObject("context") == null }
-        assertEquals(34, decided.size)
+        val decided =
+            cases.filter { case ->
+                val context = case.fields.optionalObject("context")
+                context == null || context.optionalString("sessionKind") != null
+            }
+        assertEquals(39, decided.size)
 
-        decided.forEach { case ->
-            val plaintext = case.fields.requireString("recordHex").hexToByteArray()
-            val opened = OpenedRig()
-            val emptyRecordFrame = byteArrayOf(0, 16) + ByteArray(16)
-
-            opened.peer.write(if (plaintext.isEmpty()) emptyRecordFrame else opened.frameOfPlaintext(plaintext))
-            opened.peer.endOutput()
-            opened.assertReleased()
-            val inbound = guarded { opened.collecting().await() }
-
-            val delivered =
-                inbound
-                    .filterIsInstance<SessionInbound.Received>()
-                    .map { item -> RecordCodec.encode(item.record).toHexString() }
-            val isKeepalive = case.name == "a Ping" || case.name == "a Pong"
-            val isHandedOn = case.expected == "valid" && !isKeepalive
-            val ending = if (case.expected == "valid") SessionFailure.PeerClosed else violation
-            assertEquals(if (isHandedOn) listOf(plaintext.toHexString()) else emptyList(), delivered, case.name)
-            assertEquals(SessionInbound.Ended(ending), inbound.last(), case.name)
-        }
+        decided.forEach(::playRecord)
     }
 
+    private fun playRecord(case: RecordVectorCase) {
+        val plaintext = case.fields.requireString("recordHex").hexToByteArray()
+        val opened = rigFor(case.fields.optionalObject("context")?.optionalString("sessionKind"))
+        val emptyRecordFrame = byteArrayOf(0, 16) + ByteArray(16)
+        val isShortestBody = case.name == "a control message record of 2 bytes, the shortest body"
+        val isValid = case.expected == "valid" && !isShortestBody
+
+        opened.peer.write(if (plaintext.isEmpty()) emptyRecordFrame else opened.frameOfPlaintext(plaintext))
+        if (isValid && plaintext.firstOrNull() == 1.toByte()) {
+            assertEquals(ErrorCode.UNEXPECTED_MESSAGE, opened.peerReadsError().code)
+        }
+        opened.peer.endOutput()
+        opened.assertReleased()
+        val inbound = guarded { opened.collecting().await() }
+
+        val delivered =
+            inbound
+                .filterIsInstance<SessionInbound.Chunk>()
+                .map { item -> RecordCodec.encode(item.record).toHexString() }
+        val isChunk = plaintext.firstOrNull() == 2.toByte() || plaintext.firstOrNull() == 3.toByte()
+        val ending = if (isValid) SessionFailure.PeerClosed else violation
+        assertEquals(if (isValid && isChunk) listOf(plaintext.toHexString()) else emptyList(), delivered, case.name)
+        assertEquals(SessionInbound.Ended(ending), inbound.last(), case.name)
+        assertEquals(delivered.size + 1, inbound.size, case.name)
+    }
+
+    private fun rigFor(sessionKind: String?) =
+        when (sessionKind) {
+            "presence" -> arranged(PeerStanding.TRUSTED_BY_PAIRING, ConnectionIntent.Presence)
+            "withoutTransfer" -> OpenedRig()
+            else -> acceptedRig(ConnectionIntent.TransferData(transferIdentifier, 1))
+        }
+
     @Test
-    fun `counts the vector cases that wait for the binding, the trust check and the transfer engine`() {
+    fun `counts the vector cases that wait for the transfer engine`() {
         val contexts =
             RecordVectorCase
                 .load("records/records.json")
                 .cases
                 .mapNotNull { case -> case.fields.optionalObject("context") }
-        val ofASessionKind = contexts.count { context -> context.optionalString("sessionKind") != null }
 
-        assertEquals(5 to 42, ofASessionKind to contexts.size - ofASessionKind)
+        assertEquals(42, contexts.count { context -> context.optionalString("sessionKind") == null })
         assertEquals(42, RecordVectorCase.load("records/stream-order.json").cases.size)
-        assertEquals(60, ScenarioVectorCase.load("scenarios/trust.json").cases.size)
     }
+
+    @Test
+    fun `a control message is decoded in the array of its frame, without a second array of its size`() {
+        val marks = mutableListOf<Long>()
+        var cipher: ReceivingCipher? = null
+        val opened =
+            OpenedRig { builder ->
+                builder.decrypt { frame ->
+                    marks.add(allocatedBytes())
+                    requireNotNull(cipher).decryptInPlace(frame, 0, frame.size)
+                }
+            }
+        cipher = opened.handshake.ciphers.receivingCipher
+        val body = """{"type":"error","code":"internalError"}""".padEnd(65_000)
+
+        repeat(2) { opened.peerSendsJson(body) }
+        opened.peerSends(Record.Ping)
+        opened.peerReads()
+
+        val allocated = marks[2] - marks[1]
+        assertTrue(allocated < 3 * body.length + 40_000, "allocated $allocated bytes")
+        opened.session.close()
+        opened.assertReleased()
+    }
+
+    private fun allocatedBytes() = (ManagementFactory.getThreadMXBean() as ThreadMXBean).currentThreadAllocatedBytes
 
     @Test
     fun `every frame length of the vectors is judged from the header`() {
@@ -79,7 +128,7 @@ class ReadingTest : PipeGuardedTest() {
 
     @Test
     fun `a data segment is handed on in the array of its frame, which no later frame touches`() {
-        val opened = OpenedRig()
+        val opened = acceptedRig(ConnectionIntent.TransferData(transferIdentifier, 1))
         val payloads = listOf(byteArrayOf(1, 2, 3), byteArrayOf(4, 5, 6))
         val frames =
             payloads.map { payload ->
@@ -101,7 +150,7 @@ class ReadingTest : PipeGuardedTest() {
 
         val received =
             inbound
-                .filterIsInstance<SessionInbound.Received>()
+                .filterIsInstance<SessionInbound.Chunk>()
                 .map { item -> assertIs<DataSegment>(item.record) }
         assertEquals(frames.map { frame -> frame.size - 2 }, received.map { segment -> segment.payloadArray.size })
         received.zip(payloads).forEach { (segment, payload) ->
@@ -162,5 +211,14 @@ class ReadingTest : PipeGuardedTest() {
             CryptoFailure.TRANSPORT_CIPHER_DISABLED,
             CryptoFailure.TRANSPORT_DECRYPTION_FAILED,
         ).forEach { failure -> assertEquals(violation, sessionFailureOf(failure), failure.name) }
+    }
+
+    @Test
+    fun `a control record shorter than the shortest object ends the session`() {
+        val opened = OpenedRig()
+
+        opened.peerSendsJson("{")
+
+        opened.assertEnded(SessionFailure.Protocol(ProtocolFailure.PROTOCOL_VIOLATION))
     }
 }

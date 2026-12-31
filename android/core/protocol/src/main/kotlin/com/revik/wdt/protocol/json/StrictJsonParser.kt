@@ -95,9 +95,11 @@ class StrictJsonParser private constructor(
         fun parse(
             body: ByteArray,
             maximumByteCount: Int,
+            offset: Int = 0,
+            length: Int = body.size - offset,
         ): JsonDocument {
-            checkProtocol(body.size <= maximumByteCount, ProtocolFailure.PROTOCOL_VIOLATION)
-            return StrictJsonParser(Utf8Text.decode(body)).parseDocument()
+            checkProtocol(length <= maximumByteCount, ProtocolFailure.PROTOCOL_VIOLATION)
+            return StrictJsonParser(Utf8Text.decode(body, offset, length)).parseDocument()
         }
     }
 }

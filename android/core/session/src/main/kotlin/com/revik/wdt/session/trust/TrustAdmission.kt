@@ -1,5 +1,6 @@
 package com.revik.wdt.session.trust
 
+import com.revik.wdt.protocol.identity.DeviceFingerprint
 import com.revik.wdt.protocol.identity.PairingToken
 
 class TrustAdmission private constructor(
@@ -9,6 +10,14 @@ class TrustAdmission private constructor(
     val identityGeneration: Long,
     val revocationCount: Long,
 ) {
+    internal fun isRemovedIn(
+        trustView: LocalTrustView,
+        remoteFingerprint: DeviceFingerprint,
+    ): Boolean =
+        trustView.identityGeneration != identityGeneration ||
+            trustView.revocationCount(remoteFingerprint) != revocationCount ||
+            trustView.standingOf(remoteFingerprint) < admittedStanding
+
     class Builder {
         private var scope: SessionScope? = null
         private var admittedStanding: PeerStanding? = null

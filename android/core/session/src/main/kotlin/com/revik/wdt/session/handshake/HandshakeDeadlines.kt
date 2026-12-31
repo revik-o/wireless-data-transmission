@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 
 internal class HandshakeDeadlines(
-    private val clock: MonotonicClock,
+    val clock: MonotonicClock,
     connectionEstablishedAtMilliseconds: Long,
 ) {
     private val phaseEnd =

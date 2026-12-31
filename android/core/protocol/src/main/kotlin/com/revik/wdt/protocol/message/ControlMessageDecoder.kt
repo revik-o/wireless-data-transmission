@@ -10,8 +10,12 @@ import com.revik.wdt.protocol.json.StrictJsonParser
 import com.revik.wdt.protocol.named
 
 object ControlMessageDecoder {
-    fun decode(body: ByteArray): ReceivedControlMessage {
-        val document = StrictJsonParser.parse(body, ProtocolLimits.MAXIMUM_CONTROL_JSON_BYTES)
+    fun decode(
+        body: ByteArray,
+        offset: Int = 0,
+        length: Int = body.size - offset,
+    ): ReceivedControlMessage {
+        val document = StrictJsonParser.parse(body, ProtocolLimits.MAXIMUM_CONTROL_JSON_BYTES, offset, length)
         val wireName = document.requireMessageType()
         val type =
             ControlMessageType.entries.named(wireName)

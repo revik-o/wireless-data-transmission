@@ -19,7 +19,7 @@ internal object RecordLimits {
 
     private fun checkControlMessage(message: Record.ControlMessage) {
         val allowedBytes = ProtocolLimits.MINIMUM_CONTROL_JSON_BYTES..ProtocolLimits.MAXIMUM_CONTROL_JSON_BYTES
-        checkLimit(message.body.size in allowedBytes)
+        checkLimit(message.bodyLength in allowedBytes)
     }
 
     private fun checkDataSegment(segment: DataSegment) {

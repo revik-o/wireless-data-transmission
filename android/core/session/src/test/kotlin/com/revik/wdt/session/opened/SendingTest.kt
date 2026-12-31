@@ -2,6 +2,9 @@ package com.revik.wdt.session.opened
 
 import com.revik.wdt.crypto.CryptoFailure
 import com.revik.wdt.protocol.error.EncodingException
+import com.revik.wdt.protocol.error.ErrorCode
+import com.revik.wdt.protocol.message.ControlMessageType
+import com.revik.wdt.protocol.message.ErrorMessage
 import com.revik.wdt.protocol.record.Record
 import com.revik.wdt.session.SessionFailure
 import com.revik.wdt.session.handshake.PipeGuardedTest
@@ -68,7 +71,14 @@ class SendingTest : PipeGuardedTest() {
     fun `a record that cannot be encoded is refused to the caller and the session goes on`() {
         val opened = OpenedRig()
 
-        assertFailsWith<EncodingException> { guarded { opened.session.send(Record.ControlMessage(ByteArray(1))) } }
+        val oversized =
+            ErrorMessage
+                .builder()
+                .code(ErrorCode.INTERNAL_ERROR)
+                .detail("x".repeat(2_000))
+                .build()
+
+        assertFailsWith<EncodingException> { guarded { opened.session.send(oversized) } }
         opened.send(1)
 
         assertEquals(1, opened.peerReadsNumber())
@@ -169,5 +179,29 @@ class SendingTest : PipeGuardedTest() {
 
         opened.assertEnded(connectionFailed)
         assertTrue(opened.device.unreadCount > 0)
+    }
+
+    @Test
+    fun `a message binds before waiting for room, and a cancelled send leaves the session bound`() {
+        val decision = sample(ControlMessageType.TRANSFER_DECISION)
+        val opened = initiatorRig(capacityBytes = SMALL_PIPE_BYTES)
+        opened.send(1)
+        opened.awaitWriterStuck()
+        (2..17).forEach { number -> opened.send(number) }
+        val offering =
+            exchangeScope.launch(dispatchers.immediate, CoroutineStart.UNDISPATCHED) {
+                opened.session.send(sample(ControlMessageType.TRANSFER_OFFER))
+            }
+
+        opened.peerSends(decision)
+        opened.awaitReaderWaiting()
+        guarded { offering.cancelAndJoin() }
+
+        assertEquals((1..17).toList(), (1..17).map { turn -> opened.peerReadsNumber() })
+        assertEquals(SendOutcome.REFUSED, guarded { opened.session.send(cancelOf(OTHER_TRANSFER)) })
+        opened.peerSends(decision)
+        opened.peer.endOutput()
+        val expected = listOf("transferDecision", "transferDecision", SessionFailure.PeerClosed.toString())
+        assertEquals(expected, opened.received())
     }
 }

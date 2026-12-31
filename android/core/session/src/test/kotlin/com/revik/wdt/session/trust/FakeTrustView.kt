@@ -1,10 +1,13 @@
 package com.revik.wdt.session.trust
 
 import com.revik.wdt.crypto.StaticKeyPair
+import com.revik.wdt.eventstream.EventStream
+import com.revik.wdt.eventstream.EventStreamOutcome
 import com.revik.wdt.protocol.identity.DeviceFingerprint
 import com.revik.wdt.protocol.identity.PairingToken
 import com.revik.wdt.protocol.identity.TransferIdentifier
 import com.revik.wdt.protocol.network.DeviceVisibility
+import kotlinx.coroutines.flow.Flow
 
 internal class FakeTrustView(
     initialKeyPair: StaticKeyPair,
@@ -34,6 +37,15 @@ internal class FakeTrustView(
     val acceptedTransfers = mutableMapOf<DeviceFingerprint, Set<TransferIdentifier>>()
     private val revocationCounts = mutableMapOf<DeviceFingerprint, Long>()
     var onStandingOf: (DeviceFingerprint) -> Unit = {}
+    private val revocationStream = EventStream<TrustRevocation>()
+    var isLosingNotices = false
+    var onSubscribe: () -> Flow<EventStreamOutcome<TrustRevocation>> = { revocationStream.subscribe() }
+
+    override fun subscribeRevocations(): Flow<EventStreamOutcome<TrustRevocation>> = onSubscribe()
+
+    private fun publish(revokedTrust: RevokedTrust) {
+        if (!isLosingNotices) revocationStream.publish(TrustRevocation(revokedTrust))
+    }
 
     override fun standingOf(fingerprint: DeviceFingerprint): PeerStanding {
         val standing = standings[fingerprint] ?: PeerStanding.UNKNOWN
@@ -50,6 +62,7 @@ internal class FakeTrustView(
         revocationCounts[fingerprint] = revocationCount(fingerprint) + 1
         standings.remove(fingerprint)
         acceptedTransfers.remove(fingerprint)
+        publish(RevokedTrust.OfDevice(fingerprint))
     }
 
     fun resetIdentity() {
@@ -58,5 +71,6 @@ internal class FakeTrustView(
         ownKeyPair = StaticKeyPair.generate()
         validPairingToken = null
         identityGeneration++
+        publish(RevokedTrust.OfEveryDevice)
     }
 }

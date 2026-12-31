@@ -1,10 +1,10 @@
 package com.revik.wdt.session.opened
 
-import com.revik.wdt.protocol.record.Record
 import com.revik.wdt.session.SessionFailure
 import com.revik.wdt.session.handshake.InMemoryConnection
 import com.revik.wdt.session.handshake.PipeGuardedTest
 import com.revik.wdt.session.handshake.assertClosed
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -12,6 +12,8 @@ import kotlinx.coroutines.channels.Channel
 import java.io.IOException
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -81,6 +83,27 @@ class SessionEndingTest : PipeGuardedTest() {
     }
 
     @Test
+    fun `a dispatcher that refuses work ends the session and leaves the scope of its caller working`() {
+        val dispatched = AtomicInteger()
+        val refusingTheSecondTask =
+            object : CoroutineDispatcher() {
+                override fun dispatch(
+                    context: CoroutineContext,
+                    block: Runnable,
+                ) {
+                    check(dispatched.incrementAndGet() != 2) { "no room for more work" }
+                    dispatchers.blockingWork.dispatch(context, block)
+                }
+            }
+
+        val opened = OpenedRig(scope = scope) { builder -> builder.blockingDispatcher(refusingTheSecondTask) }
+
+        opened.assertReleased()
+        assertEquals(emptyList(), uncaught.toList())
+        assertTrue(scope.coroutineContext[Job]?.isActive == true)
+    }
+
+    @Test
     fun `two ends that overlap report the reason of the first one`() {
         val opened = OpenedRig()
         val isHeld = AtomicBoolean()
@@ -94,13 +117,14 @@ class SessionEndingTest : PipeGuardedTest() {
 
     @Test
     fun `the reason of an end does not decide whether the received records are dropped`() {
-        val inbound = Channel<Record>(1)
+        val inbound = Channel<SessionInbound>(1)
         val connection = InMemoryConnection.pair(1).first
         val ending = SessionEnding(connection, Channel(1), inbound)
-        inbound.trySend(Record.Ping)
+        val queued = SessionInbound.Ended(SessionFailure.PeerClosed)
+        inbound.trySend(queued)
 
         ending.end(SessionFailure.ClosedLocally)
 
-        assertEquals(Record.Ping, inbound.tryReceive().getOrNull())
+        assertEquals(queued, inbound.tryReceive().getOrNull())
     }
 }

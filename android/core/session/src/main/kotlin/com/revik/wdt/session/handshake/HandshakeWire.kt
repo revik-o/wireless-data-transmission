@@ -6,6 +6,7 @@ import com.revik.wdt.protocol.error.ProtocolFailure
 import com.revik.wdt.session.ByteConnection
 import com.revik.wdt.session.FrameReader
 import com.revik.wdt.session.HandshakeFailureKind
+import com.revik.wdt.session.MonotonicClock
 import com.revik.wdt.session.SessionException
 import com.revik.wdt.session.SessionFailure
 import com.revik.wdt.session.framed
@@ -51,6 +52,8 @@ internal class HandshakeWire(
     fun dispose(resource: Closeable) = ownership.dispose(resource)
 
     fun refusalClose() = RefusalClose(ownership, connection, deadlines)
+
+    val clock: MonotonicClock get() = deadlines.clock
 
     fun requireStillWanted() {
         deadlines.requireWithinPhase()

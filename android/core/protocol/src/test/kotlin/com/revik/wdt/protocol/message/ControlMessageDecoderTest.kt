@@ -31,6 +31,21 @@ class ControlMessageDecoderTest {
     }
 
     @Test
+    fun `decodes the body in a range of a larger array and refuses a range outside the array`() {
+        val message = body("error", """"code":"untrustedPeer"""").encodeToByteArray()
+        val foreign = byteArrayOf('{'.code.toByte(), -1)
+        val buffer = foreign + message + foreign
+
+        val received = ControlMessageDecoder.decode(buffer, foreign.size, message.size)
+
+        val decoded = assertIs<ErrorMessage>(assertIs<ReceivedControlMessage.Valid>(received).message)
+        assertEquals(ErrorCode.UNTRUSTED_PEER, decoded.code)
+        listOf(-1 to 2, 0 to buffer.size + 1, buffer.size to 2, 0 to -1).forEach { (offset, length) ->
+            assertFailsWith<IndexOutOfBoundsException> { ControlMessageDecoder.decode(buffer, offset, length) }
+        }
+    }
+
+    @Test
     fun `limits a first record of either message to 4096 bytes`() {
         val hello = deviceHelloBody()
         val refusal = body("error", """"code":"untrustedPeer"""")

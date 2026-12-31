@@ -1,6 +1,5 @@
 package com.revik.wdt.session.opened
 
-import com.revik.wdt.protocol.record.Record
 import com.revik.wdt.session.ByteConnection
 import com.revik.wdt.session.SessionFailure
 import kotlinx.coroutines.CompletableDeferred
@@ -19,7 +18,7 @@ internal fun releasingWithoutThrowing(release: () -> Unit) {
 internal class SessionEnding(
     private val connection: ByteConnection,
     private val outbound: Channel<ByteArray>,
-    private val inbound: Channel<Record>,
+    private val inbound: Channel<SessionInbound>,
 ) {
     private val completion = CompletableDeferred<SessionFailure>()
     val reason: Deferred<SessionFailure> get() = completion

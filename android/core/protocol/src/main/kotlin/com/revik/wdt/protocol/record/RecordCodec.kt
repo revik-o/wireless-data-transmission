@@ -7,6 +7,12 @@ import com.revik.wdt.protocol.error.ProtocolFailure
 import com.revik.wdt.protocol.error.checkProtocol
 import java.nio.ByteBuffer
 
+private fun Record.ControlMessage.plaintextOfType(type: Byte): ByteArray =
+    ByteArray(1 + bodyLength).also { plaintext ->
+        plaintext[0] = type
+        bodyArray.copyInto(plaintext, 1, bodyOffset, bodyOffset + bodyLength)
+    }
+
 object RecordCodec {
     private const val CONTROL_MESSAGE_TYPE: Byte = 0x01
     private const val DATA_SEGMENT_TYPE: Byte = 0x02
@@ -37,7 +43,7 @@ object RecordCodec {
         val record =
             when (buffer[offset]) {
                 CONTROL_MESSAGE_TYPE -> {
-                    Record.ControlMessage(remainingBytes(body))
+                    Record.ControlMessage(body)
                 }
 
                 DATA_SEGMENT_TYPE -> {
@@ -67,7 +73,7 @@ object RecordCodec {
     fun encode(record: Record): ByteArray {
         refuseUnlessSendable(record)
         return when (record) {
-            is Record.ControlMessage -> byteArrayOf(CONTROL_MESSAGE_TYPE) + record.body
+            is Record.ControlMessage -> record.plaintextOfType(CONTROL_MESSAGE_TYPE)
             is DataSegment -> encodeDataSegment(record)
             is ChunkEnd -> encodeChunkEnd(record)
             Record.Ping -> byteArrayOf(PING_TYPE)

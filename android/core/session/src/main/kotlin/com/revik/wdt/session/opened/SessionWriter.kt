@@ -15,6 +15,7 @@ internal class SessionWriter private constructor(
     private val watch: SessionWatch,
     private val ending: SessionEnding,
     private val outbound: Channel<ByteArray>,
+    private val trust: SessionTrust,
 ) {
     suspend fun run() {
         val thrown = runCatching { writeUntilClosed() }.exceptionOrNull() ?: return
@@ -29,7 +30,7 @@ internal class SessionWriter private constructor(
 
     private suspend fun writeUntilClosed() {
         var plaintext = outbound.receiveCatching().getOrNull()
-        while (plaintext != null) {
+        while (plaintext != null && !trust.endsSessionIfRemoved()) {
             val frame = cipher.encryptFrame(plaintext)
             watch.writeStarted()
             connection.write(frame)
@@ -44,6 +45,7 @@ internal class SessionWriter private constructor(
         private var watch: SessionWatch? = null
         private var ending: SessionEnding? = null
         private var outbound: Channel<ByteArray>? = null
+        private var trust: SessionTrust? = null
 
         fun connection(connection: ByteConnection) = apply { this.connection = connection }
 
@@ -55,6 +57,8 @@ internal class SessionWriter private constructor(
 
         fun outbound(outbound: Channel<ByteArray>) = apply { this.outbound = outbound }
 
+        fun trust(trust: SessionTrust) = apply { this.trust = trust }
+
         fun build() =
             SessionWriter(
                 connection = requireNotNull(connection) { "connection is required" },
@@ -62,6 +66,7 @@ internal class SessionWriter private constructor(
                 watch = requireNotNull(watch) { "watch is required" },
                 ending = requireNotNull(ending) { "ending is required" },
                 outbound = requireNotNull(outbound) { "outbound is required" },
+                trust = requireNotNull(trust) { "trust is required" },
             )
     }
 

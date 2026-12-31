@@ -1,8 +1,10 @@
 package com.revik.wdt.session.opened
 
+import com.revik.wdt.protocol.ProtocolTimeouts
+import com.revik.wdt.protocol.message.ControlMessage
+import com.revik.wdt.protocol.message.ControlMessageEncoder
 import com.revik.wdt.protocol.record.Record
 import com.revik.wdt.protocol.record.RecordCodec
-import com.revik.wdt.session.MonotonicClock
 import com.revik.wdt.session.SessionFailure
 import com.revik.wdt.session.handshake.EstablishedHandshake
 import com.revik.wdt.session.handshake.NeverBlockedDispatcher
@@ -27,14 +29,19 @@ internal class OpenSession private constructor(
     private val handshake: EstablishedHandshake,
     private val blockingDispatcher: CoroutineDispatcher,
     private val watchdogDispatcher: NeverBlockedDispatcher,
-    clock: MonotonicClock,
     decrypt: (ByteArray) -> Int,
 ) {
     private val outbound = Channel<ByteArray>(QUEUE_CAPACITY)
     private val isStranger = handshake.role.isFacingAStranger(handshake.admission)
-    private val inbound = Channel<Record>(if (isStranger) INBOUND_QUEUE_CAPACITY_OF_A_STRANGER else QUEUE_CAPACITY)
+    private val inbound =
+        Channel<SessionInbound>(if (isStranger) INBOUND_QUEUE_CAPACITY_OF_A_STRANGER else QUEUE_CAPACITY)
     private val ending = SessionEnding(handshake.connection, outbound, inbound)
-    private val watch = SessionWatch(clock)
+    private val trust = SessionTrust(handshake, ending)
+    private val guard = SessionGuard(handshake)
+    private val bindingEndsAt =
+        (handshake.deviceHelloExchangedAtMilliseconds + ProtocolTimeouts.UNKNOWN_SESSION_BINDING_MILLISECONDS)
+            .takeIf { instant -> isStranger }
+    private val watch = SessionWatch(handshake.clock, bindingEndsAt)
     private val reader =
         SessionReader
             .builder()
@@ -42,8 +49,8 @@ internal class OpenSession private constructor(
             .decrypt(decrypt)
             .watch(watch)
             .ending(ending)
-            .outbound(outbound)
-            .inbound(inbound)
+            .queues(SessionQueues(outbound, inbound))
+            .checks(ReadingChecks(trust, guard))
             .build()
     private val writer =
         SessionWriter
@@ -53,27 +60,38 @@ internal class OpenSession private constructor(
             .watch(watch)
             .ending(ending)
             .outbound(outbound)
+            .trust(trust)
             .build()
     private val released = Job()
 
-    suspend fun send(record: Record): SendOutcome {
-        val plaintext = RecordCodec.encode(record)
-        return try {
+    val isTrustRemoved: Boolean get() = trust.isRemoved
+
+    suspend fun send(message: ControlMessage): SendOutcome {
+        if (!guard.permitsSending(message)) return SendOutcome.REFUSED
+        val plaintext = RecordCodec.encode(Record.ControlMessage(ControlMessageEncoder.encode(message)))
+        return if (guard.takesIntoUse(message)) queue(plaintext) else SendOutcome.REFUSED
+    }
+
+    suspend fun send(record: Record.ChunkRecord): SendOutcome =
+        if (guard.permitsSendingChunks()) queue(RecordCodec.encode(record)) else SendOutcome.REFUSED
+
+    private suspend fun queue(plaintext: ByteArray): SendOutcome =
+        try {
             outbound.send(plaintext)
             SendOutcome.QUEUED
         } catch (expectedCancelledQueue: CancellationException) {
             currentCoroutineContext().ensureActive()
             SendOutcome.CLOSED
         }
-    }
 
     fun records(): Flow<SessionInbound> =
         flow {
             try {
-                var record = inbound.receiveCatching().getOrNull()
-                while (record != null) {
-                    if (!ending.isWithdrawn) emit(SessionInbound.Received(record))
-                    record = inbound.receiveCatching().getOrNull()
+                var item = inbound.receiveCatching().getOrNull()
+                while (item != null) {
+                    trust.endsSessionIfRemoved()
+                    if (!ending.isWithdrawn) emit(item)
+                    item = inbound.receiveCatching().getOrNull()
                 }
                 emit(SessionInbound.Ended(ending.reason.await()))
             } finally {
@@ -88,7 +106,7 @@ internal class OpenSession private constructor(
     suspend fun awaitReleased() = released.join()
 
     private fun start(scope: CoroutineScope) {
-        val session = scope.launch(watchdogDispatcher.dispatcher) { supervise() }
+        val session = scope.launch(watchdogDispatcher.dispatcher) { superviseWithoutThrowing() }
         session.invokeOnCompletion {
             ending.endUnlessEnded()
             ending.abortWithoutThrowing()
@@ -97,11 +115,20 @@ internal class OpenSession private constructor(
         }
     }
 
+    private suspend fun superviseWithoutThrowing() {
+        try {
+            supervise()
+        } catch (ignoredFailureAfterWhichTheSessionHasEnded: Throwable) {
+        }
+    }
+
     private suspend fun supervise() =
         coroutineScope {
             val reading = launch(blockingDispatcher, CoroutineStart.LAZY) { reader.run() }
             ending.reading = reading
             try {
+                launch(start = CoroutineStart.UNDISPATCHED) { trust.watch() }
+                trust.endsSessionIfRemoved()
                 reading.start()
                 launch(blockingDispatcher) { writer.run() }
                 launch { watch.run(ending::end) { outbound.trySend(RecordCodec.encode(Record.Ping)) } }
@@ -114,14 +141,11 @@ internal class OpenSession private constructor(
 
     internal class Builder {
         private var handshake: EstablishedHandshake? = null
-        private var clock: MonotonicClock? = null
         private var blockingDispatcher: CoroutineDispatcher? = null
         private var watchdogDispatcher: NeverBlockedDispatcher? = null
         private var decrypt: ((ByteArray) -> Int)? = null
 
         fun handshake(handshake: EstablishedHandshake) = apply { this.handshake = handshake }
-
-        fun clock(clock: MonotonicClock) = apply { this.clock = clock }
 
         fun blockingDispatcher(blockingDispatcher: CoroutineDispatcher) =
             apply { this.blockingDispatcher = blockingDispatcher }
@@ -140,7 +164,6 @@ internal class OpenSession private constructor(
                     handshake = established,
                     blockingDispatcher = requireNotNull(blockingDispatcher) { "blockingDispatcher is required" },
                     watchdogDispatcher = watchdog,
-                    clock = requireNotNull(clock) { "clock is required" },
                     decrypt =
                         decrypt ?: { frame ->
                             established.ciphers.receivingCipher.decryptInPlace(frame, 0, frame.size)

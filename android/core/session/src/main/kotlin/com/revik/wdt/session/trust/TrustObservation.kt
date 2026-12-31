@@ -18,13 +18,6 @@ class TrustObservation private constructor(
         trustView.identityGeneration != identityGeneration ||
             trustView.revocationCount(remoteFingerprint) != revocationCount
 
-    internal fun isRemovedSince(
-        remoteFingerprint: DeviceFingerprint,
-        admission: TrustAdmission,
-    ): Boolean =
-        isHitByChange(remoteFingerprint, admission.revocationCount) ||
-            trustView.standingOf(remoteFingerprint) < admission.admittedStanding
-
     companion object {
         fun startingNow(
             trustView: LocalTrustView,

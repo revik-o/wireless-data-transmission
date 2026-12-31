@@ -12,9 +12,10 @@ import kotlinx.coroutines.flow.update
 
 internal class SessionWatch(
     private val clock: MonotonicClock,
+    @Volatile private var bindingEndsAt: Long?,
 ) {
     private val pace = MutableStateFlow(Pace(SessionActivity.IDLE, null))
-    private val silenceStartedAt = MutableStateFlow<Long?>(clock.milliseconds())
+    val silence = SilenceClock(clock)
 
     @Volatile
     private var writeStartedAt: Long? = null
@@ -24,12 +25,8 @@ internal class SessionWatch(
 
     fun setActivity(activity: SessionActivity) = pace.update { current -> current.copy(activity = activity) }
 
-    fun restartSilence() {
-        silenceStartedAt.value = clock.milliseconds()
-    }
-
-    fun pauseSilence() {
-        silenceStartedAt.value = null
+    fun bindingCompleted() {
+        bindingEndsAt = null
     }
 
     fun writeStarted() {
@@ -54,10 +51,15 @@ internal class SessionWatch(
         current: Pace,
     ): SessionFailure? {
         val (activity, writerFailure) = current
-        val silentSince = silenceStartedAt.value
+        val silentSince = silence.startedAtMilliseconds
         val writingSince = writeStartedAt
+        val unboundUntil = bindingEndsAt
         return when {
-            writerFailure != null && (silentSince == null || now >= writerFailure.endsAt) -> {
+            unboundUntil != null && now >= unboundUntil -> {
+                SessionFailure.BindingDeadlineMissed
+            }
+
+            writerFailure != null && (silence.isDeliveryBlocked || now >= writerFailure.endsAt) -> {
                 writerFailure.failure
             }
 
@@ -100,10 +102,11 @@ internal class SessionWatch(
 
     private fun nextWake(current: Pace): Long {
         val now = clock.milliseconds()
-        val silence = (silenceStartedAt.value ?: now) + current.activity.silenceMilliseconds
+        val silent = (silence.startedAtMilliseconds ?: now) + current.activity.silenceMilliseconds
         val stall = (writeStartedAt ?: now) + ProtocolTimeouts.WRITE_STALL_MILLISECONDS
         val ping = sentAt + current.activity.pingMilliseconds
-        return minOf(silence, stall, ping, current.writerFailure?.endsAt ?: Long.MAX_VALUE)
+        val failed = current.writerFailure?.endsAt ?: Long.MAX_VALUE
+        return minOf(silent, stall, ping, failed, bindingEndsAt ?: Long.MAX_VALUE)
     }
 
     private data class Pace(

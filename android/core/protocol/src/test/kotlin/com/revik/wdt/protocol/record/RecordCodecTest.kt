@@ -4,6 +4,7 @@ import com.revik.wdt.protocol.error.EncodingException
 import com.revik.wdt.protocol.error.ProtocolException
 import com.revik.wdt.protocol.error.ProtocolFailure
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
@@ -84,6 +85,19 @@ class RecordCodecTest {
 
         assertSame(frame, decoded.payloadArray)
         assertEquals(14 to 5, decoded.payloadOffset to decoded.payloadLength)
+    }
+
+    @Test
+    fun `a decoded control message refers to its range in the array that was decoded`() {
+        val record = RecordCodec.encode(Record.ControlMessage("{}".encodeToByteArray()))
+        val frame = byteArrayOf(9) + record + byteArrayOf(9)
+
+        val decoded = assertIs<Record.ControlMessage>(RecordCodec.decode(frame, 1, record.size))
+
+        assertSame(frame, decoded.bodyArray)
+        assertEquals(2 to 2, decoded.bodyOffset to decoded.bodyLength)
+        assertEquals("{}", decoded.body.decodeToString())
+        assertContentEquals(record, RecordCodec.encode(decoded))
     }
 
     @Test
