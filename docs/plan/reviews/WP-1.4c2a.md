@@ -96,3 +96,14 @@ All 11 findings fixed, none disputed; 1,889 changed lines, 32 paths.
 - 7 of the new tests failed on the old code; those of B1, N1 and N2 passed there and fail under their planted defects. Planted: 45 of 45 caught. The plant "silence one millisecond late" first hung the run for over 2,400 s, because the watch looped without pause on `ManualClock`; a guard in the fake clock (test only) now makes 12 tests fail in 69 s.
 - Rounds tests 3 x 4,000, session suite 10 x 150: 0 failures. All acceptance commands green: 479 module and 38 build-logic tests, 0 failed, 0 skipped.
 - For 1.4c4: abort is safe when called at the same time and repeatedly; after it returns, a later plain close does not replace the reset.
+
+## Code review, round 2, 2026-12-31: REQUEST_CHANGES (one finding, older than the fix pass)
+
+- B3 `M/opened/SessionWatch.kt:87-95, 101-106`: production code can spin the shared watchdog thread for up to 60 s. `overdue()` reads the activity from `pace.value`, `nextWake` from the `current` of `collectLatest`. If `setActivity(IDLE)` lands while the 60 s silence timer of a TRANSFERRING session fires, `overdue()` says no (120 s) and `nextWake` returns an instant that has passed. `delay` of 0 or less returns without suspending, so the collector on the same single thread never runs to replace the block. The spin lasts until 120 s of silence or the next complete frame; meanwhile no deadline of any session or handshake fires. Plausible trigger: a network loss silences all sessions to a peer together, a stream session ends at 60 s, and the engine sets the control session to IDLE as its own timer fires. Probe (one watchdog thread, real `delay`, time scaled 50 times): forced, 3.4 million loop turns and other work waited 60,000 virtual ms; not forced, 1 of 200 pairs in both runs. Fix: both read the same activity, for example `nextWake(pace.value)`; with that 0 of 200. An `ensureActive()` in the loop is not enough. Test: use the `onRead` hook of `ManualClock` to switch to IDLE on the first read at 60,000; open at 119,999, `SilenceTimeout` at 120,000.
+- No other spin found: a `delay` truncated to milliseconds, or a clock coarser than the `delay`, costs a turn or so more. For 1.4c4: `awaitMilliseconds` should round up.
+
+Confirmed: B1, B2, SB1, N1 to N5, SN1 to SN3; 7 planted defects of 7 caught; 6,000 rounds of five overlapping ends without a finding.
+
+- N7 (no change needed) `M/opened/SessionEnding.kt:39`: if one thread hangs in its abort and the scope is then cancelled, `released` completes, but `records()` gets its reason only when that abort returns. Only with an abort that blocks, which 1.4c4 forbids.
+
+Size: the orchestrator accepts 1,889 lines plus the B3 fix, because the rest is tests that close review findings.
