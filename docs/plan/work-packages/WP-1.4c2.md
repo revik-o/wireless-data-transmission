@@ -55,3 +55,12 @@ Rust with the same behaviour: `session_reader.rs`, `session_writer.rs`, `session
 - `cd android && ./gradlew test`, `./gradlew lint detektMain detektTest ktlintCheck animalsnifferMain`, `./gradlew assembleLegacyDebug assembleModernDebug`, style gate: no failure, with numbers.
 - No git writes except intent-to-add; nothing large in `/tmp`; no planted defect in the checkout.
 - Report under 35 lines: what was built, memory of a session at its worst (computed), case numbers, planted defects, what 1.4c3 needs, what a peer can still do, NEW DEPENDENCIES, SHARED FILE CHANGES PROPOSED, CHANGED PATHS.
+
+## Split (2026-12-31)
+
+The natural cut is taken. Each part has its own cap of 1,500 changed lines, its own reviews and its own commit.
+
+- WP-1.4c2a: scope points 1, 2, 3, 6 and 7, and from point 4 only the 10-second binding deadline if the uncommitted work already has it. Rules: frame array ownership, flood of Pings against the end and the deadlines of this part, writer failure, consumer that stops, `CancellationException`, no secrets, the handover callback, `NonceExhausted`. An end is an abort with a typed reason.
+- WP-1.4c2b: scope points 4, 5 and 8, with their rules and tests, and the vectors that depend on them. No part of 2a may make a session reachable for a consumer without the checks of 2b: `OpenSession` stays unused by production callers until 2b is in, and the report names how that is ensured.
+
+"Ownership" of the point "a removal of trust ends the session on time" lies with 2b.
