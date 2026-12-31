@@ -1,5 +1,11 @@
 name: JDK and Gradle setup
-description: Installs JDK 17 and JDK 21, forbids Gradle from downloading further JDKs and sets up Gradle. Each workflow has its own series of Gradle cache entries, which starts from the newest one and which only a successful job of the integration branch extends.
+description: Installs JDK 17 and JDK 21, forbids Gradle from downloading further JDKs and sets up Gradle. Each workflow, and each leg that extends the name, has its own series of Gradle cache entries, which starts from the newest one and which only a successful job of the integration branch extends.
+
+inputs:
+  cache-series-extension:
+    description: Gives a leg of a matrix its own series. A series without an entry starts from the newest entry of the workflow without an extension.
+    required: false
+    default: ""
 
 runs:
   using: composite
@@ -26,19 +32,15 @@ runs:
       env:
         BUILD_FILES_HASH: ${{ hashFiles('android/**/*.gradle*', 'android/**/gradle.properties', 'android/**/gradle-wrapper.properties', 'android/gradle/*.versions.toml') }}
         WRAPPER_HASH: ${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties') }}
+        CACHE_SERIES_EXTENSION: ${{ inputs.cache-series-extension }}
       run: |
         set -euo pipefail
-        case "$GITHUB_WORKFLOW" in
-          "Android") former_hash=5d53429034694093163adfad937f633df6b35b424f8d1d404e1feccf56a33afd ;;
-          "Android emulator") former_hash=b896d1abdba1b162bc131ce8c68e6459ffb48fc5d641f1aee0502275eca64f27 ;;
-          "Supply chain") former_hash=888320a2dd5c2579796bd402a38e0519899eef2a03f50356928dcecccc881b97 ;;
-          *) former_hash=none ;;
-        esac
-        series="gradle-$GITHUB_WORKFLOW-1-"
+        series_number=1
+        series="gradle-$GITHUB_WORKFLOW${CACHE_SERIES_EXTENSION:+-$CACHE_SERIES_EXTENSION}-$series_number-"
         {
           echo "series=$series"
+          echo "unextended-series=${CACHE_SERIES_EXTENSION:+gradle-$GITHUB_WORKFLOW-$series_number-}"
           echo "key=$series$BUILD_FILES_HASH"
-          echo "former-key=setup-java-Linux-x64-gradle-$former_hash"
           echo "wrapper-key=gradle-wrapper-$WRAPPER_HASH"
         } >> "$GITHUB_OUTPUT"
 
@@ -50,7 +52,7 @@ runs:
         key: ${{ steps.gradle-entries.outputs.key }}
         restore-keys: |
           ${{ steps.gradle-entries.outputs.series }}
-          ${{ steps.gradle-entries.outputs.former-key }}
+          ${{ steps.gradle-entries.outputs.unextended-series }}
 
     - name: Restore the Gradle distribution and save it if the job succeeds
       if: github.ref == 'refs/heads/v2.0.0-AI-agents'
@@ -58,7 +60,6 @@ runs:
       with:
         path: /home/runner/.gradle/wrapper
         key: ${{ steps.gradle-entries.outputs.wrapper-key }}
-        restore-keys: setup-java-Linux-x64-gradle-wrapper-2fab61160306308bd477792560b53215d0a2573f1fa6e56c072aef3e8b715087
 
     - name: Set up Gradle without a cache of its own
       uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0

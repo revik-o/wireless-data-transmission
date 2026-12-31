@@ -57,3 +57,4 @@ One line per lesson: date, area, what went wrong or what worked, and what to do 
 - A coroutine that is cancelled before it starts runs no `finally`: a test that cancels a collector starts it with `CoroutineStart.UNDISPATCHED`, or it tests a consumer that never collected (WP-1.4c2a).
 - `delay` of 0 or less does not suspend: a timer loop that reads its state twice in one turn can compute a wake in the past and spin on a shared thread. Read the state once per turn (WP-1.4c2a, B3).
 - A throw inside an `invokeOnCompletion` handler goes to the uncaught exception handler, also under a `SupervisorJob`: nothing may leave such a handler (WP-1.4c2a, SB1).
+- Editing `android-emulator.yml` changes the keys of the virtual-device caches: about 1.2 GB of new entries, and GitHub evicts by last use, not by whether an entry is dead (WP-0.5j).

@@ -65,6 +65,8 @@ jobs:
 
       - name: Install JDK 17 and JDK 21 and set up Gradle with its cache
         uses: ./.github/actions/jdk-gradle-setup
+        with:
+          cache-series-extension: ${{ matrix.flavor }}
 
       - name: Install the Android SDK, the emulator and the system image without usage metrics
         uses: ./.github/actions/android-sdk-setup
