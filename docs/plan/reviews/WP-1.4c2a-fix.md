@@ -1,0 +1,9 @@
+# WP-1.4c2a-fix reviews
+
+## Engineer report, 2026-12-31: test-only fix
+
+- Proven: a false `WriteStall`. Holding the writer for 2 s between the write and `writeCompleted()` at clock 600,000 fails the unchanged test at `BlockedDeliveryTest.kt:43`. Unforced under load, the old tests failed there once in 300 runs. The two other candidates of the brief left the suite green.
+- The same gap in 4 tests: the failed one; "the silence timeout starts anew when the queue takes a record that waited as the last frame"; "only a complete frame starts the silence timeout anew"; "an idle session that is set while the transfer deadline fires...". With a hold of 100 ms on every write exactly these 4 failed before the fix, none after. `ThreadsTest` was judged by reading only. Handshake: 96 tests with a hold, no gap.
+- Fix: `OpenedRig.awaitWriterIdle()`, `awaitDeliveryBlocked()` for blocked sessions, and a failing `assertOpen()` names the reason. 10 lines added, 2 removed, 3 test files.
+- Product: a wrong end is possible only if the writer thread does not run for 60 s between the return of `write` and `writeCompleted()`, while the watchdog and the clock run: a debugger that holds the thread, or a process freeze at that instant (by reading, not tested). A starved pool cannot do it, because there is no suspension point; deep sleep cannot, with `System.nanoTime()`. Cost: a reset and a resume, no data lost. NOT fixed, against the wording of the brief: the watchdog cannot tell a returned write from a blocked one, and a grace period would move a protocol deadline. Proposed: accept; 1.4c4 must not use `elapsedRealtime` as the session clock.
+- Load runs (JVM on 4 of 16 CPUs with 8 busy loops): session suite 50 of 50, the two changed classes 300 of 300, the same before the fix 299 of 300. 481 module and 38 build-logic tests, 0 failed; static checks and style gate clean.
