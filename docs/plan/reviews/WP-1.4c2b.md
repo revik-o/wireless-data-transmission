@@ -43,3 +43,7 @@ Changes for the Kotlin code of this package:
 - A5 tests: drop "remembers only its latest requests"; a cancel with another identifier is delivered; the request of the stranger ends with `untrustedPeer`; the dropped `error`; chunks to an initiator on `control` and on `transferData`.
 
 For 1.4c3: the duplicate rule of 4.7, no key for a session with file requests.
+
+## Engineer report after D-96, 2026-12-31
+
+A1 to A5 applied as written, each with a test and a planted defect, all caught. A3 also refuses a request that follows a refused message, a little wider than "first". The missing test for the silence after a writer failure is there (a one-thread watchdog held while the writer fails); when the watchdog runs first, the session ends at once, as for a blocked delivery. 548 tests, 0 failed, 0 skipped (session 181, protocol 138); static checks, both debug builds and the style gate clean; session suite 20 of 20 under load. 1,557 changed lines, the same 39 paths, vector counts unchanged.
