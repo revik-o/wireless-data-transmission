@@ -62,3 +62,6 @@ One line per lesson: date, area, what went wrong or what worked, and what to do 
 - `ActivityScenario.launch`, `onActivity` and `close` call `waitForIdleSync()` without a limit (WP-0.FU146).
 - Access to `/dev/kvm` follows the active seat session: the login of another user blocks new emulators; wait, never change the permissions (WP-0.FU146).
 - Kotlin session tests: a queued or received record does not mean that the writer reached `writeCompleted()`; before a clock jump of 60 s or more use `awaitWriterIdle()` or `awaitDeliveryBlocked()` (WP-1.4c2a-fix).
+- One flag for two kinds of waiting hides an end that is right for only one of them: name each state on its own ("delivery blocked", "silence paused") and test both orders of the threads (WP-1.4c2b, B1).
+- A rule for received messages is applied to sent ones through the same function with the role swapped; a second, shorter check for sending missed the direction and the opener (WP-1.4c2b, B3).
+- Write protocol rules on a state ("while the session has no use"), not on an order ("as the first message"): an answered message in front passes the second form (WP-1.4c2b, D1).
