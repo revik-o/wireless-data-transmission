@@ -56,3 +56,32 @@ Held: 6,000 rounds of peer end, silence, writer failure, close and scope cancel 
 Planted defects: 24 gave a result; 18 failed a test, 2 hung the suite until the time limit, 4 survived: B1, N1, N2, and `inbound.close()` for `cancel()`, which `isWithdrawn` covers. Not tested: removing the `close()` in the `finally` of the flow. Not run: full `./gradlew test`, lint, assembles, real sockets, API 19.
 
 Next: security review on the same state, then one fix pass for both reviews.
+
+## Security review, round 1, 2026-12-31: REQUEST_CHANGES
+
+M as above. One blocking finding; it widens B2, whose fix as worded is not enough.
+
+- SB1 `M/opened/OpenSession.kt:94-98`, `M/opened/SessionEnding.kt:42-48`: `handshake.close()` runs in an `invokeOnCompletion` handler and calls `connection.close()`, which may throw IOException. A throw there becomes a `CompletionHandlerException` in the uncaught exception handler, which on Android normally kills the process (inferred). A `SupervisorJob` does not help. Probed on the current code with a throwing `close()`, for peer end, silence and `close()`: never released, `records()` hangs, exception uncaught. Probed with B2 fixed as worded: released and the reason arrives, but the exception is still uncaught, 4 of 4. Trigger: a connection that breaks its contract; no way found for a peer to force it on a correct one. Fix: B2, plus nothing may leave the completion handler: catch around `handshake.close()`, still close ciphers and handshake result, then complete `released`. Test: `close()` throws from its first call and only from its second; assert released, reason delivered, uncaught handler not called, sibling session alive.
+
+Non-blocking (SN1 and SN2 best in the same pass):
+
+- SN1 `M/opened/SessionEnding.kt:43-46`: the abort runs inside `synchronized(this)`, and the watchdog takes the same lock. ARCHITECTURE.md section 5 forbids a watchdog a lock that is held during socket IO. Probe: `close()` of session A hung 3 s in its abort, and the deadline of session B came 2.5 s late, because one watchdog thread serves all connections. It needs an abort that blocks, which the contract forbids. Fix: decide the reason under the lock and abort outside it. Every ender, the completion handler included, calls the idempotent abort itself before any plain close. Keep the "no plain close before the reset" test; its `beforeAbort` hook will then run more than once.
+- SN2 `M/opened/OpenSession.kt:93, 101-114`: a Throwable in the watchdog coroutine (planted OutOfMemoryError) ends the session, but as `ClosedLocally`. It also escapes to the parent scope: uncaught with a `SupervisorJob`, and with a plain `Job` the whole scope is cancelled. Fix: catch in `supervise`, rethrow only its own cancellation, end with `sessionFailureOf(thrown)`.
+- SN3 `M/opened/SessionEnding.kt:29` with `SessionReader.kt:64`: whether received records are dropped depends on the argument `ClosedLocally`, which the reader also throws as a placeholder. No path is wrong today, because the reader is cancelled first. Pass "drop received" explicitly before 2b adds revocation.
+- SN4 `M/SessionFailure.kt`, `Unexpected.cause`: `toString()` is redacted, the cause is not. Loggers print the class name only, never the cause or its message.
+
+Judgements: committing before 2b is safe once SB1 is fixed; 2b lands before 1.4c3. Moving the consumer that never collects to 1.4c3 is safe as recorded, because nothing is reachable. It is a hard gate for 1.4c4: the binding deadline ends only unbound sessions, so a bound stranger would keep its place for good. `invokeOnCompletion` is right only on completion (not cancellation, section 5 rule 6), with a graceful close, and with nothing thrown from the handler. The fixes proposed for B1 and N1 to N6 are safe.
+
+Held: 3,000 stranger rounds with 0 open sessions, 0 plain closes, 0 lost or disordered records; every end is a reset; ciphers close after reader and writer; 7 planted defects, 7 caught. Four rounds outlived the 3 s wait of the probe because the last frame arrived at the clock jump; all ended 120 s later as they should. A Ping with its Pong allocates 2.5 to 2.8 KB (desktop JVM). Not run: real sockets, API 19, full Gradle suite, lint.
+
+Demands:
+
+- 1.4c2b: (1) The binding deadline starts at the end of the `deviceHello` exchange, not when `OpenSession` is built; test it with the Ping flood and while delivery is blocked. (2) A trust end sets "drop received" before the abort; compare trust before each record and as the last step before `emit`. (3) Decode control messages from the frame range. (4) The `decrypt` seam stays reachable from tests only.
+- 1.4c3: (1) The gate above, with tests for never collected, cancelled before first dispatch, and cancelled during blocking work. (2) A stranger's place is freed only after the end is delivered or the consumer's job has completed. (3) A trusted peer's end closes without a reset, a stranger's with one. (4) Drop the frame array and the `ReceivingCipher` at the close request. (5) Refuse a second collector of `records()`.
+- 1.4c4: (1) Blocking pool of at least two threads for each open session, plus handshakes and disk workers. With one thread the writer never ran, and a pinging peer kept the session open for 20 virtual minutes without a write stall; a reader that could not resume left the silence timeout off for a virtual hour after the queue was empty. (2) Real `abort` and `close` never throw or block, are idempotent, work while a write is blocked, and may be called from the Android main thread; show it on API 19. (3) Watchdog thread as in ARCHITECTURE.md section 5.
+- 1.6 and 1.7 (file writer): write `payloadOffset` and `payloadLength`, never the whole `payloadArray`, which also holds header and tag bytes; the hash covers only the range and would not notice. WP-1.6 measures the whole Ping path.
+- wdt-architect: ARCHITECTURE.md section 5 should say that a starved blocking pool also disables the write stall (never started) and the silence timeout (never restarted).
+
+## Fix pass 1, delegated 2026-12-31
+
+Same engineer: B1, B2, SB1, N1 to N5, SN1 to SN3. N6 and SN4 need no code here (N6 is listed for 1.4c3; SN4 is a rule for whoever adds a logger).
