@@ -36,3 +36,7 @@ Fix pass 1: C1, C2, C4, C5; C3 and C6 are recorded limits.
 - C1: 5 tests in the shared androidTest set (`TimeLimitedStatementTest`, `UnannotatedClassTimeLimitTest`): latch never released, both exception types unchanged, thread name for an annotated and an unannotated class. Planted: a wrong builder name in the manifest stops the whole run; without the manifest entry 2 of 5 fail.
 - C2: builder. C4: `Log.w` with the failure. C5: 20 s for each call, 3 minutes for the step; worst case with a dead guest about 170 s of 180 s. C6: not settled, no AGP or Gradle sources at hand.
 - Private emulators: API 19 106 of 106, API 37 95 of 95. `test lint detektMain detektTest ktlintCheck` and both androidTest builds green.
+
+## Code review (sonnet), round 2, 2026-12-31: APPROVED
+
+C1, C2, C4 and C5 confirmed; no defect from the fix pass. Accepted limit: after a cancel, if the emulator also ignores `kill` for 120 s, the 5 minutes that GitHub gives run out and the upload is lost.

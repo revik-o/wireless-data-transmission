@@ -58,3 +58,6 @@ One line per lesson: date, area, what went wrong or what worked, and what to do 
 - `delay` of 0 or less does not suspend: a timer loop that reads its state twice in one turn can compute a wake in the past and spin on a shared thread. Read the state once per turn (WP-1.4c2a, B3).
 - A throw inside an `invokeOnCompletion` handler goes to the uncaught exception handler, also under a `SupervisorJob`: nothing may leave such a handler (WP-1.4c2a, SB1).
 - Editing `android-emulator.yml` changes the keys of the virtual-device caches: about 1.2 GB of new entries, and GitHub evicts by last use, not by whether an entry is dead (WP-0.5j).
+- On a fresh API 19 emulator `kill -3` writes no traces until `/data/anr/traces.txt` exists with mode 0666 (WP-0.FU146).
+- `ActivityScenario.launch`, `onActivity` and `close` call `waitForIdleSync()` without a limit (WP-0.FU146).
+- Access to `/dev/kvm` follows the active seat session: the login of another user blocks new emulators; wait, never change the permissions (WP-0.FU146).

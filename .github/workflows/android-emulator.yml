@@ -168,13 +168,35 @@ jobs:
           for animation_setting in window_animation_scale transition_animation_scale animator_duration_scale; do
             "$adb_binary" -s "$EMULATOR_SERIAL" shell settings put global "$animation_setting" 0
           done
+          nohup "$adb_binary" -s "$EMULATOR_SERIAL" logcat -v threadtime > "$RUNNER_TEMP/logcat.txt" 2>&1 &
 
       - name: Instrumented tests
+        timeout-minutes: 25
         working-directory: android
         env:
           ANDROID_SERIAL: ${{ env.EMULATOR_SERIAL }}
           GRADLE_TASK: ${{ matrix.gradleTask }}
         run: ./gradlew "$GRADLE_TASK"
+
+      - name: Keep the thread dumps of the device after a failure or a cancel
+        if: failure() || cancelled()
+        timeout-minutes: 3
+        run: |
+          set -uo pipefail
+          evidence_path="$RUNNER_TEMP/device-evidence"
+          mkdir -p "$evidence_path"
+          on_device() { timeout 20 "$ANDROID_HOME/platform-tools/adb" -s "$EMULATOR_SERIAL" "$@"; }
+          on_device root || true
+          on_device wait-for-device || true
+          on_device shell 'test -d /data/anr || mkdir /data/anr; touch /data/anr/traces.txt; chmod 777 /data/anr; chmod 666 /data/anr/traces.txt' || true
+          { on_device shell ps; on_device shell ps -A; } > "$evidence_path/processes.txt" || true
+          for process_identifier in $(tr -d '\r' < "$evidence_path/processes.txt" | awk '$NF ~ /^com\.revik_o\.wdt|^system_server$/ { print $2 }' | sort -u); do
+            on_device shell kill -3 "$process_identifier" || true
+          done
+          sleep 10
+          on_device pull /data/anr "$evidence_path/anr" || true
+          on_device shell dumpsys activity > "$evidence_path/activity.txt" || true
+          on_device shell dumpsys window > "$evidence_path/window.txt" || true
 
       - name: Stop the emulator
         id: stop-emulator
@@ -227,5 +249,7 @@ jobs:
             android/**/build/reports/androidTests/
             android/**/build/outputs/androidTest-results/
             ${{ runner.temp }}/emulator.log
+            ${{ runner.temp }}/logcat.txt
+            ${{ runner.temp }}/device-evidence/
           if-no-files-found: warn
           retention-days: 7
