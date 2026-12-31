@@ -76,3 +76,37 @@ Demands:
 - 1.4c3: `subscribeRevocations()` registers at the start of `collect`, before any suspension (no `flowOn` or `channelFlow`): a duty of the trust store, tested on the production store. Closing records for `RefusedLocally` and trust ends; graceful close at the binding deadline; assert the closing record in trust.json 25, 28, 30 to 33. A waiting answer must not delay a close. `rebind` in one step with binding.
 - 1.4c4: at least two blocking threads for each session; test an answer that waits while the pool is full.
 - 1.4c5: replace the stand-in and its test; move the deadline from binding to the pairing timer; pairing and code messages in the table with directions; limit which pairing messages may be sent (today all are); trust.json 23, 24, 27, 39.
+
+## Security review, round 1, 2026-12-31: REQUEST_CHANGES
+
+No way found for any standing to get a disallowed message delivered. Evidence: `SessionGuard` against an own oracle of 4.3 and 4.9, 14 standings, 1.68 M judgements, 0 differences; 400,000 mutated bodies decoded in place among foreign bytes, 0 differences from a separate array; 10 planted defects, 8 caught, 2 escaped (SB2). Not run: real sockets, API 19, lint, Rust.
+
+Blocking:
+
+- SB1 (= N1, more severe than recorded) `S/opened/OpenSession.kt:127, :95`, `S/opened/SessionTrust.kt:12-20`: a trust store that throws at the opening leaves `supervise()` uncaught, which on Android normally kills the process (inferred). No way found for a peer to force it. In `records()` the raw exception, message included, reaches the consumer (reproduced). Fix in one place: `endsSessionIfRemoved()` catches the Throwable, calls `endDroppingReceived(sessionFailureOf(thrown))` and returns true; `isTrustRemoved` returns true on a throw. Plain `end`, as the reader does now, keeps received records. One catch around `supervise()` as well. Test opening, reader, writer and `records()`.
+- SB2 two missing tests, the code is right, `S/opened/SessionGuard.kt:60-66, 103-113`: (a) pairing screen open: `pairingRequest` (answered), then `transferOffer` ends with `untrustedPeer`; (b) `everyone`: `transferPause` (answered), then `clipboardFilesRequest` ends with `untrustedPeer`.
+
+N3 decided: the binding stays. A cancelled `send` may have gone out (reproduced: the offer was on the wire although `send` threw `CancellationException`), so the binding is never undone; a cancelled `send` of a binding message means "unknown whether sent", and the owner closes the session. Test it.
+
+The fix proposed for B1 is safe if trust, binding deadline and close still end the session at once during the 5 s.
+
+Non-blocking:
+
+- SN1 `S/opened/OpenSession.kt:73`, `SessionGuard.kt:91`: `noteSent` drops the result of `takes`; a second offer on a bound session returned QUEUED and went out. Return `REFUSED` for a transfer message or file request that does not fit the use of the session.
+- SN2 `S/opened/SessionTrust.kt:20-28`: a revocation stream that completes normally stops the watch silently; an idle session then ends only at its next own Ping, 30 s later. Treat completion as a failure of the store.
+- SN3 `S/opened/OpenSession.kt:43-46`: the 10 s mix the instant of the handshake with a clock passed separately. Take the clock from the handshake.
+
+On D-96:
+
+- D1 (before WP-1.3v) point 7 and PROTOCOL.md 4.3 say "as the first message"; read literally, a stranger sends `transferPause` first and its request then reaches the clipboard service. Say "while its session has no use". Kotlin does this already. Add a case to section 11 item 20.
+- D2 (gap) no limit on answered messages for strangers. Proposal: after 16 answered or ignored messages without a use, `limitExceeded` and close; a rate after binding. Measured: a dense 64 KiB body takes 1.2 to 1.9 ms and up to 3.2 MB of garbage on a desktop JVM; 12-byte unsupported messages drew over 60,000 answers in about 1 s; the 10 s end still came within 4 ms.
+- Points 1 to 6 are safe; point 6 only if the clipboard service matches by peer fingerprint and identifier and touches only pending requests and `files` transfers started for one.
+
+Safe to commit after SB1, SB2, B1 and B2, because nothing in shipped code opens a session. Before that happens: 1.4c3 to 1.4c5, the production trust store, FU-105 with the API 19 measurement.
+
+Demands:
+
+- 1.4c3: the trust store gives generation, count and standing from one snapshot, without a lock held during IO, changes state before it publishes, and never completes its stream. Tell a refused first message from a trust removal, both now `RefusedLocally(UNTRUSTED_PEER)`. After a peer end, a removal drops records but the reason stays `PeerClosed`; consumers must ask `isTrustRemoved`.
+- 1.4c4: one clock for handshake and session. A stranger lifts the 10 s with a `transferCancel` for a random identifier, so the consumer must answer and close (7.3 step 8), or Pings hold one of 4 places for good. Before a session has a use, act on an `error` only on sessions this device opened. Offer rates and undecided offers must be in before any listener runs.
+- 1.4c5: keep both SB2 tests with the real `pairingRequest`; compare the token in constant time; restrict which pairing messages each side may send, `pairingResult` true above all; a token session never carries an offer, also after pairing succeeds.
+- WP-1.3v: FU-147 (f) reads "while the session has no use"; `has_received_first_message` in `session_guard.rs` is set by an answered message too, so a check there would be bypassed (read, not run). Drop foreign `error`s before delivery, malformed ones included. Mirror the SB2 tests.
